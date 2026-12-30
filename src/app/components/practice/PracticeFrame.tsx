@@ -36,9 +36,11 @@ interface Props {
    * Close; Escape and the phone's back take the same step.
    */
   back?: FrameBack | null;
+  /** Whether what it opens on is known (Modal.tsx). */
+  ready?: boolean;
 }
 
-export function PracticeFrame({ title, onClose, children, columnClass, low = false, back = null }: Props): JSX.Element {
+export function PracticeFrame({ title, onClose, children, columnClass, low = false, back = null, ready = true }: Props): JSX.Element {
   // The same choice Modal makes when it opens.
   const [column] = useState(practiceInColumn);
   useEffect(() => {
@@ -56,6 +58,7 @@ export function PracticeFrame({ title, onClose, children, columnClass, low = fal
       place={columnClass ? 'sort' : 'practice'}
       slots={low && !column}
       back={back}
+      ready={ready}
       // Practice is a whole place, closed with its own buttons (Ane, 10 Dec); Sort's low sheet keeps its handle.
       swipeCloses={low}
       onClose={onClose}

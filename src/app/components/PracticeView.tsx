@@ -77,8 +77,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // The words of the start page's round (practice-round.ts), taken once: it starts at once with exactly those.
   const [roundWords] = useState(() => (request ? null : practiceRoundWords.peek()));
   const [ahead, setAhead] = useState<PagesAhead | null>(request?.ahead ?? null);
-  // The pages ahead are read a moment after Practice opens. The start is shown once they are, so that their row does not
-  // push the others down while the card slides up (29 Dec 2026).
+  // The pages ahead are read a moment after Practice opens. It is shown once they are, so that it neither comes in empty
+  // nor has their row put in while it slides up (29 Dec 2026).
   const [startReady, setStartReady] = useState(request !== null);
   // Opened from Vocab while it lists My phrases: that session is chosen (FS4).
   const [asked] = useState(() => practiceSource.peek());
@@ -206,8 +206,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       onClose={close}
       // At a session's end too, so that the button is where it was on the cards (Ane, 29 Dec, number 22).
       back={run && run.from === 'menu' ? { label: PLACE_NAMES.practice, onBack: toStart } : page !== 'start' && !run ? { label: pageBefore === 'choose' ? CHOOSE_WORDS : PLACE_NAMES.practice, onBack: () => setPage(pageBefore) } : null}
+      ready={startReady || run !== null}
     >
-      <div ref={practiceBox} class={`practice${startReady || run ? '' : ' is-reading-ahead'}`} tabIndex={-1}>
+      <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PreviousCardAction.Provider value={round.back}>
           <PreviousCardName.Provider value={round.previousName}>
             <GivenAnswerContext.Provider value={round.given}>{body}</GivenAnswerContext.Provider>

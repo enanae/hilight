@@ -142,10 +142,12 @@ async function learnSomeWords(page) {
 export async function phonePracticeStandsStill(ctx) {
   const page = await openBook(ctx, PHONE);
   await learnSomeWords(page);
-  const rows = `() => { const start = document.querySelector('.practice'); return start && getComputedStyle(start).opacity !== '0' ? start.querySelectorAll('.practice-source').length : null; }`;
-  const { seen: counts } = await frames(page, rows, () => page.openPlace('Practice'));
-  const shown = new Set(counts.filter((count) => count !== null));
-  assert.equal(shown.size, 1, `no row is put in once Practice is seen (${[...shown]} rows)`);
+  const rows = `() => { const start = document.querySelector('.practice-content'); return start && getComputedStyle(start).opacity !== '0' ? { rows: start.querySelectorAll('.practice-source').length, moving: start.matches('.card-moving') } : null; }`;
+  const { seen } = await frames(page, rows, () => page.openPlace('Practice'));
+  const start = seen.filter((picture) => picture !== null);
+  const counts = new Set(start.map((picture) => picture.rows));
+  assert.ok(counts.size === 1 && !counts.has(0), `Practice comes in with all its rows (${[...counts]} rows)`);
+  assert.ok(start[0].moving, 'it slides up from the first picture it is seen in');
 
   const waits = `() => document.querySelector('.practice-choices-waiting') !== null`;
   const { seen: waiting } = await frames(page, waits, () => page.clickButton('Warm up with', { partial: true }));

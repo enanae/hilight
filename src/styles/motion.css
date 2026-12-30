@@ -82,6 +82,15 @@
 .modal.frame-page.arrived[open] {
   animation: none;
 }
+/* A place that does not know yet what it opens on (Modal.tsx): in its place and with the focus, only not seen yet, and
+   it comes in once it knows. A column comes in at once, since the book moves aside for it, and is filled then. */
+.modal.frame-modal.not-ready[open] {
+  animation: none;
+  opacity: 0;
+}
+.modal.frame-column.not-ready .frame-body {
+  opacity: 0;
+}
 /* The copy of a place on its way out (motion.ts): drawn where the place was, above the page, pressing nothing. */
 .modal.frame-modal.leaving {
   z-index: var(--z-modal);
