@@ -133,7 +133,7 @@ export function endAtTheLevels(scrolling: HTMLElement, go: OnTheWay): Animation[
     const more = Math.max(-height, Math.min(px, most));
     return { height: `${height + more}px`, maxHeight: 'none', flexShrink: 0, marginBottom: `${margin - more}px` };
   });
-  whileItMoves(scrolling.closest('.hl-popup-body')!, 'own-shows-more', text, () => showWhatIsHidden(scrolling));
+  whileItMoves(scrolling.closest('.hl-popup-body')!, 'own-shows-more', text);
   return [text, go(scrolling.nextElementSibling as HTMLElement, lowered)];
 }
 
@@ -194,13 +194,11 @@ function fall(popup: HTMLElement, elements: readonly HTMLElement[], from: DOMRec
 const newest = new WeakMap<Element, Animation>();
 
 /** A browser tells that a move was cancelled in the next frame, when another one can be on its way. */
-function whileItMoves(element: Element, name: 'own-falls' | 'own-shows-more', move: Animation, whenThere: () => void = () => {}): void {
+function whileItMoves(element: Element, name: 'own-falls' | 'own-shows-more', move: Animation): void {
   newest.set(element, move);
   element.classList.add(name);
   move.onfinish = move.oncancel = () => {
-    if (newest.get(element) !== move) return;
-    element.classList.remove(name);
-    whenThere();
+    if (newest.get(element) === move) element.classList.remove(name);
   };
 }
 

@@ -101,19 +101,21 @@ const SPACE_AT_END = 6;
 /** px. With less room than this the button would cover most of what there is to read, so the last line only fades out there. */
 const LEAST_WITH_BUTTON = 96;
 
+/** px. How high it is once it is at rest: its own height is on its way while the levels are (moves-on-screen.ts), and its frame is not. */
+const heightAtRest = (scrolling: HTMLElement): number => scrolling.parentElement!.offsetHeight - 2 * parseFloat(getComputedStyle(scrolling).marginTop);
+
 /** px. How much there is under the lower edge once it is at rest. Its scrollHeight also counts how far something put down in it has left to fall. */
 export function below(scrolling: HTMLElement): number {
   const { paddingTop, paddingBottom } = getComputedStyle(scrolling);
   const height = scrolling.firstElementChild!.getBoundingClientRect().height + parseFloat(paddingTop) + parseFloat(paddingBottom);
-  return Math.max(0, height - scrolling.clientHeight - topAtRest(scrolling));
+  return Math.max(0, height - heightAtRest(scrolling) - topAtRest(scrolling));
 }
 
-/** Shows at the edges of the part that scrolls whether there is more above and below (ScrollsInPanel.tsx). While its height is on its way, what was shown for the height it goes to stays. */
+/** Shows at the edges of the part that scrolls whether there is more above and below (ScrollsInPanel.tsx). */
 export function showWhatIsHidden(scrolling: HTMLElement): void {
-  if (scrolling.getAnimations().length > 0) return;
   const isAll = below(scrolling) <= SPACE_AT_END;
   const frame = scrolling.parentElement!;
-  frame.dataset.below = isAll ? 'nothing' : scrolling.clientHeight >= LEAST_WITH_BUTTON ? 'button' : 'fades';
+  frame.dataset.below = isAll ? 'nothing' : heightAtRest(scrolling) >= LEAST_WITH_BUTTON ? 'button' : 'fades';
   showWhatIsAbove(scrolling, frame);
 }
 
