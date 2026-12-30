@@ -19,7 +19,7 @@ import { CHOOSE_WORDS, PASTE_PLACE_NAME, PLACE_NAMES } from '../place-names';
 import { practiseLabel } from '../practice-round';
 import { DONE_FOR_TODAY, practiceToday } from '../practice-today';
 import { howFar, shelf, shelfOfLanguages } from '../shelf';
-import { language, languageName, learningChosenAt, learningLanguage, modal, openPracticeRound, openVocabulary, panel, positionsOf, vocabularyVersion } from '../state';
+import { languageName, learningChosenAt, learningLanguage, modal, openPracticeRound, openVocabulary, panel, positionsOf, vocabularyVersion } from '../state';
 import { whileWorking } from '../while-working';
 import { BookCover, coverHue } from './BookCover';
 import { Icon, type IconName } from './Icon';
@@ -149,7 +149,7 @@ function BackupsRow(): JSX.Element {
  * language just picked), the first offers the next book: "Choose your next book" at a book's end leads here, and the
  * button used to open the finished book again (first-hour readers, 25 Dec 2026).
  */
-export function HomeBand({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }): JSX.Element {
+export function HomeBand({ inView, onBrowse }: { inView: boolean; onBrowse(): void }): JSX.Element {
   const book = bookToGoOnWith(shelf.value, learningLanguage.value, learningChosenAt.value);
   const label = book ? 'Continue reading' : 'Open a book';
   return (
@@ -159,7 +159,7 @@ export function HomeBand({ hidden, onBrowse }: { hidden: boolean; onBrowse(): vo
         {book && <span id="home-go-title" lang={book.language}>{book.title}</span>}
       </button>
       {/* What is left for today goes through all the saved words: not while a book covers the page. */}
-      {!hidden && <PractiseButton />}
+      {inView && <PractiseButton />}
     </div>
   );
 }
@@ -174,7 +174,7 @@ function PractiseButton(): JSX.Element {
   // Counted again when the words or the phrases are read, and when Practice closes: an answer changes a record in place,
   // and Home went on offering "the 3 new words" just reviewed (interviews, 24 Dec 2026).
   void [vocabularyVersion.value, phrasesVersion.value, panel.value, modal.value];
-  const { round, words, phrases, done } = practiceToday(language.value);
+  const { round, words, phrases, done } = practiceToday(learningLanguage.value);
   const nothingToSay = done ? DONE_FOR_TODAY : PLACE_NAMES.practice;
   return (
     <button type="button" class="home-practise" onClick={() => (round.length > 0 ? openPracticeRound(round, 'home') : (modal.value = 'practice'))}>
@@ -186,7 +186,7 @@ function PractiseButton(): JSX.Element {
 
 /** Read the saved words and phrases of the reader's language, so that the tiles can count them. */
 function useLanguageLoaded(): void {
-  const lang = language.value;
+  const lang = learningLanguage.value;
   useEffect(() => {
     void vocabulary.load(lang).then(() => vocabularyVersion.value++);
     void phraseStore.load(lang).then(() => phrasesVersion.value++);

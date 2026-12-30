@@ -2,7 +2,7 @@
 import { untracked } from '@preact/signals';
 import { blockOf } from '../text/blocks';
 import type { Book } from '../types';
-import { saveBookPosition } from '../vocab/db';
+import { saveBookPosition, type PlaceOnShelf } from '../vocab/db';
 import { editionOfBook } from './edition-places';
 import { placeText } from './editions';
 import { placeProgress, readShare } from './reader-place';
@@ -59,7 +59,7 @@ function storePlace(book: Book, at: ReadingPlace, shown: boolean): void {
   const shelfId = untracked(() => shelfIdOf(book));
   const pageText = shown && !kept?.onlyLooking ? pageTextHere() : undefined;
   if (shelfId !== null) {
-    placeWaiting = { book, write: () => saveBookPosition({ sectionIndex: position.sectionIndex, scrollFraction: position.scrollFraction, textOffset: position.textOffset, progress, story, pageText, bookId: shelfId }) };
+    placeWaiting = { book, place: { sectionIndex: position.sectionIndex, scrollFraction: position.scrollFraction, textOffset: position.textOffset, progress, story, pageText, bookId: shelfId } };
     void writePlace();
   }
   const key = bookKey(book);
@@ -89,7 +89,10 @@ function textOnScreen(): { sentence?: string; chapter?: string } {
 }
 
 /** The open book's place, until it is stored: a place that could not be stored is written again once there is room (R22 mats-1). */
-let placeWaiting: { book: Book; write: () => Promise<void> } | null = null;
+let placeWaiting: { book: Book; place: PlaceOnShelf } | null = null;
+
+/** The place just saved, while it is on its way to the shelf in storage; null when none is. */
+export const placeOnItsWay = (): PlaceOnShelf | null => placeWaiting?.place ?? null;
 
 /** Store the waiting place; true when nothing waits any more. */
 async function writePlace(): Promise<boolean> {
@@ -101,7 +104,7 @@ async function writePlace(): Promise<boolean> {
     return true;
   }
   try {
-    await waiting.write();
+    await saveBookPosition(waiting.place);
   } catch (error) {
     saveFailed('place', error);
     return false;

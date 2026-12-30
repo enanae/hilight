@@ -17,6 +17,8 @@ export const readingScreen = signal(false);
  * (book-reader.ts), so that the start page, messages and frames can read them without the reader's code (main.tsx).
  */
 export const shownBook = signal<Book | null>(null);
+/** The book is closed and its card slides off Home, which comes into view under it (book-card.ts). */
+export const bookLeaving = signal(false);
 export const verticalShown = signal(false);
 /** Whether the book shown reads right to left (the reader keeps it here, so that light parts need not import it). */
 export const rtlShown = signal(false);

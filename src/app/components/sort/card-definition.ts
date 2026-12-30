@@ -30,20 +30,35 @@ export function useShortDefinition(item: SortItem, lang: string): string {
   return result.ok || result.reason === 'not-found' ? NO_DEFINITION : '';
 }
 
+/** What the cards of this sort found, so that a word shown again (above the next card, in the list at the end) has its definition from the first picture. */
+const found = new Map<string, LookupResult>();
+/** Several sorts' words; the oldest go first. */
+const MOST_FOUND = 200;
+
+function keep(key: string, result: LookupResult): void {
+  if (!result.ok) return;
+  found.set(key, result);
+  if (found.size > MOST_FOUND) found.delete(found.keys().next().value!);
+}
+
 /** The word's entry with the definition that fits the sentence first; null until it is found. */
 function useFittingEntry(item: SortItem, lang: string, sentence: string | null, tries = 0): LookupResult | null {
-  const [result, setResult] = useState<LookupResult | null>(null);
   const { word, print } = cardLookup(lang, item);
+  const key = [lang, word, sentence].join('\n');
+  const [result, setResult] = useState(() => found.get(key) ?? null);
   // With another sentence of the same word, the definition stays until the one that fits that sentence is found.
-  useEffect(() => setResult(null), [word, lang, tries]);
+  useEffect(() => setResult(found.get(key) ?? null), [word, lang, tries]);
   useEffect(() => {
     let live = true;
     void lookupWord(lang, word, print)
-      .then(async (found) => {
-        const whole = withCompoundEntry(word, found);
+      .then(async (answer) => {
+        const whole = withCompoundEntry(word, answer);
         return whole.ok ? { ...whole, entry: await entryForCard(whole.entry, word, sentence, lang) } : whole;
       })
-      .then((found) => live && setResult(found));
+      .then((fitting) => {
+        keep(key, fitting);
+        if (live) setResult(fitting);
+      });
     return () => {
       live = false;
     };

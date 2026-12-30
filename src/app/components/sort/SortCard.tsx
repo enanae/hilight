@@ -5,8 +5,8 @@
  * the word's own definition is the one the eye finds first (Ane, 8 Dec). While the card is dragged it tilts, and the
  * level it is heading for shows on its corner, so that it needs no instruction.
  */
-import type { JSX, RefObject } from 'preact';
-import { useState } from 'preact/hooks';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
+import { useRef, useState } from 'preact/hooks';
 import { hasMeanings } from '../../../dictionary/meanings';
 import { shownWord, timesAhead, type SortItem } from '../../../pile/pile';
 import { KNOWN, UNKNOWN } from '../../../types';
@@ -20,6 +20,7 @@ import { levelName } from '../LevelMark';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { downloadUnasked } from '../../translation-invite';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
+import { useMoreBelow } from '../word-panel/use-more-below';
 import { NO_DEFINITION } from '../word-panel/LookupFailed';
 import { useCardDefinition } from './card-definition';
 import { CardSentence } from './sort-parts';
@@ -40,6 +41,8 @@ export function SortCard({ item, lang, cardRef, shown, showButton, cameBack }: P
   const sentences = [item.sentence, ...item.moreSentences];
   const [turn, setTurn] = useState(0);
   const sentence = sentences[turn % sentences.length]!;
+  const text = useRef<HTMLDivElement>(null);
+  useMoreBelow(text);
   return (
     <div ref={cardRef} class={cameBack ? 'sort-card came-back' : 'sort-card'}>
       <span class="sort-swipe-label sort-swipe-yes" aria-hidden="true">
@@ -50,21 +53,46 @@ export function SortCard({ item, lang, cardRef, shown, showButton, cameBack }: P
         <Icon name="chevron-left" size={16} />
         {levelName(levels.value, UNKNOWN)}
       </span>
-      <div class="sort-card-head">
-        <div class="sort-word book-lang" lang={lang}>
-          {shownWord(item)}
-        </div>
-        {shown ? <SortDefinition item={item} sentence={sentence} lang={lang} /> : showButton}
+      <div ref={text} class="sort-card-text">
+        <CardText item={item} sentence={sentence} lang={lang}>
+          {shown ? <SortDefinition item={item} sentence={sentence} lang={lang} /> : showButton}
+        </CardText>
+        {shown && sentence && <SortTranslation key={sentence} sentence={sentence} lang={lang} />}
       </div>
-      {sentence && <p class="sort-times-ahead">{timesAhead(item.ahead)}</p>}
-      <CardSentence item={item} sentence={sentence} lang={lang} />
-      {shown && sentence && <SortTranslation sentence={sentence} lang={lang} />}
       {sentences.length > 1 && (
         <button type="button" class="btn-secondary btn-small sort-another" onClick={() => setTurn(turn + 1)}>
           Another sentence
         </button>
       )}
     </div>
+  );
+}
+
+/** The next word's card, under the one being sorted: its text is there from the start of a swipe, as it will be when its turn comes. */
+export function NextCard({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
+  return (
+    <div class="sort-card under" aria-hidden="true">
+      <div class="sort-card-text">
+        <CardText item={item} sentence={item.sentence} lang={lang} />
+      </div>
+      {item.moreSentences.length > 0 && <span class="btn-secondary btn-small sort-another">Another sentence</span>}
+    </div>
+  );
+}
+
+/** The word, with what stands beside it, how many times it comes again, and its sentence. */
+function CardText({ item, sentence, lang, children }: { item: SortItem; sentence: string | null; lang: string; children?: ComponentChildren }): JSX.Element {
+  return (
+    <>
+      <div class="sort-card-head">
+        <div class="sort-word book-lang" lang={lang}>
+          {shownWord(item)}
+        </div>
+        {children}
+      </div>
+      {sentence && <p class="sort-times-ahead">{timesAhead(item.ahead)}</p>}
+      <CardSentence item={item} sentence={sentence} lang={lang} />
+    </>
   );
 }
 
@@ -93,7 +121,7 @@ function SortDefinition({ item, sentence, lang }: { item: SortItem; sentence: st
   return (
     <div class={`sort-definition${arrived ? ' hl-arrived' : ''}`} aria-live="polite">
       {result === null ? (
-        <CardPlaceholder />
+        <CardPlaceholder lines={1} />
       ) : result.ok && hasMeanings(result.entry) ? (
         <CardDefinitions lang={lang} entry={result.entry} hide={[]} heading={shownWord(item)} />
       ) : fromSentence ? (

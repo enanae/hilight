@@ -84,6 +84,7 @@ export {
   panel,
   readingScreen,
   shownBook,
+  bookLeaving,
   verticalShown,
   rtlShown,
   wordsBeingMarked,
