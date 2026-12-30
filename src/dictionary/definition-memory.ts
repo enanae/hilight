@@ -100,6 +100,9 @@ interface Remembered {
 
 const remembered = new Map<string, Remembered>();
 
+/** The words this session asked the dictionary for and got nothing for, not even the parts of a compound. */
+const withoutEntry = new Set<string>();
+
 export const memoryKey = (source: string, language: string, word: string) => `${source}\n${language}\n${word}`;
 
 /**
@@ -125,6 +128,7 @@ export function remembers(key: string): DictionaryEntry | null {
 
 export function remember(key: string, given: DictionaryEntry): void {
   const [, language, word] = key.split('\n');
+  withoutEntry.delete(key);
   remembered.delete(key);
   const { entry } = madeWhole(key, { given, entry: given, whole: false });
   if (remembered.size > REMEMBERED_MAX) remembered.delete(remembered.keys().next().value!);
@@ -168,7 +172,13 @@ export async function keptDefinition(language: string, word: string): Promise<Di
   return withLayers(language, word, kept, isOwnDictionary(source));
 }
 
+export const rememberNoEntry = (key: string): void => void withoutEntry.add(key);
+
+/** Whether the dictionary answered in this session that it has nothing for the word. */
+export const hasNoEntry = (key: string): boolean => withoutEntry.has(key);
+
 /** Forget the memory of definitions, for tests. */
 export function forgetRemembered(): void {
   remembered.clear();
+  withoutEntry.clear();
 }
