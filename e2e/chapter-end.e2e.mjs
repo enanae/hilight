@@ -126,12 +126,16 @@ export async function desktopChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
   await chapterEndInOrder(ctx, DESKTOP);
 }
 
+/** Until the card "Words in this book" is seen: it keeps its room, unseen, with made-up shares while the book is counted. */
+const wordsInBookCounted = (page) =>
+  page.waitFor(() => window.__e2e.root().querySelector('.hl-words-in-book')?.checkVisibility({ visibilityProperty: true }), { message: 'the words of the book counted in the card "Words in this book"' });
+
 /** Once words are marked, how much of the book is known comes first at a chapter's end, and its shares add up to 100. */
 export async function chapterEndSaysHowMuchOfTheBookIsKnown(ctx) {
   const page = await openSpanish(ctx, PHONE);
   await knowMuchOfTheBook(page);
   await scrollToEnd(page);
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-words-in-book .level-shares') !== null, { message: 'the card "Words in this book"' });
+  await wordsInBookCounted(page);
   assert.equal((await endParts(page)).cards[0], 'Words in this book');
   const shares = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-words-in-book .level-shares b')].map((b) => parseInt(b.textContent, 10)));
   assert.ok(shares[0] >= 50, `half of the book or more is Known (${shares})`);
@@ -144,7 +148,7 @@ export async function chapterEndSaysTheFirstWordMarked(ctx) {
   const page = await openSpanish(ctx, PHONE);
   await knowMuchOfTheBook(page, { share: 0.0001, rareFirst: true });
   await scrollToEnd(page);
-  await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-words-in-book .level-shares li').length > 1, { message: 'the words of the book counted in the card "Words in this book"' });
+  await wordsInBookCounted(page);
   const said = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-words-in-book .level-shares li')].map((li) => li.textContent));
   assert.deepEqual(said, ['Under 1% Known', 'Over 99% Unknown']);
   await shot(page, 'first-word-marked');
