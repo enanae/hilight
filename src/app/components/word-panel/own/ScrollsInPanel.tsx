@@ -24,7 +24,8 @@ interface ScrollsInPanelProps {
  * begins at the top, and so does the panel when the reader has finished editing it.
  *
  * What a button has `opened` comes last, so on a full panel it is out of sight: the panel scrolls to it, and back when it is
- * closed. What is opened `underMore` comes above its button, which stays under the finger.
+ * closed. A text that arrives later does not push it away while the reader has not scrolled. What is opened `underMore`
+ * comes above its button, which stays under the finger.
  *
  * What there is above and below is written on the element itself, before the next picture is drawn: drawn by Preact it came
  * one or two pictures late, and the button lay over the text (30 Dec 2026).
@@ -39,17 +40,27 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
     hidden.current = below(box.current);
   };
   const isEdited = isChangingPanel();
+  const bringOpened = () => {
+    const scrolling = box.current!;
+    glideThrough(scrolling, () => bringIntoSight(scrolling.closest('.hl-popup')!, inside.current!.lastElementChild!));
+    broughtTo.current = topAtRest(scrolling);
+  };
   const keepFoot = () => void (box.current!.scrollTop += below(box.current!) - hidden.current);
   const resized = useRef(onResize);
   resized.current = () => {
-    // What was opened under More gets longer when its text arrives.
-    if (underMore && !isEdited) keepFoot();
+    // A text that arrives makes it longer.
+    if (!isEdited && below(box.current!) !== hidden.current) {
+      if (underMore) keepFoot();
+      else if (opened && broughtTo.current === topAtRest(box.current!)) bringOpened();
+    }
     look();
     onResize();
   };
   const drawn = useRef<{ word: string; opened: PartId | null; isEdited: boolean } | null>(null);
   /** Where the reader was before something was opened. */
   const readAt = useRef(0);
+  /** Where the panel went when something was opened. It is there until the reader scrolls. */
+  const broughtTo = useRef<number | null>(null);
   useLayoutEffect(() => {
     const scrolling = box.current!;
     const was = drawn.current;
@@ -58,11 +69,12 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
       endGlide(scrolling);
       scrolling.scrollTop = 0;
       readAt.current = 0;
+      broughtTo.current = null;
     } else if (opened === was.opened) {
       if (!isEdited) keepFoot();
     } else if (opened) {
       if (!was.opened) readAt.current = topAtRest(scrolling);
-      glideThrough(scrolling, () => bringIntoSight(scrolling.closest('.hl-popup')!, inside.current!.lastElementChild!));
+      bringOpened();
     } else {
       glideThrough(scrolling, () => void (scrolling.scrollTop = readAt.current));
     }

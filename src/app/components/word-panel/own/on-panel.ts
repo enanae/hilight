@@ -53,10 +53,11 @@ export const scrollingPart = (popup: HTMLElement): HTMLElement | null => popup.q
 export function bringIntoSight(popup: HTMLElement, element: Element): void {
   const scrolls = scrollingPart(popup);
   if (!scrolls?.contains(element)) return;
-  const [box, part] = [scrolls.getBoundingClientRect(), element.getBoundingClientRect()];
-  const isLong = part.height > box.height - FADED - COVERED;
-  if (part.top < box.top + FADED || (isLong && part.bottom > box.bottom)) scrolls.scrollTop += part.top - box.top - FADED;
-  else if (part.bottom > box.bottom - COVERED) scrolls.scrollTop += part.bottom - box.bottom + COVERED;
+  const [{ top }, part] = [scrolls.getBoundingClientRect(), element.getBoundingClientRect()];
+  const bottom = top + heightAtRest(scrolls);
+  const isLong = part.height > bottom - top - FADED - COVERED;
+  if (part.top < top + FADED || (isLong && part.bottom > bottom)) scrolls.scrollTop += part.top - top - FADED;
+  else if (part.bottom > bottom - COVERED) scrolls.scrollTop += part.bottom - bottom + COVERED;
 }
 
 /** px. Where something is scrolled away above, the first line in sight is pale. */

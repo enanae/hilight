@@ -526,6 +526,29 @@ export async function whatMoreOpensIsMeasuredWhereItWillStand(ctx) {
   assert.ok(Math.abs(named(await places(page), 'Add to a list').top - top) <= 1, 'also when a text above it gets longer');
 }
 
+/** On a slow phone More can be pressed before the family and the forms have arrived, and they pushed what it opened out of sight (30 Dec 2026). */
+export async function whatMoreOpenedStaysInSightAsTextsArrive(ctx) {
+  const more = { line: [], shown: ['definitions', 'times', 'note'], rows: [as('name', 'lists')] };
+  const page = await openOwn(ctx, { ...PANEL, shown: ['family', 'forms', 'sentence', 'history'], more }, { formTables: 'real', width: 402, height: 560, motion: true });
+  await whenFull(page);
+  const { left, top, height } = named(await places(page), 'More');
+  await tap(page, { x: left + 20, y: top + height / 2 });
+  await whenMoreIsOpen(page);
+  await wait(page, 700);
+  const longer = (px) => page.evaluate((padding) => void (document.querySelector('.own-panel-info [data-panel-part="family"]').style.paddingBottom = `${padding}px`), px);
+  const under = () => page.evaluate(() => ['.own-panel-more', '.own-panel-info'].map((one) => document.querySelector(one).getBoundingClientRect().top).reduce((opened, edge) => opened - edge));
+  await longer(120);
+  await wait(page, 700);
+  const seen = await under();
+  assert.ok(seen >= 0 && seen < 60, `what was opened is still seen from its beginning: ${seen}`);
+  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop -= 50));
+  await wait(page, 200);
+  const read = await under();
+  await longer(200);
+  await wait(page, 700);
+  assert.ok(Math.abs((await under()) - read - 80) <= 1, 'and once the reader has scrolled, the panel is left where it is');
+}
+
 /** 30 Dec 2026, on an iPhone: "Show all 41 forms" was cut at its foot, and nothing showed that there was more. */
 export async function whatIsCutAtTheFootIsSaidToGoOn(ctx) {
   const page = await openOwn(ctx, { ...PANEL, shown: ['family', 'forms'] }, { height: 852, formTables: 'real' });

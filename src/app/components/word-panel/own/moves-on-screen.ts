@@ -1,7 +1,7 @@
 /** How the reader's own word panel moves when something on it is put down, added or taken back: nothing jumps. */
 import { beginChangingPanel } from '../../../own-word-panel';
 import { endGlide } from '../../../../glide';
-import { lowered } from '../../../on-its-way';
+import { beginTogether, lowered } from '../../../on-its-way';
 import { reducedMotion } from '../../popup-place';
 import type { PartId } from '../../../../word-panel/parts';
 import { below, boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight, scrollingPart, showWhatIsHidden } from './on-panel';
@@ -101,6 +101,7 @@ function moveToPlaces(): void {
     if (!was.hasList) comeDown(openList());
   }
   if (fallen) fall(popup, elementsOf(fallen.id), fallen.from);
+  beginTogether(movesOf(popup, (id) => id === OURS));
 }
 
 /**
@@ -221,8 +222,10 @@ export function shake(elements: readonly HTMLElement[]): void {
   for (const one of elements) one.animate({ translate: ['0', '-6px', '5px', '-4px', '3px', '0'] }, SHAKES);
 }
 
+const movesOf = (popup: HTMLElement, isOne: (id: string) => boolean): Animation[] => popup.getAnimations({ subtree: true }).filter(({ id }) => isOne(id));
+
 function stop(popup: HTMLElement, isOne: (id: string) => boolean): void {
-  for (const one of popup.getAnimations({ subtree: true })) if (isOne(one.id)) one.cancel();
+  for (const one of movesOf(popup, isOne)) one.cancel();
 }
 
 /** Nothing is tilted once a hand is on the panel, so what is pressed is where it is seen. */

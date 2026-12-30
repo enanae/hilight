@@ -13,6 +13,11 @@ export const lowered = (px: number): Keyframe => ({ transform: `translateY(${px}
 /** The last `hidden` px of a part are still behind what stands under it, so it comes out from there and never lies over it. */
 export const cutAtFoot = (hidden: number): Keyframe => ({ clipPath: `inset(-${AROUND}px -${AROUND}px ${hidden}px)` });
 
+/** What goes together begins at the same moment: left to itself, each begins when the browser has it ready, a picture apart. */
+export function beginTogether(moves: readonly Animation[]): void {
+  for (const move of moves) move.startTime = document.timeline.currentTime;
+}
+
 export class OnItsWay {
   private going: Spring | null = null;
   private moves: Animation[] = [];
@@ -24,6 +29,7 @@ export class OnItsWay {
     this.stop();
     this.going = new Spring(value + below, 0, speed);
     this.moves = draw(this.going);
+    beginTogether(this.moves);
     this.moves[0]!.onfinish = () => {
       this.stop();
       whenThere();
