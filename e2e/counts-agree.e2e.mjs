@@ -256,11 +256,8 @@ export async function thePickedLanguageSticksAndContinueReadingOpensItsBook(ctx)
   await page.close();
 }
 
-/**
- * "Show all" beside "5 Learning words" lists those 5, not every word of the book (simulated readers, 25 Dec 2026), and
- * the button is still under the finger, now to go back to this book.
- */
-async function showAllKeepsTheLevel(ctx, size) {
+/** The Spanish book open, with five Learning words saved, two of them in the book. `beforeReload` runs before the page is loaded with them. */
+async function openWithLearningWords(ctx, size, beforeReload = async () => {}) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
@@ -268,10 +265,24 @@ async function showAllKeepsTheLevel(ctx, size) {
   await page.waitForBook();
   await readSome(page);
   await putWords(page, ['casa', 'ventana', 'barco', 'nube', 'queso'].map((word) => ({ language: 'es', word, level: 1 })));
+  await beforeReload(page);
   await page.reload();
   await page.waitForBook();
+  return page;
+}
+
+const vocabularyListed = async (page) => {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { message: 'Vocabulary listed' });
+};
+
+/**
+ * "Show all" beside "5 Learning words" lists those 5, not every word of the book (simulated readers, 25 Dec 2026), and
+ * the button is still under the finger, now to go back to this book.
+ */
+async function showAllKeepsTheLevel(ctx, size) {
+  const page = await openWithLearningWords(ctx, size);
+  await vocabularyListed(page);
   await page.clickButton('Learning, ', { within: '#vocab-panel .vt-level-row', partial: true });
   const listed = () => page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-row')].map((r) => r.dataset.key).sort());
   const button = (label) => page.waitFor((name) => {
@@ -304,4 +315,17 @@ export async function phoneShowAllKeepsTheLevel(ctx) {
 
 export async function laptopShowAllKeepsTheLevel(ctx) {
   await showAllKeepsTheLevel(ctx, { width: 1280, height: 800 });
+}
+
+/**
+ * "Practise 2 words" is there as soon as the words are listed: it needs the practice records, and when it came after
+ * the list it moved everything under it 52 px down. No idle moment comes here, so nothing has been read ahead.
+ */
+export async function phonePractiseButtonComesWithTheList(ctx) {
+  const page = await openWithLearningWords(ctx, { width: 390, height: 844 }, (page) =>
+    page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.requestIdleCallback = () => 0;' }),
+  );
+  await vocabularyListed(page);
+  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vt-practise-label')?.textContent), 'Practise 2 words');
+  await page.close();
 }

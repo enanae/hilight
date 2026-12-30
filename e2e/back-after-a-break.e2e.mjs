@@ -52,6 +52,8 @@ export async function phoneTheFirstPracticeAfterTimeAwayIsFive(ctx) {
 export async function phoneAToZSearchGoesToTheWord(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
+  // No words are listed until the whole book has been read through.
+  await page.waitFor(() => document.querySelector('#vocab-panel .vocab-list .vb-row'), { timeout: 60_000, message: 'the words of the book' });
   await page.clickButton('A to Z', { within: '#vocab-panel .vt-orders' });
   await settle(page);
   const first = await page.evaluate(() => document.querySelector('#vocab-panel .vocab-list .vb-row')?.dataset.key ?? null);
