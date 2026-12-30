@@ -91,7 +91,9 @@ async function textSizeKeepsTheFirstWord(ctx, anchoring) {
     await change();
     await page.settled({ atLeast: 500 });
     const at = await linesDownOf(page, before.index);
-    assert.ok(at > -1 && at < 1, `after ${what}, "${before.text}" is within a line of the top of the page (${at.toFixed(2)} lines down)`);
+    // The word may begin almost a line down, under a line that the bar cuts, and the same place is more of a tighter line.
+    const moved = at - before.linesDown;
+    assert.ok(Math.abs(moved) < 1, `after ${what}, "${before.text}" stays within a line of its place (from ${before.linesDown.toFixed(2)} to ${at.toFixed(2)} lines down)`);
   }
 }
 
