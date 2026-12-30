@@ -174,7 +174,7 @@ function ToRead({ panel, subject, rows }: { panel: Panel; subject: Subject; rows
   if (isEmpty) return null;
   const inFull = (area: AreaName) => (id: PartId) => <PartInFull key={id} id={id} area={area} subject={subject} asked={id === opened} />;
   return (
-    <ScrollsInPanel word={subject.name} onResize={subject.onResize}>
+    <ScrollsInPanel word={subject.name} opened={opened} underMore={openedPart('more')} onResize={subject.onResize}>
       {panel.shown.map(inFull('panel'))}
       {rows && <div class="own-panel-rows">{rows}</div>}
       {/* What a button has opened stands there for now only, and is no part to move. */}

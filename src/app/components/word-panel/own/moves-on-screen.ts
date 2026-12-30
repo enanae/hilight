@@ -104,6 +104,13 @@ function slide(element: HTMLElement, y: number): void {
   if (Math.abs(y) > 1) element.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], GLIDES);
 }
 
+/** What is read goes to where `scroll` puts it, and is seen to go there. */
+export function scrollOnTheWay(scrolling: HTMLElement, scroll: () => void): void {
+  const from = scrolling.scrollTop;
+  scroll();
+  if (!reducedMotion()) slide(scrolling.firstElementChild as HTMLElement, scrolling.scrollTop - from);
+}
+
 /** On a phone what is new comes up from the edge under it, and what is closed goes down there. */
 function glideLayers(popup: HTMLElement, was: Standing, now: Standing['layers'], risen: number): void {
   const isSheet = popup.classList.contains('hl-popup-sheet');

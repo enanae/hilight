@@ -426,3 +426,52 @@ export async function onlyAPressOnTheTopItselfOpensMore(ctx) {
   assert.equal(await covered.evaluate(() => window.__e2e.popup().querySelector('[data-panel-part="definition"] button')), null, 'the definition is shown');
   assert.ok(!(await isMoreOpen(covered)), 'and the second of two quick presses opens nothing more');
 }
+
+/** 30 Dec 2026, on an iPhone: a panel with the parts of the word on it fell into two halves side by side, and the right one was cut off. */
+export async function aFullPanelIsOneColumn(ctx) {
+  const line = [...as('line', 'word', 'wordParts', 'definition'), ...as('icon', 'edit', 'close').map((one) => ({ ...one, side: 'end' }))];
+  const rows = [as('name', 'levels'), as('icon', 'previous', 'next', 'ignore'), as('name', 'fix', 'lists'), as('name', 'vocabulary'), as('name', 'more')];
+  const page = await openOwn(ctx, { ...PANEL, line, rows, shown: ['family', 'forms', 'sentence', 'history', 'note'] }, { formTables: 'real', width: 402, height: 667 });
+  const assertOneColumn = async (when) => {
+    // This word has no parts, so the row that says them is put there.
+    await page.evaluate(() => document.querySelector('.word-panel-low-parts') ?? document.querySelector('.word-panel-low-line').insertAdjacentHTML('afterend', '<p class="word-panel-low-parts">habl + aba</p>'));
+    await wait(page, 700);
+    const [word, read] = await page.evaluate(() => ['.word-panel-low-line', '.own-panel-scrolls'].map((one) => document.querySelector(one).getBoundingClientRect().toJSON()));
+    assert.ok(read.left === word.left && read.right <= 402 && read.top >= word.bottom, `${when}, what is read is under the word: ${JSON.stringify({ word, read })}`);
+  };
+  await assertOneColumn('while reading');
+  await page.clickButton('Edit panel', { within: '.hl-popup' });
+  await assertOneColumn('in Edit panel');
+}
+
+/** 30 Dec 2026, on an iPhone: in a full panel only the button changed its name, and what it had opened was out of sight. */
+export async function whatMoreOpensIsSeenInAFullPanel(ctx) {
+  const more = { line: [], shown: ['definitions', 'times', 'note'], rows: [as('name', 'lists')] };
+  const full = { ...PANEL, shown: ['family', 'forms', 'sentence', 'history'], more };
+  const page = await openOwn(ctx, full, { formTables: 'real', width: 402, height: 560 });
+  const now = () =>
+    page.evaluate(() => {
+      const box = document.querySelector('.own-panel-info');
+      return { box: box.getBoundingClientRect().toJSON(), scrolled: box.scrollTop, more: document.querySelector('.own-panel-more')?.getBoundingClientRect().toJSON() };
+    });
+  const press = async (name) => {
+    const { left, top, height } = named(await places(page), name);
+    await tap(page, { x: left + 20, y: top + height / 2 });
+    return Math.abs(named(await places(page), name).top - top);
+  };
+  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop = 40));
+  await wait(page, 200);
+  const before = await now();
+  assert.ok((await press('More')) <= 1, 'the button stays under the finger');
+  const { box, more: opened } = await now();
+  assert.ok(opened.top >= box.top && opened.top < box.top + 60, `it is seen from its beginning: ${JSON.stringify({ box, opened })}`);
+  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop = 9999));
+  await wait(page, 200);
+  for (const what of ['opened', 'closed']) assert.ok((await press('Add to a list')) <= 1, `a button under More stays under the finger when something is ${what} above it`);
+  await press('More');
+  assert.equal((await now()).scrolled, before.scrolled, 'and the panel goes back to where it was read');
+  const byTheLine = await openOwn(ctx, { ...full, ...WITHOUT_MORE, shown: full.shown, more }, { formTables: 'real', width: 402, height: 560 });
+  await tap(byTheLine, (await topOf(byTheLine)).word);
+  const seen = await byTheLine.evaluate(() => ['.own-panel-info', '.own-panel-more'].map((one) => document.querySelector(one).getBoundingClientRect().top));
+  assert.ok(seen[1] >= seen[0] && seen[1] < seen[0] + 60, `so it is with a press on the word's line: ${seen}`);
+}

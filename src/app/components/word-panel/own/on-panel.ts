@@ -53,10 +53,13 @@ export function bringIntoSight(popup: HTMLElement, element: Element): void {
   const scrolls = scrollingPart(popup);
   if (!scrolls?.contains(element)) return;
   const [box, part] = [scrolls.getBoundingClientRect(), element.getBoundingClientRect()];
-  if (part.top < box.top || part.height > box.height) scrolls.scrollTop += part.top - box.top;
+  const isLong = part.height > box.height - FADED - COVERED;
+  if (part.top < box.top + FADED || (isLong && part.bottom > box.bottom)) scrolls.scrollTop += part.top - box.top - FADED;
   else if (part.bottom > box.bottom - COVERED) scrolls.scrollTop += part.bottom - box.bottom + COVERED;
 }
 
+/** px. Where something is scrolled away above, the first line in sight is pale. */
+const FADED = 24;
 /** px. The button that says there is more to read covers this much at the foot of what scrolls. */
 const COVERED = 60;
 

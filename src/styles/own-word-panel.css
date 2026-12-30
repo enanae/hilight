@@ -215,6 +215,8 @@
   max-height: min(40vh, var(--own-read-most, 40vh));
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* ScrollsInPanel.tsx keeps a pressed button in its place, since Safari does not. */
+  overflow-anchor: none;
   touch-action: pan-y;
   cursor: auto;
 }
@@ -273,7 +275,8 @@
 }
 .word-panel-low.own-panel {
   flex: 0 1 auto;
-  flex-direction: column;
+  /* HiLight's own panel wraps with some parts on it. A column that wraps falls into two side by side. */
+  flex-flow: column nowrap;
   align-items: stretch;
   gap: var(--gap-buttons);
 }
