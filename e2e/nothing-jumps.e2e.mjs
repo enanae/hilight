@@ -235,6 +235,29 @@ export async function phoneVocabularyComesAndGoesAsOnePage(ctx) {
   await standsStill('comes in while the book is read', () => page.openPlace('Vocabulary'));
 }
 
+/** Practice started in Vocabulary comes up over it and goes back down off it: Vocabulary stands still under it (the iPhone's films of 30 Dec showed it slide, and the page under both). */
+export async function phoneVocabularyStandsStillUnderPractice(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await openWord(page, 250);
+  for (let i = 0; i < 6; i++) {
+    await page.key('2');
+    await pause(150);
+    await page.clickButton('Next word', { within: '.hl-popup', partial: true });
+    await pause(250);
+  }
+  await page.key('Escape');
+  await page.openPlace('Vocabulary');
+  await page.settled({ atLeast: 600 });
+  const look = `() => { const list = document.querySelector('#vocab-panel'); const drawn = getComputedStyle(list); const place = document.querySelector('.modal[open]:not(.leaving)'); return { covered: Boolean(place && !place.matches('.card-moving, .not-ready')), going: document.querySelector('.modal.leaving') !== null, list: drawn.opacity !== '0' && drawn.visibility === 'visible' ? Math.round(list.getBoundingClientRect().top) : null }; }`;
+  const standsStill = (seen, when) => assert.deepEqual([...new Set(seen.filter(({ covered }) => !covered).map(({ list }) => list))], [0], `Vocabulary stands still as Practice ${when}`);
+  const opened = await frames(page, look, () => page.clickButton('Practise ', { within: '#vocab-panel', partial: true }));
+  standsStill(opened.seen, 'comes up');
+  assert.deepEqual(opened.seen.at(-1), { covered: true, going: false, list: null }, 'Vocabulary is closed under it');
+  const closed = await frames(page, look, () => page.clickButton('Close', { within: '.modal[open]' }));
+  assert.ok(closed.seen.some(({ going }) => going), 'Practice is seen going');
+  standsStill(closed.seen, 'goes down');
+}
+
 /** What the menu opens comes up over the menu, never over the bare page (the iPhone's films of 30 Dec showed the page for 4 pictures). */
 export async function phoneMenuStandsUntilWhatItOpensCoversIt(ctx) {
   const page = await openBook(ctx, PHONE);

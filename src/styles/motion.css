@@ -166,6 +166,9 @@
      it scrolls to the button that takes focus a moment after the place opens, still below the screen with its card. */
   overflow: visible !important;
 }
+.frame-page.card-moving.card-moving.stands-still {
+  background: var(--desk) !important;
+}
 .card-edge {
   position: absolute;
   inset: 0;

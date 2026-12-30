@@ -25,7 +25,7 @@ import { useDayStacks } from './vocab/use-day-stacks';
 import { useFocusReturn } from '../focus';
 import { useComesInFirstTime, usePageCard } from '../comes-in';
 import { suggestsNames } from '../names';
-import { language, lastLooked, levels, panel, vocabularyVersion, bookSplitting } from '../state';
+import { language, lastLooked, levels, panel, vocabularyLayUnder, vocabularyVersion, bookSplitting } from '../state';
 import { useWordPageStack } from './vocab/use-word-page-stack';
 import { PhraseView } from './vocab/PhraseView';
 import { usePhraseForms } from './vocab/use-phrase-forms';
@@ -114,7 +114,7 @@ export function VocabPanel(): JSX.Element {
   // A book's rows are its words, joined under their dictionary forms: read a moment later, they moved the list. As read
   // at an earlier opening is enough to come in with; `settled` waits for this opening's own.
   const rowsKnown = !bookMode || showingPhrases || (index !== null && lemmasKnown);
-  const ready = usePageCard(open, panelElement, !sought.pageComing && (pageAsked || rowsKnown));
+  const ready = usePageCard(open, panelElement, { known: !sought.pageComing && (pageAsked || rowsKnown), layUnder: vocabularyLayUnder.value });
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phrases = useSavedPhrases({ open, lang, search, filter, config, order });
   // Each saved phrase as a dictionary lists it (Ane, 10 Dec): "dejar caer" for "dejó caer".

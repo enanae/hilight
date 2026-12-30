@@ -4,7 +4,7 @@
  * (page-card.ts); anything else goes in one piece.
  */
 import { canAnimate, motionEase, motionMs } from './motion';
-import { CARD_RESTS, isWholePage, PageCard } from './page-card';
+import { isWholePage, PageCard, whenTheNextRests } from './page-card';
 
 /**
  * Where something goes when it leaves: back down to the bottom of the screen, out to the right edge, or, for a small
@@ -31,8 +31,6 @@ export const WORD_PANEL = 'word-panel';
 
 /** Places whose next leave is to stand still under what comes over them (staysUnderTheNext). */
 const standingStill = new Set<string>();
-/** The longest that one stands there, ms: the card over it has long come to rest, or never came. */
-const STANDS_FOR = 1000;
 
 /**
  * The next time `place` goes, it stands where it is until the card of the place that comes in over it rests: two
@@ -42,18 +40,6 @@ const STANDS_FOR = 1000;
  */
 export function staysUnderTheNext(place: string): void {
   standingStill.add(place);
-}
-
-/** Calls `done`, perhaps twice, once what comes in over the page rests: a whole page's card, or a low sheet (motion.css moves that). */
-function whenTheNextRests(done: () => void): void {
-  const over = new AbortController();
-  const rested = ({ type, target }: Event) => {
-    if (type !== CARD_RESTS && !(target as Element).matches('.frame-low, .frame-sheet')) return;
-    over.abort();
-    done();
-  };
-  for (const sign of [CARD_RESTS, 'animationend', 'transitionend']) document.addEventListener(sign, rested, over);
-  setTimeout(done, STANDS_FOR);
 }
 
 /**
