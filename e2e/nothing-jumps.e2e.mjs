@@ -27,6 +27,53 @@ export async function phoneWordStaysInSightAsItsDefinitionArrives(ctx) {
   assert.ok(Math.max(...seen.map(({ cut }) => cut)) <= 0, 'and none of it is cut off');
 }
 
+/** A panel of the reader's own that shows the word's family, which some words have much of and some none. */
+const WITH_FAMILY = {
+  letters: 2,
+  line: ['word', 'definition'].map((id) => ({ id, look: 'line' })),
+  shown: ['family'],
+  rows: [[{ id: 'levels', look: 'name' }], ['previous', 'next'].map((id) => ({ id, look: 'name' }))],
+  more: { line: [], shown: [], rows: [] },
+};
+
+const WITH_FAMILY_STORED = `localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: WITH_FAMILY } }))})`;
+
+/** Whichever way the height goes, no picture shows the panel without its word: the Mac's film showed it empty for 0.2 s. */
+export async function phoneWordStaysInSightFromWordToWord(ctx) {
+  const page = await openBook(ctx, PHONE, WITH_FAMILY_STORED);
+  await openWord(page, 250);
+  const look = `() => { const panel = document.querySelector('.hl-popup[role=dialog]'); const word = panel.querySelector('.word-panel-low-word'); const { left, top, bottom, width } = word.getBoundingClientRect(); const isSeen = (y) => word.contains(document.elementFromPoint(left + width / 2, y)); return { height: panel.offsetHeight, word: word.textContent, whole: isSeen(top + 4) && isSeen(bottom - 4) }; }`;
+  const heights = [];
+  const gone = [];
+  for (let i = 0; i < 12; i++) {
+    const { seen } = await frames(page, look, () => page.clickButton('Next', { within: '.hl-popup', partial: true }));
+    heights.push(seen.at(-1).height);
+    gone.push(...seen.filter(({ whole }) => !whole).map(({ word }) => word));
+  }
+  const changes = heights.slice(1).map((height, i) => height - heights[i]);
+  assert.ok(Math.max(...changes) > 30 && Math.min(...changes) < -30, `the panel got both higher and lower (${heights})`);
+  assert.deepEqual([...new Set(gone)], [], 'the word is whole in every picture');
+}
+
+/** All of the first word's panel is there at once: its family came a moment later, and the panel grew twice. */
+export async function phoneFirstWordIsShownWithItsFamily(ctx) {
+  const page = await openBook(ctx, PHONE, WITH_FAMILY_STORED);
+  const height = `() => document.querySelector('.hl-popup[role=dialog]')?.offsetHeight ?? null`;
+  const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((word) => word.textContent === 'Vater' && word.getBoundingClientRect().top > 100)));
+  const { seen } = await frames(page, height, () => page.click(at.x, at.y));
+  assert.ok(await page.evaluate(() => document.querySelector('.own-panel-family') !== null), 'the word has a family');
+  assert.equal(new Set(seen.filter((at) => at !== null)).size, 1, `one height from the first picture on (${[...new Set(seen)]})`);
+}
+
+/** English shows no articles, so its tables of forms were fetched only at the first word, and what its form adds came after it. */
+export async function phoneFirstWordIsShownWithWhatItsFormAdds(ctx) {
+  const page = await openBook(ctx, { ...PHONE, formTables: 'real' }, null, { language: 'en', chapter: 'Decision' });
+  const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((word) => word.textContent === 'made' && word.getBoundingClientRect().top > 100)));
+  const parts = `() => { const panel = document.querySelector('.hl-popup[role=dialog]'); return panel && panel.querySelector('.word-panel-low-parts') !== null; }`;
+  const { seen } = await frames(page, parts, () => page.click(at.x, at.y));
+  assert.deepEqual([...new Set(seen.filter((there) => there !== null))], [true], 'the row is there in every picture of the panel');
+}
+
 async function comesInUnderItsOwnTitle(page) {
   // The title that stands still over the page while it slides up: its own, or the list's, drawn as a copy.
   const look = `() => document.querySelector('.card-band')?.innerText.trim() ?? null`;

@@ -1,6 +1,7 @@
 /**
  * Word forms, word family and word history on the reader's own word panel: each in one line, and in a button that says the
- * most important of it. The word's page in Vocabulary has all of them in full. Nothing is fetched before the part is shown.
+ * most important of it. The word's page in Vocabulary has all of them in full. A word's
+ * history is fetched only when the part is shown.
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -11,7 +12,7 @@ import type { LaidTable } from '../../../../forms/paradigm-layout';
 import type { PartId } from '../../../../word-panel/parts';
 import { readableHistory } from '../../../../dictionary/wiktionary-history';
 import { isChangingPanel } from '../../../own-word-panel';
-import { useFamiliesLoad } from '../../vocab/FamilyTree';
+import { useFamilyFile } from '../../../use-language-file';
 import { useParadigms } from '../../vocab/use-paradigms';
 import { useWordHistory, type ShownHistory } from '../../vocab/WordHistory';
 import { tablesFor } from '../FormCard';
@@ -119,7 +120,7 @@ function Forms({ tables, shown: { lang, actions } }: { tables: readonly LaidTabl
 const RELATIVES = 4;
 
 function useFamily(shown: WordShown): Found {
-  const data = useFamiliesLoad(shown.lang);
+  const data = useFamilyFile(shown.lang);
   if (data === undefined) return undefined;
   const relatives = (data && familyOf(data, headwordOf(shown))?.relatives.slice(0, RELATIVES)) ?? [];
   if (relatives.length === 0) return null;

@@ -17,7 +17,7 @@ at a time, the nearest need first, and starts nothing while a book is being open
 | All files for use without a connection | In turn, 3 s after a book has opened or the page has loaded | `src/app/service-worker.ts`, `src/service-worker.js` |
 | Word lists of the languages on the shelf | In turn, after a book has opened, and when a book in another language is added | `src/app/keep-offline.ts` |
 | A new version | In the background; only the files that changed | `vite.config.ts`, `src/service-worker.js` |
-| Form tables with the articles of nouns | In turn, once a book is open | `src/app/reading-part.tsx` |
+| Tables of forms and word families, which the word panel shows an article, what a form adds, and a word's parts from | In turn, once a book is open | `src/app/reading-part.tsx` |
 | A rebuilt copy of a dictionary the reader downloaded | In turn, when a book in its language is opened | `src/app/open-book.ts`, `src/app/offline-dictionaries.ts` |
 | Language pack | If the reader said yes: before the page is drawn when all it split of the book is kept on the device, otherwise once the book is shown | `src/app/analysers.ts` |
 | Practice records | In turn, once a book is open; at once on the start page | `src/main.tsx`, `src/practice/store.ts` |
