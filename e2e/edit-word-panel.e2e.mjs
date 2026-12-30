@@ -30,6 +30,9 @@ const wait = (page, ms) => page.evaluate((t) => new Promise((resolve) => setTime
 
 async function openPanel(ctx, settings = {}, panel = PANEL) {
   const page = await openCasa(ctx, { ...settings, setup: `localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: panel } }))})` });
+  // The family and the sentence in English come up to some seconds after the definition, and move what is around them: "Edit
+  // panel" from under a press, and a part just added out of sight (merge line, 30 Dec 2026).
+  if (settings.formTables === 'real') await page.waitFor(() => !/Word family$|Downloading the translation/m.test([...document.querySelectorAll('.hl-popup :is([data-panel-part="family"], [data-panel-part="sentence"])')].map((one) => one.textContent).join('\n')), { message: 'the word family and the sentence in English, or that it did not come', timeout: 30_000 });
   await wait(page, SETTLED_MS);
   return page;
 }
