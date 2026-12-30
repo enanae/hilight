@@ -24,17 +24,19 @@ export function useInEnglish(sentences: readonly (readonly SentencePiece[])[], d
   // Bold words are borne out by the dictionary's definition, which is in English; a reader's own words may say anything.
   const against = definition?.source === 'Dictionary' && to === 'en' ? definition.text : null;
   const key = sentences.map(textOf).join('\n');
-  const isMade = useAnswer({
-    about: [key, lang, to, against === null],
+  const made = useAnswer({
+    about: [key, lang, to],
+    // The sentence stays while its bold words are looked for, once the definition is found.
+    again: [against === null],
     ask: wanted
       ? async () => {
           await Promise.allSettled(sentences.flatMap((pieces) => [translate(textOf(pieces), lang, to), ...(against === null ? [] : [translatePieces(pieces, lang, to)])]));
-          return true;
+          return {};
         }
       : null,
   });
-  const working = wanted && !isMade;
-  const all = useMemo(() => (working ? sentences.map(() => null) : sentences.map((pieces) => inEnglish(pieces, against, lang, to))), [key, working, against, lang, to]);
+  const working = wanted && !made;
+  const all = useMemo(() => (working ? sentences.map(() => null) : sentences.map((pieces) => inEnglish(pieces, against, lang, to))), [key, working, made, against, lang, to]);
   return { all, working };
 }
 

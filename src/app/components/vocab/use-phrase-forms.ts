@@ -20,7 +20,7 @@ const asRead: PhraseForm = (row) => row.text;
 export function usePhraseForms(open: boolean, lang: string, saved: readonly SavedPhrase[]): PhraseForm {
   const table = useAnswer({
     about: [lang],
-    ask: open ? () => Promise.all([loadParadigms(lang).catch(() => null), forms.load(lang)]).then(([read]) => read) : null,
+    ask: () => Promise.all([loadParadigms(lang).catch(() => null), forms.load(lang)]).then(([read]) => read),
   });
   const formOf: PhraseForm =
     table ? ((verbForm) => (row: SavedPhrase) => dictionaryFormOf(row, (word) => forms.formOf(lang, word), verbForm))(verbFormIn(table)) : asRead;

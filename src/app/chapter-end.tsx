@@ -1440,7 +1440,7 @@ function FirstPageThenToday({ book, since }: { book: Book; since: number | null 
   const lang = language.value;
   const edges = storyEdges.value;
   settledVocabularyVersion.value;
-  const page = useAnswer({ about: [book, lang, edges?.start], isLong: true, ask: () => firstPageOf(book, lang, edges?.start ?? null).catch(() => []) });
+  const page = useAnswer({ about: [book, lang], again: [edges?.start], isLong: true, ask: () => firstPageOf(book, lang, edges?.start ?? null).catch(() => []) });
   const config = levels.value;
   const bookSittings = sittingsOf(sittings.value, lang, bookIdOf(book));
   const opened = since ?? bookSittings.at(-1)?.start ?? null;

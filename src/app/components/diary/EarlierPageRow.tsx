@@ -12,7 +12,7 @@ import { useAnswer } from '../../use-answer';
 
 export function EarlierPageRow({ sittings }: { sittings: readonly Sitting[] }): JSX.Element | null {
   const hardest = useMemo(() => hardestSittings(sittings, Date.now()).filter(hasItsBook), [sittings, shelf.value]);
-  const page = useAnswer({ about: [], again: [hardest], ask: () => pageAfter(hardest, null) });
+  const page = useAnswer({ about: [], again: [hardest], isLong: true, ask: () => pageAfter(hardest, null) });
   if (hardest.length === 0 || page === null) return null;
   return (
     <section class="diary-earlier" aria-labelledby="diary-earlier-title" aria-busy={page === undefined}>

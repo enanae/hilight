@@ -71,7 +71,7 @@ export function EarlierPageAgain({ page }: { page: EarlierPage }): JSX.Element {
 
 /** The page "Another page" goes to, found ahead so that the press shows it at once; null while there is none. */
 function useNextPage(page: EarlierPage): EarlierPage | null {
-  const next = useAnswer({ about: [page], ask: () => pageAfter(readingAgain.peek()?.sittings ?? [], page.sitting) });
+  const next = useAnswer({ about: [page], isLong: true, ask: () => pageAfter(readingAgain.peek()?.sittings ?? [], page.sitting) });
   return next === undefined || next === page ? null : next;
 }
 

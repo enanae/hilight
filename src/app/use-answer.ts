@@ -7,7 +7,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 interface Question<T> {
-  /** What it is about, such as the language and the word. The answer about something else is never shown. */
+  /**
+   * What it is about, such as the language and the word. The answer about something else is never shown. An object that is
+   * made anew counts as something else, even with the same in it: such a one belongs in `again`.
+   */
   about: readonly unknown[];
   /** It is asked anew when one of these changes, such as the reader's levels. The answer before stays until the new one comes. */
   again?: readonly unknown[];
@@ -15,7 +18,7 @@ interface Question<T> {
   known?: T | undefined;
   /** Long work, such as reading through a book: begun once the screen is drawn, so that it does not hold it up. */
   isLong?: boolean;
-  /** Asks. Null when there is nothing to ask. A failure it can expect, such as no connection, is for it to turn into an answer. */
+  /** Asks. Null when there is nothing to ask: then the answer is taken away too. A failure it can expect, such as no connection, is for it to turn into an answer. */
   ask: ((signal: AbortSignal) => T | Promise<T>) | null;
 }
 

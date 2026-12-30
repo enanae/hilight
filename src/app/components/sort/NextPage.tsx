@@ -20,7 +20,7 @@ import { ignoredInSort } from '../../corrections';
 export function NextPage({ lang, wasUnknown }: { lang: string; wasUnknown?: (word: string) => boolean }): JSX.Element | null {
   void vocabularyVersion.value;
   // Read from the page once, when the round ends: the page under Sort does not move meanwhile.
-  const blocks = useAnswer({ about: [], ask: nextPageBlocks });
+  const blocks = useAnswer({ about: [], isLong: true, ask: nextPageBlocks });
   if (!blocks || blocks.length === 0) return null;
   const config = levels.value;
   const vertical = reader.vertical.value;
