@@ -10,6 +10,7 @@ import { endChangingPanel, hasChangedPanel, undoPanelChange } from '../../../own
 import { Icon } from '../../Icon';
 import { OverPage } from '../../OverPage';
 import { asSheet } from '../../popup-place';
+import { useOutOfSight } from '../../use-out-of-sight';
 import { WordPanelIcon } from '../WordPanelIcon';
 import { AddList, type AddListProps } from './AddList';
 import { glide, jiggle, noteStanding } from './moves-on-screen';
@@ -78,6 +79,9 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   // Nothing is tilted when the reader has dragged something already.
   useEffect(() => void (!hasChangedPanel() && jiggle()), []);
 
+  const dark = useRef<HTMLDivElement>(null);
+  const outOfSight = useOutOfSight(dark, '.panel-name input', list === 'name');
+
   const opener = (name: keyof typeof TITLES) => (
     <button key={name} type="button" class="edit-panel-open" aria-expanded={list === name} onClick={() => show(list === name ? null : { list: name })}>
       {name === 'add' && <WordPanelIcon name="plus" />}
@@ -116,10 +120,10 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
         </button>
       </div>
       <OverPage>
-        <div class="edit-panel-over">
-          <div class="edit-panel-dark" onClick={close} />
+        <div class={outOfSight ? 'edit-panel-over above-keyboard' : 'edit-panel-over'} style={outOfSight ?? undefined}>
+          <div ref={dark} class="edit-panel-dark" onClick={close} />
           {list && (
-            <ListCard key={list} popup={popup} title={list === 'name' ? (savedName(lang) ? 'Change the name' : 'Save this panel') : TITLES[list]} beside={beside}>
+            <ListCard key={list} popup={popup} title={list === 'name' ? (savedName(lang) ? 'Change the name' : 'Save this panel') : TITLES[list]} beside={beside} isAboveKeyboard={outOfSight !== null}>
               {inList[list]()}
             </ListCard>
           )}
@@ -150,7 +154,7 @@ const LEAST_LIST = 160;
 const LEAST_READ = 60;
 
 /** Over the story and clear of the panel: above it on a phone, beside it on a laptop, above or below it on a tablet held upright. */
-function ListCard({ popup, title, beside, children }: { popup(): HTMLElement | null; title?: string; beside: boolean; children: JSX.Element }): JSX.Element {
+function ListCard({ popup, title, beside, isAboveKeyboard = false, children }: { popup(): HTMLElement | null; title?: string; beside: boolean; isAboveKeyboard?: boolean; children: JSX.Element }): JSX.Element {
   const card = useRef<HTMLElement>(null);
   const [place, setPlace] = useState<Record<string, string>>({});
   const share = useRef<Share | null>(null);
@@ -176,7 +180,7 @@ function ListCard({ popup, title, beside, children }: { popup(): HTMLElement | n
   // Before the panel is drawn at its new height.
   useLayoutEffect(() => void (!beside && stand()));
   return (
-    <section ref={card} class={`edit-panel-choices${beside ? '' : ' edit-panel-choices-above'}`} aria-label={title} style={place} onTouchMove={canBeHeldStill}>
+    <section ref={card} class={`edit-panel-choices${beside ? '' : ' edit-panel-choices-above'}`} aria-label={title} style={isAboveKeyboard ? { left: place.left, width: place.width } : place} onTouchMove={canBeHeldStill}>
       {title && <h2>{title}</h2>}
       {children}
     </section>

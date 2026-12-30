@@ -94,6 +94,24 @@
 .edit-panel-choices > * {
   flex: none;
 }
+/* While a name is typed with a phone's keyboard open (use-out-of-sight.ts): between the top of what is seen and the keyboard. */
+.above-keyboard > .edit-panel-choices {
+  --card-top: max(var(--space-4), env(safe-area-inset-top, 0px));
+  top: calc(var(--above-screen) + var(--card-top));
+  max-height: calc(100% - var(--above-screen) - var(--behind-keyboard) - var(--card-top) - var(--space-4));
+}
+/* On its side, a phone has 60 to 105 px left over the keyboard: all of them for the field. */
+@media (max-height: 500px) {
+  .above-keyboard > .edit-panel-choices {
+    --card-top: 0px;
+    max-height: calc(100% - var(--above-screen) - var(--behind-keyboard));
+    padding-block: var(--space-3) 0;
+  }
+  .above-keyboard > .edit-panel-choices > h2,
+  .above-keyboard > .edit-panel-choices::after {
+    display: none;
+  }
+}
 /* The card's lower edge: what goes on below it fades out there. At the end of the list it is the space under the last thing. */
 .edit-panel-choices::after {
   content: '';
