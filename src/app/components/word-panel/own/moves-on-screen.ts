@@ -4,7 +4,7 @@ import { endGlide } from '../../../../glide';
 import { beginTogether, lowered } from '../../../on-its-way';
 import { reducedMotion } from '../../popup-place';
 import type { PartId } from '../../../../word-panel/parts';
-import { below, boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight, scrollingPart, showWhatIsHidden } from './on-panel';
+import { below, boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight, heightAtRest, scrollingPart, showWhatIsHidden } from './on-panel';
 
 /** Names what this file sets going, so that it stops nothing else. */
 const OURS = 'own-panel-moves';
@@ -98,10 +98,11 @@ function moveToPlaces(): void {
     slide(popup, risen);
     for (const [element, way] of ways) slide(element, way);
     closeLayers(popup, was, layers, risen);
-    if (!was.hasList) comeDown(openList());
   }
   if (fallen) fall(popup, elementsOf(fallen.id), fallen.from);
-  beginTogether(movesOf(popup, (id) => id === OURS));
+  // The list is over the page, not in the panel.
+  const list = was.hasList || reducedMotion() ? undefined : comeDown(openList());
+  beginTogether([...movesOf(popup, (id) => id === OURS), ...(list ? [list] : [])]);
 }
 
 /**
@@ -114,8 +115,8 @@ function lookAtTheFootAgain(): void {
   requestAnimationFrame(() => nothing.remove());
 }
 
-function slide(element: HTMLElement, y: number): void {
-  if (Math.abs(y) > 1) element.animate([lowered(y), { transform: 'none' }], GLIDES);
+function slide(element: HTMLElement, y: number): Animation | undefined {
+  return Math.abs(y) > 1 ? element.animate([lowered(y), { transform: 'none' }], GLIDES) : undefined;
 }
 
 /** What is `drawn` for each place on the way to 0, where a place is how far below its own the levels still are, in px. */
@@ -127,9 +128,9 @@ type OnTheWay = (element: HTMLElement, drawn: (px: number) => Keyframe) => Anima
  */
 export function endAtTheLevels(scrolling: HTMLElement, go: OnTheWay): Animation[] {
   showWhatIsHidden(scrolling);
-  // At the end of its text there is nothing under the edge to show.
-  const [height, most] = [scrolling.offsetHeight, below(scrolling)];
-  const margin = parseFloat(getComputedStyle(scrolling).marginBottom);
+  // At the end of its text there is nothing under the edge to show. The space under it is as wide as above it, and that is not on its way.
+  const [height, most] = [heightAtRest(scrolling), below(scrolling)];
+  const margin = parseFloat(getComputedStyle(scrolling).marginTop);
   const text = go(scrolling, (px) => {
     const more = Math.max(-height, Math.min(px, most));
     return { height: `${height + more}px`, maxHeight: 'none', flexShrink: 0, marginBottom: `${margin - more}px` };
@@ -155,8 +156,8 @@ function closeLayers(popup: HTMLElement, was: Standing, now: Standing['layers'],
 }
 
 /** A list comes down from the edge of the screen as the panel under it makes room, and is never over it. */
-function comeDown(list: HTMLElement | null): void {
-  if (list) slide(list, -list.getBoundingClientRect().bottom);
+function comeDown(list: HTMLElement | null): Animation | undefined {
+  return list ? slide(list, -list.getBoundingClientRect().bottom) : undefined;
 }
 
 /** What was closed is drawn until it is out of sight, behind the bar or under the edge of the screen. */

@@ -541,12 +541,19 @@ export async function whatMoreOpenedStaysInSightAsTextsArrive(ctx) {
   await wait(page, 700);
   const seen = await under();
   assert.ok(seen >= 0 && seen < 60, `what was opened is still seen from its beginning: ${seen}`);
-  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop -= 50));
-  await wait(page, 200);
-  const read = await under();
-  await longer(200);
-  await wait(page, 700);
-  assert.ok(Math.abs((await under()) - read - 80) <= 1, 'and once the reader has scrolled, the panel is left where it is');
+  const isLeftAfter = async (what, does, px) => {
+    const before = await under();
+    await page.evaluate(does);
+    await wait(page, 200);
+    const read = await under();
+    await longer(px);
+    await wait(page, 700);
+    assert.ok(Math.abs((await under()) - read - 40) <= 1, `the panel is left where it is once the reader has ${what}: ${[before, read, await under()]}`);
+  };
+  // As "Show all 41 forms" is, which makes the forms longer.
+  await isLeftAfter('pressed something that is read', () => document.querySelector('.own-panel-info [data-panel-part="forms"]').click(), 160);
+  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop -= 30));
+  await isLeftAfter('scrolled', () => {}, 200);
 }
 
 /** 30 Dec 2026, on an iPhone: "Show all 41 forms" was cut at its foot, and nothing showed that there was more. */

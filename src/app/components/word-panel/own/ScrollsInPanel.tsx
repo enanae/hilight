@@ -59,7 +59,7 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
   const drawn = useRef<{ word: string; opened: PartId | null; isEdited: boolean } | null>(null);
   /** Where the reader was before something was opened. */
   const readAt = useRef(0);
-  /** Where the panel went when something was opened. It is there until the reader scrolls. */
+  /** Where the panel went when something was opened. It is there until the reader scrolls, or presses something that is read. */
   const broughtTo = useRef<number | null>(null);
   useLayoutEffect(() => {
     const scrolling = box.current!;
@@ -81,12 +81,13 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
   }, [word, isEdited, opened, underMore]);
   useEffect(() => {
     const watcher = new ResizeObserver(() => resized.current());
-    watcher.observe(box.current!);
+    // Its own height is on its way while the levels are, and its frame's is not.
+    watcher.observe(box.current!.parentElement!);
     watcher.observe(inside.current!);
     return () => watcher.disconnect();
   }, []);
   return (
-    <div class="own-panel-scrolls" data-below="nothing" onClick={(event) => event.stopPropagation()}>
+    <div class="own-panel-scrolls" data-below="nothing" onClickCapture={() => void (broughtTo.current = null)} onClick={(event) => event.stopPropagation()}>
       <div ref={box} class="own-panel-info" {...{ [SCROLLS_ITSELF]: true }} onScroll={look}>
         <div ref={inside}>{children}</div>
       </div>

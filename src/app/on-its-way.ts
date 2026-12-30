@@ -13,9 +13,14 @@ export const lowered = (px: number): Keyframe => ({ transform: `translateY(${px}
 /** The last `hidden` px of a part are still behind what stands under it, so it comes out from there and never lies over it. */
 export const cutAtFoot = (hidden: number): Keyframe => ({ clipPath: `inset(-${AROUND}px -${AROUND}px ${hidden}px)` });
 
-/** What goes together begins at the same moment: left to itself, each begins when the browser has it ready, a picture apart. */
+/**
+ * What goes together begins at the same moment: left to itself, each begins when the browser has it ready, a picture apart.
+ * They begin with the next picture, so that nothing of the way is lost when this one takes long to draw.
+ */
 export function beginTogether(moves: readonly Animation[]): void {
-  for (const move of moves) move.startTime = document.timeline.currentTime;
+  requestAnimationFrame((now) => {
+    for (const move of moves) if (move.playState !== 'idle') move.startTime = now;
+  });
 }
 
 export class OnItsWay {

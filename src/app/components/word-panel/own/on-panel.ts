@@ -103,7 +103,7 @@ const SPACE_AT_END = 6;
 const LEAST_WITH_BUTTON = 96;
 
 /** px. How high it is once it is at rest: its own height is on its way while the levels are (moves-on-screen.ts), and its frame is not. */
-const heightAtRest = (scrolling: HTMLElement): number => scrolling.parentElement!.offsetHeight - 2 * parseFloat(getComputedStyle(scrolling).marginTop);
+export const heightAtRest = (scrolling: HTMLElement): number => scrolling.parentElement!.offsetHeight - 2 * parseFloat(getComputedStyle(scrolling).marginTop);
 
 /** px. How much there is under the lower edge once it is at rest. Its scrollHeight also counts how far something put down in it has left to fall. */
 export function below(scrolling: HTMLElement): number {
