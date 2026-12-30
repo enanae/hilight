@@ -108,6 +108,7 @@ export function WordPanelBody(props: {
   // Inside an expression the line still says what the word itself means.
   const own = inExpression ? ownSenseHere(popup, result, around) : { sense: shown, chosen: senseChosen };
   const picked = isPicked(lang, popup.word, own.sense?.text);
+  const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   // Whatever kept the dictionary from giving a definition, the sentence translation stands in where there is one.
   // So does it where every definition is one hardly used now and the translation's word for it fits none (través
   // outside "a través de": "(uncommon) bend, turn").
@@ -116,9 +117,8 @@ export function WordPanelBody(props: {
   // with no translation to choose, its usual senses show side by side instead of one as if it were certain
   // (preposition-senses.ts).
   const preposition = !inExpression && !picked && entry !== null && isPreposition(lang, popup.word, senses);
-  const fitsNone = !inExpression && !picked && entry !== null && (preposition ? saysPreposition(wordFromSentence(translations), targetLanguage(lang)) : onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])])) && translationFitsNoSense(senses, translations);
+  const fitsNone = !inExpression && !picked && entry !== null && (preposition ? saysPreposition(wordFromSentence(translations, printed), targetLanguage(lang)) : onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])])) && translationFitsNoSense(senses, translations);
   const range = preposition && !senseChosen ? prepositionRange(senses) : null;
-  const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   // The translation keeps the word as printed and none of its senses fits there: a name, which the line offers as one
   // in place of a dictionary sense that cannot be meant (round 9: Baba is not "drool"). The senses stay on the Meanings tab.
   // Only where the dictionary answered with the word in lower case (a capitalised page such as Marco's says more), and
@@ -132,7 +132,7 @@ export function WordPanelBody(props: {
   const keptAlone = lowerPage && inside && !inExpression && !picked && translationKeepsName(printed, senses, translations);
   const keptName = keptAlone || (keptWhole && looksLikeName(lang, popup, printed));
   // Never for a name: the translation's words around a name are not its definition ("Thuli has short", round 9).
-  const machine = result !== null && (senses.length === 0 || fitsNone || keptWhole) && !keptName && !looksLikeName(lang, popup, printed) ? (keptWhole ? printed : wordFromSentence(translations)) : null;
+  const machine = result !== null && (senses.length === 0 || fitsNone || keptWhole) && !keptName && !looksLikeName(lang, popup, printed) ? (keptWhole ? printed : wordFromSentence(translations, printed)) : null;
   // A picked one too: the dictionary may not have it (頭 as a counter is HiLight's own), and Vocabulary then has it from here.
   const remembers = own.sense !== null && !keptName && machine === null && range === null;
   useRememberedDefinition(lang, popup.word, around?.sentence ?? null, remembers ? { text: own.sense!.text, settled: own.chosen, reading: unusualReading(popup) } : null);

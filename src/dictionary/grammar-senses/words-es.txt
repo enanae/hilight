@@ -9,6 +9,7 @@ escrita	Adjective	written
 abierta	Adjective	open
 compuesta	Adjective	composed, made up
 crea	Verb	to create
+llamado	Adjective	called, named
 llamados	Adjective	called, named
 medios	Noun	means; media
 poderes	Noun	powers
