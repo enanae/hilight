@@ -25,14 +25,14 @@ export function useChoosing({ open, book, lang, levelNameOf }: { open: boolean; 
   }, [open, book, lang]);
 
   /**
-   * Start choosing words (VT8). Wherever the bars fold with the list, the title row and the choose bar then stay above the list, so
+   * Start choosing words (VT8). Wherever the bars fold with the list, the choose bar then stays above the list, so
    * the row at the top of the screen is kept where it was (no jump under the finger).
    */
   const keepRow = useRef<{ key: string; top: number } | null>(null);
   function startChoosing(): void {
     const scroller = listScroll.current;
     const box = scroller?.getBoundingClientRect();
-    const row = box ? [...scroller!.querySelectorAll<HTMLElement>('.vb-row')].find((r) => r.getBoundingClientRect().bottom > box.top + 80) : undefined;
+    const row = box ? [...scroller!.querySelectorAll<HTMLElement>('.vb-row')].find((r) => r.getBoundingClientRect().bottom > box.top) : undefined;
     keepRow.current = row?.dataset.key ? { key: row.dataset.key, top: row.getBoundingClientRect().top } : null;
     setEntries([]);
     setChosen(new Set());

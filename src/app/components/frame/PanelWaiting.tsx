@@ -37,11 +37,10 @@ export function ContentsWaiting(): JSX.Element {
 export function VocabularyWaiting(): JSX.Element {
   return (
     <div id="vocab-panel" class="vocab-panel frame frame-page frame-footline-closes open" role="region" aria-label={PLACE_NAMES.vocabulary}>
-      {/* The title scrolls with the list, as in the panel (except beside the list on a short, wide screen). */}
+      <div class="vocab-header frame-head vt-bar">
+        <h2 class="panel-title frame-title">{PLACE_NAMES.vocabulary}</h2>
+      </div>
       <div class="vocab-scroll vt-paper">
-        <div class="vocab-header frame-head vt-bar">
-          <h2 class="panel-title frame-title">{PLACE_NAMES.vocabulary}</h2>
-        </div>
         <Bars />
       </div>
       <FrameLastRow onClose={close} back={null} closeName="Close vocabulary" />

@@ -596,7 +596,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 - **Close:**
   - One Close row at the bottom of each panel.
   - Inside a place: "‹ Vocabulary" before Close in the same row, as wide as its text, 16 px between them; Close fills the rest (Ane, 29 Dec, number 22). It was a row of its own above Close, which took 60 px from the page. Once Back has gone back, Close lies where Back was, so a second press there within 0.4 s closes nothing (`press-guard.ts`, `e2e/back-close.e2e.mjs`).
-  - On a place's own page, one button that was already on the screen stands before Close on a phone: Words | Phrases in Vocabulary, "Choose words" in Practice, "Find a word" in the Reading log, "Back up now" in Backups, Ignore in Sort (Ane, 29 Dec, number 22). It goes there through `FrameSlot`; in the column on a computer, which has no last row, it stands on the page.
+  - On a place's own page, one button that was already on the screen stands before Close on a phone: Words | Phrases in Vocabulary, "Choose words" in Practice, "Find a word" in the Reading log, "Back up now" in Backups, Ignore in Sort (Ane, 29 Dec, number 22). It goes there through `FrameSlot`; in the column on a computer, which has no last row, it stands on the page: Ignore ends the row of levels there, 16 px from them, and stands under them on a tablet, for a reader who wants the names of four levels or more, and where Not a word stands beside it.
   - Settings and Help keep "‹ Settings" in a row of its own above Close.
   - Where Back would go to the same place as Close (a word's page opened from the book), Close is there alone.
   - "‹ Practice" stays when a round is over, where it was on the cards.

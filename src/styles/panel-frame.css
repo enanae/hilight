@@ -534,7 +534,6 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
 .frame-page > .frame-head::before,
 .frame-sheet > .frame-head::before,
 .running-head::before,
-.vocab-scroll > .vocab-header.frame-head::before,
 .vt-word-top::before {
   content: '';
   position: absolute;
