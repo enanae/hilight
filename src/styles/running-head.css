@@ -33,8 +33,9 @@
   width: 100%;
   height: var(--hl-head-h);
   --caret-room: 1.25em;
-  /* The house stands at the head's foot, near the page. */
-  padding: 0 var(--space-6) 2px;
+  /* The house stands clear of the page's edge, nearly at the top of the head: on an iPhone the clock's empty strip is over
+     it (Ane, 30 Dec 2026: "the space between bottom of this icon and the edge is too small"). */
+  padding: 0 var(--space-6) var(--space-4);
   border: 0;
   background: var(--desk);
   color: var(--text-muted);
@@ -46,7 +47,7 @@
 /* The house alone is centred: the caret after it takes no room in the centring, its width and gap given back by a
    negative margin. It stands level with the books. */
 .running-head-title > .running-head-caret {
-  margin-block-end: 0.4em;
+  margin-block-end: 0.3em;
   margin-inline-end: calc(-1 * var(--caret-room));
 }
 
