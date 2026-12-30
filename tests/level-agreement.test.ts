@@ -9,8 +9,8 @@
 //   - the page, repainted from the change alone (reader.ts), shows what the saved words say;
 //   - Vocabulary and Practice, which go through the saved words, have each at the level it shows in the book;
 //   - a level given by Practice, or to several words at once by Sort, shows, and Sort's Undo gives back what was shown;
-//   - a word that has a level keeps it while it is selected, whichever of its dictionary words the word panel defines
-//     (Ane, 30 Dec 2026), and shows it again when the panel moves on;
+//   - a word shows the same level whether it is selected or not (Ane, 30 Dec 2026), and a level pressed on it while the
+//     word panel defines it as another of its dictionary words is the one it shows from then on;
 //   - an undo gives back what was shown, and a reload shows the same as before it;
 //   - on another phone, with the backup's words, readings and lookups, every word shows the same.
 import { readFileSync } from 'node:fs';
@@ -26,6 +26,7 @@ import { lookupsForSavedWords, lookupsToTake } from '../src/phrases/looked-up';
 import { wordKeyOf } from '../src/text/word-key';
 import { NO_PAIRS, parseWordPairs, type WordPairs } from '../src/forms/word-pairs';
 import type { Level } from '../src/types';
+import { saveLevelOf } from '../src/reader/save-level';
 import { closeDatabases } from '../src/vocab/db';
 import { createLevelForms } from '../src/vocab/level-forms';
 import { createVocabulary, putBack, undoSet, type Vocabulary } from '../src/vocab/vocabulary';
@@ -38,9 +39,17 @@ vi.mock('../src/vocab/vocabulary', async (original) => ({
 }));
 vi.mock('../src/phrases/forms', async (original) => {
   const real = await original<typeof import('../src/phrases/forms')>();
-  return { ...real, forms: { ...real.forms, candidates: (...of: [string, string]) => open.device.store.candidates(...of) } };
+  return {
+    ...real,
+    forms: {
+      ...real.forms,
+      candidates: (...of: [string, string]) => open.device.store.candidates(...of),
+      readingOf: (...of: [string, string]) => open.device.store.readingOf(...of),
+      readAs: (...of: [string, string, string]) => open.device.store.readAs(...of),
+    },
+  };
 });
-const { followHere, levelHere } = await import('../src/app/context-word');
+const { followHere, keepReadingOf } = await import('../src/app/context-word');
 
 const ROOT = new URL('../', import.meta.url);
 const bytes = (path: string): Uint8Array => new Uint8Array(readFileSync(new URL(path, ROOT)) as ArrayLike<number>);
@@ -51,6 +60,7 @@ const EARLY_MARKS = 25;
 const STEPS = 160;
 const PRACTISED = 40;
 const SORTS = 10;
+const SELECTED = 30;
 
 function usualOf(language: string): ReadonlyMap<string, string> {
   try {
@@ -176,25 +186,31 @@ class Device {
   }
 }
 
-/** Select each word that has a level, once for every dictionary word that the word panel can define it as. */
-function selectMarkedWords(device: Device): string[] {
-  const { language } = device;
+/**
+ * Select words that the word panel can define as more than one dictionary word, Unknown ones and ones with a level, as
+ * each of those, and press a level. Selecting is only the panel's note on the span (followHere): the level shown is
+ * vocabulary.level, on the page and in the panel.
+ */
+async function pressOnSelected(device: Device, words: readonly string[]): Promise<string[]> {
+  const { language, vocabulary, store } = device;
   open.device = device;
   const wrong: string[] = [];
-  for (const word of device.words) {
-    const before = device.level(word);
-    if (before === 0) continue;
-    const span = { dataset: { word, level: String(before) } } as unknown as HTMLElement;
-    const check = (when: string) => {
-      const shown = [Number(span.dataset.level), levelHere(language, word)];
-      if (shown.some((level) => level !== before)) wrong.push(`${word} showed ${before}, shows ${shown.join(' and ')} ${when}`);
-    };
-    for (const defined of [word, ...device.store.candidates(language, word)]) {
+  // Each press changes the level: Unknown words are given one, and the others lose or change theirs.
+  const pressed = (level: Level | undefined): Level => (level === 0 ? 1 : level === 1 ? 2 : 0);
+  for (const word of words) {
+    for (const defined of [word, ...store.candidates(language, word)]) {
+      const before = device.shown();
+      const span = { dataset: { word, level: String(before.get(word)) } } as unknown as HTMLElement;
       followHere(language, span, defined);
-      check(`selected and defined as ${defined}`);
+      wrong.push(...differences(before, device.shown(), `${word} selected and defined as ${defined}`));
+      if (Number(span.dataset.level) !== before.get(word)) wrong.push(`${word} showed ${before.get(word)}, painted ${span.dataset.level} once selected`);
+      const level = pressed(before.get(word));
+      keepReadingOf(language, span);
+      await saveLevelOf(span, level, language, vocabulary);
+      followHere(language, null, null);
+      if (device.level(word) !== level) wrong.push(`${word} defined as ${defined} was given ${level}, shows ${device.level(word)}`);
+      if (device.page.get(word) !== level) wrong.push(`${word} defined as ${defined} was given ${level}, the page has ${device.page.get(word)}`);
     }
-    followHere(language, null, null);
-    check('after the panel moved on');
   }
   return wrong;
 }
@@ -298,7 +314,8 @@ async function wrongLevels(language: string, seed: number): Promise<string[]> {
     wrong.push(...differences(device.page, device.shown(), `page not repainted after ${action} ${word}`));
     for (const other of words) device.page.set(other, device.level(other));
   }
-  wrong.push(...selectMarkedWords(device));
+  const inSeveral = severalForms.filter((word) => device.level(word) === 0).slice(0, SELECTED);
+  wrong.push(...(await pressOnSelected(device, [...inSeveral, ...severalForms.filter((word) => device.level(word) !== 0).slice(0, SELECTED)])));
   for (const { word } of device.vocabulary.saved(language).slice(0, PRACTISED)) wrong.push(...(await practise(device, word)));
   for (let round = 0; round < SORTS; round++) {
     const waiting = Array.from({ length: 12 }, anyWord).filter((word) => device.level(word) === 0);

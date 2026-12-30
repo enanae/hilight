@@ -6,7 +6,7 @@ import { language, vocabularyVersion, type DefinitionPopup as DefinitionPopupSta
 import { POPUP_NAME_ID } from '../popup-ids';
 import { LevelMark } from '../LevelMark';
 import { entryOf, wordClass } from './senses';
-import { levelHere } from '../../context-word';
+import { vocabulary } from '../../../vocab/vocabulary';
 import { sentenceParts } from './sentence-window';
 import { useFamilyHanja } from './use-word-parts';
 import { panelSenses } from './panel-senses';
@@ -31,7 +31,7 @@ export function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phon
     // Aligned and run by the word's language (right to left for Arabic); in the book's face, wearing its level's mark,
     // as on the page, a practice card and the word list.
     <div class="hl-popup-word book-lang" lang={language.value} dir="auto">
-      <LevelMark level={levelHere(language.value, popup.word)}>
+      <LevelMark level={vocabulary.level(language.value, popup.word)}>
         <span id={POPUP_NAME_ID}>{shown}</span>
       </LevelMark>
       {hanja && popup.printed === undefined && <span class="word-panel-low-hanja">({hanja})</span>}

@@ -60,8 +60,8 @@ export interface WordForms {
   load(language: string): Promise<void>;
   /** The word was given a level: make its dictionary form survive a reload, and go with the words to another device. */
   keep(language: string, word: string): void;
-  /** Hear of words whose dictionary form became known or changed; `all` when any word's may have (a table of forms came or went). */
-  subscribe(listener: (language: string, words: string[], all?: boolean) => void): () => void;
+  /** Hear of words whose dictionary form became known or changed; `all` when any word's may have (a table of forms came or went), `reread` when the reader now reads them as another word. */
+  subscribe(listener: (language: string, words: string[], all?: boolean, reread?: boolean) => void): () => void;
   /** Words that may show this dictionary form's level whichever word they follow now (repainted when it changes); formsOf when absent. */
   relatedForms?(language: string, form: string): string[];
   /**

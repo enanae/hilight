@@ -138,7 +138,7 @@ answerReader({
     // Lifted away from the levels: the word shakes its head, so the reader sees nothing was set (fix story S14).
     if (span && at && level === undefined) showUnchanged(span);
     if (!span || level === undefined || !span.dataset.word) return;
-    void setLevelBy('ring', span, () => reader.setLevel(span, level));
+    void setLevelBy('ring', span, level, () => reader.setLevel(span, level));
   },
   inFocus: () => pressedWordSpan(),
 });
@@ -160,7 +160,7 @@ function markByTap(span: HTMLElement): boolean {
   const sentence = tappedSentence(span);
   const key = span.dataset.word;
   if (key) noteFirstMet(span, key);
-  void setLevelBy('tap', span, () => reader.setLevel(span, result.level)).then(() => {
+  void setLevelBy('tap', span, result.level, () => reader.setLevel(span, result.level)).then(() => {
     if (isFirstMark(levels.value, before)) noteTapped(span, result.level, sentence);
   });
   return true;
