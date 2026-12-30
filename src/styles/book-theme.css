@@ -1014,7 +1014,7 @@
    desk, a clear gap apart: the groups show by their surface, not by reading (design guidelines 12, common region). */
 .hl-chapter-end:not(.hl-book-end) .hl-end-open > :is(.hl-this-sitting, .hl-end-card, .hl-sitting-line) {
   margin-bottom: var(--gap-groups);
-  padding: var(--space-6);
+  padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--paper);
 }
@@ -1166,7 +1166,7 @@
 }
 .hl-book-end-card {
   margin: 0 0 var(--gap-rows);
-  padding: var(--space-6);
+  padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--paper);
 }
