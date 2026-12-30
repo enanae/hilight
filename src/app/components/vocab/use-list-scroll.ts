@@ -79,9 +79,8 @@ export function useListScroll({ open, book, lang, settled, elsewhere }: ListScro
       scroller.scrollTop = 0;
     } else if (scroller && row) {
       const first = rows[Math.max(0, rows.indexOf(row) - ROWS_ABOVE)] ?? row;
-      // The day's heading sticks below the list's own title bar: the row comes below both, not under them.
-      const head = first.closest('.vt-day')?.querySelector<HTMLElement>('.vt-day-head');
-      const heading = head ? head.offsetHeight + (parseFloat(getComputedStyle(head).top) || 0) : 0;
+      // The day's heading sticks at the top of the list: the row comes below it, not under it.
+      const heading = first.closest('.vt-day')?.querySelector<HTMLElement>('.vt-day-head')?.offsetHeight ?? 0;
       const firstTop = first.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
       scroller.scrollTop = Math.max(0, firstTop - heading);
     }

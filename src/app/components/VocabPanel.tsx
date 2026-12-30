@@ -10,7 +10,6 @@ import { useSavedPhrases } from './vocab/use-saved-phrases';
 import { percentText } from '../../percent';
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { smoothScroll } from '../../reader/axis';
 import { KNOWN, type Level } from '../../types';
 import { ReviewSheet } from './vocab/ReviewSheet';
 import { useCoverageOf } from '../book-coverage';
@@ -52,7 +51,7 @@ import { useListWaits } from './vocab/use-list-waits';
 import { useListScroll } from './vocab/use-list-scroll';
 import { useWordPage } from './vocab/use-word-page';
 import { WordPage } from './vocab/WordPage';
-import { ListTop } from './vocab/ListTop';
+import { ListTitleRow, ListTop } from './vocab/ListTop';
 import { ListRows } from './vocab/ListRows';
 import { listMenu } from './vocab/list-menu';
 import { searchHint } from './vocab/search-hint';
@@ -215,7 +214,7 @@ export function VocabPanel(): JSX.Element {
     giveLevels,
     givePhraseLevel: entryGroup ? null : givePhraseLevel,
   });
-  const { inScroll, searchBelow, kindBesideTitle, barsFolded, shortcuts } = useBarPlaces({ open, listScroll, choosing: chosen !== null, search });
+  const { inScroll, searchBelow, kindBesideTitle, barsFolded, shortcuts, goToSearch } = useBarPlaces({ open, listScroll, choosing: chosen !== null, search });
   const outOfSight = useOutOfSight(panelElement, FIELDS_IN_THE_LIST, open);
   const reading = book && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
   const shareShown = !showingPhrases && !search;
@@ -260,13 +259,6 @@ export function VocabPanel(): JSX.Element {
       phrases={phrases}
       choosing={choosing}
       covered={covered}
-      menuActions={menuActions}
-      shortcuts={inScroll && !searchBelow ? shortcuts : null}
-      onGoToSearch={() => {
-        listScroll.current?.scrollTo({ top: 0, behavior: smoothScroll() });
-        panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus({ preventScroll: true });
-      }}
-      kindRow={kindBesideTitle && kindRow}
       searchRow={!searchBelow && searchRow}
       shareLine={!inScroll && shareLine}
       reading={shareWaiting ? '' : reading}
@@ -284,6 +276,13 @@ export function VocabPanel(): JSX.Element {
       role="region"
       aria-labelledby="vocab-panel-title"
     >
+      <ListTitleRow
+        covered={covered}
+        menuActions={menuActions}
+        shortcuts={shortcuts}
+        onGoToSearch={goToSearch}
+        kindRow={kindBesideTitle && kindRow}
+      />
       {!inScroll && topParts}
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
       <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onScroll={scroll.onListScroll} onWheel={onListTouched} onTouchMove={onListTouched} onPointerDown={onListTouched} onKeyDown={onListTouched}>

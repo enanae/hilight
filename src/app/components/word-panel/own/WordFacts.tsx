@@ -17,6 +17,7 @@ import { useParadigms } from '../../vocab/use-paradigms';
 import { useWordHistory, type ShownHistory } from '../../vocab/WordHistory';
 import { tablesFor } from '../FormCard';
 import type { WordShown } from '../LowLine';
+import { WaitWords } from '../../WaitWords';
 
 export type FactId = 'forms' | 'family' | 'history';
 export const isFact = (id: PartId): id is FactId => id === 'forms' || id === 'family' || id === 'history';
@@ -48,7 +49,7 @@ const NOTHING: Record<FactId, string> = {
 export function FactInFull({ id, shown, asked }: { id: FactId; shown: WordShown; asked: boolean }): JSX.Element | null {
   const found = FINDING[id](shown);
   if (found) return <>{found.full}</>;
-  return asked || isChangingPanel() ? <p class="own-panel-nothing">{found === null ? NOTHING[id] : 'Looking up…'}</p> : null;
+  return asked || isChangingPanel() ? <p class="own-panel-nothing">{found === null ? NOTHING[id] : <WaitWords>Looking up…</WaitWords>}</p> : null;
 }
 
 /** What its button says: the most important of it, or its name until that is found. */

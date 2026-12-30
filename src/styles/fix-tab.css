@@ -189,6 +189,10 @@
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
+/* Everything in a step begins at the start, so the reason beside its button does too. */
+.fix-tab .reason-line {
+  text-align: start;
+}
 .fix-actions {
   display: flex;
   align-items: center;

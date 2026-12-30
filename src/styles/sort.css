@@ -81,7 +81,6 @@
 }
 .sort-source-detail {
   margin: 0 0 var(--gap-groups);
-  padding-inline: var(--space-2);
   font-size: var(--text-sm);
   font-weight: 400;
   color: var(--text-muted);
@@ -572,8 +571,23 @@
   display: grid;
   gap: var(--gap-buttons);
 }
-.sort-beside .sort-side-answers {
-  justify-self: end;
+/* With a mouse Ignore ends the row of levels, 16 px from them, so that it doesn't stand alone under them. It goes under them
+   for a reader who wants the names of four levels or more, which need the whole row (asked of the wish, not of what is shown,
+   so that the row never changes back and forth), and where Not a word stands beside it. On a tablet it is always under them:
+   beside the levels it is easily touched with the thumb. */
+@media not (pointer: coarse) {
+  .sort-beside {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: var(--gap-buttons) var(--gap-groups);
+  }
+  .sort-beside > .level-band {
+    flex: 1 1 auto;
+  }
+  .sort-beside > :is(.level-band:has(.level-names-fit > :nth-child(4)), .sort-not-a-word, .sort-side-answers:has(.sort-side + .sort-side)) {
+    flex: 1 0 100%;
+  }
 }
 
 /* --- Practice's cards swipe as Sort's do, on a touch screen (story SP13); the buttons stay --- */
@@ -593,12 +607,12 @@
   right: 0;
 }
 
-/* Ignore under the levels in the column on a computer; in Chinese and Japanese Not a word beside it (SP11), whose sheet
+/* Ignore in the column on a computer; in Chinese and Japanese Not a word beside it (SP11), whose sheet
    stands above the levels. */
 .sort-side-answers,
 .sort-side-answers > .frame-slot-marker {
   display: flex;
-  justify-content: center;
+  justify-content: end;
   gap: var(--gap-buttons);
 }
 .sort-not-a-word {

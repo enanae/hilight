@@ -191,7 +191,7 @@
   position: sticky;
   bottom: 0;
   z-index: 1;
-  background: var(--surface);
+  background: var(--panel-head);
 }
 .word-panel-low-sheet > .hl-popup-body:has(> .marked-phrase) {
   overflow-y: auto;

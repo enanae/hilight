@@ -34,6 +34,7 @@ import { isSavedPattern } from '../../../phrases/chunks';
 import { ContextSentence } from './ContextSentence';
 import type { Place } from './open-in-book';
 import type { TabName } from '../PlaceTabs';
+import { WaitWords } from '../WaitWords';
 
 type PhraseTab = 'context' | 'similar' | 'words';
 
@@ -151,7 +152,7 @@ function PhraseNoteTop({ row }: { row: SavedPhrase }): JSX.Element {
 function PhraseContext({ row, book, chapterOf, onReadThere }: { row: SavedPhrase; book: Book | null; chapterOf: ChapterNamer | null; onReadThere(place: Place): void }): JSX.Element {
   const places = usePhrasePlaces(book, row.language, row);
   const { open, inView, toggle } = useOpenSentences(`${row.id}\u0000${places?.length ?? -1}`, places ?? NO_PLACES, book);
-  if (book && places === null) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
+  if (book && places === null) return <p class="vt-word-empty"><WaitWords>Finding the sentences in this book…</WaitWords></p>;
   if (places && places.length > 0) {
     return (
       <div class="vt-context">
@@ -199,7 +200,7 @@ function PatternForms({ row, book, onReadThere }: { row: SavedPhrase; book: Book
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   useStartAgain(() => setOpen(new Set()), [row.id]);
   if (!book) return <p class="vt-word-empty">Open a book to see other forms of this phrase in it.</p>;
-  if (places === null) return <p class="vt-word-empty">Looking through the book…</p>;
+  if (places === null) return <p class="vt-word-empty"><WaitWords>Looking through the book…</WaitWords></p>;
   if (places.length === 0) return <p class="vt-word-empty">No form of this phrase appears in this book.</p>;
   const groups = patternFormGroups(places, row.language);
   const toggle = (index: number) => setOpen((now) => (now.has(index) ? new Set([...now].filter((i) => i !== index)) : new Set([...now, index])));

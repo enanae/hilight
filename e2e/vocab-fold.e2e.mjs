@@ -43,14 +43,11 @@ const scrolledDown = (page) =>
     scroller.scrollTop = scroller.scrollHeight;
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     const view = scroller.getBoundingClientRect();
-    // What still covers the top of the list: the title row while it sticks there.
-    const title = scroller.querySelector(':scope > .vocab-header');
-    const listTop = title ? Math.max(view.top, title.getBoundingClientRect().bottom) : view.top;
     const search = panel.querySelector('.vocab-search').getBoundingClientRect();
     return {
       panelHeight: panel.getBoundingClientRect().height,
-      listHeight: view.bottom - listTop,
-      searchGone: search.bottom <= listTop,
+      listHeight: view.height,
+      searchGone: search.bottom <= view.top,
       titleShown: document.querySelector('#vocab-panel-title').getBoundingClientRect().bottom > 0,
       side: (() => {
         const field = panel.querySelector('.vocab-search').getBoundingClientRect();
@@ -156,6 +153,31 @@ const titleRowFits = (page) =>
 export async function theTitleAndWordsPhrasesShareOneRowOnAComputer(ctx) {
   const page = await vocabularyWithALongList(ctx, LAPTOP);
   assert.ok(await titleRowFits(page), 'Vocabulary and Words / Phrases sit side by side in one row, apart');
+  await page.close();
+}
+
+/** Closed with its list scrolled down, Vocabulary leaves as it is: the title does not come back on top of Search and ⋯, which took its place. */
+export async function closedScrolledDownTheTitleRowStaysAsItIs(ctx) {
+  const page = await vocabularyWithALongList(ctx, LAPTOP);
+  await scrolledDown(page);
+  const shown = () =>
+    page.evaluate(() => ['.frame-title', '.vt-shortcuts'].map((part) => getComputedStyle(document.querySelector(`#vocab-panel .vocab-header ${part}`)).opacity));
+  assert.deepEqual(await shown(), ['0', '1'], 'Search and ⋯ stand in the title\'s place');
+  await page.clickButton('Close', { within: '#footline' });
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed' });
+  assert.deepEqual(await shown(), ['0', '1'], 'the same as it leaves');
+  await page.close();
+}
+
+/** A scroll bar that always shows began beside the title and cut the title row short (Ane, 30 Dec 2026: "no weird empty corners"). */
+export async function theScrollBarBeginsUnderTheTitleRow(ctx) {
+  const page = await vocabularyWithALongList(ctx, LAPTOP);
+  const { panel, titleRow, list } = await page.evaluate(() => {
+    const box = (selector) => window.__e2e.rect(document.querySelector(selector));
+    return { panel: box('#vocab-panel'), titleRow: box('#vocab-panel .vocab-header'), list: box('#vocab-panel .vocab-scroll') };
+  });
+  assert.ok(titleRow.width >= panel.width - 2, `the title row is as wide as the panel (${titleRow.width} of ${panel.width} px)`);
+  assert.ok(list.top >= titleRow.bottom - 1, `the list begins under the title row (${list.top}, the row ends at ${titleRow.bottom})`);
   await page.close();
 }
 

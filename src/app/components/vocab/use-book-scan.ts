@@ -23,15 +23,13 @@ export function useBookScan(open: boolean, book: Book | null, lang: string, spli
   const isCurrent = (s: Scan | null): s is Scan => s?.book === book && s.language === lang && s.splitting === splitting;
   let scan = isCurrent(scanState) ? scanState : null;
   // Read already (the usual case): listed on the panel's first frame, with no "Reading through the book…" between.
-  if (!scan && open && book) {
-    const done = bookReadNow({ book, language: lang, splitting });
-    if (done) scan = { book, language: lang, splitting, progress: 1, index: done };
-  }
+  // Else under way from that frame on: it said for a moment that the book has no words (30 Dec 2026).
+  if (!scan && open && book) scan = { book, language: lang, splitting, progress: 0, index: bookReadNow({ book, language: lang, splitting }) };
 
   useEffect(() => {
     if (!open || !book || isCurrent(scanState)) return;
-    if (scan) return setScan(scan);
-    setScan({ book, language: lang, splitting, progress: 0, index: null });
+    setScan(scan);
+    if (scan?.index) return;
     readBook({ book, language: lang, splitting }, (progress) => setScan((s) => (isCurrent(s) ? { ...s, progress } : s)))
       .catch(() => new BookRead(lang))
       .then((found) => setScan((s) => (isCurrent(s) ? { ...s, index: found } : s)));

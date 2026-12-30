@@ -46,7 +46,7 @@ function madeUpAnswer(request) {
   return [200, JSON.stringify({ [LANGUAGE.split('-')[0]]: [{ partOfSpeech: 'Noun', language: 'Any', definitions: [{ definition: `meaning of ${word}` }] }] })];
 }
 
-const gloss = () => window.__e2e.popup()?.querySelector('.word-panel-low-gloss:not(.hl-wait-words)')?.textContent || null;
+const gloss = () => window.__e2e.popup()?.querySelector('.word-panel-low-gloss:not(:has(.hl-wait-words))')?.textContent || null;
 
 export async function firstWordsOfEachChapter(ctx) {
   if (!existsSync(RECORD)) copyFileSync(SEED, RECORD);

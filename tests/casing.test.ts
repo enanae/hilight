@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { bothCasings, lookupCasing, opensSentence, opensSentenceAt, ordinaryOrName } from '../src/dictionary/casing';
+import { bothCasings, lookupCasing, opensSentence, opensSentenceAt, ordinaryOrName, printedAsNoun } from '../src/dictionary/casing';
 import { forgetCompounds } from '../src/dictionary/compound-parts';
 import { lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
@@ -74,6 +74,17 @@ beforeEach(() => {
   forgetMisses();
   forgetCompounds();
   forgetRemembered();
+});
+
+describe('printedAsNoun', () => {
+  it('takes a German word for a noun only by a capital that does not only open a sentence', () => {
+    expect(printedAsNoun('de', 'Hand', false)).toBe(true);
+    expect(printedAsNoun('de', 'du', false)).toBe(false);
+    expect(printedAsNoun('de', 'Du', true)).toBe(false);
+  });
+  it('says nothing about languages whose nouns have no capital', () => {
+    expect(printedAsNoun('es', 'casa', true)).toBe(true);
+  });
 });
 
 describe('which entries a German word printed with a capital may be', () => {

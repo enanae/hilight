@@ -114,28 +114,21 @@ export async function phoneUndoSetsTheSittingsMarksBackAfterAsking(ctx) {
 export async function phoneLastTimeAfterALongGap(ctx) {
   const page = await openSpanish(ctx);
   await page.waitFor(async () => (await window.__e2e.diary()).length > 0, { message: 'a sitting under way' });
-  // A sitting with this book that ended three weeks ago.
-  await page.evaluate(async () => {
-    const kept = await window.__e2e.diary();
-    const book = kept[0]?.book;
-    const end = Date.now() - 21 * 86_400_000;
-    const old = { id: 'old', language: 'es', book, title: kept[0]?.title ?? '', start: end - 900_000, end, startSection: 1, endSection: 1, endChapter: 'chapter I', lastLine: 'Consta, sin embargo, que floreció en aquella época un rey Buby I.', words: [{ word: 'rey', looked: true }] };
-    // The diary is in IndexedDB (R22): it is emptied there, and the old sitting put where an older version kept it,
-    // which the next start moves in.
-    await new Promise((resolve) => {
-      const open = indexedDB.open('hilight-diary');
-      open.onsuccess = () => {
-        const tx = open.result.transaction('sittings', 'readwrite');
-        tx.objectStore('sittings').clear();
-        tx.oncomplete = () => {
-          open.result.close();
-          resolve();
-        };
-      };
-    });
-    localStorage.setItem('hilight-diary', JSON.stringify([old]));
-  });
-  await page.settled({ atLeast: 200 });
+  // The only sitting kept is one with this book that ended three weeks ago. It is put there as the page starts again: the
+  // page that is left notes a last sign of reading as it goes, which made a sitting of today (merge line, 30 Dec 2026).
+  const { book, title } = (await page.evaluate(() => window.__e2e.diary()))[0];
+  const end = Date.now() - 21 * 86_400_000;
+  const old = { id: 'old', language: 'es', book, title, start: end - 900_000, end, startSection: 1, endSection: 1, endChapter: 'chapter I', lastLine: 'Consta, sin embargo, que floreció en aquella época un rey Buby I.', words: [{ word: 'rey', looked: true }] };
+  const keepOnly = (sitting) => {
+    const open = indexedDB.open('hilight-diary');
+    open.onsuccess = () => {
+      const tx = open.result.transaction('sittings', 'readwrite');
+      tx.objectStore('sittings').clear();
+      tx.objectStore('sittings').put(sitting);
+      tx.oncomplete = () => open.result.close();
+    };
+  };
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${keepOnly})(${JSON.stringify(old)})` });
   await page.reload();
   await page.waitFor(() => !window.__e2e.busy() && document.querySelector('.last-time'), { message: 'Last time', timeout: 15_000 });
   const text = await page.evaluate(() => document.querySelector('.last-time').textContent);

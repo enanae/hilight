@@ -100,6 +100,11 @@ export const PAGE_HELPERS = `(() => {
       for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
       return copy.textContent ?? '';
     },
+    /** Whether the reader sees this line of the book, or it is further down: a line that the top bar cuts is hidden (pale-lines.ts). */
+    isUncut: (el) => {
+      const r = el.getBoundingClientRect();
+      return r.height > 0 && r.top >= h.scroller().getBoundingClientRect().top - 1;
+    },
     /** A visible button or menu row whose accessible name (aria-label, else text) is name, or contains it with partial = true. */
     button: (name, within = document, partial = false) => {
       const scope = typeof within === 'string' ? document.querySelector(within) : within;

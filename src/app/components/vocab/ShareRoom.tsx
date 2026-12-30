@@ -7,6 +7,7 @@ import { openBookBegan } from '../../book-words';
 import { dateSaid } from '../../../diary/then-levels';
 import { KnownTextShare } from './KnownTextShare';
 import { stripOf } from '../../chapter-strip';
+import { WaitWords } from '../WaitWords';
 
 /** The share's room while the book is counted: drawn hidden, at the size it will have. */
 const NOTHING_COUNTED: Coverage = { total: 0, shares: [] };
@@ -33,7 +34,7 @@ export function ShareRoom({ coverage, book, reading }: { coverage: Coverage | nu
       </div>
       {/* "Reading through the book…" in the share's room, not on a line of its own above it: a quick read added the
           line and took it away a frame later, moving everything under it twice. */}
-      {reading && <p class="vt-info vocab-scan-status hl-wait-words">{reading}</p>}
+      {reading && <p class="vt-info vocab-scan-status"><WaitWords>{reading}</WaitWords></p>}
     </div>
   );
 }

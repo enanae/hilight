@@ -24,6 +24,7 @@ import { longerWord, offersNotAWord } from './not-a-word';
 import { NextCard, SortCard } from './SortCard';
 import { Key, outcomeSaid, ShortDefinition, SortedWord, TopLine } from './sort-parts';
 import { useSwipe } from './use-swipe';
+import { WaitWords } from '../WaitWords';
 
 interface Props {
   sort: Sort;
@@ -90,7 +91,7 @@ function LastWord({ item, lang, given }: { item: SortItem; lang: string; given: 
   );
 }
 
-/** Ignore and, in Chinese and Japanese, Not a word: beside Close on a phone (GR3), in the thumb's reach; under the levels in the column on a computer. */
+/** Ignore and, in Chinese and Japanese, Not a word: beside Close on a phone (GR3), in the thumb's reach; by the levels in the column on a computer (sort.css). */
 function SideAnswers({ item, lang, onLonger }: { item: SortItem; lang: string; onLonger(longer: string): void }): JSX.Element {
   // Not a word's sheet: null when shut, with the longer word undefined while it is looked for.
   const [asking, setAsking] = useState<{ longer: string | null | undefined } | null>(null);
@@ -131,7 +132,7 @@ function NotAWordSheet({ word, longer, onLonger, onTakeOut }: { word: string; lo
   return (
     <div class="sort-box sort-not-a-word" role="group" aria-label="Not a word">
       <p class="sort-heading book-lang">{word} looks like part of a longer word</p>
-      {longer === undefined && <p class="sort-note">Looking for the longer word…</p>}
+      {longer === undefined && <p class="sort-note"><WaitWords>Looking for the longer word…</WaitWords></p>}
       {longer && (
         <p class="sort-note">
           Is it part of <b class="book-lang">{longer}</b>?

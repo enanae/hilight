@@ -9,6 +9,7 @@
  * phone 6c and 6f), since their parts had no frame (lazy.tsx).
  */
 import assert from 'node:assert/strict';
+import { frames } from './lib/drawn-frames.mjs';
 
 export const knownDefects = {};
 
@@ -87,6 +88,27 @@ export async function phoneSortShowsItsFrameAsItsLowSheet(ctx) {
   assert.ok(framed.top > PHONE.height / 3, `sort: the frame is a low sheet, not a whole page (${JSON.stringify(framed)})`);
   assert.ok(Math.abs(framed.top + framed.height - (arrived.top + arrived.height)) <= 2, 'sort: the sheet keeps its bottom edge');
   assert.ok(Math.abs(framed.top - arrived.top) <= 24, `sort: the sheet's top edge hardly moves as the card arrives (${framed.top} -> ${arrived.top})`);
+}
+export async function phonePracticeIsNeverGoneWhileItsCodeComes(ctx) {
+  const { file, button, frame, done } = PLACES.practice;
+  const page = await ctx.newPage(PHONE);
+  await page.setReducedMotion(false);
+  const release = page.holdRequests(file);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.markWord('casa');
+  await page.key('Escape');
+  await page.settled({ atLeast: 500 });
+  await page.openDesk();
+  await page.clickButton(button, { within: '#desk' });
+  await page.waitFor((sel) => document.querySelector(sel) !== null, { timeout: 2000, message: 'its frame' }, frame);
+  await page.settled({ atLeast: 600 });
+  const look = `() => { const place = document.querySelector('.practice-content:not(.leaving)'); return place !== null && getComputedStyle(place).opacity === '1' && Math.round(place.querySelector('.frame-body').getBoundingClientRect().top); }`;
+  const { seen } = await frames(page, look, async () => {
+    release();
+    await page.waitFor((sel) => document.querySelector(sel) !== null, { timeout: 15_000, message: 'its content' }, done);
+  });
+  assert.equal(new Set(seen).size, 1, `Practice stays where its frame was (${[...new Set(seen)]})`);
 }
 export async function laptopSortShowsItsFrameAndKeepsItsPlace(ctx) {
   keptItsPlace('sort', await framedWhileItsCodeIsHeld(ctx, LAPTOP, 'sort'));

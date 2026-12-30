@@ -48,15 +48,17 @@ const FILM = `(ms) => {
   requestAnimationFrame(snap);
 }`;
 
-async function filmFirstOpen(ctx, book) {
+/** `last`: what is still to come once the book has settled. */
+async function filmFirstOpen(ctx, book, last = () => true) {
   const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area .upload-browse'), { timeout: 30000, message: 'the start page' });
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await page.evaluate(`(${FILM})(9000)`);
+  await page.evaluate(`(${FILM})(60000)`);
   await page.openBook(book, { timeout: 60000 });
   await page.settled({ atLeast: 3000 });
   await page.waitFor(() => !window.__e2e.busy(), { timeout: 30000, message: 'the book settled' });
+  await page.waitFor(last, { timeout: 30000, message: 'what comes last' });
   const film = (await page.evaluate(() => window.__film)).map(([t, s]) => [t, JSON.parse(s)]);
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   return { page, film };
@@ -95,7 +97,7 @@ function shortBook(ctx) {
 
 /** What lies under the known share, "Choose your next book" too, jumped down 117 px as it came, 1.5 s or more after the book opened (30 Dec 2026). */
 export async function bookEndStaysStillAsTheKnownShareComes(ctx) {
-  const { film } = await filmFirstOpen(ctx, shortBook(ctx));
+  const { film } = await filmFirstOpen(ctx, shortBook(ctx), () => window.__film.some(([, seen]) => JSON.parse(seen).share));
   const drawn = film.filter(([, s]) => s.underShare !== null);
   assert.ok(drawn.some(([, s]) => !s.share) && drawn.at(-1)?.[1].share, `the known share came after the book's end:\n${show(film)}`);
   assert.equal(new Set(drawn.map(([, s]) => s.underShare)).size, 1, `what is under the known share moved as it came:\n${show(film)}`);

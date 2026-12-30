@@ -53,6 +53,16 @@ export const wordToMark = (page, nth) =>
     return span ? { ...h.rect(span), word: span.dataset.word } : null;
   }, nth);
 
+/**
+ * The English book's first chapter has 50 words, and the panel moves it up at a word low on the page: after three marks a
+ * reader could have none left on screen (merge line, 30 Dec 2026). They go back up then, as here.
+ */
+async function wordFurtherUp(page, nth) {
+  await page.evaluate(() => window.__e2e.words().find((s) => s.dataset.level === '0')?.scrollIntoView({ block: 'center' }));
+  await settle(page);
+  return wordToMark(page, nth);
+}
+
 export const MARK_BY = {
   async touch(page, target, level) {
     await page.click(target.x, target.y);
@@ -148,7 +158,7 @@ export async function wrongLevels(ctx, language, input) {
   /** The marks given: each on a word that showed none, so no later one is for the same word. */
   const given = new Map();
   for (const [i, level] of MARKS.entries()) {
-    const target = input === 'keyboard' ? null : await wordToMark(page, i);
+    const target = input === 'keyboard' ? null : ((await wordToMark(page, i)) ?? (await wordFurtherUp(page, i)));
     if (!target && input !== 'keyboard') continue;
     const word = await MARK_BY[input](page, target, level);
     const shown = await shownLevels(page);

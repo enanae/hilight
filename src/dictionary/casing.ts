@@ -60,6 +60,13 @@ export function opensSentence(before: string): boolean {
   return text === '' || OPENS_AFTER.test(text);
 }
 
+/**
+ * Whether a word may be taken for a noun without its page. Where nouns have a capital, only a capital says so, and none
+ * that may be there because the word opens a sentence: "du" and "Du" were "das du" (the noun Du) until the definition came.
+ */
+export const printedAsNoun = (language: string, printed: string, mayOnlyOpen: boolean): boolean =>
+  !capitalisesNouns(language) || (/^\p{Lu}/u.test(printed) && !mayOnlyOpen);
+
 /** The characters OPENS_AFTER ends with. */
 const OPENS = new Set([...'.!?…:;„“"«»‚‘([–—-¿¡']);
 

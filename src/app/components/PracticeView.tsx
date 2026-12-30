@@ -48,6 +48,7 @@ import type { Run } from './practice/run';
 import { StartWhenDone } from './practice/StartWhenDone';
 import { practiceToday } from '../practice-today';
 import { usePracticeItems } from './practice/use-practice-items';
+import { useRunShown } from './practice/use-run-shown';
 import { usePracticeRun, type NewSession } from './practice/use-practice-run';
 import { useSessionCards } from './practice/use-session-cards';
 import { CHOOSE_WORDS, PLACE_NAMES } from '../place-names';
@@ -76,8 +77,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // The words of the start page's round (practice-round.ts), taken once: it starts at once with exactly those.
   const [roundWords] = useState(() => (request ? null : practiceRoundWords.peek()));
   const [ahead, setAhead] = useState<PagesAhead | null>(request?.ahead ?? null);
-  // The pages ahead are read a moment after Practice opens. The start is shown once they are, so that their row does not
-  // push the others down while the card slides up (29 Dec 2026).
+  // The pages ahead are read a moment after Practice opens. It is shown once they are, so that it neither comes in empty
+  // nor has their row put in while it slides up (29 Dec 2026).
   const [startReady, setStartReady] = useState(request !== null);
   // Opened from Vocab while it lists My phrases: that session is chosen (FS4).
   const [asked] = useState(() => practiceSource.peek());
@@ -92,12 +93,18 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // Before a session: the start, everything there is to practise (once today is done, when the start is another page),
   // or Choose words to practise (TP6).
   const [page, setPage] = useState<'start' | 'choose' | 'make'>('start');
-  const [run, setRun] = useState<Run | null>(null);
+  const [begun, setRun] = useState<Run | null>(null);
 
   const items = usePracticeItems({ lang, config, starts, ahead, now });
   const savedWords = items.saved.map((s) => s.word);
-  const cards = useSessionCards({ lang, config, starts, savedWords, allPhrases: items.allPhrases, run, sentenceFor, bookWordsFor, formsFor });
-  const round = usePracticeRun({ lang, config, starts, ahead, now, savedWords, dueCountOf: items.dueCountOf, run, setRun, startsAtOnce: request !== null || roundWords !== null, cards });
+  const cards = useSessionCards({ lang, config, starts, savedWords, allPhrases: items.allPhrases, run: begun, sentenceFor, bookWordsFor, formsFor });
+  const startsAtOnce = request !== null || roundWords !== null;
+  const round = usePracticeRun({ lang, config, starts, ahead, now, savedWords, dueCountOf: items.dueCountOf, run: begun, setRun, startsAtOnce, cards });
+  const run = useRunShown(begun, cards, startsAtOnce);
+  const toStart = () => {
+    setPage('start');
+    round.toStart();
+  };
 
   usePracticeData(lang, bookWordsFor);
   useEffect(() => {
@@ -140,10 +147,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   }
 
   /** Start a session from the menu; afterwards Practice opens on its start again. */
-  function begin(session: Omit<NewSession, 'from'>): void {
-    setPage('start');
-    round.start({ ...session, from: 'menu' });
-  }
+  const begin = (session: Omit<NewSession, 'from'>) => round.start({ ...session, from: 'menu' });
 
   const close = closePractice;
   const done = practiceToday(lang, now()).done;
@@ -188,7 +192,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
         recordOf={items.recordOf}
         pathOf={cards.pathOf}
         onPractiseMore={(more, count) => round.start({ source: run.source, size: count, from: 'menu', items: more })}
-        onToStart={round.toStart}
+        onToStart={toStart}
         onClose={close}
       />
     );
@@ -201,9 +205,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       title={run?.source === 'ahead' ? 'Warm-up' : page !== 'start' && !run ? CHOOSE_WORDS : PLACE_NAMES.practice}
       onClose={close}
       // At a session's end too, so that the button is where it was on the cards (Ane, 29 Dec, number 22).
-      back={run && run.from === 'menu' ? { label: PLACE_NAMES.practice, onBack: round.toStart } : page !== 'start' && !run ? { label: pageBefore === 'choose' ? CHOOSE_WORDS : PLACE_NAMES.practice, onBack: () => setPage(pageBefore) } : null}
+      back={run && run.from === 'menu' ? { label: PLACE_NAMES.practice, onBack: toStart } : page !== 'start' && !run ? { label: pageBefore === 'choose' ? CHOOSE_WORDS : PLACE_NAMES.practice, onBack: () => setPage(pageBefore) } : null}
+      ready={startReady || run !== null}
     >
-      <div ref={practiceBox} class={`practice${startReady || run ? '' : ' is-reading-ahead'}`} tabIndex={-1}>
+      <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PreviousCardAction.Provider value={round.back}>
           <PreviousCardName.Provider value={round.previousName}>
             <GivenAnswerContext.Provider value={round.given}>{body}</GivenAnswerContext.Provider>

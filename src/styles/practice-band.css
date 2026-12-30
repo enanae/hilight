@@ -277,7 +277,9 @@
   background-color: var(--fill);
 }
 
+/* Right is seen at once: as light letters go dark while the row goes from dark to green, the words are lost on the way. */
 .practice-choice.right.right {
+  transition: none;
   border-color: transparent;
   box-shadow: none;
   background-color: var(--practice-right);
