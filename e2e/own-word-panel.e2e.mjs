@@ -327,3 +327,77 @@ export async function theWordIsThereAtOnceAtNextFromAScrolledPanel(ctx) {
   assert.ok(pictures.length > 0, 'the panel goes to another height');
   assert.ok(pictures.every(({ drawn }) => drawn), `the word can be seen in every picture: ${JSON.stringify(pictures)}`);
 }
+
+/** One press with a finger, a slip of `by` px while it is down, and the time after it in which a second press belongs to it. */
+async function tap(page, { x, y }, by = 0) {
+  await page.touch('touchStart', [{ x, y }]);
+  if (by) for (const step of [0.5, 1]) await page.touch('touchMove', [{ x, y: y + by * step }]);
+  await page.touch('touchEnd', []);
+  await wait(page, 500);
+}
+
+const LINE_WITH_BUTTONS = [...as('line', 'word'), ...as('icon', 'listen'), ...as('line', 'definition'), { id: 'edit', look: 'icon', side: 'end' }, { id: 'close', look: 'icon', side: 'end' }];
+const WITHOUT_MORE = { ...PANEL, letters: 1, line: LINE_WITH_BUTTONS, rows: [as('name', 'levels'), as('icon', 'previous', 'next', 'ignore')], more: { line: [], shown: ['times', 'note'], rows: [as('name', 'lists', 'fix')] } };
+
+/** Where the line's things are, and an empty place on it. */
+const topOf = (page) =>
+  page.evaluate(() => {
+    const box = (selector) => window.__e2e.popup().querySelector(selector).getBoundingClientRect();
+    const middle = ({ left, right, top, bottom }) => ({ x: (left + right) / 2, y: (top + bottom) / 2, left, right, top, bottom });
+    const [word, listen, edit, close] = ['.word-panel-low-word', '.word-panel-low-listen', '[data-panel-part="edit"] button', '[data-panel-part="close"] button'].map((one) => middle(box(one)));
+    const definition = middle(box('.own-definition .word-panel-low-gloss'));
+    return { word, listen, edit, close, definition, empty: { x: edit.left - 40, y: edit.y }, panel: box('.own-line').top };
+  });
+const isMoreOpen = (page) => page.evaluate(() => document.querySelector('.own-panel-more') !== null);
+
+/** Ane, 29 Dec 2026: "just by pressing the top bar area ... and it opens and closes the more panel ... if the user wants to remove it then it's still possible". */
+export async function aPressOnTheTopOpensMoreAndClosesItAgain(ctx) {
+  const page = await openOwn(ctx, WITHOUT_MORE);
+  for (const name of ['word', 'definition', 'empty']) {
+    await tap(page, (await topOf(page))[name]);
+    assert.ok(await isMoreOpen(page), `a press on ${name} opens More`);
+    await tap(page, (await topOf(page))[name]);
+    assert.ok(!(await isMoreOpen(page)), `and one more closes it`);
+  }
+  await page.evaluate(() => window.__e2e.popup().querySelector('.own-more-by-key').focus());
+  await page.key('Enter');
+  await wait(page, 300);
+  assert.ok(await isMoreOpen(page), 'a key opens it too, with no button for it on the panel');
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-expanded')), 'true');
+}
+
+export async function whatIsNoPressOnTheTopOpensNothing(ctx) {
+  const page = await openOwn(ctx, WITHOUT_MORE);
+  const { empty } = await topOf(page);
+  await tap(page, empty, -30);
+  assert.ok(!(await isMoreOpen(page)), 'a finger that moves up opens nothing');
+  await page.touch('touchStart', [empty]);
+  for (const y of [15, 25, 15, 0]) await page.touch('touchMove', [{ x: empty.x, y: empty.y + y }]);
+  await page.touch('touchEnd', []);
+  await wait(page, 600);
+  assert.ok(!(await isMoreOpen(page)), 'nor one that pulls the panel down and back');
+  // Two quick presses in one place: what has come under the finger in between is not pressed.
+  const stood = await page.evaluate(() => window.__e2e.popupLabel());
+  for (let press = 0; press < 2; press++) {
+    await page.touch('touchStart', [empty]);
+    await page.touch('touchEnd', []);
+  }
+  await wait(page, 600);
+  assert.ok(await isMoreOpen(page), 'a double press opens More and leaves it open');
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), stood);
+}
+
+/** A thumb misses a button of 36 px often, and with a press beside it that did nothing no reader noticed. Now it would open More. */
+export async function aPressThatMissesAButtonOnTheTopIsForThatButton(ctx) {
+  const page = await openOwn(ctx, WITHOUT_MORE);
+  const { listen, edit, close } = await topOf(page);
+  await page.evaluate(() => {
+    window.pressed = [];
+    for (const button of window.__e2e.popup().querySelectorAll('.own-line button')) button.addEventListener('click', (event) => (window.pressed.push(window.__e2e.labelOf(button)), event.stopImmediatePropagation(), event.preventDefault()), { capture: true });
+  });
+  const misses = [{ x: listen.x, y: listen.top - 9 }, { x: listen.x, y: listen.top - 4 }, { x: edit.left - 10, y: edit.y }, { x: close.x, y: close.top - 9 }, { x: close.right + 6, y: close.y }];
+  for (const at of misses) await tap(page, at);
+  const pressed = await page.evaluate(() => window.pressed.map((name) => name.split(' ')[0]));
+  assert.deepEqual(pressed, ['Listen', 'Listen', 'Edit', 'Close', 'Close']);
+  assert.ok(!(await isMoreOpen(page)), 'and More stays closed');
+}

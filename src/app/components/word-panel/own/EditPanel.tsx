@@ -68,7 +68,10 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   // A list opened on a phone held upright has another place and shares the screen in another way when the phone is turned.
   const wasBeside = useRef(beside);
   useLayoutEffect(() => {
-    if (wasBeside.current !== beside) show(null);
+    if (wasBeside.current !== beside) {
+      show(null);
+      popup()?.scrollTo(0, 0);
+    }
     wasBeside.current = beside;
   }, [beside]);
   // Nothing is tilted when the reader has dragged something already.

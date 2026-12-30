@@ -44,6 +44,21 @@
   padding-inline: var(--space-4);
 }
 
+/* A press beside the buttons opens More (use-press-on-top.ts). */
+.own-panel:not(.hl-popup-controls) {
+  position: relative;
+  cursor: pointer;
+}
+/* Lies over the word's line for its focus ring alone: fingers and mice press the line itself. */
+.own-more-by-key {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--control-h);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  pointer-events: none;
+}
 /* The word with its buttons, the definition, and the corner. `data-definition` says whether the definition fits beside
    the word (OwnPanel.tsx measures it). */
 .word-panel-low-line.own-line {

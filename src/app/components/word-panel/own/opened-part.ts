@@ -33,6 +33,12 @@ export function togglePart(area: AreaName, id: PartId): void {
   opened.value = { at: openAt(), ...(area === 'panel' ? { panel: next, more: null } : { panel: openedPart('panel'), more: next }) };
 }
 
+/** For a press on the button More, or on the top of the panel. */
+export function toggleMore({ onHold }: { onHold(): void }): void {
+  if (openedPart('panel') !== 'more') onHold();
+  togglePart('panel', 'more');
+}
+
 /** More was opened only to arrange what is under it. */
 let openedToEdit: DOMRect | null = null;
 
