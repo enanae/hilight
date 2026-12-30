@@ -539,9 +539,10 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
   right: 0;
   height: var(--layer-radius);
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
-  /* The line, and the desk tone outside the corners. */
-  box-shadow: inset 0 1px 0 var(--edge), 0 0 0 var(--layer-radius) var(--desk);
-  clip-path: inset(0);
+  /* The line, and the desk tone outside the corners. A title row is seldom a whole number of pixels high, so the tone
+     begins 1 px up in the row and ends where the corners do: cut at the shape's own edges it left two faint lines. */
+  box-shadow: inset 0 1px 0 var(--edge), 0 calc(-1 * var(--layer-radius)) 0 var(--layer-radius) var(--desk);
+  clip-path: inset(-1px 0 0);
   pointer-events: none;
 }
 /* The foot of a page: the bands under the paper's scrolling part (Close, the settings book's tabs, a diary sitting's
