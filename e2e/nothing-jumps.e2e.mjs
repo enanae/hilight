@@ -178,3 +178,29 @@ export async function phoneTheRightAnswerHasItsColoursAtOnce(ctx) {
   const { seen: looks } = await frames(page, rightAnswer, () => page.key('1'));
   assert.equal(new Set(looks.filter(Boolean)).size, 1, 'the right answer has its colours at once, so that its words are never lost in them');
 }
+
+/** With the word looked at last far down the list, and a button over it: both were seen to jump on 30 Dec 2026. */
+export async function phoneVocabularyComesAndGoesAsOnePage(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await openWord(page, 250);
+  for (let i = 0; i < 14; i++) {
+    await page.key('2');
+    await pause(150);
+    await page.clickButton('Next word', { within: '.hl-popup', partial: true });
+    await pause(250);
+  }
+  await page.key('Escape');
+  await page.settled({ atLeast: 300 });
+  const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((word) => word.dataset.level === '1')));
+  await page.click(first.x, first.y);
+  await page.settled({ atLeast: 600 });
+  await page.key('Escape');
+  await page.settled({ atLeast: 300 });
+  // How far down the list is scrolled, and where a row stands on the page, whichever way the page itself moves.
+  const look = `() => { const list = document.querySelector('#vocab-panel .vocab-scroll'); const row = list?.querySelector('.vb-row'); const page = row && getComputedStyle(document.querySelector('#vocab-panel')); return page && page.opacity !== '0' && page.visibility === 'visible' ? Math.round(row.getBoundingClientRect().top - list.getBoundingClientRect().top) : null; }`;
+  for (const [what, action] of [['comes in', () => page.openPlace('Vocabulary')], ['goes out', () => page.key('Escape')], ['comes in again', () => page.openPlace('Vocabulary')]]) {
+    const { seen } = await frames(page, look, action);
+    const places = new Set(seen.filter((place) => place !== null));
+    assert.equal(places.size, 1, `the list stands still on its page while Vocabulary ${what} (${[...places]})`);
+  }
+}

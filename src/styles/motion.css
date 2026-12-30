@@ -89,8 +89,14 @@
   animation: none;
   opacity: 0;
 }
-.modal:is(.frame-column, .arrived).not-ready .frame-body {
+.modal:is(.frame-column, .arrived).not-ready .frame-body,
+.vocab-panel.not-ready .vocab-scroll {
   opacity: 0;
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .vocab-panel.not-ready {
+    opacity: 0;
+  }
 }
 /* The copy of a place on its way out (motion.ts): drawn where the place was, above the page, pressing nothing. */
 .modal.frame-modal.leaving {

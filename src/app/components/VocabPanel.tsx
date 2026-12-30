@@ -98,7 +98,6 @@ export function VocabPanel(): JSX.Element {
   const { chosen, setChosen, reviewing, setReviewing } = choosing;
   const sought = useSoughtWord({ open, book, lang }, choices, position, pages, refilter);
   const { openPhraseId, openedFromCard, phraseFromBook, closePhrasePage } = sought;
-  usePageCard(open, panelElement, !sought.pageComing);
   // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
   useBackCloses(open, () => (panel.value = null));
   useBackCloses(open && chosen !== null, () => setChosen(null));
@@ -111,7 +110,9 @@ export function VocabPanel(): JSX.Element {
   const bookWords = index?.words ?? null;
 
   // The cached dictionary forms; the missing ones of saved words are fetched for the rows on screen.
-  const { lemmas, loaded: lemmasLoaded } = useLemmas(open, lang, panelElement);
+  const { lemmas, loaded: lemmasLoaded, known: lemmasKnown } = useLemmas(open, lang, panelElement);
+  // Read a moment later, the forms join rows, and the list was seen to move.
+  const ready = usePageCard(open, panelElement, !sought.pageComing && (lemmasKnown || entries.length > 0));
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phrases = useSavedPhrases({ open, lang, search, filter, config, order });
   const { saved: savedPhrases } = phrases;
@@ -160,7 +161,7 @@ export function VocabPanel(): JSX.Element {
 
   // While the list waits it has no rows, which says nothing about whether the word looked for is in it.
   const settled = !listWaits && (!bookMode || (index !== null && lemmasLoaded));
-  const scroll = useListScroll({ open, book, lang, settled, elsewhere: entries.length > 0 || openPhraseId !== null || chosen !== null }, choices, position, listed);
+  const scroll = useListScroll({ open, book, lang, settled, begin: sought.beginAtLastWord, elsewhere: entries.length > 0 || openPhraseId !== null || chosen !== null }, choices, position, listed);
 
   /** The reader moves the list, presses in it or uses a key: it is not taken back to where they were, and the row they came back to lets go of its fill. */
   const onListTouched = () => {
@@ -270,7 +271,7 @@ export function VocabPanel(): JSX.Element {
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '') + (outOfSight ? ' above-keyboard' : '')}
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (open && !ready ? ' not-ready' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '') + (outOfSight ? ' above-keyboard' : '')}
       style={outOfSight ?? undefined}
       inert={!open}
       role="region"

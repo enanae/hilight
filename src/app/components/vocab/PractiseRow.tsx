@@ -32,10 +32,22 @@ interface Props {
   phrases: readonly SavedPhrase[];
 }
 
-export function PractiseRow({ lang, config, choices, words, phrases }: Props): JSX.Element | null {
+/** The button as each opening of Vocabulary begins it. While Vocabulary goes out it stays as it was, and so do the rows under it. */
+export function PractiseRow(props: Props): JSX.Element | null {
+  const open = panel.value === 'vocab';
+  const openings = useRef(0);
+  const wasOpen = useRef(false);
+  const drawn = useRef<JSX.Element | null>(null);
+  if (open && !wasOpen.current) openings.current++;
+  wasOpen.current = open;
+  if (open) drawn.current = <PractiseButton key={openings.current} {...props} />;
+  return drawn.current;
+}
+
+function PractiseButton({ lang, config, choices, words, phrases }: Props): JSX.Element | null {
   const { showingPhrases, search, filter } = choices;
   // Not while searching: the button would come and go with each letter typed.
-  const offered = panel.value === 'vocab' && !search;
+  const offered = !search;
   const loaded = practiceLoaded.value;
   const offer = useMemo(() => {
     if (!offered) return null;

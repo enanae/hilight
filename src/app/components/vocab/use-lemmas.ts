@@ -21,6 +21,8 @@ export interface Lemmas {
   lemmas: ReadonlyMap<string, string | null>;
   /** The cached forms have been read. */
   loaded: boolean;
+  /** They have been read at this opening or an earlier one: the rows are joined as they will stay. */
+  known: boolean;
 }
 
 export function useLemmas(open: boolean, lang: string, panelElement: RefObject<HTMLElement | null>): Lemmas {
@@ -30,6 +32,7 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
   lemmasNow.current = lemmas;
   /** The language the forms in `lemmas` are of. */
   const lemmasOf = useRef(lang);
+  const readFor = useRef<string | null>(null);
 
   useEffect(() => {
     setLoaded(false);
@@ -45,6 +48,7 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
       .then((cached) => {
         if (stale) return;
         setLemmas(keptUnlessChanged(cached));
+        readFor.current = lang;
         setLoaded(true);
       });
     return () => void (stale = true);
@@ -147,7 +151,7 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
     };
   }, [open, lang, loaded]);
 
-  return { lemmas, loaded };
+  return { lemmas, loaded, known: readFor.current === lang };
 }
 
 /** A state update to `next` that keeps the current map when it holds the same forms, so that nothing is grouped again. */
