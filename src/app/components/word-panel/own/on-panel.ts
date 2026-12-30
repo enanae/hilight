@@ -101,7 +101,7 @@ const SPACE_AT_END = 6;
 /** px. With less room than this the button would cover most of what there is to read, so the last line only fades out there. */
 const LEAST_WITH_BUTTON = 96;
 
-/** px. How much there is under the lower edge. once it is at rest. Its scrollHeight also counts how far something put down in it has left to fall. */
+/** px. How much there is under the lower edge once it is at rest. Its scrollHeight also counts how far something put down in it has left to fall. */
 export function below(scrolling: HTMLElement): number {
   const { paddingTop, paddingBottom } = getComputedStyle(scrolling);
   const height = scrolling.firstElementChild!.getBoundingClientRect().height + parseFloat(paddingTop) + parseFloat(paddingBottom);

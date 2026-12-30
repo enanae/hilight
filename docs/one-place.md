@@ -26,7 +26,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Rule | Decided in | Held by |
 |---|---|---|
 | Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language; looking a word up changes none of it | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
-| How the page moves when the app scrolls the book, and where it will come to rest | `src/glide.ts` | `tests/glide.test.ts`, `e2e/page-glides.e2e.mjs` |
+| How the page moves when the app scrolls the book or the text on a full word panel, and where it will come to rest | `src/glide.ts` | `tests/glide.test.ts`, `e2e/page-glides.e2e.mjs` |
 | How a part, or a sheet, that gets higher or lower goes to its new place | `src/app/on-its-way.ts`; what stands under the part: `src/app/use-makes-room.ts`; a sheet with a higher next screen: `src/app/use-sheet-rises.ts`; the word panel: `src/app/components/word-panel/use-top-edge.ts` | `e2e/every-picture.e2e.mjs`, `e2e/page-glides.e2e.mjs` |
 | How a thing swiped sideways goes on or back when it is let go | `src/swipe-release.ts`; when a page turns: `src/swipe-to-turn.ts` | `e2e/swipes.e2e.mjs`, `e2e/vertical-swipe.e2e.mjs` |
 | That a word is filed under one word, never under the several its dictionary names (vorm is not "vor dem"; Vietnamese người yêu is one word) | `oneWordForm` in `src/text/word-key.ts` | `tests/levels-from-phrases.test.ts` |

@@ -601,6 +601,20 @@ export async function whatIsReadEndsAtTheLevelsAllTheWay(ctx) {
   await assertNoGap('Add');
   await assertNoGap('Back');
   await assertNoGap('Panel and text size');
+  await page.clickButton('Back', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  const isWhole = await page.evaluate(async () => {
+    const frames = async (count) => {
+      for (let i = 0; i < count; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    };
+    [...document.querySelectorAll('.edit-panel-bar button')].find((one) => one.textContent === 'Add').click();
+    await frames(5);
+    document.querySelector('.hl-popup [data-panel-part="definition"] > *').click();
+    await frames(4);
+    const [read, levels] = ['.own-panel-info', '.word-panel-controls-low'].map((one) => document.querySelector(one).getBoundingClientRect());
+    return { gap: levels.top - read.bottom, isCut: getComputedStyle(document.querySelector('.hl-popup-body')).overflowY !== 'visible' };
+  });
+  assert.ok(!isWhole.isCut && isWhole.gap <= 12, `no gap either when something else is opened on the way: ${JSON.stringify(isWhole)}`);
 }
 
 /** 30 Dec 2026, on an iPhone: the list lay over the word for five pictures, until the panel had made room for it. */

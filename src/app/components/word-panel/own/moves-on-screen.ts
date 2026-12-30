@@ -124,7 +124,7 @@ function goWithTheEdge(scrolling: HTMLElement, px: number): void {
   const less = Math.min(px, scrollHeight - clientHeight - scrollTop);
   const margin = parseFloat(getComputedStyle(scrolling).marginBottom);
   const height = (more: number): Keyframe => ({ height: `${offsetHeight + more}px`, maxHeight: 'none', flexShrink: 0, marginBottom: `${margin - more}px` });
-  whileItMoves(scrolling.closest('.hl-popup-body')!, 'own-shows-more', scrolling.animate([height(less), height(0)], GLIDES));
+  whileItMoves(scrolling.closest('.hl-popup-body')!, 'own-shows-more', scrolling.animate([height(less), height(0)], GLIDES), () => showWhatIsHidden(scrolling));
 }
 
 const isSheet = (popup: HTMLElement): boolean => popup.classList.contains('hl-popup-sheet');
@@ -181,9 +181,17 @@ function fall(popup: HTMLElement, elements: readonly HTMLElement[], from: DOMRec
   }
 }
 
-function whileItMoves(element: Element, name: 'own-falls' | 'own-shows-more', move: Animation): void {
+const newest = new WeakMap<Element, Animation>();
+
+/** A browser tells that a move was cancelled in the next frame, when another one can be on its way. */
+function whileItMoves(element: Element, name: 'own-falls' | 'own-shows-more', move: Animation, whenThere: () => void = () => {}): void {
+  newest.set(element, move);
   element.classList.add(name);
-  move.onfinish = move.oncancel = () => element.classList.remove(name);
+  move.onfinish = move.oncancel = () => {
+    if (newest.get(element) !== move) return;
+    element.classList.remove(name);
+    whenThere();
+  };
 }
 
 /** Everything that can be moved is tilted a little from side to side, once (Ane, 29 Dec 2026: "a little jiggle like apple does with its apps when they are moveable"). A wide thing is tilted less, so that the ends of all of them move equally far. */

@@ -1,6 +1,6 @@
 /**
  * The book scrolled by the app itself (a step to a word out of sight, room for the word panel, a sentence opened from
- * Vocabulary): the page is moved as a hand would move it (Ane, 29 Dec 2026: "does it jump or does it move upwards like
+ * Vocabulary), and what is read on a full word panel of the reader's own (what a button there has opened): the page is moved as a hand would move it (Ane, 29 Dec 2026: "does it jump or does it move upwards like
  * as if moving a physical page?"). It starts from where it is and at the speed it has, speeds up and slows down, and
  * can be taken over by the reader's finger or wheel at any moment. Style guide 2.13.
  *
