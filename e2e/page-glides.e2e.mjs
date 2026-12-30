@@ -4,45 +4,10 @@
  * sheet pulled up, and a card swiped away.
  */
 import assert from 'node:assert/strict';
+import { frames, LAPTOP, largestStep, openBook, pause, PHONE } from './lib/drawn-frames.mjs';
 
-const PHONE = { width: 375, height: 812, mobile: true, motion: true };
-const LAPTOP = { width: 1280, height: 800, mobile: false, motion: true };
-/** Its chapters are longer than a screen, and so are its Contents. */
-const LONG_BOOK = new URL('../public/starters/de.epub', import.meta.url).pathname;
 /** The most, in px, that the short glides and the sheet here move in one frame. A glide from two screens away takes larger steps. */
 const JUMP = 90;
-const FRAME_MS = 1000 / 60;
-const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-
-async function openBook(ctx, size, setup = null) {
-  const page = await ctx.newPage(size);
-  if (setup) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: setup });
-  await page.goto(ctx.appUrl);
-  await page.openBook(LONG_BOOK, { timeout: 60_000 });
-  await page.settled({ atLeast: 800 });
-  await page.openPlace('Contents');
-  await page.settled({ atLeast: 400 });
-  await page.evaluate(() => [...document.querySelectorAll('#toc-panel li')].filter((row) => row.textContent.includes('Simbegwire')).at(-1).scrollIntoView({ block: 'center' }));
-  await page.settled({ atLeast: 200 });
-  await page.goToChapter('Simbegwire');
-  await page.settled({ atLeast: 800 });
-  return page;
-}
-
-/** What `read` (run in the page) says after every frame drawn during `action` and a second after it, and `at`, when each was drawn, in ms. */
-async function frames(page, read, action) {
-  await page.evaluate(`(() => { const read = ${read}; const seen = (window.__seen = []); const look = () => { if (window.__seen !== seen) return; seen.push([document.timeline.currentTime, read()]); requestAnimationFrame(() => setTimeout(look)); }; look(); })()`);
-  await action();
-  await pause(1000);
-  const drawn = await page.evaluate(() => { const seen = window.__seen; window.__seen = null; return seen; });
-  return { at: drawn.map(([at]) => at), seen: drawn.map(([, value]) => value) };
-}
-
-/**
- * The largest step from one picture to the next, in px for each frame of time that passed between them. A busy computer
- * leaves out frames, and a movement that keeps its pace is then farther on in the next picture: that is no jump.
- */
-const largestStep = (values, at) => Math.max(...values.slice(1).map((value, i) => Math.abs(value - values[i]) / Math.max(1, (at[i + 1] - at[i]) / FRAME_MS)));
 
 export async function laptopNextWordOutOfSightGlidesIntoSight(ctx) {
   const page = await openBook(ctx, LAPTOP);
@@ -99,6 +64,10 @@ export async function phonePanelEdgeGoesWithItsWords(ctx) {
   assert.ok(edge[0] - edge.at(-1) > 40, `the panel has grown (${edge[0]} to ${edge.at(-1)})`);
   assert.ok(largestStep(edge, times) < 25, `with no jump (largest step ${largestStep(edge, times)} px)`);
   assert.equal(new Set(seen.map(([, button]) => Math.round(button))).size, 1, 'the buttons stay where they are');
+  // Until the edge is up, the last lines of the definition are behind the buttons (Ane, 29 Dec 2026: "still quite glitchy").
+  const began = times[edge.findIndex((top) => Math.abs(top - edge[0]) > 1) - 1];
+  const late = edge.filter((_, i) => times[i] > began + 260).map((top) => Math.abs(top - edge.at(-1)));
+  assert.ok(Math.max(...late) < 5, `the definition can be read at once (${Math.max(...late)} px left after a quarter of a second)`);
 }
 
 /** What a button opens on a panel of the reader's own comes up with the edge, under the word's line and never behind it. */
