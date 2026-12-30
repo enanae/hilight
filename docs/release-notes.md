@@ -34,7 +34,6 @@ Released on 1 January 2027, with the changes from 25 to 31 December.
 - When you open a phrase you have marked, you now see the whole phrase, with the definition and more examples from the book.
 - In the reading log, you can open a page where you once looked up many words and read it again with nothing marked. You can also compare how many words you looked up in each chapter of a book.
 - When you open Practice, Vocabulary or Settings on a phone, the page now slides in like a card on a table.
-- On an iPhone, when you open HiLight from the Home Screen, the top of the page no longer jumps. If you added HiLight to the Home Screen before this version, the top of the page moves up once, smoothly.
 - If you drag words you have selected on an iPhone and let them go over the page, your book now stays open. Before, you saw a message that the file could not be opened, until you tapped Back.
 - On a computer, you can press A and D instead of the left and right arrow keys when a word is open, in Practice and in Sort. You can also close Settings with a click on the book.
 - Many of the icons are new, so that it is easier to see what each button is for.
