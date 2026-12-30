@@ -5,7 +5,7 @@
  * script, in an older look; the app's own loading page fading in from nothing over it (the screen flashed pale); a
  * blank page with "Korean language pack 0%" at the foot; then the text, with the strip under the book's name a moment
  * later. The rule now (src/app/cover.ts): one loading page from the first frame, the same before and after the script
- * runs, held until the page under it is finished, then lifted in one fade.
+ * runs, held until the page under it is finished, then gone at once: in a fade its words lay across those of the book.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -35,10 +35,13 @@ const SAMPLER = `window.__frames = [];
   const reader = document.querySelector('.reader-area.open');
   const root = document.querySelector('.epub-scroller > div')?.shadowRoot;
   const words = root ? root.querySelectorAll('[data-word]').length : 0;
-  const covered = document.querySelector('.hl-loading-overlay.first:not(.lifting)') !== null || (boot === true);
+  const covered = document.querySelector('.hl-loading-overlay.first') !== null || (boot === true);
   window.__frames.push({
     t: Math.round(performance.now()),
     boot,
+    says: title ? title.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : null,
+    seeThrough: [...document.querySelectorAll('.hl-loading-overlay')].some((el) => el.childElementCount > 0 && getComputedStyle(el).opacity !== '1'),
+    houseAlone: covered && document.querySelector('#btn-shelf')?.checkVisibility({ checkVisibilityCSS: true }) === true,
     title: title ? Math.round(title.getBoundingClientRect().top) : null,
     steps: steps ? Math.round(steps.getBoundingClientRect().top) : null,
     paper: paper ? Math.round(paper.getBoundingClientRect().top) : null,
@@ -82,6 +85,12 @@ export async function phoneStoredBookReopensOnOneLoadingPage(ctx) {
   assert.deepEqual(distinct(frames.map((f) => f.paper)).length, 1, `the page's paper starts in one place: ${JSON.stringify(distinct(frames.map((f) => f.paper)))}`);
   assert.deepEqual(distinct(frames.map((f) => f.foot)).length, 1, `the footline's card starts in one place: ${JSON.stringify(distinct(frames.map((f) => f.foot)))}`);
   assert.deepEqual(distinct(frames.map((f) => f.bar)).length, 1, `the band behind the status bar keeps its colour: ${JSON.stringify(distinct(frames.map((f) => f.bar)))}`);
+  assert.deepEqual(frames.filter((f) => f.seeThrough), [], 'the book is never seen through the loading page');
+  assert.deepEqual(frames.filter((f) => f.houseAlone), [], 'the house comes together with the text');
+  // An opening that is over sooner says nothing; once the steps are said, they stay until the book is there.
+  const said = covered.findIndex((f) => f.says);
+  assert.ok(covered.every((f, i) => f.says === (said !== -1 && i >= said)), 'the steps come once');
+  assert.ok(said === -1 || covered[said].t >= 900, `the steps come after about a second: ${covered[said]?.t} ms`);
   assert.deepEqual(frames.filter((f) => f.fades).length, 0, 'the reading screen does not fade in over the loading page it takes over from');
   assert.deepEqual(frames.filter((f) => f.blank), [], 'no frame shows the reading screen with neither the loading page nor words');
 }
@@ -141,6 +150,38 @@ export async function phoneOpensFromTheHomeScreenOnOnePicture(ctx) {
     }
     for (const [step, colours] of Object.entries(steps)) assert.equal(differences(colours, finished), null, `${theme}: ${step} looks as the finished page does (new launch pictures: tools/home-screen-images.mjs)`);
   }
+}
+
+/**
+ * An icon made with 2.5.0 or earlier keeps that version's launch picture for good, with the page's edge 34 px lower: the
+ * page starts there, glides up once, and is then the page everyone sees. An icon that has a number shows no glide.
+ */
+export async function phoneOlderIconGlidesFromItsLaunchPicture(ctx) {
+  const page = await ctx.newPage({ motion: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 2500 });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(navigator, 'standalone', { value: true });
+window.__edges = [];
+(function sample() {
+  const piece = document.querySelector('.older-picture-edge > i');
+  if (piece) window.__edges.push(piece.checkVisibility({ checkVisibilityCSS: true }) ? Math.round(piece.getBoundingClientRect().top) : null);
+  if (window.__edges.length < 600) requestAnimationFrame(sample);
+})();` });
+  const opened = async (address) => {
+    await page.goto(address);
+    await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy() && !document.querySelector('.hl-loading-overlay.first'), { timeout: 30_000, message: 'the finished page' });
+    await page.settled({ atLeast: 600 });
+    return page.evaluate(() => window.__edges);
+  };
+  const edges = await opened(ctx.appUrl);
+  const seen = edges.filter((top) => top !== null);
+  const own = 32;
+  assert.equal(seen[0], own + 34, "it starts where the older picture has the page's edge");
+  assert.ok(seen.every((top, i) => i === 0 || top <= seen[i - 1]), `it only moves up: ${distinct(seen)}`);
+  assert.ok(seen.at(-1) <= own + 1, `it ends at the page's own edge: ${distinct(seen)}`);
+  assert.equal(edges.at(-1), null, 'and is gone');
+  assert.deepEqual(distinct(await opened(`${ctx.appUrl}?icon=3`)), [], 'an icon with a number shows none');
 }
 
 /** The same on a laptop, where the reading screen is laid out as cards on the desk. */

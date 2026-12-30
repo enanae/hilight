@@ -695,6 +695,8 @@ export class Page {
   /** Open the shelf from the book's name and go to the start page with its "Home" tile, keeping the book (DD7, R21 D). */
   async moreBooks() {
     if (!(await this.evaluate(() => document.querySelector('#shelf:not([hidden])') !== null))) {
+      // The house comes with the text of the book open at launch (cover.ts).
+      await this.waitFor(() => document.querySelector('#btn-shelf')?.checkVisibility({ checkVisibilityCSS: true }), { message: 'the house shown' });
       const name = await this.evaluate(() => window.__e2e.rect(document.querySelector('#btn-shelf')));
       await this.click(name.x, name.y);
     }

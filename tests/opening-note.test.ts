@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { allAnalysers } from '../src/text/analysers/index';
 import { SLOW_OPENING_NOTE } from '../src/app/components/OpeningPage';
-import { cover, coverLong, LONG_WAIT_MS } from '../src/app/cover';
+import { cover, coverLong, coverSaysSteps, LONG_WAIT_MS, STEPS_WAIT_MS } from '../src/app/cover';
+import { opening, openingStep } from '../src/app/opening';
 
 /** The packs the note names: every language whose largest language pack is 40 MB or more, biggest first. */
 function heavyPackLanguages(): string[] {
@@ -30,10 +31,11 @@ describe('when the note shows', () => {
     cover.value = null;
     vi.useRealTimers();
   });
-  const open = { open: { title: 'Libro', step: 'unpack' as const, first: true }, pack: false, lifting: false };
+  const opened = (since = performance.now()) => ({ open: { title: 'Libro', step: 'unpack' as const, first: true }, pack: false, since });
 
   it('shows once the page has been up for the long wait, and not before', () => {
     vi.useFakeTimers();
+    const open = opened();
     cover.value = open;
     vi.advanceTimersByTime(LONG_WAIT_MS - 1);
     expect(coverLong.value).toBe(false);
@@ -45,15 +47,44 @@ describe('when the note shows', () => {
 
   it('never shows for an opening that is over in time, and starts again with the next one', () => {
     vi.useFakeTimers();
-    cover.value = open;
+    cover.value = opened();
     vi.advanceTimersByTime(LONG_WAIT_MS / 2);
     cover.value = null;
     vi.advanceTimersByTime(LONG_WAIT_MS);
     expect(coverLong.value).toBe(false);
-    cover.value = open;
+    cover.value = opened();
     vi.advanceTimersByTime(LONG_WAIT_MS);
     expect(coverLong.value).toBe(true);
     cover.value = null;
     expect(coverLong.value).toBe(false);
+  });
+
+  it('says no steps for an opening that is over within a second', () => {
+    vi.useFakeTimers();
+    cover.value = opened();
+    vi.advanceTimersByTime(STEPS_WAIT_MS - 1);
+    expect(coverSaysSteps.value).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(coverSaysSteps.value).toBe(true);
+  });
+
+  it("says them at once when index.html's page has waited that long, so that they don't go and come back", () => {
+    cover.value = opened(performance.now() - STEPS_WAIT_MS);
+    expect(coverSaysSteps.value).toBe(true);
+    const tokens = readFileSync(new URL('../src/styles/theme-tokens.css', import.meta.url), 'utf8');
+    expect(tokens).toContain(`--opening-steps-shown: ${STEPS_WAIT_MS / 1000}s;`);
+  });
+
+  it('counts from the answer when a question was asked over the page: the time to read it was no loading', () => {
+    vi.useFakeTimers();
+    opening.value = { title: 'こころ', step: 'unpack', first: true };
+    vi.advanceTimersByTime(10_000);
+    expect(coverLong.value).toBe(true);
+    openingStep('start', { first: true, since: performance.now() });
+    expect([coverSaysSteps.value, coverLong.value]).toEqual([false, false]);
+    openingStep('mark');
+    vi.advanceTimersByTime(STEPS_WAIT_MS);
+    expect(coverSaysSteps.value).toBe(true);
+    opening.value = null;
   });
 });

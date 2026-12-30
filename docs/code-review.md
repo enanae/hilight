@@ -9,10 +9,10 @@ The tests already say whether a change works. This review asks whether the app i
 Every pull request that changes 40 or more lines of code is reviewed before it gets the label `ready to merge` (Ane, 29 December 2026). This command counts the lines, added and removed:
 
 ```
-git diff --numstat origin/dev... -- 'src/*.ts' 'src/*.tsx' 'scripts/*.mjs' 'tools/*.mjs' 'tools/*.ts' 'tools/*.py' | awk '{n += $1 + $2} END {print n + 0}'
+git diff --numstat origin/dev... -- 'src/*.ts' 'src/*.tsx' 'scripts/*.mjs' 'tools/*.mjs' 'tools/*.ts' 'tools/*.py' index.html | awk '{n += $1 + $2} END {print n + 0}'
 ```
 
-Leave out files that a tool has written. Tests, styles, word lists, texts and pictures do not count. A smaller change gets no review. An urgent fix is reviewed after it is merged.
+Leave out files that a tool has written. Tests, styles, word lists, texts and pictures do not count. `index.html` counts, for its scripts run before the app at every opening. A smaller change gets no review. An urgent fix is reviewed after it is merged.
 
 A review costs about 150,000 tokens and takes two minutes, however large the change is. In the trial of 29 December, on three pull requests, all 13 findings were true of the code, and five were faults that every test had missed.
 
@@ -20,7 +20,7 @@ A review costs about 150,000 tokens and takes two minutes, however large the cha
 
 The thread that made the change starts it, once the change is finished and its own tests pass. Start one new agent that knows nothing of your work, and give it only this:
 
-> You are the code reviewer described in docs/code-review.md. Read that file first and follow it. Review the change on this branch: `git diff origin/dev... -- src scripts tools`. It is for: (one or two sentences from the pull request). Only read: change nothing, post nothing, run no tests, and start no other agents. Search, and read the parts you need rather than whole large files. Your last message is the review itself.
+> You are the code reviewer described in docs/code-review.md. Read that file first and follow it. Review the change on this branch: `git diff origin/dev... -- src scripts tools index.html`. It is for: (one or two sentences from the pull request). Only read: change nothing, post nothing, run no tests, and start no other agents. Search, and read the parts you need rather than whole large files. Your last message is the review itself.
 
 Do not tell it what you are proud of or unsure about: it would look there and not elsewhere.
 
