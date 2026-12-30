@@ -45,7 +45,7 @@
 }
 
 /* A press beside the buttons opens More (use-press-on-top.ts). */
-.own-panel:not(.hl-popup-controls) {
+.own-panel.word-panel-low {
   position: relative;
   cursor: pointer;
 }

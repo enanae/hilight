@@ -4,11 +4,12 @@
  * when the finger lifts where it came down: one that pulls the panel down, swipes to the next word or drags is not.
  */
 import { useEffect, useRef } from 'preact/hooks';
+import { TAP_SLOP } from '../../../../reader/long-press';
+import { PRESS_GUARD_MS } from '../../../press-guard';
+import { asSheet, DRAG_SLOP } from '../../popup-place';
 
-/** px. As far as a finger may slip in a press. */
-const SLIPS = 10;
-/** A second press this soon (ms) and this near (px) belongs to the first. The panel has grown, and something else is under the finger by then. */
-const AGAIN = { ms: 400, px: 30 };
+/** px. A second press this near and soon after belongs to the first. What the first did has put something else under the finger by then. */
+const AGAIN = 30;
 
 /**
  * px. Beside a button, a press on empty space is one that missed the button. The buttons there are 36 px, and about 95 of 100
@@ -16,13 +17,16 @@ const AGAIN = { ms: 400, px: 30 };
  */
 const MISSES = 14;
 
-/** The word's line and the empty space around it. What scrolls below the line, and every button, has presses of its own. */
-function isTop(target: Element, popup: HTMLElement): boolean {
-  if (target.closest('button, a, input, textarea, .own-panel-scrolls')) return false;
-  return target.closest('.own-panel') !== null || target === popup || target.matches('.hl-popup-body');
+/** What is written on the panel's top, and the empty space around it, but not what stands in that space. */
+const WRITTEN = '.own-line, .own-line-part';
+const AROUND = '.word-panel-low, .hl-popup-body';
+
+function isTop(target: Element, y: number, popup: HTMLElement): boolean {
+  if (target.closest('button, a, input, textarea, .own-panel-scrolls, .own-panel-rows')) return false;
+  const isAbove = target === popup && y < popup.querySelector('.own-line')!.getBoundingClientRect().bottom;
+  return isAbove || target.closest(WRITTEN) !== null || target.matches(AROUND);
 }
 
-/** Call it after `useDragging`, whose listeners come first. */
 /** On the letters themselves: a definition's box goes on to the end of the line. */
 function isOnText(target: Element, x: number): boolean {
   const text = document.createRange();
@@ -39,6 +43,7 @@ function missedButton(popup: HTMLElement, x: number, y: number): HTMLElement | n
   return nearest?.button ?? null;
 }
 
+/** Call it after `useDragging`, whose listeners come first and prevent the clicks that end a hold or a drag. */
 export function usePressOnTop(popup: () => HTMLElement | null, onPress: () => void): void {
   const latest = useRef(onPress);
   latest.current = onPress;
@@ -48,29 +53,30 @@ export function usePressOnTop(popup: () => HTMLElement | null, onPress: () => vo
     const listening = new AbortController();
     const { signal } = listening;
     let start: { x: number; y: number } | null = null;
-    let last = { x: 0, y: 0, at: -Infinity };
+    let last = { x: 0, y: 0, at: -Infinity, hasMoved: false };
     const down = ({ clientX, clientY, isPrimary }: PointerEvent) => void (start = isPrimary ? { x: clientX, y: clientY } : null);
     const move = ({ clientX, clientY }: PointerEvent) => {
-      if (start && Math.hypot(clientX - start.x, clientY - start.y) > SLIPS) start = null;
+      const isPull = start && asSheet() && Math.abs(clientY - start.y) >= DRAG_SLOP;
+      if (start && (isPull || Math.hypot(clientX - start.x, clientY - start.y) > TAP_SLOP)) start = null;
     };
     const click = (event: MouseEvent) => {
       const from = start;
       start = null;
       // The end of a hold or a drag, or a press while the panel is edited (use-dragging.ts), or one from a key.
       if (event.defaultPrevented || !from) return;
-      if (performance.now() - last.at < AGAIN.ms && Math.hypot(from.x - last.x, from.y - last.y) < AGAIN.px) {
+      const before = last;
+      const isSecond = performance.now() - before.at < PRESS_GUARD_MS && Math.hypot(from.x - before.x, from.y - before.y) < AGAIN;
+      last = { ...from, at: performance.now(), hasMoved: false };
+      if (isSecond && before.hasMoved) {
         event.preventDefault();
-        event.stopPropagation();
-        return;
+        return event.stopPropagation();
       }
       const target = event.target as Element;
-      if (!isTop(target, panel)) return;
+      if (isSecond || !isTop(target, from.y, panel)) return;
       const missed = isOnText(target, from.x) ? null : missedButton(panel, from.x, from.y);
-      if (missed) missed.click();
-      else {
-        last = { ...from, at: performance.now() };
-        latest.current();
-      }
+      if (missed) return missed.click();
+      last.hasMoved = true;
+      latest.current();
     };
     panel.addEventListener('pointerdown', down, { signal, capture: true });
     window.addEventListener('pointermove', move, { signal, capture: true });

@@ -401,3 +401,25 @@ export async function aPressThatMissesAButtonOnTheTopIsForThatButton(ctx) {
   assert.deepEqual(pressed, ['Listen', 'Listen', 'Edit', 'Close', 'Close']);
   assert.ok(!(await isMoreOpen(page)), 'and More stays closed');
 }
+
+/** Code review, 30 Dec 2026: the panel's lower rows counted as its top, and so did what had come under the finger after the first of two presses. */
+export async function onlyAPressOnTheTopItselfOpensMore(ctx) {
+  const page = await openOwn(ctx, WITHOUT_MORE);
+  const between = await page.evaluate(() => {
+    const [previous, next] = ['previous', 'next'].map((id) => window.__e2e.popup().querySelector(`[data-panel-part="${id}"]`).getBoundingClientRect());
+    return { x: (previous.right + next.left) / 2, y: (next.top + next.bottom) / 2 };
+  });
+  await tap(page, between);
+  assert.ok(!(await isMoreOpen(page)), 'a press between the arrows opens nothing');
+  const line = [...as('line', 'word'), ...as('name', 'definition')];
+  const covered = await openOwn(ctx, { ...WITHOUT_MORE, line });
+  const button = await covered.evaluate(() => (({ left, top, height }) => ({ x: left + 20, y: top + height / 2 }))(window.__e2e.popup().querySelector('[data-panel-part="definition"] button').getBoundingClientRect()));
+  for (let press = 0; press < 2; press++) {
+    await covered.touch('touchStart', [button]);
+    await covered.touch('touchEnd', []);
+    await wait(covered, 120);
+  }
+  await wait(covered, 500);
+  assert.equal(await covered.evaluate(() => window.__e2e.popup().querySelector('[data-panel-part="definition"] button')), null, 'the definition is shown');
+  assert.ok(!(await isMoreOpen(covered)), 'and the second of two quick presses opens nothing more');
+}

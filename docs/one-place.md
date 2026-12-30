@@ -44,6 +44,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Where a part on such a panel can go, and what happens when a row is full | `src/word-panel/moves.ts` | `tests/word-panel-moves.test.ts` |
 | Which place a finger means while it drags something on such a panel, and whether there is room there | `src/word-panel/places.ts` | `tests/word-panel-places.test.ts` |
 | What a change to the panel of a word does to the parts that only phrases have, and the other way round | `src/word-panel/both-kinds.ts` | `tests/word-panel-moves.test.ts` |
+| What counts as a press on the top of such a panel, which opens More, and when it is for the button beside it | `src/app/components/word-panel/own/use-press-on-top.ts` | `e2e/own-word-panel.e2e.mjs` |
 | Which panels a reader keeps: in use, own, earlier, and saved with a name | `src/word-panel/stored-panels.ts` | `tests/word-panel-stored.test.ts` |
 | Which parts have something to say about a word, and what each says and does | `src/app/components/word-panel/own/word-subject.tsx` | `e2e/own-word-panel.e2e.mjs` |
 | The same about a phrase | `src/app/components/word-panel/own/OwnPhrasePanel.tsx` | `e2e/own-phrase-panel.e2e.mjs` |

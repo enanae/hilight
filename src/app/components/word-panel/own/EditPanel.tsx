@@ -70,6 +70,7 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   useLayoutEffect(() => {
     if (wasBeside.current !== beside) {
       show(null);
+      // On its side the panel scrolls (part-settings.css), and an iPhone began it below the word.
       popup()?.scrollTo(0, 0);
     }
     wasBeside.current = beside;
