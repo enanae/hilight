@@ -164,4 +164,16 @@ export async function phonePracticeStandsStill(ctx) {
   const byWord = Map.groupBy(places.filter(Boolean), ([word]) => word);
   assert.ok(byWord.size > 1, 'the next card has come');
   for (const [word, at] of byWord) assert.ok(spread(at.map(([, top]) => top)) < 2, `"${word}" stays where it is first shown`);
+
+  await page.settled({ atLeast: 300 });
+  const rightAnswer = `() => { const right = document.querySelector('.practice-choice.right'); return right && getComputedStyle(right).color + getComputedStyle(right).backgroundColor; }`;
+  // On to the first card with answers to choose from.
+  for (let card = 0; card < 4 && !(await page.evaluate(() => document.querySelector('.practice-choice') !== null)); card++) {
+    await page.key(' ');
+    await pause(300);
+    await page.key('2');
+    await page.settled({ atLeast: 300 });
+  }
+  const { seen: looks } = await frames(page, rightAnswer, () => page.key('1'));
+  assert.equal(new Set(looks.filter(Boolean)).size, 1, 'the right answer has its colours at once, so that its words are never lost in them');
 }
