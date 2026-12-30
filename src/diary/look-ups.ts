@@ -64,15 +64,13 @@ export function wordsPerLookUp(count: ReadCount): number | null {
   return roundTwo(count.read / count.looked);
 }
 
-const formatted = (n: number): string => n.toLocaleString('en-GB');
-
 /**
- * "1 word in every 90 you read", or "You read 2,400 words without looking any up." in the sentence's place when none
- * were looked up; null when the rate cannot be told (measurable).
+ * The rounded number a screen shows: how many words are read for each one looked up (`every`), or how many were read
+ * when none were looked up (`none`). Null when the rate cannot be told (measurable).
  */
-export function rateSaid(count: ReadCount): { every: number } | { none: string } | null {
+export function rateSaid(count: ReadCount): { every: number } | { none: number } | null {
   if (!measurable(count)) return null;
-  if (count.looked === 0) return { none: `You read ${formatted(roundTwo(count.read))} words without looking any up.` };
+  if (count.looked === 0) return { none: roundTwo(count.read) };
   return { every: wordsPerLookUp(count)! };
 }
 

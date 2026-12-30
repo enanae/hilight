@@ -5,7 +5,7 @@
  * last lines, and the words looked up or marked in it, each wearing its level
  * and answering as in the book (PanelWord). Search finds the sittings a word
  * was met in. Above the days stand one of the reader's hardest pages to read
- * again (EarlierPageRow) and, for the open book, its chapters compared (ChapterBars).
+ * again (EarlierPageRow) and, for the open book, how the look-ups change (OverTime).
  *
  * A sitting's own page gives the two lines in full, what the sitting did to
  * each word ("looked up", "marked Known"), and Undo the marks from this
@@ -36,7 +36,7 @@ import { Icon } from '../Icon';
 import { EmptyPage } from '../EmptyPage';
 import { PickOne } from '../PickOne';
 import { UndoMarks } from './UndoMarks';
-import { ChapterBars } from './ChapterBars';
+import { OverTime } from './OverTime';
 import { EarlierPageAgain, PressedWordDefinition } from './EarlierPageAgain';
 import { EarlierPageRow } from './EarlierPageRow';
 import { readingAgain } from '../../earlier-page';
@@ -124,7 +124,7 @@ function DiaryList({ scope, setScope }: { scope: Scope; setScope: (scope: Scope)
             />
           )}
           <EarlierPageRow key={ofBook} sittings={list} />
-          {ofBook !== null && <ChapterBars sittings={list} language={lang} book={ofBook} />}
+          {ofBook !== null && <OverTime sittings={list} language={lang} book={ofBook} />}
           {list.length === 0 ? <NothingYet hasBook={!!book} /> : <Days sittings={list} showBook={scope === 'all'} />}
           {all.length > 0 && <ClearDiary />}
         </>

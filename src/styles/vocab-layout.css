@@ -287,22 +287,6 @@
   }
 }
 
-/* Under the band (story PG4): how often the reader looks words up, and what "% known" counts. A clear gap
-   from the level buttons and the list below. */
-.vt-known-note {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--gap-rows);
-  margin: var(--gap-groups) 0 16px;
-}
-.vt-lookups {
-  margin: 0;
-  font-size: var(--text-base);
-  line-height: 1.45;
-  color: var(--text);
-}
-
 /* The word's last practice answers under its definition (R21 D, M3): a session's dots (PracticeDot), on one line. */
 .vt-word-dots.practice-dots {
   gap: var(--gap-rows);

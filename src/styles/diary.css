@@ -269,11 +269,16 @@
 .diary-over-time {
   margin-bottom: var(--gap-sections);
 }
+.diary-look-ups,
 .diary-over-time-lede,
 .diary-over-time-sum {
   margin: var(--gap-rows) 0;
   font: 400 var(--text-base) / 1.45 var(--font-book);
   color: var(--text);
+}
+/* A group of its own, apart from the chapters under it. */
+.diary-look-ups {
+  margin-bottom: var(--gap-groups);
 }
 .diary-chapters {
   display: grid;
