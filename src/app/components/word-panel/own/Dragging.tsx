@@ -5,7 +5,7 @@
  */
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { isButton, type ButtonLook, type PartId } from '../../../../word-panel/parts';
+import { isButton, looksOf, type ButtonLook, type PartId } from '../../../../word-panel/parts';
 import type { Box, Finger, Meant, Place } from '../../../../word-panel/places';
 import { dragged, type Dragged } from './dragged';
 import { nameOf } from './part-faces';
@@ -29,7 +29,8 @@ export function Dragging({ subject }: { subject: Subject }): JSX.Element | null 
     <div class="own-dragging" aria-hidden="true">
       {full.map((box) => (
         <span key={box.top} class="own-no-room" style={over(box)}>
-          {NO_ROOM}
+          {/* At the finger it is said by what is held, or above the thumb. */}
+          {!isAt(finger, box) && NO_ROOM}
         </span>
       ))}
       {meant.place && line && <Line {...meant.place} box={line} />}
@@ -38,6 +39,8 @@ export function Dragging({ subject }: { subject: Subject }): JSX.Element | null 
     </div>
   );
 }
+
+const isAt = ({ x, y }: Finger, { left, right, top, bottom }: Box): boolean => x >= left && x <= right && y >= top && y <= bottom;
 
 function Line({ kind, box, x }: Pick<Place, 'kind' | 'box' | 'x'>): JSX.Element {
   const upright = kind === 'beside';
@@ -52,14 +55,16 @@ const hasNoRoom = ({ strip, place }: Meant): boolean => strip !== null && place 
 /** It keeps its look where it can, and is drawn as it will look where it has to change. */
 function Held({ held: { id, look, picture, width, height, grip, finger, byMouse, meant }, subject }: { held: Dragged; subject: Subject }): JSX.Element {
   const isRefused = hasNoRoom(meant);
-  const becomes = meant.place && meant.place.look !== look && isButton(meant.place.look) ? meant.place.look : null;
+  // A name is cut in the small box, so an icon stands there where the thing has one.
+  const refusedLook = isRefused && !byMouse && looksOf(id).includes('icon') ? 'icon' : null;
+  const becomes = refusedLook ?? (meant.place && meant.place.look !== look && isButton(meant.place.look) ? meant.place.look : null);
   const isSmall = isRefused || becomes === 'icon';
   const size = isSmall ? SMALL : { width, height };
   // Where in the thing the finger is, also when it has got smaller.
   const at = { x: onScreen(finger.x - (grip.x / width) * size.width, size.width), y: finger.y - (grip.y / height) * size.height };
   return (
     <div class={`own-held${isRefused ? ' own-held-refused' : ''}`} style={{ transform: `translate(${at.x}px, ${at.y}px)`, width: `${size.width}px`, height: `${size.height}px` }}>
-      <div class="own-held-lifted">{isRefused ? <b>{byMouse ? NO_ROOM : nameOf(id, subject)}</b> : becomes ? <InItsNewLook id={id} look={becomes} subject={subject} /> : <Picture element={picture} />}</div>
+      <div class="own-held-lifted">{becomes ? <InItsNewLook id={id} look={becomes} subject={subject} /> : isRefused ? <b>{byMouse ? NO_ROOM : nameOf(id, subject)}</b> : <Picture element={picture} />}</div>
     </div>
   );
 }
