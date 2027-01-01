@@ -65,7 +65,8 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   assert.equal(await entry(), 'El puente', 'Tab reaches an entry');
   await page.key('Enter');
   // On a computer Contents stays open beside the page after a jump (W4); Escape closes it.
-  await page.waitFor(() => document.querySelector('#toc-panel .toc-entry.now') && !window.__e2e.busy(), { message: 'El puente shown' });
+  // "Viewing", or "You are here" where no place was kept before the jump.
+  await page.waitFor(() => document.querySelector('#toc-panel .toc-link[aria-current="true"] .toc-name')?.textContent === 'El puente' && !window.__e2e.busy(), { message: 'El puente shown' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'Contents closed' });
   const afterContents = await active(page);
