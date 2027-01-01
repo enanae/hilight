@@ -407,7 +407,21 @@ describe('what Add changes besides words (D-054)', () => {
     render(<CopiesPlace />);
     choose(copy([{ language: 'es', word: 'casa', level: 2 }], { settings: { theme: 'dark', lineSpacing: 'loose' } }));
     await screen.findByRole('button', { name: 'Add from this backup' });
-    expect(document.querySelector('.copies-settings-change')?.textContent).toBe("These settings will change to match the backup: line spacing and colours.");
+    expect(document.querySelector('.copies-settings-change')?.textContent).toBe("These settings are different in the backup: line spacing and colours.");
+    localStorage.removeItem('hilight-theme');
+  });
+
+  it('leaves the settings here as they are when the reader keeps them, and adds the words', async () => {
+    localStorage.setItem('hilight-theme', 'sepia');
+    render(<CopiesPlace />);
+    choose(copy([{ language: 'es', word: 'mesa', level: 2 }], { settings: { theme: 'dark', lineSpacing: 'loose', markUnknown: 'off' } }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Keep my settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add from this backup' }));
+    await waitFor(() => expect(vocabulary.level('es', 'mesa')).toBe(2));
+    await screen.findByRole('button', { name: 'Back up now' });
+    expect(localStorage.getItem('hilight-theme')).toBe('sepia');
+    expect(localStorage.getItem('hilight-line-spacing')).not.toBe('loose');
+    expect(localStorage.getItem('hilight-mark-unknown')).not.toBe('off');
     localStorage.removeItem('hilight-theme');
   });
 
@@ -419,8 +433,8 @@ describe('what Add changes besides words (D-054)', () => {
   });
 
   it('counts the rest past three names', () => {
-    expect(settingsChangeText(['text size', 'colours'])).toBe("These settings will change to match the backup: text size and colours.");
-    expect(settingsChangeText(['a', 'b', 'c', 'd', 'e'])).toBe("These settings will change to match the backup: a, b, c and 2 more.");
+    expect(settingsChangeText(['text size', 'colours'])).toBe("These settings are different in the backup: text size and colours.");
+    expect(settingsChangeText(['a', 'b', 'c', 'd', 'e'])).toBe("These settings are different in the backup: a, b, c and 2 more.");
   });
 });
 

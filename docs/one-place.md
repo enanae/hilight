@@ -123,6 +123,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What Home says about the backups, and when it warns | `homeSentence` and `muchToLose` in `src/app/backup-risk.ts` | `tests/backup-risk.test.ts`, `tests/start-copies.test.tsx` |
 | The text of the page where the reader stopped, which Home shows | kept with the place, `pageTextHere` in `src/app/reading-place.ts` | `tests/start-screen.test.tsx`, `tests/page-text.test.ts` |
 | What a backup contains, for every name stored on the device | `src/app/left-out-of-backup.ts` and the backup | `tests/backup-every-key.test.ts` |
+| Which settings a reader keeps or changes when they add from a backup | `isReadersSetting` and `withoutSettings` in `src/app/backed-up-settings.ts` | `tests/backup.test.ts` |
 | What HiLight knows about a language ([what stays elsewhere](language-descriptions.md)) | the language's two files, in `src/languages/` and `src/languages/reading/` | `tests/language-descriptions.test.ts` |
 | What the code asks about each language | [`language-questions.md`](language-questions.md) | `node tools/language-questions/build.mjs` |
 | Whether a word is a comparative or a superlative, and what the word panel says about it (“more”, “most”) | `src/forms/comparison.ts`, with each language's endings under `wordPage.comparison` in `src/languages/reading/` | `tests/comparison.test.ts` |
