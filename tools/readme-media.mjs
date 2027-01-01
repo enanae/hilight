@@ -1,6 +1,6 @@
 /**
  * Makes the pictures at the top of README.md, from the real app on a phone-sized screen:
- *   docs/readme/marking.gif  (light) a word's definition opens, it is marked Learning, the next two Known
+ *   docs/readme/marking.gif  (light) a word's definition opens, it is marked Learning, the next ones Known or Learning
  *   docs/readme/dark.png     (dark)  the same page afterwards
  *   docs/readme/start.png    the start page with the free starter book
  *   docs/readme/sort.png     Sort words, a few words in
@@ -24,14 +24,14 @@ const OUT = new URL('../docs/readme/', import.meta.url).pathname;
 const WIDTH = 480;
 
 /** A phone-sized page on a fresh device, Spanish chosen, with Wiktionary reachable. */
-async function newReader(browser, theme, language = 'es') {
+async function newReader(browser, theme) {
   const context = await browser.newContext({ ...devices['iPhone 15'], colorScheme: theme });
-  await context.addInitScript(([scheme, code]) => {
-    Object.defineProperty(navigator, 'languages', { get: () => ['en-GB', code] });
+  await context.addInitScript((scheme) => {
+    Object.defineProperty(navigator, 'languages', { get: () => ['en-GB', 'es'] });
     localStorage.setItem('hilight-theme', scheme);
     // The tip for a page full of underlined words would lie over the page.
-    localStorage.setItem('hilight-beginner-slip-shown', JSON.stringify([code]));
-  }, [theme, language]);
+    localStorage.setItem('hilight-beginner-slip-shown', '["es"]');
+  }, theme);
   // Wiktionary is fetched by Node and handed over, so the browser needs no proxy settings of its own.
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
