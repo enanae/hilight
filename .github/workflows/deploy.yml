@@ -34,7 +34,7 @@ jobs:
           ref: ${{ inputs.commit || github.sha }}
           # The whole history, so the sitemap can say when each page last changed (tools/sitemap-dates.mjs).
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -57,7 +57,7 @@ jobs:
       - name: The built app in a browser
         if: ${{ !inputs.commit }}
         run: node e2e/run.mjs --dist --files=release-check.e2e.mjs,safe-start.e2e.mjs
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
 
@@ -80,7 +80,7 @@ jobs:
       broken: ${{ steps.site.outputs.broken }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       # The runner's own Chrome: Playwright's download does not support every runner image. Installed in a folder of its
