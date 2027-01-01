@@ -226,9 +226,11 @@ describe('looking a word up', () => {
     wiktionaryReachable = true;
     resetNetworkState();
     vi.mocked(putDefinition).mockClear();
-    const online = await lookupWord('es', 'casa');
-    expect(online.ok && online.entry.definitions[0]?.text).toBe('house, home (online)');
-    expect(online.ok && online.entry.offline).toBeUndefined();
+    await vi.waitFor(async () => {
+      const online = await lookupWord('es', 'casa');
+      expect(online.ok && online.entry.definitions[0]?.text).toBe('house, home (online)');
+      expect(online.ok && online.entry.offline).toBeUndefined();
+    });
     expect(vi.mocked(putDefinition).mock.calls.some(([, word, , entry]) => word === 'casa' && entry.offline === undefined)).toBe(true);
   });
 
@@ -244,12 +246,54 @@ describe('looking a word up', () => {
     expect(dictionaryAnsweredLately()).toBe(false);
   });
 
-  it('asks Wiktionary first whenever it can be reached', async () => {
+  // Ane, 1 Jan 2027: "even if i download wiktionary i still have to wait".
+  it('answers from the download with a connection too, and has Wiktionary’s page for the next look', async () => {
     server();
     await downloadDictionary('es');
     wiktionaryReachable = true;
-    const result = await lookupWord('es', 'casa');
-    expect(result.ok && result.entry.definitions[0]?.text).toBe('house, home (online)');
+    const first = await lookupWord('es', 'casa');
+    expect(first.ok && first.entry.definitions[0]?.text).toBe('house');
+    await vi.waitFor(async () => {
+      const next = await lookupWord('es', 'casa');
+      expect(next.ok && next.entry.definitions[0]?.text).toBe('house, home (online)');
+    });
+  });
+
+  const keptFromWiktionary = (word: string) =>
+    vi.mocked(putDefinition).mock.calls.some(([, kept, , entry]) => kept === word && !entry.offline);
+
+  it('keeps Wiktionary’s page on the device after one look, so that it is there after a restart', async () => {
+    server();
+    await downloadDictionary('es');
+    wiktionaryReachable = true;
+    vi.mocked(putDefinition).mockClear();
+    await lookupWord('es', 'casa');
+    await vi.waitFor(() => expect(keptFromWiktionary('casa')).toBe(true));
+  });
+
+  it('renews a German word at the start of a sentence, which is looked up in both ways it can be written', async () => {
+    serveOnePart('de', ['Morgen\tNoun\tmorning', 'morgen\tAdverb\ttomorrow']);
+    await downloadDictionary('de');
+    wiktionaryReachable = true;
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ de: [{ partOfSpeech: 'Noun', language: 'German', definitions: [{ definition: 'morning (online)' }] }] })));
+    const atStart = { printed: 'Morgen', opening: true };
+    const first = await lookupWord('de', 'morgen', atStart);
+    expect(first.ok && first.entry.offline).toBe(true);
+    await vi.waitFor(async () => {
+      const next = await lookupWord('de', 'morgen', atStart);
+      expect(next.ok && next.entry.offline).toBeUndefined();
+      expect(JSON.stringify(next)).toContain('morning (online)');
+    });
+  });
+
+  it('asks Wiktionary nothing for a word that is only looked up ahead', async () => {
+    server();
+    await downloadDictionary('es');
+    wiktionaryReachable = true;
+    vi.mocked(putDefinition).mockClear();
+    await lookupWord('es', 'casa', { background: true });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(keptFromWiktionary('casa')).toBe(false);
   });
 });
 

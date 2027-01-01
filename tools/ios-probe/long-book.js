@@ -97,6 +97,7 @@
       location.reload();
       return;
     }
+    // ?pack=zh-distinct: no two paragraphs are the same, as in a real book, so that the language pack splits every one.
     // ?pack=ko-few: 100 saved words instead of 30,000, to tell what the words add.
     // ?pack=ko-fresh: the words are added, then the page is loaded again before the book; without it the book is
     // opened in the same visit as the backup was added (a new phone). Safari keeps the same page process across the
@@ -120,7 +121,7 @@
 
     localStorage.setItem(STEP_KEY, 'adding the backup');
     const input = await until(() => document.querySelector('.start-back .backup-open-input'), 'Restore from backup');
-    const blob = await (await fetch(`/probe/long-book.json?language=${language}&words=${params.get('words') ?? ((params.get('pack') ?? '').includes('-few') ? '100' : '30000')}`)).blob();
+    const blob = await (await fetch(`/probe/long-book.json?language=${language}&words=${params.get('words') ?? ((params.get('pack') ?? '').includes('-few') ? '100' : '30000')}${(params.get('pack') ?? '').includes('-distinct') ? '&distinct=1' : ''}`)).blob();
     const transfer = new DataTransfer();
     transfer.items.add(new File([blob], `long-${language}.json`, { type: 'application/json' }));
     input.files = transfer.files;
