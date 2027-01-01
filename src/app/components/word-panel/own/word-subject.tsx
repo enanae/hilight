@@ -5,10 +5,12 @@ import { hasFamilies } from '../../../../families/families';
 import { paradigmLanguage } from '../../../../forms/paradigms';
 import type { PartId } from '../../../../word-panel/parts';
 import { openBookWords } from '../../../book-words';
+import { levelForms } from '../../../../vocab/level-forms';
+import { vocabulary } from '../../../../vocab/vocabulary';
 import { knownTranslation, targetLanguage } from '../../../../translate/translator';
 import { notes } from '../../../../notes/notes';
 import { textOf } from '../../../marked-phrase';
-import { definition } from '../../../state';
+import { definition, language } from '../../../state';
 import { toggleName } from '../../../word-mode';
 import { DefinitionText } from '../../BookPieces';
 import { ListsPicker } from '../../ListsPicker';
@@ -77,11 +79,20 @@ export function wordSubject(here: WordHere): Subject {
 }
 
 /**
- * How often the word is in the open book (Ane, 27 Dec 2026), in every form where a language pack knows its dictionary form.
- * Nothing is counted here: the book's words are counted once, soon after it opens (book-words.ts), and this looks the
- * word up. Null until then, and for a name, which is in no count.
+ * How often the word is in the open book (Ane, 27 Dec 2026), in all its forms: those with the same level as it, as
+ * Vocabulary's list adds them ("favorece" and "favoreciera" were each said to be there once, Ane, 31 Dec).
+ * The book's words are counted once, soon after it opens (book-words.ts). Null until then, and for a name, which is in
+ * no count.
  */
-const timesHere = (): number | null => openBookWords()?.get(definition.value?.word ?? '') ?? null;
+function timesHere(): number | null {
+  const words = openBookWords();
+  const word = definition.value?.word;
+  if (!words || !word) return null;
+  const lang = language.value;
+  const base = vocabulary.levelWord(lang, word);
+  const forms = [...new Set([word, base, ...(levelForms.relatedForms?.(lang, base) ?? [])])].filter((form) => vocabulary.levelWord(lang, form) === base);
+  return forms.reduce((sum, form) => sum + (words.get(form) ?? 0), 0) || null;
+}
 
 function onLine(id: PartId, on: (id: PartId) => boolean, shown: WordShown): JSX.Element | null {
   if (id === 'definition') return <DefinitionOnLine shown={shown} />;

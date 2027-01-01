@@ -212,7 +212,7 @@ export function VocabPanel(): JSX.Element {
     giveLevels,
     givePhraseLevel: entryGroup ? null : givePhraseLevel,
   });
-  const { inScroll, searchBelow, kindBesideTitle, barsFolded, shortcuts, goToSearch } = useBarPlaces({ open, listScroll, choosing: chosen !== null, search });
+  const { inScroll, searchBelow, kindBesideTitle, shortcuts, goToSearch } = useBarPlaces({ listScroll, choosing: chosen !== null });
   const outOfSight = useOutOfSight(panelElement, FIELDS_IN_THE_LIST, open);
   const reading = book && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
   const rowProps: RowProps = {
@@ -316,7 +316,7 @@ export function VocabPanel(): JSX.Element {
         counts={levelCounts}
         covered={covered || reviewing}
         thumbBar={searchBelow && searchRow}
-        folded={barsFolded}
+        foldsWith={open && searchBelow && search === '' ? listScroll : null}
         refilter={refilter}
       />
       {/* The one Close, at the bottom where ⋯ was, with the step back beside it in an entry (round E, CF2, CF3), unless
