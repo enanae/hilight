@@ -21,6 +21,7 @@ export const MOST_LANGUAGES_READING = {
     historyThroughCharacters: 'no',
     familyWordsForYou: 'not checked',
     wholeSentenceInPanel: 'no',
+    particlesJoinTheWordBefore: 'no',
   },
   practice: {
     chooseForm: 'yes',

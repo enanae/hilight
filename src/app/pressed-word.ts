@@ -4,6 +4,7 @@ import { effect, untracked } from '@preact/signals';
 import { rectAtRest } from '../glide';
 import { phraseRect } from './phrase-selection';
 import { clearWordFill, drawWordFill } from '../phrases/outline';
+import { joinedParticles } from './joined-particles';
 import { sentenceAround } from './sentence';
 import { definition, language, panel } from './state';
 
@@ -42,7 +43,7 @@ function showPressedFill(): void {
   const draw = () => {
     fillFrame = 0;
     const first = pressed?.pieces[0];
-    const last = pressed?.pieces.at(-1);
+    const last = joinedParticles(pressed?.span ?? null, language.value).at(-1)?.span ?? pressed?.pieces.at(-1);
     if (first?.isConnected && last?.isConnected) drawWordFill(first, last);
     else clearWordFill();
   };

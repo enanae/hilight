@@ -547,3 +547,43 @@ export async function laptopWOpensThePatternAndGoesBackToTheWord(ctx) {
   await page.key('Escape');
   await page.waitFor(() => !window.__e2e.popup(), { message: 'esc closed the sheet', timeout: 5_000 });
 }
+
+export async function aJapaneseParticleBelongsToTheWordBeforeIt(ctx) {
+  // Ane, 30 Dec 2026, of a panel that said only that を has no level: "this is not a viable solution for japanese
+  // learning", and 1 Jan 2027, of particles as in Korean: "yes please use them as in korean that makes way more sense".
+  const page = await ctx.newPage({ newReaderDefaults: false });
+  page.answerOutside((request) => {
+    const url = new URL(request.url);
+    if (url.hostname !== 'en.wiktionary.org' || request.method !== 'GET' || !url.pathname.startsWith('/api/rest_v1/page/definition/')) return null;
+    if (decodeURIComponent(url.pathname.split('/').pop()) !== '本') return null;
+    return [200, JSON.stringify({ ja: [{ partOfSpeech: 'Noun', language: 'Japanese', definitions: [{ definition: 'book' }] }] })];
+  });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes' }));
+    localStorage.setItem('hilight-word-mode-all-words', 'on');
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.japaneseParticles, { timeout: 30_000 });
+  await page.waitFor(() => window.__e2e.words('を').length > 0, { message: 'the page read with the language pack', timeout: 30_000 });
+  const row = () => page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-parts')?.textContent ?? '');
+  const open = () => page.evaluate(() => window.__e2e.root().querySelector('.hl-pressed')?.textContent ?? '');
+
+  const particle = await page.wordRect('を', 0, { scroll: true });
+  await page.longPress(particle.x, particle.y);
+  await page.waitFor(() => /marks the object/.test(window.__e2e.popup()?.querySelector('.word-panel-low-parts')?.textContent ?? ''), { message: 'what を adds', timeout: 10_000 });
+  assert.equal(await open(), '本', 'a press on を opens 本');
+  assert.doesNotMatch(await panelText(page), /don’t get a level/, 'the word takes a level');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/particle.png`);
+
+  // Word by word, at every word: the particle is passed over, both ways.
+  await page.key('n');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-pressed')?.textContent === '読む', { message: 'the next word is 読む' });
+  await page.waitFor(() => /〜の.*〜が/.test(window.__e2e.popup()?.querySelector('.word-panel-low-parts')?.textContent ?? ''), { message: 'what の and が add' });
+  assert.match(await row(), /marks the subject/);
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/particles-after-verb.png`);
+  await page.key('p');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-pressed')?.textContent === '本', { message: 'the word before is 本' });
+}

@@ -6,6 +6,7 @@ import { ordinaryWord } from './ordinary-word';
 import { slipCover } from './slip';
 import { createAssumedLine } from './assumed-line';
 import { directionOf } from './book-direction';
+import { wordOfParticle } from './joined-particles';
 import { nextLevelOnPath } from './level-order';
 import { computed } from '@preact/signals';
 import { createReader, type ReaderOptions } from '../reader/reader';
@@ -19,6 +20,7 @@ import { pressClosedPanel } from './press-closed-panel';
 import {
   fontSize,
   justify,
+  language,
   levels,
   lineSpacing,
   referenceOpen,
@@ -48,6 +50,9 @@ export function answerReader(given: ReaderAnswers): void {
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
 
+/** The word a press is for: on a particle, the word it belongs to (joined-particles.ts). */
+const wordPressed = (span: HTMLElement): HTMLElement => wordOfParticle(span, language.value) ?? span;
+
 export const reader = createReader({
   vocabulary,
   shownIn: { book: shownBook, vertical: verticalShown, rtl: rtlShown, marking: wordsBeingMarked },
@@ -69,14 +74,14 @@ export const reader = createReader({
   clickMovesOn: () => clickChangesLevel.value,
   // What the page asks of the rest of the app (answerReader).
   chapterEnd: (doc) => answers.chapterEnd(doc),
-  onDefine: (span, byRightClick) => answers.onDefine(span, byRightClick),
+  onDefine: (span, byRightClick) => answers.onDefine(wordPressed(span), byRightClick),
   onSelect: (from, to, done) => answers.onSelect(from, to, done),
   onSelectCancel: () => answers.onSelectCancel(),
   onExtend: (span) => answers.onExtend(span),
-  onTapNear: (span) => answers.onTapNear(span),
+  onTapNear: (span) => answers.onTapNear(wordPressed(span)),
   // A press beside the text that closed the word panel does only that.
   onTapEdge: pressClosedPanel,
-  onTapWord: (span, finger) => answers.onTapWord(span, finger),
+  onTapWord: (span, finger) => answers.onTapWord(wordPressed(span), finger),
   onRingStart: (span, x, y) => answers.onRingStart(span, x, y),
   onRingMove: (x, y) => answers.onRingMove(x, y),
   onRingEnd: (at) => answers.onRingEnd(at),
