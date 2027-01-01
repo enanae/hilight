@@ -14,7 +14,6 @@ import { planImport, planReplace, withPicks } from '../vocab/newer-wins';
 import { isDeviceKind } from '../device-kind';
 import { forgetChange, recordChange } from '../vocab/changes';
 import { notes } from '../notes/notes';
-import { MARK_UNKNOWN_KEY, migrateUnderlineSwitch, validLevels, withUnknownMark } from '../levels/config';
 import type { Corrections } from '../text/corrections';
 import { isStoredLevel, type Level, type VocabRow } from '../types';
 import { countCorrections } from './corrections';
@@ -27,7 +26,7 @@ import { forgetThaiParts } from './thai-words-apart';
 import { takeInPackWords } from './marked-without-pack';
 import { refreshShelf } from './shelf';
 import { withoutCounting } from './use-record';
-import { BOOK_POSITIONS_KEY, language, levels, markUnknown, showUndo } from './state';
+import { BOOK_POSITIONS_KEY, language, showUndo } from './state';
 import { type RestoreSummary, type CopyAnswer, BackupError, NOT_A_BACKUP, DAMAGED_BACKUP, NEWER_BACKUP, NOTHING_TO_RESTORE, isObject, isLanguage } from './backup-format';
 import { cleanBookPositions, mergeBookPositions, readJson, SETTINGS, rawStorage, parsed, givenSettings, withoutSettings } from './backed-up-settings';
 import { inKnownLanguage, wordRowsOf, languagesOf, wordsHere } from './backup-words';
@@ -118,7 +117,8 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
   }
   const raw = rawStorage(data.storage);
   const keepSettings = answer?.keepSettings === true;
-  const given = keepSettings ? withoutSettings(givenSettings(data)) : givenSettings(data);
+  const inFile = givenSettings(data);
+  const given = keepSettings ? withoutSettings(inFile) : inFile;
   await loadSittings();
   await takeLookedUpForms(data.lookedUpForms, isLanguage);
   const summary: RestoreSummary = {
@@ -172,8 +172,7 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     if (setting.apply?.(value) === true) summary.reload = true;
   }
   await settleLevelNamesAfterRestore(keepSettings || given.levelNames !== undefined);
-  restoreUnknownMark(given);
-  if (Array.isArray(data.words)) takeInPackWords(inKnownLanguage(data.words) as VocabRow[], given);
+  if (Array.isArray(data.words)) takeInPackWords(inKnownLanguage(data.words) as VocabRow[], inFile);
   const goneThrough = cleanKeptShown(given.levelsKeptShown) ?? {};
   forgetKeptShown(languagesOf(data.words).filter((code) => !(code in goneThrough)));
   forgetThaiParts(languagesOf(data.words));
@@ -193,20 +192,6 @@ async function restoreShelf(books: BackupBook[]): Promise<Pick<RestoreSummary, '
   const missing = places.filter((p) => !known.has(p.book));
   if (missing.length > 0) mergeBookPositions(missing);
   return { books: added, booksLeft: left.map((b) => b.title || b.name) };
-}
-
-/**
- * A backup from before the Unknown level could be "No mark" holds the old switch ('off') and a configuration
- * that still underlines unknown words (or none): after restoring, unknown words must look as they did. A
- * backup from this version agrees with itself and is left as it is; one with the switch on and no
- * configuration of its own marks unknown words again on a device where they had no mark.
- */
-function restoreUnknownMark(given: Record<string, unknown>): void {
-  const mark = given.markUnknown;
-  if (mark !== 'on' && mark !== 'off') return;
-  if (mark === 'off') levels.value = migrateUnderlineSwitch(levels.value, 'off');
-  else if (validLevels(given.levels) === null) levels.value = withUnknownMark(levels.value, true);
-  writeStored(MARK_UNKNOWN_KEY, markUnknown.value ? 'on' : 'off');
 }
 
 /** How every backup HiLight saves begins (see makeBackup): a file that begins so and does not parse was cut short. */

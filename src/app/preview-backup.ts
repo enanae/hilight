@@ -32,7 +32,7 @@ export function settingsThatChange(data: unknown): string[] {
         : setting.merge
           ? (setting.wouldChange?.(value) ?? false)
           : (setting.format === 'json' ? JSON.stringify(value) : String(value)) !== readStored(setting.key);
-    if (changes && !names.includes(setting.said!)) names.push(setting.said!);
+    if (changes && !names.includes(setting.said)) names.push(setting.said);
   }
   return names;
 }

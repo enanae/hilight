@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BackupError, DAMAGED_BACKUP, NOT_A_BACKUP, describeRestore, makeBackup, previewCopy, restoreBackup, restoreBackupFile, restoreMessage, settingsThatChange } from '../src/app/backup';
 import { sealBackup } from '../src/app/backup-check';
 import { correctionList, corrections } from '../src/app/corrections';
-import { DEFAULT_LEVELS } from '../src/levels/config';
+import { DEFAULT_LEVELS, withUnknownMark } from '../src/levels/config';
 import { bookDirections, chooseDirection, directionOf } from '../src/app/book-direction';
 import { FONT_SIZE, fontSize, justify, language, levels, lineSpacing, markUnknown, theme, toasts } from '../src/app/state';
 import { fetchAheadSetting } from '../src/dictionary/settings';
@@ -138,7 +138,7 @@ describe('a backup', () => {
 
     expect(summary).toMatchObject({ kind: 'backup', words: 3, languages: 2, corrections: 4, reload: false, language: 'ko' });
     expect(describeRestore(summary)).toBe(
-      'Added from the backup: 3 words in 2 languages and 4 corrections. Settings changed to match the backup: text size, line spacing, justify text, colours and book language. Reload the page to apply settings.',
+      'Added from the backup: 3 words in 2 languages and 4 corrections. Settings changed to match the backup: language packs, text size, line spacing, justify text, levels and how they look, colours and book language. Reload the page to apply settings.',
     );
     // A second backup of the restored profile holds the same, and now also the configuration that says "No mark" for Unknown.
     const after = await makeBackup();
@@ -796,6 +796,25 @@ describe('Add says which settings it changes, before anything changes (D-054)', 
     expect((await previewCopy(file)).settingsChange).toEqual(['line spacing', 'colours']);
     // The preview changed nothing.
     expect(localStorage.getItem('hilight-theme')).toBe('sepia');
+  });
+
+  it('lists the levels when the old switch for Unknown words in the file changes how they look', async () => {
+    levels.value = withUnknownMark(levels.value, false);
+    expect(settingsThatChange({ app: 'hilight', backup: 1, words: [], settings: { markUnknown: 'on' } })).toEqual(['levels and how they look']);
+    levels.value = withUnknownMark(levels.value, true);
+    expect(settingsThatChange({ app: 'hilight', backup: 1, words: [], settings: { markUnknown: 'on' } })).toEqual([]);
+  });
+
+  it('changes none of them when the reader keeps theirs', async () => {
+    levels.value = withUnknownMark(levels.value, false);
+    localStorage.setItem('hilight-analysers', '{"ko":"no","ja":"yes"}');
+    const file = { app: 'hilight', backup: 1, words: [{ language: 'es', word: 'mesa', level: 2 }], settings: { markUnknown: 'on', analysers: { ko: 'yes' }, theme: 'dark' } };
+    const here = { ...localStorage };
+    const summary = await restoreBackup(file, { kind: 'add', keepSettings: true });
+    expect(summary).toMatchObject({ words: 1, settings: 0 });
+    expect(localStorage.getItem('hilight-analysers')).toBe('{"ko":"no","ja":"yes"}');
+    expect(localStorage.getItem('hilight-theme')).toBe(here['hilight-theme'] ?? null);
+    expect(markUnknown.value).toBe(false);
   });
 
   it('lists none for a word list, or for a backup with this device\'s settings', async () => {
