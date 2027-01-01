@@ -11,11 +11,11 @@ const DIRECTION_PX = 6;
 /** Within this of the list's top or end the bars are always shown. */
 const EDGE_PX = 40;
 
-export function useFoldingBars(scroller: RefObject<HTMLElement | null>, on: boolean): boolean {
+export function useFoldingBars(scroller: RefObject<HTMLElement | null> | null): boolean {
   const [folded, setFolded] = useState(false);
   useEffect(() => {
-    const list = scroller.current;
-    if (!on || !list) {
+    const list = scroller?.current;
+    if (!list) {
       setFolded(false);
       return;
     }
@@ -30,6 +30,6 @@ export function useFoldingBars(scroller: RefObject<HTMLElement | null>, on: bool
     };
     list.addEventListener('scroll', onScroll, { passive: true });
     return () => list.removeEventListener('scroll', onScroll);
-  }, [scroller, on]);
-  return on && folded;
+  }, [scroller]);
+  return scroller !== null && folded;
 }

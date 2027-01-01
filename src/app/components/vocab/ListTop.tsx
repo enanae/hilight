@@ -68,23 +68,19 @@ interface Props {
   choosing: Choosing;
   /** A page lies over the list. */
   covered: boolean;
-  /** The search and the share line, where they stand at the top. */
+  /** The search, where it stands at the top. */
   searchRow: ComponentChildren;
-  shareLine: ComponentChildren;
-  /** "Reading through the book…", where the share line does not say it. */
-  reading: string;
   /** Changes what is listed, from its first page. */
   refilter(change: () => void): void;
 }
 
-/** The bar under the title row (search, share line, order), or the choose bar; wherever it sits above the list it scrolls with it. */
-export function ListTop({ lang, config, bookMode, choices, listed, phrases, choosing, covered, searchRow, shareLine, reading, refilter }: Props): JSX.Element {
+/** The bar under the title row (search, order), or the choose bar; wherever it sits above the list it scrolls with it. */
+export function ListTop({ lang, config, bookMode, choices, listed, phrases, choosing, covered, searchRow, refilter }: Props): JSX.Element {
   const { showingPhrases, setKind, search, filter, setFilter, order, setOrder, jumping, markedFilter, setMarkedFilter, notesOnly, setNotesOnly, shownList, setListShown, listEdit, setListEdit, everyBook, setEveryBook } = choices;
   const { closing, view, groups, wordCount } = listed;
   const { chosen, setChosen, reviewing } = choosing;
   const chooseAll = () => setChosen(new Set(groups.map((group) => group.key)));
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
-  const practiseRow = <PractiseRow lang={lang} config={config} choices={choices} closing={closing} words={groups} phrases={phrases.visible} />;
   return (
     <>
       {chosen && (
@@ -98,9 +94,6 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
       )}
       <div class="vt-top vt-bar" inert={covered} hidden={chosen !== null}>
         {searchRow}
-        {/* On a phone held sideways the share stands here, and under it the button would be out of sight. */}
-        {shareLine && practiseRow}
-        {shareLine}
         {/* While A to Z goes where the search says, the order stays in sight, so the list reads as whole, not filtered. */}
         {(!search || jumping) && (
           <div class="joined-row icon-cells one-line-names vt-orders" role="group" aria-label="Order">
@@ -111,7 +104,7 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
             ))}
           </div>
         )}
-        {!shareLine && practiseRow}
+        <PractiseRow lang={lang} config={config} choices={choices} closing={closing} words={groups} phrases={phrases.visible} />
         <ListNotices
           config={config}
           lang={lang}
@@ -128,7 +121,6 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
           search={jumping ? '' : search}
           bySentence={view.bySentence}
           frequentFromHere={order === 'frequent'}
-          reading={reading}
           onMoveAll={groups.length > 0 && chosen === null ? chooseAll : null}
           onShowAllMarked={() => refilter(() => setMarkedFilter(null))}
           onShowAllNotes={() => refilter(() => setNotesOnly(false))}

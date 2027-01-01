@@ -257,6 +257,22 @@ export async function thePanelSaysHowOftenTheWordIsInTheBook(ctx) {
   await page.waitFor(() => /^\d+ times in this book$/.test(document.querySelector('.own-panel-times')?.textContent ?? ''), { message: 'how often “La” is in the book' });
 }
 
+/** Ane, 31 Dec: "favorece" and "favoreciera" were each said to be in the book once. */
+export async function everyFormOfTheWordIsCounted(ctx) {
+  const page = await openOwn(ctx, { ...PANEL, shown: ['times'] }, { formTables: 'real' });
+  const timesOf = async (form) => {
+    await page.key('Escape');
+    const word = await page.wordRect(form, 0, { scroll: true });
+    await page.longPress(word.x, word.y);
+    await page.waitFor((text) => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent === text, { message: `the panel of "${form}"` }, form);
+    return page.waitFor(() => document.querySelector('.own-panel-times')?.textContent, { message: `how often "${form}" is in the book` });
+  };
+  const one = await timesOf('piedra');
+  assert.match(one, /^\d+ times in this book$/);
+  assert.equal(await timesOf('piedras'), one, 'both forms are said to be there as often');
+  await page.close();
+}
+
 export async function formsFamilyAndHistoryAreOpenedWithTheirButtons(ctx) {
   const rows = [as('name', 'forms', 'family', 'history'), ...PANEL.rows];
   const page = await openOwn(ctx, { ...PANEL, letters: 1, rows }, { formTables: 'real' });

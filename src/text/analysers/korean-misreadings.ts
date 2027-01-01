@@ -6,12 +6,16 @@
  * - 전 before a verb or an adverb is "I" (전 치우는 걸 도울 수 있어요), not "whole, all", which has a noun after it;
  * - 저 before a noun is "that" (저 잎사귀), not "author", which has the author's name before it and nothing after it;
  * - 문 before 뒤, 앞 or 옆 is "door" (문 뒤에), not 물다 "to bite";
- * - 큰 written onto 아빠 is "uncle", one word, not "big".
+ * - 큰 written onto 아빠 is "uncle", one word, not "big";
+ * - 들은 and 들을 written onto a noun are the plural 들 with a particle (극장들은 "the theaters"), not 듣다 "to hear"
+ *   (Ane, 30 Dec 2026), which is written apart from the noun before it.
  */
 import type { KiwiMorpheme } from './korean-kiwi';
 
 const BESIDE = new Set(['뒤', '앞', '옆', '밖']);
 const PARENTS = new Set(['아빠', '엄마']);
+/** The particle each of these is after the plural 들; after 듣다 they are endings. */
+const PLURAL_PARTICLES: Readonly<Record<string, string>> = { 은: 'JX', 을: 'JKO' };
 const SIZES: Readonly<Record<string, string>> = { 크: '큰', 작: '작은' };
 
 /** A word in its sentence: its morphemes, and those of the word one space after it (none where a mark stands between). */
@@ -31,6 +35,14 @@ function namesThing(word: readonly KiwiMorpheme[]): boolean {
   return word[0]?.tag.startsWith('VA') === true && word.at(-1)?.tag === 'ETM';
 }
 
+/** The word with a noun's plural that was read as 듣다 "to hear" given back (극장 + 듣 + 은: 극장 + 들 + 은), or null where it has none. */
+function pluralNotHear(word: readonly KiwiMorpheme[]): KiwiMorpheme[] | null {
+  const [noun, hear, ending] = word.slice(-3);
+  const particle = ending?.tag === 'ETM' ? PLURAL_PARTICLES[ending.str] : undefined;
+  if (!particle || !isNoun(noun) || !hear?.tag.startsWith('VV') || hear.str !== '듣') return null;
+  return [...word.slice(0, -2), { ...hear, str: '들', tag: 'XSN' }, { ...ending!, tag: particle }];
+}
+
 /** What the word is read as here, or null where Kiwi's reading stands. */
 function anotherReading({ word, next, follows }: Place): KiwiMorpheme[] | null {
   const first = word[0]!;
@@ -41,6 +53,8 @@ function anotherReading({ word, next, follows }: Place): KiwiMorpheme[] | null {
     if (reads(first, '저', 'NNG') && !follows && isNoun(next[0])) return [as('저', 'MM')];
   }
   if (word.length === 2 && reads(first, '물', 'VV') && word[1]!.tag === 'ETM' && isNoun(next[0]) && BESIDE.has(next[0]!.str)) return [as('문', 'NNG')];
+  const plural = pluralNotHear(word);
+  if (plural) return plural;
   const size = SIZES[first.str];
   if (size && first.tag.startsWith('VA') && word[1]?.tag === 'ETM' && PARENTS.has(word[2]?.str ?? '')) {
     const uncle = size + word[2]!.str;

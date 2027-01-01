@@ -279,6 +279,23 @@ describe('Listen', () => {
     expect(voice.play).not.toHaveBeenCalled();
   });
 
+  it('asks a voice that failed once more, and then reads with the voice of the device', async () => {
+    deviceWith([deviceVoice(true)]);
+    listenVoiceChoice.value = 'hilight';
+    voice.stored = true;
+    const fail = async () => {
+      throw new Error('The voice was put to sleep');
+    };
+    voice.soundOf.mockImplementationOnce(fail);
+    await listen('ulv', 'nb');
+    expect(voice.play).toHaveBeenCalledTimes(1);
+    expect(toasts.value).toEqual([]);
+    voice.soundOf.mockImplementationOnce(fail).mockImplementationOnce(fail);
+    await listen('hare', 'nb');
+    expect(voice.play).toHaveBeenCalledTimes(1);
+    expect(spoken).toEqual(['hare']);
+  });
+
   it("goes back to the device's online voice, and does not ask again, when the reader says no", async () => {
     deviceWith([deviceVoice(false)]);
     await listen('reven', 'nb');
