@@ -8,7 +8,6 @@
 import { useBookScan } from './vocab/use-book-scan';
 import { useLemmas } from './vocab/use-lemmas';
 import { useSavedPhrases } from './vocab/use-saved-phrases';
-import { percentText } from '../../percent';
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { KNOWN, type Level } from '../../types';
@@ -214,7 +213,6 @@ export function VocabPanel(): JSX.Element {
   });
   const { inScroll, searchBelow, kindBesideTitle, shortcuts, goToSearch } = useBarPlaces({ listScroll, choosing: chosen !== null });
   const outOfSight = useOutOfSight(panelElement, FIELDS_IN_THE_LIST, open);
-  const reading = book && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
   const rowProps: RowProps = {
     language: lang,
     levelOf: levelOfGroup,
@@ -255,7 +253,6 @@ export function VocabPanel(): JSX.Element {
       choosing={choosing}
       covered={covered}
       searchRow={!searchBelow && searchRow}
-      reading={reading}
       refilter={refilter}
     />
   );
@@ -301,7 +298,7 @@ export function VocabPanel(): JSX.Element {
             refilter={refilter}
           />
         </div>
-        {/* Shown once the words above it are listed, so that it never moves from under a finger. */ !showingPhrases && findNames && book && !reading && (
+        {/* Shown once the words above it are listed, so that it never moves from under a finger. */ !showingPhrases && findNames && book && index && (
           <div class="vocab-names-row">
             <FindNames book={book} lang={lang} />
           </div>

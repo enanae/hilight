@@ -70,14 +70,12 @@ interface Props {
   covered: boolean;
   /** The search, where it stands at the top. */
   searchRow: ComponentChildren;
-  /** "Reading through the book…" */
-  reading: string;
   /** Changes what is listed, from its first page. */
   refilter(change: () => void): void;
 }
 
 /** The bar under the title row (search, order), or the choose bar; wherever it sits above the list it scrolls with it. */
-export function ListTop({ lang, config, bookMode, choices, listed, phrases, choosing, covered, searchRow, reading, refilter }: Props): JSX.Element {
+export function ListTop({ lang, config, bookMode, choices, listed, phrases, choosing, covered, searchRow, refilter }: Props): JSX.Element {
   const { showingPhrases, setKind, search, filter, setFilter, order, setOrder, jumping, markedFilter, setMarkedFilter, notesOnly, setNotesOnly, shownList, setListShown, listEdit, setListEdit, everyBook, setEveryBook } = choices;
   const { closing, view, groups, wordCount } = listed;
   const { chosen, setChosen, reviewing } = choosing;
@@ -123,7 +121,6 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
           search={jumping ? '' : search}
           bySentence={view.bySentence}
           frequentFromHere={order === 'frequent'}
-          reading={reading}
           onMoveAll={groups.length > 0 && chosen === null ? chooseAll : null}
           onShowAllMarked={() => refilter(() => setMarkedFilter(null))}
           onShowAllNotes={() => refilter(() => setNotesOnly(false))}

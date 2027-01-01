@@ -269,9 +269,6 @@
   line-height: 1.4;
   color: var(--text-muted);
 }
-.vt-info.vocab-scan-status {
-  margin-inline-start: 0;
-}
 
 /* The paper: only the list scrolls. */
 .vocab-panel > .vocab-scroll.vt-paper[hidden] {

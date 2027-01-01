@@ -79,7 +79,7 @@ function readFailed(asked: Asked, error: unknown, retry: () => void): void {
   if (asked !== newest) return;
   const name = error instanceof Error ? error.name : '';
   // The voice was ended mid-way (out of memory, in iPhone Safari) or could not speak twice: the device's voice reads the word instead.
-  if (!['DownloadError', 'NotAllowedError'].includes(name) && canSpeak() && !hasNoDeviceVoice(lang)) {
+  if (!['DownloadError', 'NotAllowedError'].includes(name) && canSpeak() && listenVoice(lang) !== null) {
     speakWithDevice(text, lang);
     showAnswer(`${atStart(nameOfVoiceInUse(lang))} stopped working, so the word was read with the voice on your device.`);
     return;

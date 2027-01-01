@@ -629,7 +629,7 @@ const OPEN_FIRST = {
     frame: fn(() => document.querySelector('#vocab-panel.open') !== null),
     done: fn(() => {
       const p = document.querySelector('#vocab-panel.open');
-      return p !== null && p.querySelector('.vocab-list')?.children.length > 0 && p.querySelector('.vocab-scan-status') === null;
+      return p !== null && p.querySelector('.vocab-list')?.children.length > 0 && !p.textContent.includes('Listing the words');
     }),
     tracked: [{ name: 'panel', get: fn(() => document.querySelector('#vocab-panel')) }, { name: 'list', get: fn(() => document.querySelector('#vocab-panel .vocab-list')) }],
     book: true,
@@ -753,7 +753,7 @@ export async function phone7VocabInBook(ctx) {
       done: fn(() => {
         const p = document.querySelector('#vocab-panel');
         // A new reader's words are not marked yet: the list's empty line is there in the rows' place (R19 Q2, GV1).
-        return !!p?.querySelector('.vb-list li, .vt-none-marked') && !p.querySelector('.vocab-scan-status');
+        return !!p?.querySelector('.vb-list li, .vt-none-marked') && !p.textContent.includes('Listing the words');
       }),
       frame: fn(() => document.querySelector('#vocab-panel.open') !== null),
       tracked: [

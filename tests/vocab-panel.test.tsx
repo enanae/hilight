@@ -86,9 +86,9 @@ function orders(): { labels: string[]; chosen: string | undefined } {
   return { labels: buttons.map((b) => b.textContent ?? ''), chosen: buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent ?? undefined };
 }
 
-/** Wait until the book is read through: "Reading through the book…" is gone. How much of it is Known is not said here (Ane, 30 Dec). */
+/** Wait until the book is read through: "Listing the words in the book…" is gone. How much of it is Known is not said here (Ane, 30 Dec). */
 async function scanned(): Promise<void> {
-  await waitFor(() => expect(document.querySelector('.vocab-scan-status')).toBeNull());
+  await waitFor(() => expect(document.querySelector('.vb-empty')?.textContent ?? '').not.toContain('Listing the words'));
 }
 
 function listedWords(): string[] {

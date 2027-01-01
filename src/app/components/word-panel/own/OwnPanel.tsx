@@ -168,7 +168,8 @@ function putDefinition(line: HTMLElement): void {
   const fits = line.offsetWidth <= room;
   const [row, corner] = [line.querySelector<HTMLElement>('.word-panel-low-row')!, line.querySelector<HTMLElement>('.own-corner')!];
   const buttons = [...corner.querySelectorAll('button')].reduce((sum, { offsetWidth }) => sum + offsetWidth + BUTTON_GAP, 0);
-  line.toggleAttribute('data-word-whole', !fits && row.offsetWidth + buttons <= room);
+  // With no button there, the texts have no line below to go to.
+  line.toggleAttribute('data-word-whole', !fits && row.offsetWidth + (buttons || corner.offsetWidth) <= room);
   line.dataset.definition = fits ? 'beside' : 'below';
 }
 
