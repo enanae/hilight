@@ -72,7 +72,7 @@ const AFTER_CLAUSE: Record<string, string> = {
 
 /** の and ん after a verb, where they stand for a thing (読むのが好き "likes reading"): nouns to the analysers. */
 const AS_NOUN: Record<string, string> = {
-  の: 'makes it a thing: reading, that one reads; the one',
+  の: 'like “-ing”; the one',
   ん: 'explains: it is that',
 };
 

@@ -15,7 +15,7 @@ beforeEach(() => {
 describe('particles after a Japanese word', () => {
   it('belong to the word, each with what it adds', () => {
     expect(added('本')).toEqual(['〜を marks the object']);
-    expect(added('読む')).toEqual(['〜の makes it a thing: reading, that one reads; the one', '〜が marks the subject']);
+    expect(added('読む')).toEqual(['〜の like “-ing”; the one', '〜が marks the subject']);
     expect(wordOfParticle(spanOf('を'), 'ja')).toBe(spanOf('本'));
     expect(wordOfParticle(spanOf('が'), 'ja')).toBe(spanOf('読む'));
   });
