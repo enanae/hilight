@@ -6,7 +6,25 @@ A new version comes out every Friday, with the changes from that week. Urgent fi
 
 ## HiLight 2.6.0
 
-Released on 1 January 2027, with the changes from 25 to 31 December.
+Released on 1 January 2027, with the changes from 25 December to 1 January.
+
+### Home and the look of the app
+
+- On Home, you now see the book you are reading first, with a few lines from the page where you stopped. Your other books are under it, and you can choose See all to get a list of them. The two large buttons are for reading on and for starting Practice.
+
+![Before and after: Home, now with the book you are reading at the top](release-pictures/2.6.0/home.png)
+
+- All the pages in HiLight now have the same look, with titles of the same size and the buttons in the same places. On a phone, the way back is beside Close, so there is more room for the page.
+- On a phone, the menu now has two columns, with the places you use most near your thumb. You can tap or click anywhere on the bar at the bottom of the page to open it, except on the name of the book and on how much you know.
+
+### Word panel
+
+- You can now choose what is on the word panel. Open the menu and choose Word panel, or press E on a computer. Drag a button or a definition to move it, tap or click it to change how it looks, and use Add for more, such as the word forms. If you change nothing, the word panel is the same as before.
+
+### Sort
+
+- In Sort, you now choose a level with one tap or click, and then you see the next word. Each level is saved at once, so you can stop at any time. The word you just sorted stays above the next one, and you can undo it.
+- You see how many more times each word is in the book, and you can ask for another sentence with the word. In many languages, names of people and places now come last.
 
 ### Practice
 
@@ -20,20 +38,23 @@ Released on 1 January 2027, with the changes from 25 to 31 December.
 - When there are no more words in Practice for today, you see Done for today and the first words for tomorrow.
 - If you pick a wrong answer, you now see which word that answer belongs to. The wrong answers for a phrase are now other phrases, so the right one is harder to guess.
 - On every card, you now see what to do, such as “Pick the definition”. You no longer see the names Recognise, Remember, Choose and Produce.
+- The word you are asked about is now large, with the sentence under it, and stays in the same place when you see the answer. If you have no idea, you can choose I don’t know.
 - If you go back to look at the last card and then close Practice, your answer on that card is now kept.
 - If a word is only in a heading or a short line in your book, you now see that line on the card. Before, you were told that the book had no sentence with the word.
 
 ### Reading
 
 - You can now paste a text, such as a message, an article or song lyrics, and read it like a book. Choose Paste a text on Home. The three texts you opened last are kept.
-- At the top of the page, you now see a house with your latest books in it. Tap or click it to go to Home or to another book. The name of the book is now at the bottom of the page. Tap or click it to open Contents.
+- At the top of the page, you now see a house with your latest books in it. Tap or click it to go to Home or to another book. The name of the book is now in the bottom corner, with the number of pages left in the chapter. Tap or click anywhere in that corner to open Contents. On a computer, Contents now opens on the same side as that corner.
 
 ![Before and after: the top of the page, now with a house and how much of each book you know](release-pictures/2.6.0/books-at-the-top.png)
 
 - You can see how much of a book you know at the end of each chapter and under your books. Once you know 40% of a book, you also see it at the bottom of the page while you read.
 - When you open a phrase you have marked, you now see the whole phrase, with the definition and more examples from the book.
-- In the reading log, you can open a page where you once looked up many words and read it again with nothing marked. You can also compare how many words you looked up in each chapter of a book.
+- In the reading log, you can open a page where you once looked up many words and read it again with nothing marked. You can also compare how many words you looked up in each chapter of a book. You now also see how much of the book you know and how often you look words up there, instead of in Vocabulary.
 - When you open Practice, Vocabulary or Settings on a phone, the page now slides in like a card on a table.
+- When you scroll, the top line now gets paler and disappears before it is cut by the bar above it.
+- If you drag words you have selected on an iPhone and let them go over the page, your book now stays open. Before, you saw a message that the file could not be opened, until you tapped Back.
 - On a computer, you can press A and D instead of the left and right arrow keys when a word is open, in Practice and in Sort. You can also close Settings with a click on the book.
 - Many of the icons are new, so that it is easier to see what each button is for.
 
@@ -42,6 +63,8 @@ Released on 1 January 2027, with the changes from 25 to 31 December.
 - All the forms of a word now share one level, in every language where HiLight knows the forms. For example, *niño* and *niña* share a level in Spanish, and so do *ich* and *mich* in German. If you gave two forms of a word different levels before, the word now usually has the level you set last. For pairs such as *niño* and *niña*, both of the levels you set before this version are kept. If the level of any word was changed, you see a message about it the first time you open this version, and you can undo the change.
 - A few words in Vietnamese and Chinese that were split before are now shown as one word, such as *một cách* in Vietnamese. If you marked the parts before, the whole word is Unknown until you choose a level for it.
 - When you ignore a word, all the forms of the word are now ignored.
+- When you select a word you have marked, you now see the level you gave it. Before, some common words, such as *свої* (own) in Ukrainian, were shown as Unknown while they were selected. The level you gave them was never lost.
+- On the Family page in Vocabulary, related words are now in circles around your word. You see the words you have already read in the book first. Tap or click a word to see a definition and a sentence with it.
 - The most common definition is now shown first for many more everyday words, in 22 languages.
 - Many more words now have a definition in Hindi, Polish and Ukrainian, and some more in Japanese and Thai. Some names and rarer words still have none. In Hindi, you now also see the definition of a word that is spelled in another common way, such as *बुखार* for *बुख़ार* (fever).
 - In languages written with the Latin alphabet, most well-known names, such as *Potter* and *Boston*, are now shown as names when they are in the middle of a sentence. Before, you could see the definition of an ordinary word with the same spelling.
