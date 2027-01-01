@@ -29,7 +29,7 @@ import { refreshShelf } from './shelf';
 import { withoutCounting } from './use-record';
 import { BOOK_POSITIONS_KEY, language, levels, markUnknown, showUndo } from './state';
 import { type RestoreSummary, type CopyAnswer, BackupError, NOT_A_BACKUP, DAMAGED_BACKUP, NEWER_BACKUP, NOTHING_TO_RESTORE, isObject, isLanguage } from './backup-format';
-import { cleanBookPositions, mergeBookPositions, readJson, SETTINGS, rawStorage, parsed, givenSettings } from './backed-up-settings';
+import { cleanBookPositions, mergeBookPositions, readJson, SETTINGS, rawStorage, parsed, givenSettings, withoutSettings } from './backed-up-settings';
 import { inKnownLanguage, wordRowsOf, languagesOf, wordsHere } from './backup-words';
 import { restoreMessage, restMessage, type MessageAt, notice, failure } from './describe-backup';
 import { type AskToOpen, previewCopy } from './preview-backup';
@@ -92,7 +92,7 @@ async function importWords(rows: unknown[], answer?: CopyAnswer): Promise<{ word
  * books' languages and reading places are merged likewise (see their
  * `merge`), last lookups and practice records are merged word by word and the
  * newer one stays (see backup-records.ts), each other setting present in the file replaces the stored one,
- * and custom dictionary addresses are left out. Throws BackupError for a file that is neither.
+ * unless the reader keeps the settings here (`keepSettings`), and custom dictionary addresses are left out. Throws BackupError for a file that is neither.
  */
 export async function restoreBackup(data: unknown, answer?: CopyAnswer): Promise<RestoreSummary> {
   // What vocabulary.importRows fetches is here before anything is changed: a lost connection cannot stop it halfway.
@@ -117,7 +117,8 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     return { kind: 'backup', ...words, ...replaced, phrases: 0, notes: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
   }
   const raw = rawStorage(data.storage);
-  const given = givenSettings(data);
+  const keepSettings = answer?.keepSettings === true;
+  const given = keepSettings ? withoutSettings(givenSettings(data)) : givenSettings(data);
   await loadSittings();
   await takeLookedUpForms(data.lookedUpForms, isLanguage);
   const summary: RestoreSummary = {
@@ -170,7 +171,7 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     takeOverStored(setting.key);
     if (setting.apply?.(value) === true) summary.reload = true;
   }
-  await settleLevelNamesAfterRestore(given.levelNames !== undefined);
+  await settleLevelNamesAfterRestore(keepSettings || given.levelNames !== undefined);
   restoreUnknownMark(given);
   if (Array.isArray(data.words)) takeInPackWords(inKnownLanguage(data.words) as VocabRow[], given);
   const goneThrough = cleanKeptShown(given.levelsKeptShown) ?? {};

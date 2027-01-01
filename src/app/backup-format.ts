@@ -84,7 +84,8 @@ export interface RestoreSummary {
  * The reader's answer to a backup's preview: add from it, with their picks in the list of words with another level
  * (language to picks), or replace one language's words with it.
  */
-export type CopyAnswer = { kind: 'add'; picks?: ReadonlyMap<string, Picks> } | { kind: 'replace'; language: string };
+/** `keepSettings`: this device's settings stay as they are (Ane, 30 Dec 2026: "just words and not settings"). */
+export type CopyAnswer = { kind: 'add'; picks?: ReadonlyMap<string, Picks>; keepSettings?: boolean } | { kind: 'replace'; language: string };
 
 /** Thrown for a file that is not a backup or a word list; the message is for the reader. */
 export class BackupError extends Error {}

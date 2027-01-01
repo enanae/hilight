@@ -467,6 +467,15 @@ export function givenSettings(data: Record<string, unknown>): Record<string, unk
   return { ...settingsFrom(rawStorage(data.storage)), ...(isObject(data.settings) ? data.settings : {}) };
 }
 
+/** Whether it is a setting the reader knows from Settings, and not a record of their reading and words. */
+export const isReadersSetting = ({ said, record, backupOnly }: Setting): boolean => said !== undefined && !record && !backupOnly;
+
+/** What a backup gives without its settings: the records are left. The old switch for Unknown words (markUnknown) is part of how the levels look. */
+export function withoutSettings(given: Record<string, unknown>): Record<string, unknown> {
+  const left = new Set(['markUnknown', ...SETTINGS.filter(isReadersSetting).map(({ name }) => name)]);
+  return Object.fromEntries(Object.entries(given).filter(([name]) => !left.has(name)));
+}
+
 export function readSetting({ key, format, read }: Setting): unknown {
   if (read) return read();
   try {

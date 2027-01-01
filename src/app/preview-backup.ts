@@ -11,7 +11,7 @@ import type { VocabRow, WordLevel } from '../types';
 import { offerFormTable } from './form-tables';
 import { language, LANGUAGES, levels } from './state';
 import { type CopyAnswer, isObject } from './backup-format';
-import { SETTINGS, givenSettings } from './backed-up-settings';
+import { SETTINGS, givenSettings, isReadersSetting } from './backed-up-settings';
 import { wordRowsOf, wordsHere } from './backup-words';
 
 /**
@@ -23,7 +23,7 @@ export function settingsThatChange(data: unknown): string[] {
   const given = givenSettings(data);
   const names: string[] = [];
   for (const setting of SETTINGS) {
-    if (!setting.said || setting.record || setting.backupOnly) continue;
+    if (!isReadersSetting(setting)) continue;
     const value = setting.clean(given[setting.name]);
     if (value === undefined) continue;
     const changes =
@@ -32,7 +32,7 @@ export function settingsThatChange(data: unknown): string[] {
         : setting.merge
           ? (setting.wouldChange?.(value) ?? false)
           : (setting.format === 'json' ? JSON.stringify(value) : String(value)) !== readStored(setting.key);
-    if (changes && !names.includes(setting.said)) names.push(setting.said);
+    if (changes && !names.includes(setting.said!)) names.push(setting.said!);
   }
   return names;
 }
