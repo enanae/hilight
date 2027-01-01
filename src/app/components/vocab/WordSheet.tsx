@@ -374,8 +374,8 @@ function WordLevelRow({ word, language, level }: { word: string; language: strin
 
 /**
  * Context (option C, 8 Dec): every sentence of the book with the word, once, as one list in the book's order. Each
- * chapter's name is written once, as a heading that stays in view, with its count. The sentence nearest the reader's
- * place starts open and in view; an open sentence shows its translation and Open in book under it. A tap opens or
+ * chapter's name is written once, as a heading that stays in view, with its count. A sentence near the reader's
+ * place, but not on the page being read, starts open and in view; an open sentence shows its translation and Open in book under it. A tap opens or
  * closes a sentence, and several can be open at once to compare them.
  */
 export function ContextTab(props: {
