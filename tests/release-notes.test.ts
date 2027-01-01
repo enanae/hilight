@@ -20,10 +20,12 @@ describe('the release notes', () => {
     expect(__APP_VERSION__).toBe(version);
   });
 
+  // An urgent fix raises only the last number (docs/releasing.md), and its notes may hold that fix alone.
   it('list what the release holds, under headings', () => {
     const newest = notes.split(/^## /m)[1]!;
-    expect(newest.match(/^### /gm)?.length).toBeGreaterThanOrEqual(3);
-    expect(newest.match(/^- /gm)?.length).toBeGreaterThanOrEqual(10);
+    const [headings, lines] = version.endsWith('.0') ? [3, 10] : [1, 1];
+    expect(newest.match(/^### /gm)?.length).toBeGreaterThanOrEqual(headings);
+    expect(newest.match(/^- /gm)?.length).toBeGreaterThanOrEqual(lines);
   });
 
   it('say when the newest version came out (docs/releasing.md)', () => {

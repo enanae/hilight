@@ -4,6 +4,15 @@ The newest release is at the top. The version is the one in `package.json`; the 
 
 A new version comes out every Friday, with the changes from that week. Urgent fixes between Fridays change only the last number, as in 2.1.1.
 
+## HiLight 2.6.1
+
+Released on 1 January 2027, with the changes from 1 January.
+
+### Looking up words
+
+- If you have downloaded the dictionary for a language, you now see its definitions at once. Before this version, you had to wait for Wiktionary at every new word, even with the dictionary downloaded.
+- HiLight still asks Wiktionary afterwards, because there is sometimes more on its page. You see that the next time you look up the word.
+
 ## HiLight 2.6.0
 
 Released on 1 January 2027, with the changes from 25 December to 1 January.
