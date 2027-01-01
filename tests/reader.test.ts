@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createReader, type Reader } from '../src/reader/reader';
+import { answerShownAs } from '../src/reader/joined-words';
 import { wordSpans } from '../src/reader/highlighter';
 import type { Book, BookLocation, Level, Section, TocItem, VocabChange, WordLevel } from '../src/types';
 import type { Vocabulary } from '../src/vocab/vocabulary';
@@ -402,6 +403,18 @@ describe('words and levels', () => {
     expect(onDefine).toHaveBeenCalledTimes(1);
     expect(onDefine).toHaveBeenCalledWith(word);
     expect(vocabulary.set).not.toHaveBeenCalled();
+  });
+
+  it('a press on a word shown as part of another is a press on that one', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    answerShownAs((pressed) => (pressed === span('world') ? span('Hello') : pressed));
+    vi.useFakeTimers();
+    fire(span('world'), 'pointerdown');
+    vi.advanceTimersByTime(500);
+    fire(span('world'), 'pointerup');
+    answerShownAs((pressed) => pressed);
+    expect(onDefine).toHaveBeenCalledWith(span('Hello'));
   });
 
   it('moving during a press cancels the long press; a right-click defines', async () => {

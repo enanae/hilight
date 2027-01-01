@@ -34,7 +34,6 @@ import { reader } from './book-reader';
 import { addNameRun, ignoreWord, isIgnoredHere, stopIgnoring } from './corrections';
 import { definitionFound, guessName } from './name-guess';
 import { noteNoDefinition, pastSameNameCards } from './name-steps';
-import { wordOfParticle } from './joined-particles';
 import { isMostlyName } from '../text/book-names';
 import { sentenceAround } from './sentence';
 import type { OpenedBy } from './definition-card';
@@ -214,7 +213,7 @@ function bringIntoView(span: HTMLElement, onScreen: boolean): void {
 
 function openStop(span: HTMLElement, openedBy: OpenedBy): void {
   if (stepRule.value !== 'every' && openChunk(span)) return;
-  defineWord(wordOfParticle(span, language.value) ?? span, openedBy);
+  defineWord(span, openedBy);
 }
 
 /**
@@ -263,19 +262,12 @@ export function stepWord(dir: 1 | -1): void {
   });
 }
 
-/** The stop beside a word, past the particles that are shown as part of the word before them (joined-particles.ts). */
-function stopBeside(from: HTMLElement, dir: 1 | -1, rule: StopRule): HTMLElement | null {
-  let found = reader.wordBeside(from, dir, rule);
-  while (found && wordOfParticle(found, language.value)) found = reader.wordBeside(found, dir, rule);
-  return found;
-}
-
 /** The word a step along the text reaches from `from`, past the other words of a guessed name with the same card. */
 function wordAfterCard(from: HTMLElement, dir: 1 | -1): HTMLElement | null {
   const popup = definition.value;
   const printed = popup?.context?.printed;
   const guessed = printed !== undefined && definitionFound(popup?.result ?? null) === false && !isIgnoredHere(language.value, printed, popup!.word);
-  return stopBeside(guessed ? pastSameNameCards(from, dir, language.value) : from, dir, stepRule.value);
+  return reader.wordBeside(guessed ? pastSameNameCards(from, dir, language.value) : from, dir, stepRule.value);
 }
 
 /** A forward step: the stop it left and the stop it reached, each by its first word. */
@@ -516,8 +508,8 @@ function stepAfterMark(marked: HTMLElement, level: Level): void {
   const rule = stepRule.value;
   const passOver = (span: HTMLElement) => level === KNOWN && rule !== 'every' && span.dataset.word === marked.dataset.word && !placeInChunk(span);
   step(1, (from) => {
-    let found = stopBeside(from, 1, rule);
-    while (found && passOver(found)) found = stopBeside(found, 1, rule);
+    let found = reader.wordBeside(from, 1, rule);
+    while (found && passOver(found)) found = reader.wordBeside(found, 1, rule);
     if (found) rememberStep(from, found);
     return found;
   }, 'move-on');
@@ -550,7 +542,7 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
     defineWord(span);
     return;
   }
-  const found = stopBeside(span, 1, stepRule.value);
+  const found = reader.wordBeside(span, 1, stepRule.value);
   if (found) {
     rememberStep(span, found);
     open(found, 'move-on');
@@ -623,7 +615,7 @@ export function namePhrase(): void {
   reader.finishMarking();
   const span = place ? spanAt(place) : null;
   if (!span) return;
-  const found = stopBeside(span, 1, stepRule.value);
+  const found = reader.wordBeside(span, 1, stepRule.value);
   if (found) open(found, 'move-on');
   else defineWord(span);
 }

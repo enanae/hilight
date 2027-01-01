@@ -1,6 +1,8 @@
 /** A Japanese particle is shown as part of the word before it, as a Korean one is (Ane, 1 Jan 2027). */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { joinedParticles, wordOfParticle } from '../src/app/joined-particles';
+import { answerShownAs } from '../src/reader/joined-words';
+import { stopsAt } from '../src/reader/word-stops';
 import { withParticles } from '../src/app/components/word-panel/use-word-parts';
 
 const word = (text: string, wordClass: string) => `<span class="hl-word" data-word="${text}" data-class="${wordClass}" data-level="0">${text}</span>`;
@@ -34,6 +36,19 @@ describe('particles after a Japanese word', () => {
     phrase.append(spanOf('を'), spanOf('読む'));
     expect(wordOfParticle(spanOf('を'), 'ja')).toBeNull();
     expect(added('本')).toEqual([]);
+  });
+
+  it('are no stop of their own, at every word', () => {
+    answerShownAs((span) => wordOfParticle(span, 'ja') ?? span);
+    const stops = [...document.querySelectorAll<HTMLElement>('.hl-word')].filter((span) => stopsAt(span, 'every'));
+    expect(stops.map((span) => span.textContent)).toEqual(['本', '読む', '好き', 'も']);
+    answerShownAs((span) => span);
+  });
+
+  it('follow きれい and 嫌い as they follow a noun', () => {
+    document.body.innerHTML = `<p>${word('きれい', 'Adjective')}${particle('な')}${word('部屋', 'Noun')}、${word('嫌い', 'Adjective')}${particle('が')}</p>`;
+    expect(added('きれい')).toEqual(['〜な joins it to the next word; (at the end) isn’t it?']);
+    expect(added('嫌い')).toEqual(['〜が marks the subject']);
   });
 
   it('say what they do where they join a clause', () => {

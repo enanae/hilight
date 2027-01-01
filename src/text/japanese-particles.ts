@@ -79,13 +79,16 @@ const AS_NOUN: Record<string, string> = {
 /** The last letters of an adjective that closes a clause (高い, 高かった); 静か and 好き take particles as nouns do. */
 const INFLECTED_END = /[いた]$/u;
 
+/** Adjectives of that second kind that happen to end in い: きれいな部屋. */
+const TAKES_PARTICLES_AS_A_NOUN = /(?:きれい|綺麗|奇麗|嫌い|きらい|幸い|さいわい)$/u;
+
 /** The word before a particle, or the particle itself: its text and its class, as the page has them. */
 export interface ReadWord {
   text: string;
   wordClass: string | undefined;
 }
 
-const closesClause = ({ text, wordClass }: ReadWord): boolean => wordClass === 'Verb' || wordClass === 'Auxiliary' || (wordClass === 'Adjective' && INFLECTED_END.test(text));
+const closesClause = ({ text, wordClass }: ReadWord): boolean => wordClass === 'Verb' || wordClass === 'Auxiliary' || (wordClass === 'Adjective' && INFLECTED_END.test(text) && !TAKES_PARTICLES_AS_A_NOUN.test(text));
 
 /** What a particle adds to the word right before it; undefined when it is not in the tables. */
 export function particleMeaning(particle: ReadWord, before: ReadWord): string | undefined {

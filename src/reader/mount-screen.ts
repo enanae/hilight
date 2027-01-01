@@ -8,6 +8,7 @@ import type { Level } from '../types';
 import { forwardEdge } from './axis';
 import { buildChapterRows } from './chapter-rows';
 import { listenForPageGestures } from './gestures';
+import { shownAs } from './joined-words';
 import { isVocabularySpan } from './highlighter';
 import { previewNextLevel, type LevelPainter } from './level-paint';
 import type { LongLayout } from './long-layout';
@@ -110,13 +111,13 @@ function chapterRowsAround({ options, reader, open, vertical, step, stepPart }: 
 function listenForGestures({ options, reader, rtl, vertical, followLink }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop {
   const { onTapWord, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, onRingStart, onRingMove, onRingEnd, gestureScheme } = options;
   return listenForPageGestures(view.content, {
-    onTap: (span, finger) => onTapWord?.(span, finger),
-    onDefine,
+    onTap: (span, finger) => onTapWord?.(shownAs(span), finger),
+    onDefine: (span, ...how) => onDefine(shownAs(span), ...how),
     ...(onSelect && { onSelect }),
     ...(onSelectCancel && { onSelectCancel }),
     ...(onExtend && { onExtend }),
-    ...(onTapNear && { onTapNear }),
-    ...(onRingStart && { onRingStart: (span: HTMLElement, x: number, y: number) => isVocabularySpan(span) && onRingStart(span, x, y) }),
+    ...(onTapNear && { onTapNear: (span: HTMLElement) => onTapNear(shownAs(span)) }),
+    ...(onRingStart && { onRingStart: (span: HTMLElement, x: number, y: number) => isVocabularySpan(shownAs(span)) && onRingStart(shownAs(span), x, y) }),
     ...(onRingMove && { onRingMove }),
     ...(onRingEnd && { onRingEnd }),
     // The edge the text runs towards pages forward.

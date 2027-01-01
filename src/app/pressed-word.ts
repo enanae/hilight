@@ -24,6 +24,11 @@ export function markPressed(next: typeof pressed): void {
   showPressedFill();
 }
 
+/** The last span inside the pressed word's fill: its last particle, or its own last piece. */
+export function endOfFill(): HTMLElement | undefined {
+  return joinedParticles(pressed?.span ?? null, language.peek()).at(-1)?.span ?? pressed?.pieces.at(-1);
+}
+
 /**
  * The soft ink fill around the pressed word, from its first piece to its last
  * (selection story SL3). Taken away at once; drawn in the next frame's own
@@ -43,7 +48,7 @@ function showPressedFill(): void {
   const draw = () => {
     fillFrame = 0;
     const first = pressed?.pieces[0];
-    const last = joinedParticles(pressed?.span ?? null, language.value).at(-1)?.span ?? pressed?.pieces.at(-1);
+    const last = endOfFill();
     if (first?.isConnected && last?.isConnected) drawWordFill(first, last);
     else clearWordFill();
   };

@@ -586,4 +586,19 @@ export async function aJapaneseParticleBelongsToTheWordBeforeIt(ctx) {
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/particles-after-verb.png`);
   await page.key('p');
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-pressed')?.textContent === '本', { message: 'the word before is 本' });
+
+  // Line by line too: under 本を is 行った, and ↑ comes back to 本, never to a particle.
+  await page.key('ArrowDown');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-pressed')?.textContent === '行った', { message: '↓ goes to 行った' });
+  await page.key('ArrowUp');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-pressed')?.textContent === '本', { message: '↑ goes back to 本' });
+
+  // Where holding a word opens its levels, holding its particle does too.
+  await page.evaluate(() => localStorage.setItem('hilight-touch-gestures', 'hold-menu'));
+  await page.reload();
+  await page.waitFor(() => window.__e2e.words('を').length > 0, { message: 'the book again', timeout: 30_000 });
+  const held = await page.wordRect('を', 0, { scroll: true });
+  await page.touch('touchStart', [{ x: held.x, y: held.y }]);
+  await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the levels of 本' });
+  await page.touch('touchEnd', []);
 }
