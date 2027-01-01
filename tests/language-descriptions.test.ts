@@ -46,6 +46,7 @@ const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
   'wordPage.articles': 'ar en fi hi id ja ko pl ru th tr uk vi zh',
   'wordPage.measureWords': 'ar da de en es fi fr hi it nb nl pl pt ru sv tr uk',
   'wordPage.wholeSentenceInPanel': 'ar da de en es fi fr hi id it ko nb nl pl pt ru sv th tr uk vi',
+  'wordPage.particlesJoinTheWordBefore': 'ar da de en es fi fr hi id it ko nb nl pl pt ru sv th tr uk vi zh',
   'practice.wordsNeverChange': 'ar da de en es fi fr hi it ja ko nb nl pl pt ru sv tr uk',
   'practice.infinitiveAsNoun': 'ar da de en fi hi id ja ko nb nl pl ru sv th tr uk vi zh',
   'practice.nounsHaveGender': 'ar da de es fr hi it nb nl pl pt ru sv uk',

@@ -691,6 +691,7 @@ export function writeBooks(dir) {
     spanishUnder: oneChapterBook('es', 'Capítulo uno', 'El gato duerme debajo de la mesa.'),
     // Grammar patterns (Ane, 12 Dec): 〜なければならない and 要……了 are one phrase each, in any form, around any verb.
     japanesePattern: oneChapterBook('ja', '第一章', '明日は早く行かなければならない。今日も勉強しなければなりませんでした。'),
+    japaneseParticles: oneChapterBook('ja', '第一章', '本を読むのが好き！昨日は友達と公園に行ったから、とても楽しかった。'),
     chinesePattern: oneChapterBook('zh', '第一章', '天要下雨了。我们快要走了。'),
     // A pattern around a whole clause (Ane, 17 Dec: 趁……的時候, whose panel listed every word inside it).
     chineseChen: oneChapterBook('zh', '第一章', '兔子對火說：「趁河馬從水裡出來吃草的時候，你就去燒他的草地！」火答應了。'),
