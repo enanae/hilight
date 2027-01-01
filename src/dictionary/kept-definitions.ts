@@ -2,13 +2,12 @@
  * Definitions kept from one look-up for the next: when a kept entry may be shown, what is fetched to complete or renew
  * it, and how a new one is kept. The store itself, and the memory in front of it, are in definition-memory.ts.
  */
-import type { DictionaryEntry } from '../types';
+import type { DictionaryEntry, LookupResult } from '../types';
 import { askLater } from './asked-later';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { isEarlierShape, memoryKey, remember } from './definition-memory';
 import { limiter } from '../limiter';
 import { MAX_CONCURRENT, counted } from './limit';
-import { isOnline } from './network';
 import { OLD_WIKTIONARY_SOURCES } from '../stored-versions';
 import { whenIdle } from '../browser-turns';
 import { lacksLemmaDefinitions, addLemmaDefinitions } from './lemma-definitions';
@@ -29,8 +28,16 @@ export function deleteOldSourcesLater(): void {
  * Look the word up again later (asked-later.ts) when its entry was read from an earlier cache key (isEarlierShape): the
  * reader sees the kept entry at once, and the next look finds the fresh one.
  */
-export function refreshLater(hit: DictionaryEntry, key: string, refresh: () => Promise<unknown>): void {
-  if (isEarlierShape(hit)) askLater(key, refresh);
+export function refreshLater(hit: DictionaryEntry, key: string, refresh: () => Promise<LookupResult>): void {
+  if (isEarlierShape(hit)) renewLater(key, refresh);
+}
+
+/** Look a word up again later, with an answer to show in the meantime. */
+export function renewLater(key: string, renew: () => Promise<LookupResult>): void {
+  askLater(key, async () => {
+    const result = await renew();
+    return result.ok || result.reason === 'not-found';
+  });
 }
 
 /**
@@ -61,14 +68,4 @@ export async function completed(
 export function keep(key: string, language: string, word: string, source: string, entry: DictionaryEntry): void {
   remember(key, entry);
   putDefinition(language, word, source, entry).catch(() => {});
-}
-
-/**
- * A kept entry, unless it has anything from the downloaded dictionary (DictionaryEntry.offline) and Wiktionary may be
- * reachable: then the word is looked up again, and Wiktionary's answer replaces it. Used as it was, the downloaded
- * answer stood in for Wiktionary's for good once online again, without the page's readings and headwords
- * (17 Dec 2026). When Wiktionary still cannot answer, the lookup reads the downloaded dictionary again.
- */
-export function current(entry: DictionaryEntry | null): DictionaryEntry | null {
-  return entry?.offline && isOnline() ? null : entry;
 }

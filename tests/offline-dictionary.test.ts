@@ -258,6 +258,43 @@ describe('looking a word up', () => {
       expect(next.ok && next.entry.definitions[0]?.text).toBe('house, home (online)');
     });
   });
+
+  const keptFromWiktionary = (word: string) =>
+    vi.mocked(putDefinition).mock.calls.some(([, kept, , entry]) => kept === word && !entry.offline);
+
+  it('keeps Wiktionary’s page on the device after one look, so that it is there after a restart', async () => {
+    server();
+    await downloadDictionary('es');
+    wiktionaryReachable = true;
+    vi.mocked(putDefinition).mockClear();
+    await lookupWord('es', 'casa');
+    await vi.waitFor(() => expect(keptFromWiktionary('casa')).toBe(true));
+  });
+
+  it('renews a German word at the start of a sentence, which is looked up in both ways it can be written', async () => {
+    serveOnePart('de', ['Morgen\tNoun\tmorning', 'morgen\tAdverb\ttomorrow']);
+    await downloadDictionary('de');
+    wiktionaryReachable = true;
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ de: [{ partOfSpeech: 'Noun', language: 'German', definitions: [{ definition: 'morning (online)' }] }] })));
+    const atStart = { printed: 'Morgen', opening: true };
+    const first = await lookupWord('de', 'morgen', atStart);
+    expect(first.ok && first.entry.offline).toBe(true);
+    await vi.waitFor(async () => {
+      const next = await lookupWord('de', 'morgen', atStart);
+      expect(next.ok && next.entry.offline).toBeUndefined();
+      expect(JSON.stringify(next)).toContain('morning (online)');
+    });
+  });
+
+  it('asks Wiktionary nothing for a word that is only looked up ahead', async () => {
+    server();
+    await downloadDictionary('es');
+    wiktionaryReachable = true;
+    vi.mocked(putDefinition).mockClear();
+    await lookupWord('es', 'casa', { background: true });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(keptFromWiktionary('casa')).toBe(false);
+  });
 });
 
 /** A dictionary of the given lines for `language`, in one part, as the site would serve it. */

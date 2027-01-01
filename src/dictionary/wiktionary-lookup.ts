@@ -1,7 +1,7 @@
-import { askLater } from './asked-later';
 import { endpointPaused, pauseEndpoint } from './definition-endpoint';
 import type { Fetched } from './fetch-json';
 import type { Limit } from '../limiter';
+import { isFromWiktionaryOnly } from './limit';
 import { deviceSaysOffline, isOnline } from './network';
 import { offlineSections } from './offline-dictionary';
 import { fetchWiktionaryJson } from './wiktionary-client';
@@ -42,15 +42,13 @@ type EndpointAnswer = WiktionaryAnswer | { kind: 'refused'; failure: Failed };
 
 export interface RequestOptions {
   signal?: AbortSignal | undefined;
-  /** Caps how many requests run at once. */
+  /** Caps how many requests run at once, and says whether only Wiktionary may answer (fromWiktionaryOnly). */
   limit?: Limit | undefined;
   /**
    * Read the page itself first, for the headword of each part of speech (see Section.headword), and the definition
    * endpoint only when the page has no entry: for an Arabic word printed with its vowels (see arabic-vowels.ts).
    */
   headwords?: boolean | undefined;
-  /** Wiktionary's own answer is wanted, to be stored as such: the downloaded dictionary is passed over. */
-  passDownload?: boolean | undefined;
 }
 
 const MISSING = { kind: 'missing' } as const;
@@ -70,7 +68,6 @@ const misses = new Set<string>();
 /** Forget the words remembered as missing. */
 export function forgetMisses(): void {
   misses.clear();
-  cameLater.clear();
 }
 
 function notData(fetched: Exclude<Fetched, { kind: 'data' }>): Failed {
@@ -227,36 +224,23 @@ async function fetchPage(language: string, word: string, options: RequestOptions
   }
 }
 
-/** Wiktionary's pages that came after the reader had the downloaded dictionary's answer, for the next look. */
-const cameLater = new Map<string, WiktionaryAnswer>();
-const CAME_LATER_KEPT = 200;
-
 /**
  * A word's entry in a language. A dictionary the reader downloaded answers first, with or without a connection: asked
  * only when Wiktionary failed, it left a reader who had it waiting for the connection at every new word (Ane, 1 Jan
- * 2027: "even if i download wiktionary i still have to wait"). Wiktionary is then asked for the same page when nobody
- * waits, since its page also has readings and headwords, and the next look shows that. A word the download lacks is
- * looked up on Wiktionary at once, and remembered for the session when it has no entry there either.
+ * 2027: "even if i download wiktionary i still have to wait"). lookup.ts then has the entry renewed from Wiktionary,
+ * whose page also has readings and headwords. A word the download lacks is looked up on Wiktionary at once, and
+ * remembered for the session when it has no entry there either.
  */
 export async function fetchWiktionary(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
+  const starter = await fromStarterBook(language, word);
+  if (starter) return starter;
+  const downloaded = isFromWiktionaryOnly(options.limit) ? null : await fromDownloadedDictionary(language, word);
+  if (downloaded && (downloaded.kind === 'found' || !isOnline())) return downloaded;
   const key = `${language}\n${word}${options.headwords ? '\nheadwords' : ''}`;
-  const known = misses.has(key) ? MISSING : (cameLater.get(key) ?? (await fromStarterBook(language, word)));
-  if (known) return known;
-  const downloaded = options.passDownload ? null : await fromDownloadedDictionary(language, word);
-  if (!downloaded || (downloaded.kind === 'missing' && isOnline())) {
-    const answer = await askWiktionary(language, word, options);
-    if (answer.kind === 'missing') misses.add(key);
-    return answer.kind === 'failed' && !options.signal?.aborted ? (downloaded ?? answer) : answer;
-  }
-  if (isOnline()) askLater(key, () => keepForNextLook(key, askWiktionary(language, word, { headwords: options.headwords })));
-  return downloaded;
-}
-
-async function keepForNextLook(key: string, asked: Promise<WiktionaryAnswer>): Promise<void> {
-  const answer = await asked;
-  if (answer.kind !== 'found') return;
-  cameLater.set(key, answer);
-  if (cameLater.size > CAME_LATER_KEPT) cameLater.delete(cameLater.keys().next().value!);
+  if (misses.has(key)) return MISSING;
+  const answer = await askWiktionary(language, word, options);
+  if (answer.kind === 'missing') misses.add(key);
+  return answer.kind === 'failed' && !options.signal?.aborted ? (downloaded ?? answer) : answer;
 }
 
 /**
