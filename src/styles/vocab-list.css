@@ -98,15 +98,6 @@
   scrollbar-color: var(--border-control) transparent;
 }
 
-/* Information, not a link: muted, and wrapping under the checkbox when the row is too narrow, never cut short. */
-.vocab-scan-status {
-  min-width: 0;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  margin-inline-start: auto;
-}
-
 .vocab-list {
   padding: 0 0 var(--space-2);
 }

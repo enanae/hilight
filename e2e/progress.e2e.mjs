@@ -114,25 +114,12 @@ export async function phoneSettingsHideHowMuchIsKnown(ctx) {
   await page.close();
 }
 
-export async function phoneVocabularySaysHowMuchOfTheBookIsKnown(ctx) {
+export async function phoneVocabularySortsTheBooksUnknownWords(ctx) {
   const page = await openSpanish(ctx, { stored: { 'hilight-diary': JSON.stringify(pastSittings()) } });
-  await page.settled({ atLeast: 2500 });
   await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-share-line'), { timeout: 30_000, message: 'the share line' });
-  const note = await page.evaluate(() => ({
-    share: document.querySelector('#vocab-panel .vt-share-line').textContent,
-    began: document.querySelector('#vocab-panel .vt-share-began-label')?.textContent ?? null,
-    key: document.querySelector('#vocab-panel .vt-share-key').textContent,
-    box: document.querySelector('#vocab-panel .vt-counts-box'),
-  }));
-  // GT3: the number, what it counts, the notch's "when you began" and a key; no box of grey text.
-  assert.match(note.share, /^\d+%of the text in this bookyou marked Known$/);
-  // Dated (R21 B): the day the book was first opened.
-  assert.match(note.began, /^\d+% on \d{1,2} [A-Z][a-z]+( \d{4})?$/);
-  // The key: two "Aa" samples, as words at those levels look on the page (GV1).
-  assert.equal(note.key, 'AaKnownAaNot Known yet');
-  assert.equal(note.box, null, 'no "What this counts" box');
-  await shot(page, 'pg4-vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-orders'), { message: 'Vocabulary' });
+  // How much of the book is Known is said in the bottom bar and the Reading log alone (Ane, 30 Dec).
+  assert.equal(await page.evaluate(() => /marked Known/.test(document.querySelector('#vocab-panel').textContent)), false, 'no share of the book in Vocabulary');
 
   // Sort this book's unknown words, from ⋯ (design guidelines 14: used now and then), opens Sort with this book's words.
   await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
@@ -350,20 +337,10 @@ export async function phoneBookEndLeavesOutTwoSamePages(ctx) {
 }
 
 
-/** On a computer: Vocabulary's note, the Diary's Over time and the book end's first page fit the column and the page. */
+/** On a computer: the Diary's Over time and the book end's first page fit the column and the page. */
 export async function desktopProgressFitsTheColumn(ctx) {
   const page = await openSpanish(ctx, { stored: { 'hilight-diary': JSON.stringify(pastSittings()), 'hilight-learning': 'es' }, size: { width: 1280, height: 800, mobile: false } });
   await page.settled({ atLeast: 2500 });
-  await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-share-began-label'), { timeout: 30_000, message: 'the share of the book known' });
-  const inside = await page.evaluate(() => {
-    const panel = document.querySelector('#vocab-panel').getBoundingClientRect();
-    const box = document.querySelector('#vocab-panel .vt-share').getBoundingClientRect();
-    return box.left >= panel.left && box.right <= panel.right;
-  });
-  assert.ok(inside, 'the share block stays inside the column');
-  await shot(page, 'desktop-pg4-vocabulary');
-  await page.clickButton('Close', { within: '#footline' });
   await page.openPlace('Reading log');
   await page.waitFor(() => document.querySelector('.diary-over-time'), { message: 'Over time' });
   await shot(page, 'desktop-pg5-diary');

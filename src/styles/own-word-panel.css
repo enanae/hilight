@@ -90,6 +90,9 @@
 .own-line > .word-panel-low-row {
   grid-area: word;
 }
+.own-line[data-word-whole] > .word-panel-low-row {
+  flex-wrap: nowrap;
+}
 .own-definition {
   grid-area: definition;
   display: flex;

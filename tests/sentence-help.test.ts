@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { fittingSense, grammarWordSense, ownWords, type SenseLine } from '../src/dictionary/sense-fit';
-import { clauseAround, splitAtWord, translationsFrom } from '../src/app/sentence-help';
+import { clauseAround, splitAtWord, translationsFrom, wordFromSentence } from '../src/app/sentence-help';
 import { entryFittingSentence } from './helpers/entry-fitting-sentence';
 import { markedSentence, markedWords, withoutTags } from '../src/translate/marked';
 import { kiwiTokens, type KiwiMorpheme } from '../src/text/analysers/korean-kiwi';
@@ -90,6 +90,11 @@ describe('the sense that fits the sentence', () => {
     expect(ownWords({ whole: 'The envelope was damp.', own: ['damp'], to: 'en' })).toBe('damp');
     expect(ownWords({ whole: 'x', own: [], to: 'en' })).toBeNull();
     expect(ownWords({ whole: 'x', own: null, to: 'en' })).toBeNull();
+  });
+
+  it('stands in with a name alone, not with the words beside it', () => {
+    expect(wordFromSentence({ whole: 'Hagrid is late.', own: ['Hagrid', 'late'], to: 'en' }, 'Hagrid')).toBe('Hagrid');
+    expect(wordFromSentence({ whole: 'The envelope was damp.', own: ['damp'], to: 'en' }, 'húmedo')).toBe('damp');
   });
 });
 

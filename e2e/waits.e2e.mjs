@@ -629,7 +629,7 @@ const OPEN_FIRST = {
     frame: fn(() => document.querySelector('#vocab-panel.open') !== null),
     done: fn(() => {
       const p = document.querySelector('#vocab-panel.open');
-      return p !== null && p.querySelector('.vocab-list')?.children.length > 0 && p.querySelector('.vt-share') !== null;
+      return p !== null && p.querySelector('.vocab-list')?.children.length > 0 && !p.textContent.includes('Listing the words');
     }),
     tracked: [{ name: 'panel', get: fn(() => document.querySelector('#vocab-panel')) }, { name: 'list', get: fn(() => document.querySelector('#vocab-panel .vocab-list')) }],
     book: true,
@@ -739,7 +739,7 @@ export async function desktop6Practice(ctx) {
 // ─── 7. Vocabulary panel, the book's words, large book ─────────────────
 
 export async function phone7VocabInBook(ctx) {
-  // The panel lists the book's words by itself when it opens with a book, so opening it is the wait: done when the rows and the band of the book are there.
+  // The panel lists the book's words by itself when it opens with a book, so opening it is the wait: done when the rows are there and the book is read through.
   const page = await open(ctx, PHONE);
   await page.goto(ctx.appUrl);
   await openFrom(page, ctx.books.large);
@@ -753,12 +753,11 @@ export async function phone7VocabInBook(ctx) {
       done: fn(() => {
         const p = document.querySelector('#vocab-panel');
         // A new reader's words are not marked yet: the list's empty line is there in the rows' place (R19 Q2, GV1).
-        return !!p?.querySelector('.vb-list li, .vt-none-marked') && !!p.querySelector('.vt-share-line');
+        return !!p?.querySelector('.vb-list li, .vt-none-marked') && !p.textContent.includes('Listing the words');
       }),
       frame: fn(() => document.querySelector('#vocab-panel.open') !== null),
       tracked: [
         { name: 'panel', get: fn(() => document.querySelector('#vocab-panel')) },
-        { name: 'share', get: fn(() => document.querySelector('#vocab-panel .vt-share')) },
         { name: 'list', get: fn(() => document.querySelector('#vocab-panel .vocab-list')) },
         { name: 'levels', get: fn(() => document.querySelector('#vocab-panel .vt-level-row')) },
       ],
@@ -767,8 +766,7 @@ export async function phone7VocabInBook(ctx) {
     'Vocabulary',
     { within: '#desk' },
   );
-  const status = await page.evaluate(() => document.querySelector('#vocab-panel .vt-share-line')?.textContent ?? null);
-  const got = record(ctx, PHONE, '7 open the vocabulary panel (the book\'s words listed by themselves), 30,000-word section', r, { extra: { status } });
+  const got = record(ctx, PHONE, '7 open the vocabulary panel (the book\'s words listed by themselves), 30,000-word section', r);
   sane('vocab in book', got, 80_000);
 }
 

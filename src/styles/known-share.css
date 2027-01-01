@@ -143,7 +143,6 @@
   background: color-mix(in srgb, currentColor 13%, transparent);
 }
 /* The bar hangs right under the lens. */
-.chapter-strip + .known-share-bar,
-.chapter-strip + .vt-share-track {
+.chapter-strip + .known-share-bar {
   margin-top: 0;
 }

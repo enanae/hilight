@@ -142,9 +142,6 @@
 .vt-review-save {
   flex: 1;
 }
-.vt-share-item {
-  padding: var(--space-1) var(--space-6) 8px;
-}
 
 /* === A wide computer (VT10): the list and the open word side by side ===
    The panel widens to the width its edge was last dragged to with a word open (--hl-vocab-word-width, PanelResizer.tsx;

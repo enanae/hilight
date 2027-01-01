@@ -264,9 +264,11 @@
 [data-panel-chosen].own-line-part > :not(button)::after {
   inset: -1px -2px 0 calc(-1 * var(--space-2) - 1px);
 }
-/* It has round buttons right above it. */
-[data-definition='below'] [data-panel-chosen].own-line-part > :not(button)::after {
-  inset: 0 calc(-1 * var(--space-4)) 0;
+/* It has round buttons right above it, and the panel's whole width. A definition put under the word had 2 px beside its first
+   letter (Ane, 30 Dec 2026). */
+[data-definition='below'] [data-panel-chosen].own-line-part > :not(button)::after,
+.own-under-word > [data-panel-chosen].own-line-part > .word-panel-low-gloss::after {
+  inset: -1px calc(-1 * var(--space-4)) 0;
 }
 [data-panel-chosen].own-panel-part::after {
   inset: var(--space-1) calc(-1 * var(--space-4));
