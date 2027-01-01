@@ -4,26 +4,38 @@
  * dictionary in public/dictionaries/es/ (tools/build-dictionary.py), served by the test server like the app's files.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { longChapterBook } from './fixtures/long-books.mjs';
 import { cutRequests, UNREACHABLE } from './lib/network.mjs';
 import { openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
 
-/** The Spanish book on a phone, with fetch-ahead off so that no word is looked up before the test asks. */
-async function openSpanish(ctx) {
+/** Chinese words of the made-up book below; the free Chinese book brings definitions of its own. */
+const CHINESE_WORDS = [['農民', /farmer|peasant/], ['決定', /decide|decision/]];
+
+/** A short Chinese book that is none of the free ones. */
+function chineseBook() {
+  const path = join(tmpdir(), 'hilight-offline-zh.epub');
+  writeFileSync(path, longChapterBook('zh', 20_000));
+  return path;
+}
+
+/** The Spanish book (or another) on a phone, with fetch-ahead off so that no word is looked up before the test asks. */
+async function openOnPhone(ctx, { book = ctx.books.spanish, settings = {} } = {}) {
   const page = await ctx.newPage();
-  const wiktionary = { reachable: true, asked: 0 };
+  const wiktionary = { reachable: true };
   page.answerOutside((request) => {
     if (new URL(request.url).hostname !== 'en.wiktionary.org') return null;
-    wiktionary.asked++;
     return wiktionary.reachable ? null : UNREACHABLE;
   });
   await page.goto(ctx.appUrl);
-  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
+  await page.evaluate((stored) => Object.entries({ 'hilight-fetch-ahead': 'off', ...stored }).forEach(([key, value]) => localStorage.setItem(key, value)), settings);
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(ctx.books.spanish);
+  await page.openBook(book);
   return { page, wiktionary };
 }
 
@@ -46,8 +58,46 @@ async function definitionOf(page, word, expected) {
   );
 }
 
+/** Press Download for the language's dictionary in the Downloads list, wait for it, and close Settings. */
+async function downloadHere(page, language) {
+  await page.waitFor((name) => {
+    const button = window.__e2e.button(`Download ${name} dictionary`, '.modal');
+    button?.scrollIntoView({ block: 'center' });
+    return button !== null;
+  }, { message: `a Download button for the ${language} dictionary` }, language);
+  await page.clickButton(`Download ${language} dictionary`, { within: '.modal' });
+  await page.waitFor((name) => window.__e2e.button(`Remove ${name} dictionary`, '.modal') !== null, { message: 'the dictionary downloaded and listed with its size', timeout: 60_000 }, language);
+  await closeSettings(page);
+}
+
+/**
+ * With the dictionary downloaded, a new word waits for no one (Ane, 1 Jan 2027: "even if i download wiktionary i still
+ * have to wait"): Wiktionary is in reach here and never answers.
+ */
+async function answersWhileWiktionaryIsSilent(ctx, page, language, words) {
+  await openSettingsAt(page, 'storage');
+  await downloadHere(page, language);
+  page.holdRequests('en.wiktionary.org');
+  for (const [word, expected] of words) {
+    const pressed = Date.now();
+    await definitionOf(page, word, expected);
+    ctx.measure(`downloaded dictionary | press to definition, ${word}`, Date.now() - pressed, 'ms');
+  }
+}
+
+export async function aDownloadedDictionaryAnswersBeforeWiktionary(ctx) {
+  const { page } = await openOnPhone(ctx);
+  await answersWhileWiktionaryIsSilent(ctx, page, 'Spanish', [['ventana', /window/], ['abría', /open/]]);
+}
+
+/** Chinese with its language pack off, as it also is after HiLight closed unexpectedly: the pack brings definitions of its own. */
+export async function aDownloadedDictionaryAnswersInChineseWithoutThePack(ctx) {
+  const { page } = await openOnPhone(ctx, { book: chineseBook(), settings: { 'hilight-analysers': JSON.stringify({ zh: 'no' }) } });
+  await answersWhileWiktionaryIsSilent(ctx, page, 'Chinese', CHINESE_WORDS);
+}
+
 export async function aDownloadedDictionaryAnswersWithoutWiktionary(ctx) {
-  const { page, wiktionary } = await openSpanish(ctx);
+  const { page, wiktionary } = await openOnPhone(ctx);
 
   // Before the download: a word with no connection to Wiktionary says so, as it always has.
   wiktionary.reachable = false;
@@ -64,18 +114,11 @@ export async function aDownloadedDictionaryAnswersWithoutWiktionary(ctx) {
     { message: 'a Download button for the Spanish dictionary' },
   );
   assert.match(row, /\d+(\.\d)?\sMB.*For looking up words without the internet/);
-  await page.clickButton('Download Spanish dictionary', { within: '.modal' });
-  await page.waitFor(() => window.__e2e.button('Remove Spanish dictionary', '.modal') !== null, {
-    message: 'the dictionary downloaded and listed with its size',
-    timeout: 60_000,
-  });
-  await closeSettings(page);
+  await downloadHere(page, 'Spanish');
 
   // A word never looked up: from the downloaded dictionary. A verb form leads to its dictionary form there too.
-  const asked = wiktionary.asked;
   await definitionOf(page, 'ventana', /window/);
   await definitionOf(page, 'abría', /open/);
-  assert.ok(wiktionary.asked >= asked, 'Wiktionary was tried first');
   await page.close();
 }
 
@@ -125,7 +168,7 @@ export async function aDictionaryDownloadedBeforeARebuildIsReplaced(ctx) {
 export async function aDictionaryDownloadCutOffGoesOnFromWhereItStopped(ctx) {
   const index = JSON.parse(readFileSync(new URL('../public/dictionaries/es/index.json', import.meta.url), 'utf8'));
   const last = index.parts.at(-1).file;
-  const { page } = await openSpanish(ctx);
+  const { page } = await openOnPhone(ctx);
   const cut = cutRequests(page, last);
   await openSettingsAt(page, 'storage');
   const pressDownload = async () => {

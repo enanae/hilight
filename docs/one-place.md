@@ -65,6 +65,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which earlier pages the Reading log offers to read again, and which page of a session is the hardest | `src/diary/earlier-page.ts`; whether the book can be read for it: `hasItsBook` in `src/app/earlier-page.ts` | `tests/earlier-page.test.ts` |
 | How many words were looked up for every 100 read in a chapter | `chapterRates` in `src/diary/look-ups.ts` | `tests/progress.test.ts` |
 | Whether the reader is offline | `src/dictionary/network.ts` | `tests/guards/one-place.test.ts` |
+| Which dictionary answers first: the one the reader downloaded, then Wiktionary | `fetchWiktionary` in `src/dictionary/wiktionary-lookup.ts`; `lookupWord` then has the entry renewed from Wiktionary | `tests/offline-dictionary.test.ts`, `e2e/offline-dictionary.e2e.mjs` |
 | What is downloaded, when, and what works without internet: [`downloads.md`](downloads.md) | `src/downloads/` fetches, checks, stores and removes. `src/app/download-state.ts` says how far a download is | `tests/guards/one-place.test.ts` |
 | What is the definition and what is the explanation in brackets after it, on a short line and in a definition made of two words ("banana + leaf") | `src/dictionary/explanation.ts` | `tests/compound-entry.test.ts`, `tests/word-panel-senses.test.ts` |
 | Which pieces of a Korean word may be its parts, and what each means there | `src/dictionary/korean-parts.ts` | `tests/korean-parts.test.ts` |
