@@ -12,6 +12,11 @@ function entry(definitions: DictionaryEntry['definitions']): DictionaryEntry {
 const rowGloss = (of: DictionaryEntry) => shortGloss(of, { language: 'es', word: of.word }, null);
 
 describe('a row\'s short meaning', () => {
+  it('is the word\'s own, not that of a word with other capitals: goat, not GOAT', () => {
+    const goat = { word: 'goat', phonetic: '', lemma: 'GOAT', definitions: [{ text: 'a mammal with horns', partOfSpeech: 'Noun' }], lemmaDefinitions: [{ text: 'a member of the government of all the talents', partOfSpeech: 'Noun' }] };
+    expect(rowGloss(goat)).toBe('a mammal with horns');
+  });
+
   it('is the definition the word page shows first: HiLight\'s own before the dictionary\'s', () => {
     const wollen = entry([
       { partOfSpeech: 'Adjective', text: 'wool; woolen, woollen' },
@@ -19,6 +24,18 @@ describe('a row\'s short meaning', () => {
       { partOfSpeech: 'Auxiliary', text: 'want (to)', ownSense: true },
     ] as DictionaryEntry['definitions']);
     expect(rowGloss(wollen)).toBe('want (to)');
+  });
+
+  it('says every sense where they fit, else the first', () => {
+    const says = (text: string) => rowGloss(entry([{ partOfSpeech: 'Noun', text }]));
+    expect(says('letter; handwriting; lyrics')).toBe('letter; handwriting; lyrics');
+    expect(says('river; the Yellow River, the second-longest in China')).toBe('river');
+    expect(says('short (of little height; not tall)')).toBe('short');
+    expect(says('to be: to exist; to live')).toBe('to be');
+  });
+
+  it('gives a part of a word one sense only', () => {
+    expect(fittingGloss(entry([{ partOfSpeech: 'Noun', text: 'letter; handwriting; lyrics' }]), null)).toBe('letter');
   });
 
   it('passes over the name of a letter to the meaning a reader met', () => {
@@ -50,6 +67,11 @@ describe('a row\'s short meaning', () => {
     expect(rowGloss(entry([{ partOfSpeech: 'Noun', text: 'rooster (male chicken)' }]))).toBe('rooster');
     expect(rowGloss(entry([{ partOfSpeech: 'Verb', text: 'to fetch (a person)' }]))).toBe('to fetch (a person)');
     expect(rowGloss(entry([{ partOfSpeech: 'Noun', text: '(colloquial) mate' }]))).toBe('mate');
+  });
+
+  it('leaves out other spellings before the definition', () => {
+    // のむ showed "飲む, 呑む" in place of a definition (simulated readers, 27 Dec 2026).
+    expect(rowGloss(entry([{ partOfSpeech: 'Verb', text: '飲む, 呑む: to drink; to swallow' }]))).toBe('to drink; to swallow');
   });
 
   it('keeps the letter where it is all the entry has', () => {

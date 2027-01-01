@@ -1,7 +1,7 @@
 /**
- * The open book's words and how often each occurs, read once per book, language and word splitting while the
- * reader is idle, for the footline's progress bar (story R2) and the end of the book (story Q14). A scan of another
- * book, language or splitting is stale and reads as none.
+ * The open book's words and how often each occurs, read once per book, language and word splitting while the reader is
+ * idle, for the footline's progress bar and the end of the book. A scan of another book, language or splitting is stale
+ * and reads as none.
  */
 import { computed, effect, signal, untracked } from '@preact/signals';
 import { displayLevel } from '../levels/config';
@@ -12,14 +12,14 @@ import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './book-reader';
 import { bookKnownShare } from './known-share';
 import { prepareAhead } from './prepare-ahead';
-import { openOnShelf, refreshShelf, shelf } from './shelf';
+import { refreshShelf, shelf, shelfIdOf } from './shelf';
 import { analyserDownloaded, analyserStates, bookSplitting, language, levels, shownBookSplitting } from './state';
 import { sittings } from './diary';
 import { levelsThen } from '../diary/then-levels';
-import { namesOfBook, setBookNames } from '../text/book-names';
+import { mostlyNames, namesOfBook, setBookNames, type CapitalCounts } from '../text/book-names';
 import { commonWords } from '../phrases/grammar-words';
 import { ordinaryWord } from './ordinary-word';
-import { primaryLanguage } from '../text/word-key';
+import { capitalisesNouns } from '../languages/writing';
 
 interface Scan {
   book: Book;
@@ -54,7 +54,7 @@ const SCAN_DELAY_MS = 1500;
 let watching = false;
 /**
  * Start reading every book opened (reading-part.ts): its words are read and its start kept at its first opening
- * whatever screen asks first. Before 12 Dec the hidden start page's comparisons asked, and nothing else did.
+ * whatever screen asks first.
  */
 export function watchOpenBook(): void {
   watch();
@@ -90,7 +90,7 @@ function readOpenBook(): (() => void) | undefined {
     // The one read of the book, shared with Vocabulary and Sort: made here while the reader reads, it is ready when they open.
     readBook({ book, language: lang, splitting })
       .then((read) => {
-        if (live) setBookNames(lang, namesOfBook(read.capitals, ordinaryForNames(lang)));
+        if (live) keepNames(lang, read.capitals);
         return read.words;
       }, () => new Map<string, number>())
       .then((words) => {
@@ -105,28 +105,32 @@ function readOpenBook(): (() => void) | undefined {
   };
 }
 
+function keepNames(lang: string, capitals: CapitalCounts): void {
+  const ordinary = ordinaryForNames(lang);
+  setBookNames(lang, { names: namesOfBook(capitals, ordinary), mostly: mostlyNames(capitals, lang, ordinary) });
+}
+
 /**
- * Which lower-case words are never one of the book's names: the language's common words (I, Monsieur), and in German,
- * which writes every noun with a capital, any word its lists know (Haus).
+ * Which lower-case words are never one of the book's names: the language's common words (I, Monsieur), and in a
+ * language that writes every noun with a capital (German), any word its lists know (Haus).
  */
 function ordinaryForNames(lang: string): (key: string) => boolean {
-  if (primaryLanguage(lang) === 'de') return (key) => ordinaryWord(lang, key);
-  const common = commonWords(lang);
-  return (key) => common(key);
+  if (capitalisesNouns(lang)) return (key) => ordinaryWord(lang, key);
+  return commonWords(lang);
 }
 
 /** A shelf book's word counts are kept, so that Practice can order the reader's words by their books with none open. */
 function keepWordCounts(book: Book, lang: string, words: ReadonlyMap<string, number>): void {
-  const kept = untracked(() => openOnShelf.value);
-  if (kept?.book !== book || words.size === 0) return;
-  void saveBookWords(kept.id, lang, words).catch(() => {});
+  const id = untracked(() => shelfIdOf(book));
+  if (id === null || words.size === 0) return;
+  void saveBookWords(id, lang, words).catch(() => {});
 }
 
 /**
  * What the reader knows of a book, from its words: the share of its running words known, and how many of its different
  * words have a level. With `since` (the book's first opening), each word at the level it had then, rebuilt from the
  * diary (then-levels.ts): so that a start kept once the words are read, after a first round of Sort or a first mark,
- * still says what the reader knew before it (R21 B, lucia-8: "26% when you began" for a reader who began with nothing).
+ * still says what the reader knew before it ("26% when you began" for a reader who began with nothing).
  */
 export function bookStart(words: ReadonlyMap<string, number>, lang: string, since: number | null = null): BookStart {
   const config = levels.peek();
@@ -138,28 +142,15 @@ export function bookStart(words: ReadonlyMap<string, number>, lang: string, sinc
 }
 
 /**
- * What the reader knew of the open book when they first opened it (story Q14), with that day (null for a book kept
- * before the day was), for "40% on 4 October"; null when the start was not kept.
- */
-export function openBookBegan(): { start: BookStart; at: number | null } | null {
-  const book = reader.book.value;
-  const kept = openOnShelf.value;
-  if (!book || kept?.book !== book) return null;
-  const entry = shelf.value.find((b) => b.id === kept.id);
-  return entry?.start ? { start: entry.start, at: entry.firstOpenedAt ?? null } : null;
-}
-
-/**
- * At a book's first opening, once its words are read, what the reader knew of it is kept, for the end of the book
- * (story Q14). A book that was on the shelf before this was kept has no start.
+ * At a book's first opening, once its words are read, what the reader knew of it is kept, for the end of the book. A
+ * book that was on the shelf before this was kept has no start.
  */
 function keepBookStart(): void {
   const words = openBookWords();
   const book = reader.book.value;
   const lang = language.value;
   if (!words || !book) return;
-  const kept = openOnShelf.value;
-  const id = kept?.book === book ? kept.id : null;
+  const id = shelfIdOf(book);
   const entry = shelf.value.find((b) => b.id === id);
   if (!id || !entry || entry.firstOpenedAt === undefined || entry.start !== undefined) return;
   void saveBookStart(id, untracked(() => bookStart(words, lang, entry.firstOpenedAt ?? null))).then((kept) => kept && refreshShelf(), () => {});

@@ -48,9 +48,11 @@ export async function splitAhead<Piece>(splitter: BookSplitter<Piece>, texts: re
     const already = await readBack(book, options);
     if (already.formsWhole || stopped()) return;
     await worker.wake((fraction) => onProgress(fraction * shares.downloaded));
+    // The tab was out of sight on a phone, and meanwhile the reader opened the same book in another, which split it all.
+    const splitElsewhere = () => isSplitWhole(kept, texts);
     const after = (from: number, to: number) => (fraction: number) => onProgress(shares.started + (from + fraction * (to - from)) * (1 - shares.started));
     if (!already.bookWhole) {
-      const whole = await splitInParts(splitter, book, unsplit(texts, already.texts), after(0, BOOK_SHARE), stopped, { observe: true }, () => {
+      const whole = await splitInParts(splitter, book, unsplit(texts, already.texts), after(0, BOOK_SHARE), stopped, splitElsewhere, { observe: true }, () => {
         options.book?.settle();
         return { book: options.book?.kept() };
       });
@@ -62,11 +64,11 @@ export async function splitAhead<Piece>(splitter: BookSplitter<Piece>, texts: re
     const savedWords = unsplit(words, splitAlready);
     const [forms, wordsSplit] = await Promise.all([
       dictionaryForms(book, options),
-      savedWords.length === 0 || splitInParts(splitter, book, savedWords, after(BOOK_SHARE, FORMS_FROM), stopped, { forms: true }, () => ({})),
+      savedWords.length === 0 || splitInParts(splitter, book, savedWords, after(BOOK_SHARE, FORMS_FROM), stopped, splitElsewhere, { forms: true }, () => ({})),
     ]);
     if (!wordsSplit) return;
     savedWords.forEach((text) => splitAlready.add(text));
-    await splitInParts(splitter, book, unsplit([...forms], splitAlready), after(FORMS_FROM, 1), stopped, { forms: true }, () => ({ forms: 'all' }));
+    await splitInParts(splitter, book, unsplit([...forms], splitAlready), after(FORMS_FROM, 1), stopped, splitElsewhere, { forms: true }, () => ({ forms: 'all' }));
   } finally {
     worker.stop();
   }
@@ -94,13 +96,14 @@ function unsplit(texts: readonly string[], split: ReadonlySet<string>): string[]
   return [...new Set(texts)].filter((text) => !split.has(text) && /\p{L}/u.test(text));
 }
 
-/** Split `todo`, keeping each part on the device as it is done and letting go of it; `last` adds to the last part. False when `stopped` ended it before. */
+/** Split `todo`, keeping each part on the device as it is done and letting go of it; `last` adds to the last part. False when `stopped` ended it before, or `splitElsewhere` says that nothing is left to do. */
 async function splitInParts<Piece>(
   { worker, options }: BookSplitter<Piece>,
   book: BookInParts<Piece>,
   todo: readonly string[],
   onProgress: (fraction: number) => void,
   stopped: () => boolean,
+  splitElsewhere: () => Promise<boolean>,
   kind: { observe?: boolean; forms?: true },
   last: () => Partial<KeptPart<Piece>>,
 ): Promise<boolean> {
@@ -111,7 +114,12 @@ async function splitInParts<Piece>(
     if (part.texts.length > 0) packProgressed();
     part = { texts: [], pieces: [] };
   };
+  let { timesPutAway } = worker;
   for (let i = 0; i < todo.length; i += BATCH) {
+    if (worker.timesPutAway !== timesPutAway) {
+      ({ timesPutAway } = worker);
+      if (await splitElsewhere()) return false;
+    }
     if (stopped()) {
       if (part.texts.length > 0) await keepPart({ partial: true });
       return false;

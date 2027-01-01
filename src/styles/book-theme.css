@@ -4,6 +4,8 @@
 /* Press looks, no label selection and contained bounce, as in the app (native-touch.css). */
 @import './native-touch.css';
 @import './iphone-controls.css';
+/* The bar of levels at a chapter's end (LevelBar.tsx). */
+@import './level-bar.css';
 
 /* The app's theme for a book section inside a shadow root, in the reader and
    the reference pane. Books ship their own colours: the ID selector and
@@ -367,7 +369,6 @@
   color: var(--text);
   font: 600 var(--text-base) / 1.4 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 .hl-banner-arrow {
   flex: none;
@@ -401,10 +402,9 @@
   background: var(--control);
   color: var(--text);
   font: 600 var(--text-lg) / 1.2 var(--font-ui);
-  -webkit-tap-highlight-color: transparent;
 }
 /* "Go on to …" is the chapter end's main button (R18, Q4), unless a card above it asks a question, whose answer is then
-   the one main button. */
+   the one main button, or the book has ended, where that is "Choose your next book". */
 .hl-banner.hl-end-banner {
   border-color: var(--primary-fill);
   background: var(--primary-fill);
@@ -412,10 +412,18 @@
 }
 /* Only the text and the chapter's end are looked into (the elements before the row's button): a :has() with no element
    before it is asked of every element, and each change in the chapter then restyled all of it (21 Dec 2026). */
-:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
   border-color: var(--border-control);
   background: var(--control);
   color: var(--text);
+}
+/* Pages after the book's end (a free book's "About this book"): the way to them stands on the end's tone, which
+   otherwise stopped above it and left a strip of the page (26 Dec 2026). */
+.hl-chapter-end-row:has(.hl-book-end) ~ .hl-banner-row-end {
+  /* Over the foot of the band's shadow. */
+  position: relative;
+  z-index: 1;
+  background: var(--desk);
 }
 /* A button that does not apply, or is not known yet, keeps its room: the text stays where it is when the other appears. */
 .hl-banner[hidden] {
@@ -435,7 +443,7 @@
     background: var(--primary-fill-hover);
     color: var(--on-primary);
   }
-  :is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
+  :is(.book-content, .hl-chapter-end-row):has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
     border-color: var(--border-control);
     --hover-wash: var(--surface-hover-strong);
     background: var(--control) linear-gradient(var(--hover-wash), var(--hover-wash));
@@ -451,7 +459,7 @@
   border-color: var(--primary-fill-hover);
   background: var(--primary-fill-hover);
 }
-:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner:is(:active, .under-finger, [aria-busy='true']) {
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner:is(:active, .under-finger, [aria-busy='true']) {
   background: var(--control) linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 /* Each row has one place on screen in every section, so that a chapter button
@@ -657,7 +665,6 @@
   color: var(--text);
   font: 600 var(--text-lg) / 1.2 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 .hl-end-button.hl-end-primary {
   border-color: var(--primary-fill);
@@ -718,16 +725,6 @@
   font-size: var(--text-lg);
 }
 
-/* Once the rest is marked: where to look the words over in Sort (story SP9). */
-.hl-mark-rest-note {
-  margin: var(--gap-rows) 0 0 !important;
-  font: 13px / 1.4 var(--font-ui);
-  color: var(--text-muted);
-}
-.hl-end-card > .hl-mark-rest-note:first-child {
-  margin: 0 !important;
-}
-
 /* What HiLight guessed when the book first opened (round A, story MA5): a line in the book under the chapter's heading,
    with Change, that scrolls with the page. A rule at its start sets it apart from the book's own words. Its box
    (chapterStartBox) gives the space under it. */
@@ -766,7 +763,6 @@
   color: var(--text);
   font: 600 var(--text-base) / 1 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 /* A small button of the chapter end (round A): a request's button and Not now, Open on the reading session's line. */
@@ -780,7 +776,6 @@
   color: var(--text);
   font: 600 var(--text-base) / 1 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) {
   .hl-end-small-button:hover {
@@ -897,7 +892,7 @@
   -webkit-hyphens: manual !important;
   hyphens: manual !important;
 }
-.hl-first-page-text .level-mark {
+:is(.hl-first-page-text, .hl-end-words) .level-mark {
   cursor: pointer;
   text-decoration-line: var(--mark-decoration, none);
   text-decoration-style: solid;
@@ -937,9 +932,43 @@
   color: var(--ink2, var(--text));
   text-align: center !important;
 }
+/* How many stories are read, over the opened words and offers: as far from them as the title is. */
+.hl-end-sub + .hl-end-open {
+  margin-top: var(--gap-rows) !important;
+}
 .hl-end-count {
   font-weight: 600;
   color: var(--learning);
+}
+/* The words marked in this reading, under their number, and "Practise 7 words" (chapter-end.tsx, MarkedHere). */
+.hl-end-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--gap-parts) var(--gap-rows);
+  margin: var(--gap-rows) 0 0 !important;
+  font: 400 var(--text-lg) / 1.5 var(--font-book);
+}
+/* In vertical text on a phone the strip is short: the button without the words, so that everything is seen at once. */
+@media (max-width: 600px) {
+  :host([data-writing='vertical-rl']) .hl-end-words {
+    display: none;
+  }
+}
+.hl-end-words-more {
+  color: var(--ink2, var(--text));
+  font: 400 var(--text-base) / 1.5 var(--font-ui);
+}
+.hl-end-button.hl-end-practise {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-parts);
+  width: auto;
+  min-height: var(--control-h-small);
+  margin-top: var(--gap-rows);
+  padding: 0 var(--space-5);
+  font-size: var(--text-base);
 }
 .hl-end-button.hl-end-previous {
   display: inline-flex;
@@ -985,7 +1014,7 @@
    desk, a clear gap apart: the groups show by their surface, not by reading (design guidelines 12, common region). */
 .hl-chapter-end:not(.hl-book-end) .hl-end-open > :is(.hl-this-sitting, .hl-end-card, .hl-sitting-line) {
   margin-bottom: var(--gap-groups);
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--paper);
 }
@@ -993,6 +1022,11 @@
   margin: 0 0 var(--gap-rows) !important;
   font: var(--heading);
   color: var(--text);
+}
+/* How much of the whole book is known (LevelBar.tsx). */
+.hl-words-in-book > .level-bar {
+  --piece-h: 11px;
+  margin-bottom: var(--gap-rows);
 }
 /* "What you marked" with Open in History at its end (GC1). */
 .hl-end-head-row {
@@ -1014,8 +1048,6 @@
    orange "Seen before" all but vanished in light (R21 inspect-7). */
 .hl-end-list {
   margin: 0 0 var(--gap-rows);
-  padding: 0 var(--space-4);
-  border-radius: var(--radius);
   background: var(--paper, var(--bg));
 }
 .hl-end-list > .hl-end-rows {
@@ -1129,12 +1161,12 @@
   /* The screen's whole width, under the column and its padding. */
   margin: 0 calc(-1 * var(--book-pad));
   padding: var(--space-4) var(--book-pad) 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background: var(--desk-deep);
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  background: var(--desk);
 }
 .hl-book-end-card {
   margin: 0 0 var(--gap-rows);
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--paper);
 }
@@ -1225,10 +1257,10 @@
 .hl-book-end .hl-first-page-again {
   margin: 0 0 var(--gap-groups);
 }
-/* The buttons in a band at the foot of the screen, on the darker tone; the end scrolls under it and is cut at its
+/* The buttons in a band at the foot of the screen, on the desk tone; the end scrolls under it and is cut at its
    hairline, as under every pinned band (pinned-band.css). */
 .hl-book-end .hl-end-band {
-  --band-bg: var(--desk-deep);
+  --band-bg: var(--desk);
   margin: var(--gap-parts) calc(-1 * var(--book-pad)) 0;
   padding: var(--space-4) var(--book-pad) var(--space-5);
 }
@@ -1324,7 +1356,7 @@
 
 .hl-assumed-change.hl-assumed-change,
 
-:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner {
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner {
   border-color: transparent;
   background-color: var(--fill);
 }

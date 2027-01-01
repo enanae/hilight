@@ -23,7 +23,6 @@
   line-height: 1.3;
   text-align: start;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 /* A tool on a computer's card: closer parts, so that it shows whole above a word low on the page. */
 .hl-popup:not(.hl-popup-sheet) .fix-tool {
@@ -189,6 +188,10 @@
   font-family: var(--font-ui);
   font-size: var(--text-sm);
   color: var(--text-muted);
+}
+/* Everything in a step begins at the start, so the reason beside its button does too. */
+.fix-tab .reason-line {
+  text-align: start;
 }
 .fix-actions {
   display: flex;

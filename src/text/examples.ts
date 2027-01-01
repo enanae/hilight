@@ -5,7 +5,9 @@
  * opens or closes a quotation running on beyond it is dropped.
  */
 import { isListLike, tokenize, wordKey, type Token } from './tokenizer';
-import { primaryLanguage } from './word-key';
+import { capitalsShowNames } from './name-guess';
+import { sentenceEndsWithSpace } from '../languages/words';
+import { writtenWithoutSpaces } from '../languages/writing';
 
 /** At least this many words (two where words are not set apart by spaces): "Once." or "Chapter two" is not an example. */
 const LEAST_WORDS = 3;
@@ -69,16 +71,13 @@ function qualityByLength(tokens: readonly Token[], language: string): ExampleQua
 
 /** The fewest words of a good example, and of a short one. */
 function fewestWords(language: string): [good: number, short: number] {
-  if (endsUnmarked(language)) return [LEAST_WORDS_UNMARKED, SHORT_WORDS_UNMARKED];
-  return hasNoSpaces(language) ? [SHORT_WORDS, SHORT_WORDS] : [LEAST_WORDS, SHORT_WORDS];
+  if (sentenceEndsWithSpace(language)) return [LEAST_WORDS_UNMARKED, SHORT_WORDS_UNMARKED];
+  return writtenWithoutSpaces(language) ? [SHORT_WORDS, SHORT_WORDS] : [LEAST_WORDS, SHORT_WORDS];
 }
-
-/** Whether the language writes no mark at the end of a sentence, only a space: Thai. */
-const endsUnmarked = (language: string): boolean => primaryLanguage(language) === 'th';
 
 /** Whether the text starts and ends as a sentence does and is no list or contents line, told without its words. */
 function looksWhole(text: string, language: string): boolean {
-  if (!endsUnmarked(language) && !SENTENCE_END.test(text.replace(CLOSERS, ''))) return false;
+  if (!sentenceEndsWithSpace(language) && !SENTENCE_END.test(text.replace(CLOSERS, ''))) return false;
   if (STARTS_LOWER.test(text)) return false;
   // A page of a glossary or an index kept as one sentence before R22 (an encounter saved then).
   if (isListLike(text)) return false;
@@ -115,7 +114,7 @@ export function clipAroundWord(sentence: string, language: string, isWord: (key:
 }
 
 function mostChars(language: string): number {
-  return hasNoSpaces(language) ? MOST_CHARS_NO_SPACES : MOST_CHARS;
+  return writtenWithoutSpaces(language) ? MOST_CHARS_NO_SPACES : MOST_CHARS;
 }
 
 /**
@@ -123,9 +122,14 @@ function mostChars(language: string): number {
  * the word, between words where the language sets them apart by spaces.
  */
 export function clipAround(text: string, from: number, to: number, language: string): string {
-  const most = mostChars(language);
-  if (text.length <= most) return text;
-  const spaced = !hasNoSpaces(language);
+  const { start, end } = stretchAround(text, from, to, mostChars(language), !writtenWithoutSpaces(language));
+  const middle = text.slice(start, end).trim().replace(/[\s,;:–—-]+$/u, '');
+  return end - start === text.length ? text : `${start > 0 ? ELLIPSIS : ''}${middle}${end < text.length ? ELLIPSIS : ''}`;
+}
+
+/** The stretch of at most `most` characters around from..to (see clipAround), cut between words where `spaced`; the whole text when it is no longer. */
+export function stretchAround(text: string, from: number, to: number, most: number, spaced: boolean): { start: number; end: number } {
+  if (text.length <= most) return { start: 0, end: text.length };
   let start = Math.max(0, Math.min(from - Math.floor((most - (to - from)) / 3), text.length - most));
   let end = Math.min(text.length, start + most);
   if (spaced) {
@@ -138,14 +142,11 @@ export function clipAround(text: string, from: number, to: number, language: str
       if (space > to) end = space;
     }
   }
-  const middle = text.slice(start, end).trim().replace(/[\s,;:–—-]+$/u, '');
-  return `${start > 0 ? ELLIPSIS : ''}${middle}${end < text.length ? ELLIPSIS : ''}`;
+  return { start, end };
 }
 
-/** Languages written without spaces between words: a short sentence there may still have few words. */
-function hasNoSpaces(language: string): boolean {
-  return ['ja', 'zh', 'th', 'lo', 'km', 'my'].includes(primaryLanguage(language));
-}
+/** Whether an example shows the sentence whole, uncut (clipAroundWord). */
+export const fitsExample = (sentence: string, language: string): boolean => sentence.length <= mostChars(language);
 
 /**
  * The sentence without a quote mark that opens a quotation it does not close
@@ -168,18 +169,8 @@ export function tidyExample(sentence: string): string {
   return text;
 }
 
-/** Languages that write every noun with a capital letter: there a capital in mid-sentence says nothing about a name. */
-const NOUNS_WITH_CAPITALS = new Set(['de', 'lb']);
 /** A word that starts with a capital letter. */
 const STARTS_UPPER = /^\p{Lu}/u;
-
-/**
- * Whether a capital in mid-sentence marks a name in this language: not where every noun has one (German), and
- * never in a script without capitals (the test then never matches).
- */
-function capitalsMarkNames(language: string): boolean {
-  return !NOUNS_WITH_CAPITALS.has(primaryLanguage(language));
-}
 
 /** How a sentence uses a word: only as part of a name, or as the word it is. */
 export interface WordUse {
@@ -197,7 +188,7 @@ export function keysOfSentence(sentence: string, language: string): Map<string, 
 
 function keysOfTokens(tokens: readonly Token[], language: string): Map<string, WordUse> {
   const keys = new Map<string, WordUse>();
-  const capitals = capitalsMarkNames(language);
+  const capitals = capitalsShowNames(language);
   let first = true;
   for (const token of tokens) {
     if (!token.isWord) continue;

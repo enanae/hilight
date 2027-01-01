@@ -4,13 +4,16 @@
  * forms the first time one is in use. The page follows through wordSplitting
  * (see actions.ts).
  */
+import { hasTwoSetsOfCharacters } from '../languages/writing';
 import { computed, effect, signal } from '@preact/signals';
 import { currentPlace } from '../home-screen';
 import { packsHeld } from '../big-workers';
+import { failedWith } from './download-state';
 import { lightVisit } from './crash-guard';
 import { readStored, writeStored } from '../storage';
 import { setChineseReading, setChineseScript } from '../text/chinese-script';
 import {
+  analyserBytesStored,
   analyserFor,
   analyserTimings,
   analyserWasStarted,
@@ -39,6 +42,7 @@ import type { Book, WordLevel } from '../types';
 import { isKeptWhole } from '../text/analysers/kept-splits';
 import { inTime } from '../in-time';
 import { whileItMoves } from '../while-it-moves';
+import { oneTabAtATime } from '../other-tabs';
 import { keptBookName, namedAs, namingShownBook } from './shown-book-name';
 import { keepAsOneWord } from './corrections';
 import { bothPacksFromBackup, readAsThePackDoes, readByWordsMarkedBefore } from './both-japanese-packs';
@@ -46,6 +50,7 @@ import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithout
 import {
   ANALYSER_TIMINGS_KEY,
   analyserDownloaded,
+  analyserLeftovers,
   analyserHeld,
   analyserTimes,
   analyserQuestion,
@@ -104,7 +109,9 @@ function saveTimings(language: string): void {
 /** Check whether the language's analyser file is stored on this device and record the answer. */
 export async function refreshAnalyserDownloaded(language: string): Promise<void> {
   const stored = await isAnalyserDownloaded(language);
+  const leftover = stored ? 0 : await analyserBytesStored(language);
   analyserDownloaded.value = { ...analyserDownloaded.value, [language]: stored };
+  analyserLeftovers.value = { ...analyserLeftovers.value, [language]: leftover };
 }
 
 /** Turn the analyser off, as the switch does, and delete its stored file. */
@@ -142,6 +149,16 @@ export function offerAnalyser(language: string): void {
     analyserQuestion.value = language;
     modal.value = 'analyser';
   }
+}
+
+/**
+ * For Practice, which may open with no book shown: start the language's pack when the reader said yes and it is on the
+ * device, so that the words of a card's sentence are found as in the book. Nothing is asked or downloaded, and the page
+ * is not reloaded for it (startAnalyser reloads when another language's pack is held).
+ */
+export async function packForPractice(language: string): Promise<void> {
+  if (isAnalyserLoaded(language) || analyserAnswer(language) !== 'yes' || lightVisit.peek() || otherAnalyserHeld(language) !== null) return;
+  if (await isAnalyserDownloaded(language).catch(() => false)) await startAnalyser(language);
 }
 
 /**
@@ -337,6 +354,15 @@ export function resumeAnalyser(language: string): void {
  */
 export const PACK_STANDSTILL_SECONDS = 60;
 
+/** How long the page waits for the saved words before it is split again: another tab at the same work can hold them up. */
+const SAVED_WORDS_WAIT_MS = 5000;
+
+/** The saved words moved to the pack's dictionary forms, and read as it gives them. */
+async function savedWordsMoved(language: string): Promise<void> {
+  await convertSavedWords(language);
+  if (language === 'ja') await readByMarkedJapaneseWords();
+}
+
 /** Download and start the analyser; on success convert saved words once and re-split the text, on failure say so once. */
 async function startAnalyser(language: string): Promise<void> {
   if (isAnalyserLoaded(language)) {
@@ -374,27 +400,34 @@ async function startAnalyser(language: string): Promise<void> {
     // One that stopped answering is still loading: Try again starts afresh, and a late answer is not used.
     unloadAnalyser(language);
     console.error('[hilight] could not load the word analyser:', error);
-    setState(language, { kind: 'failed' });
+    const failure = failedWith(error);
+    setState(language, failure);
+    void refreshAnalyserDownloaded(language);
     // A file that is not on the device failed to download, most often for want of a connection.
     const name = languageName(language);
     showError(
       (await inTime(isAnalyserDownloaded(language), KEPT_PACK_WAIT_MS)) !== false
         ? `Could not load the ${name} language pack, so HiLight finds words in a simpler way for now. Press Try again to load it.`
-        : `Could not download the ${name} language pack. Check your internet connection, then press Try again.`,
+        : failure.reason === 'server' || failure.reason === 'mismatch'
+          ? `Could not download the ${name} language pack from HiLight’s website. Press Try again in a few minutes.`
+          : `Could not download the ${name} language pack. Check your internet connection, then press Try again.`,
       () => setAnalyserEnabled(language, true),
     );
     return;
   }
   if (!current()) return;
-  attempts.delete(language);
-  setState(language, { kind: 'on' });
   setHeld(language, false);
   saveTimings(language);
   void refreshAnalyserDownloaded(language);
   // Held back, the pack splits nothing new, so saved words wait to be moved until it is turned back on (resumeAnalyser).
-  if (!packsHeld()) await convertSavedWords(language);
-  if (language === 'ja' && !packsHeld()) await readByMarkedJapaneseWords();
+  const moved = packsHeld() ? Promise.resolve(true) : savedWordsMoved(language).then(() => true);
+  const movedInTime = await inTime(moved, SAVED_WORDS_WAIT_MS);
+  if (!current()) return;
+  attempts.delete(language);
+  // Together: the loading page waits for the pack, and then for the page to be split again with it (cover.ts).
+  setState(language, { kind: 'on' });
   splittingChanged(language);
+  if (!movedInTime) void moved.then(() => splittingChanged(language), () => {});
 }
 
 /** Words marked with the other Japanese pack stay the words they were marked as (both-japanese-packs.ts). */
@@ -419,12 +452,12 @@ bothPacksFromBackup.subscribe((times) => {
  * (zh-tw, zh-cn): a new choice converts them again.
  */
 function conversionKey(language: string): string {
-  return language === 'zh' ? `zh-${chineseVariant.peek()}` : language;
+  return hasTwoSetsOfCharacters(language) ? `zh-${chineseVariant.peek()}` : language;
 }
 
 function conversionMessage(language: string, count: number): string {
   const are = count === 1 ? 'word is' : 'words are';
-  if (language === 'zh') return `${count} saved Chinese ${are} now written in ${chineseVariant.peek() === 'tw' ? 'Traditional' : 'Simplified'} characters.`;
+  if (hasTwoSetsOfCharacters(language)) return `${count} saved Chinese ${are} now written in ${chineseVariant.peek() === 'tw' ? 'Traditional' : 'Simplified'} characters.`;
   return count === 1
     ? `${count} saved ${languageName(language)} word is now listed under its dictionary form.`
     : `${count} saved ${languageName(language)} words are now listed under their dictionary forms.`;
@@ -444,7 +477,7 @@ async function planMoves(language: string, first: boolean): Promise<{ plan: Retu
   }
   await prepareAnalyserWords(language, saved.map(({ word }) => word));
   // Chinese words change script only, which no sentence decides.
-  const plan = language === 'zh' ? planConversion(saved, language) : await planMarkedWithoutPack(saved, language, await analyserBookText.blocks());
+  const plan = hasTwoSetsOfCharacters(language) ? planConversion(saved, language) : await planMarkedWithoutPack(saved, language, await analyserBookText.blocks());
   return { plan, entries: conversionEntries(plan, saved, (level) => levelRank(levels.value, level)) };
 }
 
@@ -459,8 +492,15 @@ async function keepMarkedWordsWhole(language: string): Promise<void> {
   keepAsOneWord(language, await splitByThePack(wordsMarkedSince(language, since), language, await analyserBookText.blocks()));
 }
 
-/** Move words saved without the pack to the keys it gives, with undo. */
+/**
+ * Move words saved without the pack to the keys it gives, with undo. One tab at a time: a new Chinese script is followed
+ * by every open tab, the one it was chosen in first, and the others then find the words moved.
+ */
 async function convertSavedWords(language: string): Promise<void> {
+  if (savedWordsToConvert(language)) await oneTabAtATime(`convert-saved-words-${language}`, () => convertHere(language));
+}
+
+async function convertHere(language: string): Promise<void> {
   if (!savedWordsToConvert(language)) return;
   const key = conversionKey(language);
   const first = !convertedLanguages().includes(key);
@@ -474,7 +514,7 @@ async function convertSavedWords(language: string): Promise<void> {
     writeStored(CONVERTED_KEY, JSON.stringify([...others, key]));
     forgetMarkedWithoutPack(language);
     // A change of script in Settings is said under that choice (MA4).
-    const inSettings = language === 'zh' && modal.peek() === 'settings' ? { place: 'setting' as const, key: 'zh-variant' } : undefined;
+    const inSettings = hasTwoSetsOfCharacters(language) && modal.peek() === 'settings' ? { place: 'setting' as const, key: 'zh-variant' } : undefined;
     if (previous.length > 0) showUndo(conversionMessage(language, plan.length), undoSet(vocabulary, language, previous), inSettings);
   } catch (error) {
     console.error('[hilight] converting saved words failed:', error);

@@ -4,8 +4,9 @@
  * its definition (or why it has none, with Get it) and "Your level for this phrase"; the reader's note is at the top
  * of Context. Two file tabs
  * join it to the paper page: Context (every place the phrase is in the open book, the phrase marked) and Words
- * (each of its words wearing its own mark; a tap opens the word). The last row is Back to list.
+ * (each of its words wearing its own mark; a tap opens the word). Under it stands the level row.
  */
+import { titleNow } from '../../book-titles';
 import { useStartAgain } from '../../use-start-again';
 import { isPatternWord } from '../../../phrases/grammar-patterns';
 import { findByKey } from '../../../text/word-key';
@@ -17,21 +18,23 @@ import { offerUndo } from '../../popup-undo';
 import type { Book, Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { LevelMark } from '../LevelMark';
+import type { FrameBack } from '../frame/FrameParts';
 import { PhraseDefinitionLine } from './PhraseDefinitionLine';
 import { shownRow } from '../../../phrases/dictionary-form';
 import { LevelRow, SheetFrame } from './SheetFrame';
 import type { PhrasePlace } from '../../../phrases/also-seen';
-import { chapterText, type ChapterName, type ChapterNamer } from '../../chapter-names';
+import type { ChapterNamer } from '../../chapter-names';
 import { formatCount } from '../../format';
 import { pressWord } from '../../input-modality';
 import { usePhrasePlaces } from '../use-phrase-places';
-import { ChapterHeadName } from './WordSheet';
+import { SentenceList, useOpenSentences } from './SentenceList';
 import { PhraseSimilar } from './PhraseSimilar';
 import { PhraseName } from './PhraseName';
 import { isSavedPattern } from '../../../phrases/chunks';
 import { ContextSentence } from './ContextSentence';
 import type { Place } from './open-in-book';
 import type { TabName } from '../PlaceTabs';
+import { WaitWords } from '../WaitWords';
 
 type PhraseTab = 'context' | 'similar' | 'words';
 
@@ -49,12 +52,11 @@ export function PhraseView(props: {
   onOpenWord(word: string): void;
   /** Null for a phrase not saved yet: nothing to forget. */
   onForget: (() => void) | null;
-  onBack(): void;
   /** The book whose sentences Context lists: the open one, or the one read from the shelf. */
   book: Book | null;
   chapterOf: ChapterNamer | null;
-  /** The last row's label: Back to the book when the phrase was opened from the book (Ane, 10 Dec). */
-  backLabel?: string;
+  /** The step back drawn on the page, where the frame has no last row for it. */
+  back: FrameBack | null;
   /** Opens the book at a place of the phrase, as Open in book does for a word's sentence. */
   onReadThere(place: Place): void;
 }): JSX.Element {
@@ -66,14 +68,13 @@ export function PhraseView(props: {
       label={props.form}
       openKey={row.id}
       head={<PhraseHead row={shownRow(row, props.form)} />}
-      levels={<LevelRow label={`Level of ${props.form}`} level={row.level} onChoose={props.onChoose} />}
+      levels={<LevelRow label={`Level of ${props.form}`} level={row.level} onChoose={props.onChoose} keys />}
       tabs={TABS}
       tab={tab}
       onTab={(next) => setTab(next)}
       tabsLabel="About this phrase"
       noun="phrase"
-      backLabel={props.backLabel ?? 'Back to Vocabulary'}
-      onBack={props.onBack}
+      back={props.back}
     >
       {tab === 'context' ? (
         <>
@@ -150,64 +151,42 @@ function PhraseNoteTop({ row }: { row: SavedPhrase }): JSX.Element {
  */
 function PhraseContext({ row, book, chapterOf, onReadThere }: { row: SavedPhrase; book: Book | null; chapterOf: ChapterNamer | null; onReadThere(place: Place): void }): JSX.Element {
   const places = usePhrasePlaces(book, row.language, row);
-  const [limit, setLimit] = useState(SENTENCES_AT_ONCE);
-  // The sentences open, as on a word's Context: the first at first; a tap opens or closes one.
-  const [open, setOpen] = useState<ReadonlySet<number>>(new Set([0]));
-  useStartAgain(() => {
-    setLimit(SENTENCES_AT_ONCE);
-    setOpen(new Set([0]));
-  }, [row.id]);
-  const toggle = (index: number) => setOpen((now) => (now.has(index) ? new Set([...now].filter((i) => i !== index)) : new Set([...now, index])));
-  if (book && places === null) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
+  const { open, inView, toggle } = useOpenSentences(`${row.id}\u0000${places?.length ?? -1}`, places ?? NO_PLACES, book);
+  if (book && places === null) return <p class="vt-word-empty"><WaitWords>Finding the sentences in this book…</WaitWords></p>;
   if (places && places.length > 0) {
-    const groups = chapterGroups(places.slice(0, limit), chapterOf);
-    const countIn = (chapter: ChapterName) => places.filter((place) => chapterOf?.(place.sectionIndex) === chapter).length;
     return (
       <div class="vt-context">
-        <div class="vt-sentences">
-          {groups.map(({ chapter, first, rows }) => (
-            <section key={first} class="vt-chapter-group" aria-label={chapter ? chapterText(chapter) : undefined}>
-              {chapter && (
-                <h4 class="vt-chapter-head">
-                  <ChapterHeadName chapter={chapter} />
-                  <span class="vt-chapter-count">
-                    {' · '}
-                    {formatCount(countIn(chapter))} {countIn(chapter) === 1 ? 'sentence' : 'sentences'}
-                  </span>
-                </h4>
-              )}
-              <ul class="vt-sentence-list">
-                {rows.map((place, i) => (
-                  <ContextSentence
-                    key={first + i}
-                    index={first + i}
-                    sentence={place.sentence}
-                    open={open.has(first + i)}
-                    language={row.language}
-                    onToggle={() => toggle(first + i)}
-                    onReadThere={() => onReadThere(place)}
-                    class="vt-phrase-place"
-                  >
-                    {place.sentence.slice(0, place.start)}
-                    <LevelMark level={row.level} class="vt-sentence-word">
-                      {place.sentence.slice(place.start, place.end)}
-                    </LevelMark>
-                    {place.sentence.slice(place.end)}
-                  </ContextSentence>
-                ))}
-              </ul>
-            </section>
-          ))}
-          {places.length > limit && (
-            <button type="button" class="btn btn-secondary vt-sentences-more" onClick={() => setLimit(limit + SENTENCES_AT_ONCE)}>
-              Show more ({formatCount(places.length - limit)} left)
-            </button>
-          )}
-        </div>
+        <SentenceList<PhrasePlace>
+          key={row.id}
+          shown={places}
+          open={open}
+          inView={inView}
+          language={row.language}
+          marked={(place) => <MarkedPlace place={place} level={row.level} />}
+          chapterOf={chapterOf}
+          rowClass="vt-phrase-place"
+          onToggle={toggle}
+          onReadThere={onReadThere}
+        />
       </div>
     );
   }
   return <SavedSentence row={row} />;
+}
+
+const NO_PLACES: readonly PhrasePlace[] = [];
+
+/** A sentence of the book with the phrase in it in its level's mark. */
+function MarkedPlace({ place: { sentence, start, end }, level }: { place: PhrasePlace; level: Level }): JSX.Element {
+  return (
+    <>
+      {sentence.slice(0, start)}
+      <LevelMark level={level} class="vt-sentence-word">
+        {sentence.slice(start, end)}
+      </LevelMark>
+      {sentence.slice(end)}
+    </>
+  );
 }
 
 /**
@@ -221,7 +200,7 @@ function PatternForms({ row, book, onReadThere }: { row: SavedPhrase; book: Book
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   useStartAgain(() => setOpen(new Set()), [row.id]);
   if (!book) return <p class="vt-word-empty">Open a book to see other forms of this phrase in it.</p>;
-  if (places === null) return <p class="vt-word-empty">Looking through the book…</p>;
+  if (places === null) return <p class="vt-word-empty"><WaitWords>Looking through the book…</WaitWords></p>;
   if (places.length === 0) return <p class="vt-word-empty">No form of this phrase appears in this book.</p>;
   const groups = patternFormGroups(places, row.language);
   const toggle = (index: number) => setOpen((now) => (now.has(index) ? new Set([...now].filter((i) => i !== index)) : new Set([...now, index])));
@@ -249,11 +228,7 @@ function PatternForms({ row, book, onReadThere }: { row: SavedPhrase; book: Book
                 onReadThere={() => onReadThere(theirs[0]!)}
                 class="vt-phrase-place"
               >
-                {theirs[0]!.sentence.slice(0, theirs[0]!.start)}
-                <LevelMark level={row.level} class="vt-sentence-word">
-                  {theirs[0]!.sentence.slice(theirs[0]!.start, theirs[0]!.end)}
-                </LevelMark>
-                {theirs[0]!.sentence.slice(theirs[0]!.end)}
+                <MarkedPlace place={theirs[0]!} level={row.level} />
               </ContextSentence>
             </ul>
           </section>
@@ -278,21 +253,6 @@ export function patternFormGroups<P extends Pick<PhrasePlace, 'sentence' | 'star
   return [...groups.values()].sort((a, b) => b.places.length - a.places.length);
 }
 
-/** How many sentences are listed before Show more, as on a word's Context. */
-const SENTENCES_AT_ONCE = 40;
-
-/** Runs of places in the same chapter, each with the index of its first place. */
-function chapterGroups(rows: readonly PhrasePlace[], chapterOf: ChapterNamer | null): { chapter: ChapterName | null; first: number; rows: PhrasePlace[] }[] {
-  const groups: { chapter: ChapterName | null; first: number; rows: PhrasePlace[] }[] = [];
-  rows.forEach((place, index) => {
-    const chapter = chapterOf?.(place.sectionIndex) ?? null;
-    const last = groups[groups.length - 1];
-    if (last && last.chapter === chapter) last.rows.push(place);
-    else groups.push({ chapter, first: index, rows: [place] });
-  });
-  return groups;
-}
-
 /** The sentence the phrase was saved from, the phrase in it marked, and the book; other wordings kept with it. */
 function SavedSentence({ row }: { row: SavedPhrase }): JSX.Element {
   const variants = row.variants ?? [];
@@ -311,7 +271,7 @@ function SavedSentence({ row }: { row: SavedPhrase }): JSX.Element {
       )}
       {row.book && (
         <p class="vt-phrase-book">
-          From <i>{row.book}</i>
+          From <i>{titleNow(row.book)}</i>
         </p>
       )}
       {variants.length > 0 && (

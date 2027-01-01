@@ -71,17 +71,19 @@ export function cleanBackupBooks(value: unknown, isLanguage: (code: unknown) => 
     };
     if (b.sectionCount !== undefined) book.sectionCount = b.sectionCount as number;
     // How far through it the reader was, so that the start page says what it said before the restore and not a guess
-    // from the count of the book's files (R21: 55% read on the start page, 47% in the book).
+    // from the count of the book's files (55% read on the start page, 47% in the book).
     if (isShare(b.progress)) book.progress = b.progress;
     if (isShare(b.story)) book.story = b.story;
+    if (isText(b.pageText)) book.pageText = b.pageText;
+    if (b.pasted === true) book.pasted = true;
     return [book];
   });
 }
 
 /**
  * Put the books on the shelf after those already there (see addShelfBooks): how many were added, and the books of the
- * file that are not on the shelf after it, as the shelf keeps the files of SHELF_MAX books only (R22 mats-3). Their
- * words are restored all the same (words belong to a language, not to a book); their places are kept by the caller.
+ * file that are not on the shelf after it, as the shelf keeps the files of SHELF_MAX books only. Their words are
+ * restored all the same (words belong to a language, not to a book); their places are kept by the caller.
  */
 export async function restoreBackupBooks(books: readonly BackupBook[]): Promise<{ added: number; left: ShelfBook[] }> {
   const withBytes = books.flatMap(({ data, ...entry }) => {

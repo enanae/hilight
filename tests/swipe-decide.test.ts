@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decideSwipe } from '../src/app/components/sort/use-swipe';
-import { keepSwipeFromScrolling, sidewaysOrScroll } from '../src/app/sideways-swipe';
+import { keepSwipeFromScrolling, sidewaysOrScroll } from '../src/sideways-swipe';
 
 describe('decideSwipe (Sort and practice cards)', () => {
   it('answers a swipe past a third of the card', () => {

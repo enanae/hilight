@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchLemmas, forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
-import { listsForm, SEARCH_LANGUAGES, searchCandidates } from '../src/dictionary/wiktionary-search';
+import { WIKTIONARY_SOURCE } from '../src/stored-versions';
+import { listsForm, searchCandidates, searchFindsForm } from '../src/dictionary/wiktionary-search';
 import { putDefinition } from '../src/vocab/db';
 
 vi.mock('../src/vocab/db', () => ({
@@ -126,7 +128,7 @@ describe('lookupWord through the search', () => {
       },
     });
     expect(String(searches()[0]?.[0])).toContain(encodeURIComponent('incategory:"Russian lemmas"').replace(/%20/g, '+'));
-    expect(putDefinition).toHaveBeenCalledWith('ru', 'маленьком', 'wiktionary:13', expect.objectContaining({ word: 'маленький', via: 'search' }));
+    expect(putDefinition).toHaveBeenCalledWith('ru', 'маленьком', WIKTIONARY_SOURCE, expect.objectContaining({ word: 'маленький', via: 'search' }));
   });
 
   it('rejects a page that does not list the form', async () => {
@@ -169,7 +171,7 @@ describe('lookupWord through the search', () => {
   });
 
   it('does not search in a language outside the list', async () => {
-    expect(SEARCH_LANGUAGES.has('it')).toBe(false);
+    expect(searchFindsForm('it')).toBe(false);
     routeFetch(malenkiy);
     expect(await lookupWord('it', 'zzz')).toEqual({ ok: false, reason: 'not-found' });
     expect(searches()).toHaveLength(0);

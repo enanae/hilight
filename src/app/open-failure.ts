@@ -65,7 +65,7 @@ export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: 
   // The code that reads PDFs and Kindle books is stored for offline use once used: the first such file opened offline
   // cannot load it, and the file is fine (N-reading-02).
   offline: {
-    heading: 'Opening this file needs the internet',
+    heading: 'You need the internet to open this file',
     what: (kind) => `The file is fine. To read a ${kind} file for the first time, HiLight needs the internet.`,
     next: () => 'Connect to the internet, then press Try again.',
   },

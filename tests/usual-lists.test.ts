@@ -7,33 +7,38 @@ import { expect, it } from 'vitest';
 import { usualListNumber } from '../src/forms/usual-lists';
 
 const FOLDER = new URL('../src/forms/usual/', import.meta.url);
+/** The words that share a level (best and good, niño and niña) decide it too, and count as part of the language's list (src/forms/word-pairs.ts). */
+const PAIRS = new URL('../src/forms/pairs/', import.meta.url);
 
 /** Per language, the number of its list and the fingerprint of its lines. */
 const LISTS = {
-  ar: '4 2e5660d197ee',
-  da: '1 1284670a43bb',
-  de: '0 67fb813f9540',
-  es: '0 5bf617fcb45d',
-  fi: '0 dbd4daf986a4',
-  fr: '1 b5ac6ce58216',
-  hi: '1 55b405c54391',
-  id: '0 937a9efdc25a',
-  uk: '0 73ec11ceaa1b',
-  it: '1 1ada3593bc21',
-  nb: '1 53358e84830c',
-  nl: '1 462ec3d5dc28',
-  pl: '0 23d232e2ccd2',
-  pt: '1 ac2d1de31a96',
-  ru: '1 f8ed16e15a87',
-  sv: '1 0fcc4027bb5a',
-  tr: '1 40004877f715',
+  ar: '6 fe99386c200c',
+  da: '4 a1e30e5f30ef',
+  de: '3 691ac70b1c1b',
+  en: '1 d0891c738c11',
+  es: '3 4c2d1aedde89',
+  fi: '2 5f29676fbf52',
+  fr: '3 7ebf97ab431c',
+  hi: '3 62aa04c7fb29',
+  id: '1 975c82fb9e7b',
+  uk: '2 8378b5b9bee3',
+  it: '3 133f36907128',
+  nb: '3 5519f8febb4e',
+  nl: '3 dd3061cc7c3c',
+  pl: '2 a64b235266dc',
+  pt: '4 08a6fbf7b109',
+  ru: '4 ad187181f56a',
+  sv: '3 cea5eef5a43a',
+  tr: '3 402d7d6e46a9',
 };
 
 it('every list of usual words is the one its number was given to', () => {
   const languages = readdirSync(FOLDER).filter((file) => file.endsWith('.txt')).map((file) => file.slice(0, -'.txt'.length)).sort();
+  const linesOf = (folder: URL, language: string) => readFileSync(new URL(`${language}.txt`, folder), 'utf8').split('\n').filter(Boolean).sort();
+  const paired = new Set(readdirSync(PAIRS));
   const lists = Object.fromEntries(
     languages.map((language) => {
-      const lines = readFileSync(new URL(`${language}.txt`, FOLDER), 'utf8').split('\n').filter(Boolean).sort();
+      const lines = [...linesOf(FOLDER, language), ...(paired.has(`${language}.txt`) ? linesOf(PAIRS, language) : [])];
       return [language, `${usualListNumber(language)} ${createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 12)}`];
     }),
   );

@@ -1,5 +1,5 @@
 /**
- * Option B of the native-feel proposal (src/app/drag-motion.ts), on a phone: the word sheet gives a little past its
+ * Option B of the native-feel proposal (src/drag-motion.ts), on a phone: the word sheet gives a little past its
  * large height and springs back, a pull down on the definition at its top pulls the sheet down, a scroll that is
  * not such a pull stays a scroll, and Vocabulary stays where it is on a pull down: only its Close closes it.
  */
@@ -127,12 +127,12 @@ export async function vocabularyStaysOpenOnAPullDown(ctx) {
   }
 }
 
-export async function settingsLightensThePageBehindAsItIsSwipedDown(ctx) {
+export async function sortLightensThePageBehindAsItIsSwipedDown(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await page.openPlace('Settings');
-  await page.waitFor(() => document.querySelector('.modal[open]'), { message: 'Settings open' });
+  await page.openPlace('Sort words');
+  await page.waitFor(() => document.querySelector('.modal[open]'), { message: 'Sort open' });
   await wait(page, 400);
   const shade = () => page.evaluate(() => Number(getComputedStyle(document.querySelector('.modal[open]'), '::backdrop').opacity));
   assert.equal(await shade(), 1, 'the page behind is dimmed');
@@ -140,10 +140,11 @@ export async function settingsLightensThePageBehindAsItIsSwipedDown(ctx) {
     const r = document.querySelector('.modal[open] .modal-header').getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   });
-  // From the title: a pull on a body that scrolls is a scroll (Ane, 10 Dec).
+  // From the title: a pull on a body that scrolls is a scroll (Ane, 10 Dec). Sort is a low sheet that dims the page;
+  // a whole page, as Settings is, dims nothing, and its card moves over a table that stays the same.
   await drag(page, start.x, start.y, 200, { hold: true });
   const during = await shade();
   assert.ok(during < 1, `swiped down, the page behind is less dimmed (${during})`);
   await page.touch('touchEnd', []);
-  await page.waitFor(() => !document.querySelector('.modal[open]'), { message: 'Settings closed by the swipe' });
+  await page.waitFor(() => !document.querySelector('.modal[open]'), { message: 'Sort closed by the swipe' });
 }

@@ -7,14 +7,14 @@ Read books (EPUB, PDF, Kindle, text and subtitle files) in the language you are 
 [Features](https://enanae.github.io/hilight/features/) · [Compare with LingQ, Readlang and Vocab Tracker](https://enanae.github.io/hilight/compare/) · [Help](https://enanae.github.io/hilight/help/) · [Privacy](https://enanae.github.io/hilight/privacy/)
 
 <p>
-  <img src="docs/readme/marking.gif" width="300" alt="Tapping words on a phone: a word's definition opens, it is marked Learning and turns highlighted, the next words are marked Known." />
+  <img src="docs/readme/marking.gif" width="300" alt="Tapping words on a phone: a word's definition opens, it is marked Learning and turns highlighted, and the next words are marked Known or Learning." />
   <img src="docs/readme/dark.png" width="300" alt="The same page in the dark scheme: new words underlined, a learning word highlighted, known words plain." />
 </p>
 
 <p>
   <img src="docs/readme/start.png" width="200" alt="The start page: pick the language you are learning and open a free starter book." />
-  <img src="docs/readme/sort.png" width="200" alt="Sort words: one word at a time in a sentence from the book, Know it or Not sure." />
-  <img src="docs/readme/practice.png" width="200" alt="A Practice card: the word in its sentence, three definitions to pick from, and its steps Recognise, Remember and Produce." />
+  <img src="docs/readme/sort.png" width="200" alt="Sort words: one word at a time in a sentence from the book, with a level to choose: Unknown, Learning or Known." />
+  <img src="docs/readme/practice.png" width="200" alt="A Practice card: the word in its sentence, three definitions to pick from, and a dot for each card of the round." />
 </p>
 
 Underlined: unknown. Highlighted: learning. Plain: known.
@@ -35,7 +35,7 @@ How to use the app is in its own Help (⋯, then Help) and on the [Help page](ht
 - **Words marked by how well you know them**: unknown words are underlined, learning words highlighted, known words plain. On a phone, a tap on a word opens the definition, and a long press lets you slide up to a level (in Settings you can make a tap mark the word instead). With a mouse, a click opens the definition and a right-click changes the level (in Settings you can swap the two).
 - **Definitions** from Wiktionary, with the dictionary form of an inflected word, its other forms and, in most languages, its word family. A sentence or phrase can be translated, on the device where the browser allows it.
 - **Phrases**: slide along a line (or drag with a mouse) to select up to 12 words and save them as one phrase.
-- **Practice** with flashcards in up to four steps (Recognise, Remember, Choose, Produce), with spaced repetition.
+- **Practice** with flashcards in up to four steps (pick the definition, remember it, pick the word, remember it), with spaced repetition.
 - **Sort words**: go through a book's most common words, or the words you read past, a few at a time.
 - **Vocabulary**: all your saved words and phrases, by language, with filters, search and each word's page.
 - **Levels of your own**: up to four between Unknown and Known, with your own names and looks.
@@ -157,7 +157,7 @@ Credits and licences:
 
 - Piper voices (VITS, one voice per language), run with ONNX Runtime Web; espeak-ng (in `@diffusionstudio/piper-wasm`) turns the text into phonemes. About 0.2 to 0.5 s for a word or sentence on a laptop, about 250 MB of memory while it speaks.
 - The Ukrainian voice comes with a list of the stressed vowel in about 129,000 common words (`scripts/voice-stress/uk.txt`, made from Wiktionary by `tools/build-voice-stress.py`): without the list, espeak-ng puts the stress in the right place in only 61 of every 100 of the 3,000 commonest words. `src/voice/stress.ts` moves the stress before the voice speaks.
-- Supertonic 3 for Arabic, Hindi, Italian, Japanese and Korean, which have no Piper voice with an open licence. It takes about 2 s a word on a laptop, at its normal quality (8 steps; fewer steps sound clearly worse), so the sound of the next words is made ahead while the reader is listening, and about 450 MB of memory.
+- Supertonic 3 for Arabic, Hindi, Italian, Japanese and Korean, which have no Piper voice with an open licence, and for Finnish, Polish, Portuguese, Russian, Spanish, Swedish and Ukrainian, where the Piper voices read single words badly (on an iPhone or iPad, which has no room for Supertonic, these seven still use Piper: `onIPhone` in `voices.json`). It takes about 2 s a word on a laptop, at its normal quality (8 steps; fewer steps sound clearly worse), so the sound of the opened word and of the next words is made ahead for a reader who listened in the last five minutes, and a word the reader asks for goes in front of them (`src/voice/speech-turns.ts`), and about 450 MB of memory.
 - Chinese and Thai have no voice yet: no open-licence voice was found.
 
 The voice runs in a worker that ends after 30 s unused. It, a language pack's worker (Korean, Japanese) and the on-device translation engine take turns and never run at the same time (`src/big-workers.ts`), since together they would pass what an iPhone allows a page. The translation engine ends a minute after its last translation.
@@ -252,12 +252,14 @@ Build steps for Vite, such as the service worker (`offline-plugin.ts`) and the c
 | how a PDF, Kindle, text or subtitle file becomes a book | `src/import/`, which writes each of them out as an epub |
 | the page of the book: showing a chapter, turning pages, keeping the reader's place, taps and swipes on words | `src/reader/`. It uses no interface framework. |
 | what counts as a word or a sentence, and how each language's text is split | `src/text/`, with the language packs in `src/text/analysers/` and the lists of grammar words in `src/text/grammar/` |
+| what HiLight knows about each language, one file per language. The questions move here one at a time | `src/languages/` |
 | looking up a word: Wiktionary, the downloadable dictionaries, which definition comes first | `src/dictionary/` |
 | tables of word forms, and which dictionary word a form belongs to | `src/forms/` |
 | the family tree and the parts of a word | `src/families/` |
 | phrases, fixed expressions and grammar patterns, and finding them in the text | `src/phrases/` |
 | saved words and their levels, the books kept on the device, and counts over a whole book | `src/vocab/` |
 | the reader's own levels: their names, their looks and their order | `src/levels/` |
+| the word panel a reader has put together: what can be on it, and where | `src/word-panel/` |
 | notes on words | `src/notes/` |
 | Practice: which card comes next, when a word is due, the wrong answers to choose from | `src/practice/` |
 | Sort words: which words wait, and one round of sorting | `src/pile/` |
@@ -266,7 +268,7 @@ Build steps for Vite, such as the service worker (`offline-plugin.ts`) and the c
 | HiLight's own voices for Listen | `src/voice/` |
 | sounds, vibration and the device's own voice | `src/sound/` |
 | colours, type and spacing | `src/styles/`. `app.css` lists every style sheet in the order the browser reads them, and a later sheet wins over an earlier one. |
-| what every kind of download shares | `src/downloads/` |
+| fetching, checking and storing downloads, in one place for every kind (`docs/downloads.md`) | `src/downloads/` |
 | screens, buttons, messages, settings and backups | `src/app/` (next section) |
 
 A few files lie directly in `src/`. `main.tsx` starts the app, `types.ts` holds the types the folders share, and `storage.ts` is the way to localStorage. The others are small helpers.

@@ -39,14 +39,16 @@
  */
 import { boundNounGloss } from './korean-bound-nouns';
 import { senseBeforeVerb } from './korean-collocations';
-import { KIWI_PIECES_VERSION, KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
+import { readMisreadWords } from './korean-misreadings';
+import { KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
 import { KeptSplits } from './kept-splits';
 import list from './kiwi-files.json';
 import { endingMeaning, isEndingTag, isHelpedEnding } from './korean-endings';
 import { usualSense, type UsualSense } from './korean-usual-senses';
+import { KOREAN_SPLITS_VERSION } from '../../stored-versions';
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
-import { downloadAll } from './download';
+import { readPackFiles } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
 import type { KiwiBuildRequest } from './kiwi.worker';
 import { koreanDictionaryLemma, koreanHead, koreanWordClass, PRODUCTIVE_SUFFIXES, type Morpheme } from './korean-lemma';
@@ -121,6 +123,19 @@ function rieulVerbs(morphemes: readonly Morpheme[]): Morpheme[] {
 /** The stems whose -게 form is an adverb of its own (어떻게 "how"). */
 const MANNER = new Set(['어떻', '이렇', '그렇', '저렇', '아무렇']);
 
+/** The particles that only follow a noun: who does it, what it is done to, whose it is, and to whom. */
+const AFTER_NOUNS_ONLY = new Set(['JKS', 'JKO', 'JKG']);
+const TO_SOMEONE = new Set(['한테', '에게', '께']);
+
+/** A word Kiwi takes for an adverb though a noun's particle follows it (하마한테 "to the hippo", not 하마 "already"): the noun. */
+function nounsBeforeParticles(morphemes: readonly Morpheme[]): Morpheme[] {
+  const [first, second] = morphemes;
+  if (first?.tag !== 'MAG' || !second) return [...morphemes];
+  const nounFollows = AFTER_NOUNS_ONLY.has(second.tag) || (second.tag === 'JKB' && TO_SOMEONE.has(second.surface));
+  if (!nounFollows || !usualSense(first.surface, 'Noun')) return [...morphemes];
+  return [{ surface: first.surface, tag: 'NNG' }, ...morphemes.slice(1)];
+}
+
 /** Join what Kiwi cut finer than a dictionary's headword (see the list at the top of this file), other than noun compounds. */
 function joinHeadwords(morphemes: readonly Morpheme[]): Morpheme[] {
   const out: Morpheme[] = [];
@@ -187,7 +202,7 @@ function joinCompounds(morphemes: readonly Morpheme[]): { joined: Morpheme[]; pa
 /** A word's token, and the bound noun it is when it starts with one (진 채: 채), for boundNounGlosses. */
 function runToken(text: string, morphemes: readonly KiwiMorpheme[]): { token: Token; bound?: string } {
   if (!/\p{L}/u.test(text)) return { token: { text, isWord: false } };
-  const { joined, parts } = joinCompounds(joinHeadwords(rieulVerbs(readable(morphemes))));
+  const { joined, parts } = joinCompounds(joinHeadwords(nounsBeforeParticles(rieulVerbs(readable(morphemes)))));
   // A particle written apart from its word ("…" 라고) is looked up as printed, not as the copula 이다 it may hide.
   const onlyGrammar = joined.every((morpheme) => isEndingTag(morpheme.tag)) && !text.startsWith('이');
   const lemma = (onlyGrammar ? undefined : koreanDictionaryLemma(joined)) ?? text;
@@ -326,7 +341,7 @@ function wordsOf(run: readonly KiwiMorpheme[]): KiwiMorpheme[][] {
  * file). Text that no morpheme covers becomes non-word tokens.
  */
 export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?: KoreanNames): Token[] {
-  const morphemes = durationSuffix(text, names ? names.wholeNames(text, pieces) : pieces);
+  const morphemes = durationSuffix(text, readMisreadWords(text, names ? names.wholeNames(text, pieces) : pieces));
   const tokens: Token[] = [];
   const bound = new Map<Token, string>();
   const helpers = new Map<Token, string>();
@@ -379,6 +394,8 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   gap(text.length);
   boundNounGlosses(tokens, bound);
   helpersWrittenApart(tokens, helpers);
+  helpersOwnMeaning(tokens, helpers);
+  butAfterSpeech(tokens);
   bitesNotAsks(tokens);
   previousAndReach(tokens);
   rieulLookAlikes(tokens);
@@ -386,6 +403,7 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   countersAfterNumbers(tokens);
   ordinalsBeforeNumbers(tokens);
   sensesBeforeVerbs(tokens);
+  sensesFromBefore(tokens);
   placeUnitLists(tokens);
   if (names) for (const token of tokens) if (token.isWord && token.lemma !== undefined && names.has(token.lemma)) token.isName = true;
   return tokens;
@@ -466,6 +484,37 @@ function helpersWrittenApart(tokens: readonly Token[], helpers: ReadonlyMap<Toke
   });
 }
 
+/** What a helping verb adds to the verb before it, for those whose meaning alone is another (밟아 버렸어요 is no "threw away"). */
+const HELPER_MEANINGS: ReadonlyMap<string, string> = new Map([
+  ['버리', 'to do completely, to end up doing (after another verb)'],
+  ['주', 'to do for someone (after another verb)'],
+  ['드리', 'to do for someone, said politely (after another verb)'],
+  ['보', 'to try doing (after another verb)'],
+  ['놓', 'to do and leave it that way (after another verb)'],
+  ['두', 'to do ahead of time, to do and keep it that way (after another verb)'],
+]);
+
+/** A helping verb written apart says what it adds, not what the verb means by itself; after -고 it adds something else (알고 보니 "it turns out"). */
+function helpersOwnMeaning(tokens: readonly Token[], helpers: ReadonlyMap<Token, string>): void {
+  tokens.forEach((token, i) => {
+    const meaning = HELPER_MEANINGS.get(helpers.get(token) ?? '');
+    const afterGo = tokens[i - 2]?.endings?.includes('고/EC');
+    if (meaning && !afterGo) setSense(token, { english: meaning });
+  });
+}
+
+/** The end of a sentence or of someone's words. */
+const SENTENCE_END = /[.!?…"'”’」』»)]\s*$/u;
+
+/** 하지만 at the start of a sentence is "but". Kiwi reads it as 하다 "to do" where the sentence before ends in a quote mark. */
+function butAfterSpeech(tokens: readonly Token[]): void {
+  tokens.forEach((token, i) => {
+    if (token.text !== '하지만' || token.lemma !== '하다' || !SENTENCE_END.test(tokens[i - 1]?.text ?? '')) return;
+    delete token.endings;
+    reread(token, '하지만', 'Conjunction');
+  });
+}
+
 /** Animals that bite. */
 const BITERS = new Set(['악어', '개', '강아지', '사냥개', '들개', '뱀', '독사', '모기', '상어', '쥐', '호랑이', '사자', '늑대', '고양이', '곰', '거미', '개미', '벌레', '진드기', '빈대', '벼룩']);
 /** The endings before which 묻다 "to ask" and 물다 "to bite" are spelled alike: 물어, 물었다. */
@@ -512,6 +561,43 @@ function reread(token: Token, lemma: string, wordClass: string): void {
   token.wordClass = wordClass;
   const sense = usualSense(lemma, wordClass);
   if (sense) setSense(token, sense);
+}
+
+/** Nouns 나다 makes an event of: 화가 나다 "to get angry", 신이 나다 "to get excited". */
+const COMES_OVER = new Set(['화', '신', '짜증', '겁', '열', '땀', '눈물', '생각', '소리', '냄새', '불', '소문', '사고', '고장']);
+
+/** Whether a word ends in this ending (EC: one that joins it to the next verb). */
+const endsIn = (token: Token | undefined, ending: RegExp) => ending.test(token?.endings?.at(-1) ?? '');
+
+/**
+ * Whether a word ends in this ending, or has only the helping verb after it that is written apart, which the word keeps
+ * among its endings (helpersWrittenApart): 쉬워 지다 is 어/EC and 지/VX.
+ */
+const endsBefore = (token: Token | undefined, helper: string, ending: RegExp) =>
+  endsIn(token, ending) || (token?.endings?.at(-1) === `${helper}/VX` && ending.test(token.endings.at(-2) ?? ''));
+
+/** What 그, 이 and 저 mean with the plural's 들. */
+const THEY: Readonly<Record<string, string>> = { 그: 'they, them', 이: 'these people, they', 저: 'those people, they' };
+
+/**
+ * Words whose meaning the word before them, or the plural's 들, settles (Korean starter book, 27 Dec 2026): 있다 and 없다
+ * after 수 are "can" and "cannot", and 수밖에 없다 is "to have no choice"; 지다 after a verb in -어 is "to become" (쉬워
+ * 지다), not "to lose"; 말다 after one in -고 is "to end up", not "not to do"; 나다 after 화가 is "to arise", not "to fly"; 지 after -는 is "whether";
+ * and 그들 is "they", not "he, she".
+ */
+function sensesFromBefore(tokens: readonly Token[]): void {
+  const words = tokens.filter((token) => token.isWord);
+  words.forEach((token, i) => {
+    const before = words[i - 1];
+    if (before?.lemma === '수' && token.lemma === '있다') token.gloss = 'can (after 수)';
+    else if (before?.text === '수밖에' && token.lemma === '없다') token.gloss = 'to have no choice but to (after 수밖에)';
+    else if (before?.lemma === '수' && token.lemma === '없다') token.gloss = 'cannot (after 수)';
+    else if (token.lemma === '지다' && endsBefore(before, '지', /^(?:어|아|여)\/EC/u)) token.gloss = 'to become, to get (after a verb or an adjective)';
+    else if (token.lemma === '말다' && endsBefore(before, '말', /^고\/EC/u)) token.gloss = 'to end up doing (먹고 말았다: ended up eating)';
+    else if (token.lemma === '나다' && COMES_OVER.has(before?.lemma ?? '') && endsIn(before, /^(?:이|가)\/JKS/u)) token.gloss = 'to come out, to arise (화가 나다: to get angry)';
+    else if (token.text === '지' && endsIn(before, /^(?:는|ᆯ|을)\/ETM/u)) token.gloss = 'whether, how (어떻게 하는지: how to do it)';
+    else if (token.wordClass === 'Pronoun' && token.lemma && THEY[token.lemma] && token.text.startsWith(`${token.lemma}들`)) token.gloss = THEY[token.lemma]!;
+  });
 }
 
 /** Endings before which a verb's last ㄹ drops (날다 + -ㄹ is 날, as 나다 + -ㄹ is). */
@@ -666,7 +752,7 @@ function letterRuns(text: string): Segment[] {
   return [...text.matchAll(RUN)].map((match) => ({ index: match.index, segment: match[0] }));
 }
 
-const VERSION = `kiwi-${list.version}-${KIWI_PIECES_VERSION}`;
+const VERSION = `kiwi-${list.version}-${KOREAN_SPLITS_VERSION}`;
 
 /** How Kiwi's morphemes become words, with the names of the book they come from. */
 function kiwiOptions(): PreparedOptions<KiwiMorpheme> {
@@ -698,7 +784,7 @@ async function startWorker(wasm: Uint8Array, model: KiwiFile[], modelBytes: Uint
 function kiwiWorker(): SleepingWorker<KiwiMorpheme> {
   const model = kiwiModelFiles();
   const worker = new SleepingWorker(async (progress: (fraction: number) => void = () => {}) => {
-    const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], progress);
+    const [wasm, ...modelBytes] = await readPackFiles([KIWI_WASM, ...model], progress);
     return startWorker(wasm!, model, modelBytes);
   });
   worker.what = { kind: 'pack', language: 'ko' };

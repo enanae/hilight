@@ -5,10 +5,11 @@
  * (ListEditLine): deleting asks first and never changes a word's level (TP1).
  */
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { LIST_NAME_MAX, type WordList } from '../../../vocab/word-lists';
 import { ActionMenu } from '../ActionMenu';
 import { CannotUndo, DeleteButton } from '../DeleteButton';
+import { OWN_WORDS } from '../../typing-help';
 
 export function ListFilter({ lists, shown, onShow }: { lists: readonly WordList[]; shown: string | null; onShow(id: string | null): void }): JSX.Element | null {
   if (lists.length === 0) return null;
@@ -30,10 +31,13 @@ export function ListEditLine(props: { list: WordList; edit: 'rename' | 'delete';
   const { list, edit } = props;
   const [name, setName] = useState(list.name);
   const field = useRef<HTMLInputElement>(null);
+  const line = useRef<HTMLDivElement & HTMLFormElement>(null);
   useEffect(() => field.current?.select(), []);
+  // On a phone on its side the line is drawn below the screen, and pressing Rename or Delete seemed to do nothing.
+  useLayoutEffect(() => line.current?.scrollIntoView?.({ block: 'nearest' }), []);
   if (edit === 'delete') {
     return (
-      <div class="vt-showing vt-list-edit" role="group" aria-label="Delete this list">
+      <div ref={line} class="vt-showing vt-list-edit" role="group" aria-label="Delete this list">
         <span>
           Delete the list <b>{list.name}</b>? The words in it stay at the same levels. <CannotUndo />
         </span>
@@ -48,13 +52,14 @@ export function ListEditLine(props: { list: WordList; edit: 'rename' | 'delete';
   }
   return (
     <form
+      ref={line}
       class="vt-showing vt-list-edit"
       onSubmit={(event) => {
         event.preventDefault();
         props.onRename(name);
       }}
     >
-      <input ref={field} class="lists-picker-field" type="text" aria-label="Name of the list" maxLength={LIST_NAME_MAX} value={name} onInput={(event) => setName(event.currentTarget.value)} />
+      <input ref={field} class="lists-picker-field" type="text" {...OWN_WORDS} aria-label="Name of the list" maxLength={LIST_NAME_MAX} value={name} onInput={(event) => setName(event.currentTarget.value)} />
       <button type="submit" class="btn btn-secondary btn-small" disabled={name.trim() === ''}>
         Save
       </button>

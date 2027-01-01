@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { languageParadigms, type ParadigmTable } from '../src/forms/paradigms';
-import { formOptions, GENDERLESS, type FormTables } from '../src/practice/choose';
+import { formOptions, nounsHaveGender, type FormTables } from '../src/practice/choose';
 import { bookWords } from './book-words';
 
 const SAVED = 150;
@@ -54,7 +54,7 @@ async function measure(language: string): Promise<Record<string, string | number
       const lemmas = table.lemmasOf(printed);
       return lemmas.length === 1 ? lemmas[0]! : printed;
     },
-    gendered: !GENDERLESS.has(language),
+    gendered: nounsHaveGender(language),
   };
   const book = [...counts.keys()];
   let chosen = 0;

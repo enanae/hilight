@@ -283,3 +283,304 @@ partikül	Noun	particle
 taktiksel	Adjective	tactical
 seksapel	Noun	sex appeal
 parlamenter	Adjective	parliamentary
+cent	Noun	cent (a hundredth of a dollar or euro)
+federal	Adjective	federal
+bono	Noun	bond, promissory note
+stok	Noun	stock, supply
+tedavül	Noun	circulation (of money)
+mail	Noun	email
+haketmek	Verb	to deserve
+fiyatlandırmak	Verb	to set a price for
+fiyatlandırma	Noun	pricing
+puanlama	Noun	giving points or marks
+puanlamak	Verb	to give points or marks to
+ıskarta	Noun	something thrown out because it is not good enough
+toparlanmak	Verb	to recover; to pull yourself together
+toparlamak	Verb	to gather up, to tidy up; to put back in order
+analizci	Noun	analyst
+termal	Adjective	thermal, of hot springs
+sms	Noun	text message
+resepsiyon	Noun	reception (of a hotel, or a party)
+minimum	Adjective	minimum
+kompozit	Adjective	composite, made of several parts
+nominal	Adjective	nominal; in name or in face value only
+rezerv	Noun	reserve, supply kept for later
+acenta	Noun	agency; agent
+imalatçı	Noun	manufacturer
+perakendeci	Noun	retailer, shop owner
+mortgage	Noun	mortgage
+data	Noun	data
+hotel	Noun	hotel
+derecelendirmek	Verb	to grade, to rate
+derecelendirme	Noun	grading, rating
+cd	Noun	CD
+ailecek	Adverb	as a family, with the whole family
+spot	Noun	spotlight; short advertisement
+aquapark	Noun	water park
+vadesiz	Adjective	without a fixed term (vadesiz hesap: current account)
+arayış	Noun	search, quest
+revize	Adjective	revised (revize etmek: to revise)
+halef	Noun	successor
+animatör	Noun	entertainer (at a hotel); animator
+muhatap	Noun	the person you speak to; the person a matter concerns
+frank	Noun	franc
+listelemek	Verb	to list
+uğurlamak	Verb	to see off, to say goodbye to
+mevsimsel	Adjective	seasonal
+çöküş	Noun	collapse, fall
+ibraz	Noun	showing, presenting (a document)
+süregelmek	Verb	to have been going on for a long time
+süregelen	Adjective	long-standing, going on for a long time
+tv	Noun	TV
+sanayici	Noun	industrialist, factory owner
+ultra	Adjective	ultra, extreme
+ödenek	Noun	money set aside, funding
+reçetesiz	Adjective	without a prescription
+makinist	Noun	train driver
+kentsel	Adjective	urban, of cities
+disk	Noun	disc; disk
+resesyon	Noun	recession
+segment	Noun	segment, part
+reasürans	Noun	insurance for insurance companies
+metrik	Adjective	metric
+genetik	Adjective	genetic
+reklamcılık	Noun	advertising
+reklamcı	Noun	advertiser, person who works in advertising
+minibar	Noun	minibar
+teslimat	Noun	delivery
+sondaj	Noun	drilling (for oil or water)
+reorganizasyon	Noun	reorganisation
+limit	Noun	limit
+sağolun	Interjection	thank you
+snack	Noun	snack
+temerrüt	Noun	failure to pay in time
+süreliğine	Adverb	for a while; kısa bir süreliğine: for a short while
+birleşim	Noun	combination, union
+itfa	Noun	paying back (a debt)
+periyodik	Adjective	periodic, at regular times
+vergilendirme	Noun	taxation
+bileşen	Noun	component, part
+avans	Noun	advance (money paid early)
+olağandışı	Adjective	unusual, extraordinary
+sınıflandırmak	Verb	to classify, to sort into groups
+mahkumiyet	Noun	conviction, prison sentence
+peni	Noun	penny
+sıkışık	Adjective	crowded, squeezed together
+sıkışıklık	Noun	congestion, crowding
+spa	Noun	spa
+patent	Noun	patent
+yerleşik	Adjective	settled, established
+halükarda	Adverb	her halükarda: in any case
+ünite	Noun	unit
+fitness	Noun	fitness, exercise
+oynak	Adjective	unsteady, changing often
+oynaklık	Noun	unsteadiness, frequent change
+yüklenici	Noun	contractor
+sabitlemek	Verb	to fix in place
+sigortalamak	Verb	to insure
+sigortalı	Adjective	insured
+safkan	Adjective	purebred
+antikor	Noun	antibody
+denetlemek	Verb	to inspect, to check
+ırksal	Adjective	racial
+latin	Adjective	Latin
+broker	Noun	broker
+havadar	Adjective	airy
+propan	Noun	propane
+hammadde	Noun	raw material
+romancı	Noun	novelist
+mütevazi	Adjective	modest
+kolestrol	Noun	cholesterol
+kısıtlayıcı	Adjective	restrictive
+kitlesel	Adjective	mass, of large numbers of people
+mantıksal	Adjective	logical
+karakteristik	Adjective	characteristic, typical
+beysbol	Noun	baseball
+anapara	Noun	principal (the money lent, without interest)
+rafineri	Noun	refinery
+gönülsüz	Adjective	unwilling
+stratejist	Noun	strategist
+çevrelemek	Verb	to surround
+teorik	Adjective	theoretical
+wifi	Noun	Wi-Fi
+marifetli	Adjective	skilful
+şehircilik	Noun	town planning
+restaurant	Noun	restaurant
+filtre	Noun	filter
+erozyon	Noun	erosion
+rodeo	Noun	rodeo
+modernizasyon	Noun	modernisation
+kazasız	Adjective	without an accident
+faul	Noun	foul (in sport)
+engelleyici	Adjective	preventing, blocking
+antreman	Noun	training
+moleküler	Adjective	molecular
+artist	Noun	film star, actor; show-off
+reformcu	Noun	reformer
+katalizör	Noun	catalyst
+kıdemsiz	Adjective	junior, new in the job
+ideolojik	Adjective	ideological
+gözüpek	Adjective	brave, fearless
+operasyonel	Adjective	operational
+semptom	Noun	symptom
+rafine	Adjective	refined
+tedirginlik	Noun	uneasiness, worry
+istatistiksel	Adjective	statistical
+sektörel	Adjective	of a sector, of an industry
+eğitimsel	Adjective	educational
+yumuşamak	Verb	to soften
+yumuşatmak	Verb	to soften (something)
+nakliyatçı	Noun	haulier, person who moves goods
+nakliyeci	Noun	haulier, person who moves goods
+parasal	Adjective	of money, monetary
+ısrarcı	Adjective	insistent, persistent
+işlevsel	Adjective	functional
+şiddetlenmek	Verb	to get stronger, to get worse
+revaçta	Adjective	in demand, popular
+yurtiçi	Noun	inside the country (yurtiçi uçuş: domestic flight)
+bayilik	Noun	dealership
+projeksiyon	Noun	projection
+frenlemek	Verb	to brake; to hold back
+müşavir	Noun	adviser
+mikro	Adjective	micro, very small
+manipülatif	Adjective	manipulative
+kartel	Noun	cartel
+laboratuar	Noun	laboratory
+çamaşırhane	Noun	laundry (the room)
+herşey	Pronoun	everything
+euro	Noun	euro
+orantılı	Adjective	proportional
+getiri	Noun	return, yield (the profit on money)
+halen	Adverb	at present, still
+likidite	Noun	money that can be used at once
+güvence	Noun	guarantee, assurance
+güvencesiz	Adjective	without security
+onarım	Noun	repair
+finanse	Adjective	financed (finanse etmek: to finance)
+adeta	Adverb	almost, as if
+itibari	Adjective	nominal, in name or on paper only
+düzenleyici	Noun	regulator; organiser
+maliyetli	Adjective	costly; düşük maliyetli: low-cost
+danışmanlık	Noun	consultancy, giving advice
+taşımacılık	Noun	transport (the business)
+aracılık	Noun	acting as a go-between
+durgunluk	Noun	slowdown, stagnation; calm
+göreceli	Adjective	relative
+böylelikle	Adverb	in this way, thus
+şimdiden	Adverb	already; from now on
+dahası	Adverb	what is more, moreover
+milyonluk	Adjective	worth millions; beş milyonluk: of five million
+milyarlık	Adjective	worth billions; beş milyarlık: of five billion
+alacaklı	Noun	creditor, person who is owed money
+ulaştırma	Noun	transport
+yüzdelik	Noun	percentage
+cezai	Adjective	criminal, of punishment
+uluslu	Adjective	çok uluslu: multinational
+tutarlı	Adjective	consistent
+öncelikli	Adjective	having priority
+kovuşturma	Noun	prosecution
+soruşturmak	Verb	to investigate, to ask around about
+manzaralı	Adjective	with a view of (deniz manzaralı: with a sea view)
+süresince	Adverb	during, throughout
+rahatlıkla	Adverb	easily, comfortably
+nezdinde	Adverb	with, in the eyes of (someone)
+özenle	Adverb	carefully
+birazdan	Adverb	in a little while, soon
+beraberinde	Adverb	together with it, along with
+bilinmeyen	Adjective	unknown
+vicdanlı	Adjective	fair, having a conscience
+savunmasız	Adjective	defenceless, vulnerable
+sezonluk	Adjective	seasonal, for the season
+ipotekli	Adjective	mortgaged
+modernize	Adjective	modernised (modernize etmek: to modernise)
+monte	Adjective	fitted, assembled (monte etmek: to fit, to assemble)
+yakınlarda	Adverb	near here; recently, soon
+heyecanla	Adverb	excitedly, with excitement
+ustaca	Adverb	skilfully
+bakiye	Noun	balance (money left over)
+atılım	Noun	leap forward, breakthrough
+satım	Noun	sale, selling
+işletmeci	Noun	person who runs a business
+pazarlamacı	Noun	marketer, salesperson
+geliştirmeci	Noun	developer
+yetiştirici	Noun	breeder, grower
+sansasyonel	Adjective	sensational
+sağduyulu	Adjective	sensible
+imtiyazlı	Adjective	privileged
+nitelikli	Adjective	skilled; of good quality
+kuşkulu	Adjective	doubtful, suspicious
+iyimserlik	Noun	optimism
+suçluluk	Noun	guilt
+serbestlik	Noun	freedom
+eğilimli	Adjective	inclined, tending to
+basamaklı	Adjective	with steps; üç basamaklı: three-digit
+doğumlu	Adjective	born in (1990 doğumlu: born in 1990)
+bildiri	Noun	announcement, statement; conference paper
+dakikalarca	Adverb	for minutes
+titizlikle	Adverb	very carefully, thoroughly
+çaresizce	Adverb	desperately, helplessly
+çabukça	Adverb	quickly
+kiralama	Noun	hiring, renting
+dalgalanma	Noun	fluctuation, going up and down
+yaşayış	Noun	way of life
+gazetecilik	Noun	journalism
+konaklama	Noun	accommodation, stay
+planlı	Adjective	planned
+indirimli	Adjective	reduced (in price), on sale
+kablolu	Adjective	with a cable, wired
+ilişkili	Adjective	related, connected
+sahtekarlık	Noun	fraud
+kaynaklı	Adjective	caused by, coming from
+kayıtlı	Adjective	registered, recorded
+romantizm	Noun	romance; Romanticism
+depolama	Noun	storage
+borçlanma	Noun	borrowing, getting into debt
+editoryal	Adjective	editorial
+solgun	Adjective	pale; faded
+boğuk	Adjective	hoarse, muffled
+usulca	Adverb	gently, quietly
+namuslu	Adjective	honest, honourable
+çarçabuk	Adverb	very quickly
+kıvrak	Adjective	quick and agile
+panjur	Noun	shutter (on a window)
+titrek	Adjective	shaky, trembling
+silik	Adjective	worn away, faint
+kurs	Noun	course, class
+batım	Noun	setting, sinking (gün batımı: sunset)
+postalamak	Verb	to post, to send by post
+bildirge	Noun	declaration
+içişleri	Noun	internal affairs
+tamsayı	Noun	whole number, integer
+eczacılık	Noun	pharmacy (the profession)
+florida	Noun	Florida (a state of the USA)
+atlantik	Noun	the Atlantic
+atlanta	Noun	Atlanta (a city in the USA)
+kaliforniya	Noun	California (a state of the USA)
+soğurum	Noun	absorption
+siliya	Noun	cilia (tiny hairs on a cell)
+görüntülemek	Verb	to display, to view; to film
+uyarlamak	Verb	to adapt
+sinerji	Noun	synergy
+geçirgen	Adjective	permeable
+paranoyak	Adjective	paranoid
+paranormal	Adjective	paranormal
+gözlemevi	Noun	observatory
+başsavcı	Noun	chief prosecutor
+tutarsızlık	Noun	inconsistency
+kesintisiz	Adjective	uninterrupted, non-stop
+görüntülü	Adjective	with video (görüntülü arama: video call)
+uyarıcı	Noun	stimulant; warning
+karasal	Adjective	of the land, land-based
+korunmasız	Adjective	unprotected
+sinirsel	Adjective	nervous, of the nerves
+kızarıklık	Noun	redness
+dilsel	Adjective	of language, linguistic
+rastlantısal	Adjective	random, by chance
+sertifikasyon	Noun	certification
+vertigo	Noun	vertigo, dizziness
+baltık	Proper noun	the Baltic
+tutarsız	Adjective	inconsistent
+desenli	Adjective	patterned
+eksenli	Adjective	with an axis; centred on
+çözünürlük	Noun	resolution (of a picture)
+savunmacı	Noun	defensive; defender

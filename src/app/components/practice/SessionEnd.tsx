@@ -1,20 +1,18 @@
 /**
  * The end of a session (story P7): for a warm-up, how much more of the
  * pages ahead the reader knows now, and how the saved phrases went; then
- * what the session did to the steps, drawn as a ladder, and a row for each
- * word missed (where it went back to) or ready for a new level. A word that passed Produce gets "Keep practising" and "Known"; a word
+ * what the session did to each word, drawn as stairs up to Known (WordStairs), and a row for each
+ * word that moved to a new level or is ready for one. A word that passed Produce gets "Keep practising" and "Known"; a word
  * that climbed into the next level's starting step gets "Keep <level>" and
  * "Move to <next level>" (story P8), each under a line that says why. The two sit side by side and stay in
  * place, so a choice can be changed until the screen is closed. With "Let
  * Practice move words between levels" on (the default, Ane 10 Dec), Practice
  * has already moved those words: each such row says it moved up or down, and a
- * joined row of its two levels, the new one chosen, puts it back with one tap. A warm-up's share is one bar with "54% → 57%" and a key of totals,
- * and what the session did to the steps is drawn as a ladder (story GT2).
+ * joined row of its two levels, the new one chosen, puts it back with one tap. A warm-up's share is one bar with "54% → 57%" and a key of totals.
  */
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
-import type { Step } from '../../../practice/steps';
 import { KNOWN, type Level } from '../../../types';
 import { formatCount } from '../../format';
 import { languageName, levels, showUndo, vocabularyVersion } from '../../state';
@@ -28,9 +26,10 @@ import { PanelWord } from '../vocab/PanelWord';
 import { shownForm } from '../../../vocab/shown-forms';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { KnownShareBar, share } from './KnownShareBar';
-import { StepLadder } from './StepLadder';
+import { WordStairs, type StairWord } from './WordStairs';
 import { PreviousCard, PreviousCardAction } from './PreviousCard';
-import { percentOf, percentText } from '../../../percent';
+import { whileWorking } from '../../while-working';
+import { shareText } from '../../../percent';
 import { middleNames } from '../../known-words';
 import { frameCloseIsMain } from '../frame/frame-place';
 
@@ -41,33 +40,41 @@ export interface EndRow {
   lang: string;
   /** The level the item had when the session took it. */
   level: Level;
-  /** The step its first answer was given at, whether it was right, the step it went to, and whether it passed Produce. */
-  before: Step;
+  /** Whether its first answer was right. */
   correct: boolean;
-  after: Step;
-  passed: boolean;
+  /** How many right answers it took until Known before the session, how many it takes now unless it is Known, and from the start. */
+  leftBefore: number;
+  left: number;
+  steps: number;
   /** The level the end screen offers, or null. */
   offer: Level | null;
   /** The level the session's answer moved the item to, or null. */
   moved: Level | null;
 }
 
+/** A button at the end, and what it does. */
+export interface EndButton {
+  label: ComponentChildren;
+  onPress(): unknown;
+}
+
 interface Props {
   rows: readonly EndRow[];
   /** What was practised and how it went, in one line: heard with the main button, and shown when there are no rows. */
   summary: string;
-  /** "Ready for chapter III" after a warm-up, else "Done for now". */
+  /** "Ready for chapter III" after a warm-up, else "20 words practised today". */
   title: string;
+  /** Once nothing is left for today, what stands in the title's place (DoneToday.tsx). */
+  doneToday: JSX.Element | null;
   /** For a warm-up: where the pages ahead are ("in Capítulo III"), and the share known there before and now. */
   scope: string;
   warmUp: { before: Readiness; after: Readiness } | null;
   /** For any other session: the language whose saved words are counted by level ("Your words in Spanish"). */
   wordsIn: string | null;
-  /** The main button: "Start the chapter", "Read on" or "Practise 5 more". */
-  doneLabel: string | null;
-  onDone(): void;
-  /** After a warm-up: back to the start screen for another round (Ane, 10 Dec), a second button over the main one. */
-  onMore?: (() => void) | undefined;
+  /** The main button: "Continue reading", "Start the chapter" or "Practise 5 more"; null when Close is the way on. */
+  main: EndButton | null;
+  /** Another round: "Practise 5 more", or "Practise more" after a warm-up (Ane, 10 Dec). It stands over the main one. */
+  second: EndButton | null;
   /** Set the item's level (the reader chose a level the screen offered, or went back to the one it had). */
   onLevel(row: EndRow, level: Level): void;
 }
@@ -106,7 +113,29 @@ function YourWords({ lang }: { lang: string }): JSX.Element {
 function shareChange(before: Readiness, after: Readiness): string {
   const withMiddle = middleNames(levels.peek(), offPath.peek()) !== null;
   const of = (r: Readiness) => share(r.known + (withMiddle ? r.lately : 0), r);
-  return percentOf(of(before)) === percentOf(of(after)) ? percentText(of(after)) : `${percentText(of(before))} → ${percentText(of(after))}`;
+  return shareText(of(before)) === shareText(of(after)) ? shareText(of(after)) : `${shareText(of(before))} → ${shareText(of(after))}`;
+}
+
+/** After a warm-up: how much of the pages ahead the reader knew before and knows now, and how the phrases there went. */
+function WarmUpShare({ scope, before, after, phrases }: { scope: string; before: Readiness; after: Readiness; phrases: readonly EndRow[] }): JSX.Element {
+  return (
+    <div class="practice-end-share">
+      <p class="practice-end-share-head">
+        <span>{scope.replace(/^(in|on) /u, '')}</span>
+        <b>{shareChange(before, after)}</b>
+      </p>
+      <KnownShareBar readiness={after} />
+      {phrases.length > 0 && (
+        <p class="practice-end-phrases">
+          You knew{' '}
+          <b>
+            {formatCount(phrases.filter((row) => row.correct).length)} of {formatCount(phrases.length)}
+          </b>{' '}
+          phrases today.
+        </p>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -138,30 +167,37 @@ function offersText(count: number): string | null {
   return count === 1 ? 'One word is ready for a new level.' : `${formatCount(count)} words are ready for a new level.`;
 }
 
-export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneLabel, onDone, onMore, onLevel }: Props): JSX.Element {
+export function SessionEnd({ rows, summary, title, doneToday, scope, warmUp, wordsIn, main, second, onLevel }: Props): JSX.Element {
   const config = levels.value;
   const done = useRef<HTMLButtonElement>(null);
+  const hasMain = main !== null;
   const canGoBack = useContext(PreviousCardAction) !== null;
   const end = useRef<HTMLDivElement>(null);
   const moveAllButton = useRef<HTMLButtonElement>(null);
   // With no main action here, the frame's Close is the one way on: it wears the main look and takes the focus.
   useLayoutEffect(() => {
-    if (doneLabel !== null) return void done.current?.focus({ preventScroll: true });
+    if (hasMain) return void done.current?.focus({ preventScroll: true });
     frameCloseIsMain.value = true;
     const close = [...(end.current?.closest('.modal')?.querySelectorAll<HTMLElement>('.frame-last .frame-close') ?? [])].find((b) => b.getClientRects().length > 0);
     close?.focus({ preventScroll: true });
     return () => {
       frameCloseIsMain.value = false;
     };
-  }, [doneLabel]);
+  }, [hasMain]);
   const [chosen, setChosen] = useState<ReadonlyMap<string, Level>>(new Map());
+  const levelNow = (row: EndRow): Level => chosen.get(row.item) ?? row.moved ?? row.level;
   const name = (level: Level) => config.find((l) => l.id === level)?.name ?? '';
-  const phrases = rows.filter((row) => row.phrase);
   const rank = (level: Level) => (level === KNOWN ? config.length : config.findIndex((l) => l.id === level));
   const movedUp = (row: EndRow) => row.moved !== null && rank(row.moved) > rank(row.level);
   const movedRows = rows.filter((row) => row.moved !== null);
   const movedTo = (up: boolean) => movedRows.filter((row) => movedUp(row) === up).map((row) => name(row.moved!));
   const offers = offersText(rows.filter((row) => row.offer !== null).length) ?? movesText(movedTo(true), movedTo(false));
+
+  /** A word as it stands on the stairs: with the level it has now, as in its row below, and on the top step when that is Known. */
+  function onStairs(row: EndRow): StairWord {
+    const level = levelNow(row);
+    return { ...row, level, left: level === KNOWN ? 0 : row.left };
+  }
 
   function choose(row: EndRow, level: Level): void {
     setChosen(new Map(chosen).set(row.item, level));
@@ -190,36 +226,24 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
     requestAnimationFrame(() => requestAnimationFrame(() => moveAllButton.current?.scrollIntoView?.({ block: 'nearest' })));
   }
 
+  const another = second && (
+    <button type="button" class="btn-secondary practice-more" onClick={() => second.onPress()}>
+      {second.label}
+    </button>
+  );
+
   return (
     <>
       <div ref={end} class="practice-end">
         <div class="practice-end-head">
-          <h3 class="practice-end-title">{title}</h3>
+          {doneToday ?? <h3 class="practice-end-title">{title}</h3>}
         </div>
         <p id="practice-summary" class={rows.length > 0 ? 'visually-hidden' : 'practice-summary'}>
           {summary}
         </p>
-        {warmUp && (
-          <div class="practice-end-share">
-            <p class="practice-end-share-head">
-              <span>{scope.replace(/^(in|on) /u, '')}</span>
-              <b>{shareChange(warmUp.before, warmUp.after)}</b>
-            </p>
-            <KnownShareBar readiness={warmUp.after} />
-            {phrases.length > 0 && (
-              <p class="practice-end-phrases">
-                You knew{' '}
-                <b>
-                  {formatCount(phrases.filter((row) => row.correct).length)} of {formatCount(phrases.length)}
-                </b>{' '}
-                phrases today.
-              </p>
-            )}
-          </div>
-        )}
+        {warmUp && <WarmUpShare scope={scope} before={warmUp.before} after={warmUp.after} phrases={rows.filter((row) => row.phrase)} />}
         {wordsIn && <YourWords lang={wordsIn} />}
-        {/* Each word on the ladder wears the level it has now, as in its row below. */}
-        <StepLadder climbs={rows.map((row) => ({ ...row, level: chosen.get(row.item) ?? row.moved ?? row.level }))} />
+        <WordStairs words={rows.map(onStairs)} steps={Math.max(...rows.map((row) => row.steps))} knownName={name(KNOWN)} />
         {offers && <p class="practice-calm">{offers}</p>}
         <PanelTapHint />
         {/* Above the words it moves, so it is seen before the list (Ane, 10 Dec). */}
@@ -230,10 +254,9 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
           </button>
         )}
         <ul class="practice-end-rows">
-          {/* A word that went up is drawn on the ladder, so it gets a row only to offer it a new level (GP5); a missed
-              word keeps its row, which says the level it keeps. */}
-          {rows.filter((row) => !row.correct || row.offer !== null || row.moved !== null).map((row) => {
-            const pick = chosen.get(row.item) ?? row.moved ?? row.level;
+          {/* Every word is on the stairs; it gets a row only for a new level (GP5). */}
+          {rows.filter((row) => row.offer !== null || row.moved !== null).map((row) => {
+            const pick = levelNow(row);
             // The two levels of a move, the lower first, as on the level row.
             const pair = row.moved === null ? [] : movedUp(row) ? [row.level, row.moved] : [row.moved, row.level];
             return (
@@ -248,13 +271,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                       </PanelWord>
                     )}
                   </span>
-                  {row.moved !== null ? (
-                    <span class="practice-end-change">{`${movedUp(row) ? 'moved up' : 'moved down'} to ${name(row.moved)}`}</span>
-                  ) : (
-                    // A missed word whose level did not move says the level it keeps, not the practice step it went
-                    // back to (Ane, 10 Dec: "stays at Recognise" named a step, not a level).
-                    !row.correct && <span class="practice-end-change">still {name(pick)}</span>
-                  )}
+                  {row.moved !== null && <span class="practice-end-change">{`${movedUp(row) ? 'moved up' : 'moved down'} to ${name(row.moved)}`}</span>}
                 </div>
                 {row.moved !== null && (
                   <>
@@ -309,22 +326,20 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
           })}
         </ul>
       </div>
-      {/* The main action ("Read on", "Start the chapter") above the Close row, and Previous back to the last card, where
-          the finger last pressed an answer; with neither, no band and no second Close (CF9). */}
-      {(doneLabel !== null || canGoBack) && (
+      {/* The main action ("Continue reading", "Start the chapter") above the Close row. Without one, Previous back to the last
+          card: beside a main action it was a fourth way out, easily taken for "‹ Practice" under it (Ane, 30 Dec). With
+          neither, no band and no second Close (CF9). */}
+      {(hasMain || canGoBack) && (
         <div class="practice-actions practice-end-actions">
-          {/* Practise more on a row of its own over the main button, which stays where the finger last pressed Next. */}
-          {onMore && (
-            <button type="button" class="btn-secondary practice-more" onClick={onMore}>
-              Practise more
+          {/* On a row of its own over the main button, which stands where the finger last pressed Next. */}
+          {another}
+          {main ? (
+            <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={whileWorking(main.onPress)}>
+              {main.label}
             </button>
+          ) : (
+            <PreviousCard named />
           )}
-          {doneLabel !== null && (
-            <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={onDone}>
-              {doneLabel}
-            </button>
-          )}
-          <PreviousCard named={doneLabel === null} />
         </div>
       )}
     </>

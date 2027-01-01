@@ -3,41 +3,56 @@ aktualny	current
 ambitny	ambitious
 angażować	engage
 apel	assembly
-aplikacja	application
+aplikacja	Noun	app; application
+badanie	study
 badać	research
 banda	band
 be	icky
 biegły	proficient
-bigos	commotion
+bigos	Noun	bigos (a Polish stew of sauerkraut and meat)
+bramka	goal
+brzuch	Noun	belly, stomach
 brązowy	brown
 budowa	construction
 chłop	peasant
-ciepło	heat
+ciekawy	interesting
+cieszyć	enjoy
 ciężko	hard
+czuć	feel
 czuły	tender
 czystość	cleanliness
 cóż	well
+dogadać	agree
+domek	Noun	small house
 dorosnąć	grow
 dorwać	get
+drzewo	Noun	tree
 duchowny	clergyman
+dziać	happen
 dział	department
 działalność	activity
+dziedzina	domain
 dzwonić	call
 egzemplarz	copy
 formacja	formation
 frekwencja	turnout
 garść	handful
 giełda	stock
-golf	turtleneck
+gospodarz	host
+granat	grenade
 grono	bunch
+grozić	threaten
 grzbiet	ridge
 gęsty	dense
 głosować	vote
 halo	hello
 istotny	relevant
 jebać	fuck
+jednostka	unit
 język	language
 kamera	camera
+kapitał	capital
+kartka	card
 klątwa	curse
 koleś	dude
 kombinować	rustle
@@ -48,21 +63,27 @@ korek	traffic
 koryto	riverbed
 korzystać	useof
 kosmos	space
+kredyt	Noun	loan, credit
 krem	cream
 kryminał	whodunit
+król	Noun	king
 kulturalny	cultural
 lekarski	medical
 likwidacja	liquidation
+lokal	spot
 majątek	property
 maksimum	maximum
+matura	matura
 moment	minute
-naczelny	primate
+naczelny	chief
 nadawać	broadcast
 nadać	broadcast
 nakaz	warrant
 napad	robbery
 naprzeciw	opposite
 napęd	drive
+nastąpić	follow
+następować	follow
 niewiele	few
 niewątpliwie	undoubtedly
 niezbyt	not
@@ -71,13 +92,16 @@ obejmować	include
 oczywiście	course
 odbiór	reception
 odkąd	since
+odnosić	refer
 odnośnik	link
 odpisać	write
 odpuścić	let
+okazać	turn
 określenie	definition
 opakowanie	packaging
 oszczędność	savings
 otoczyć	encircle
+oznaczać	signify
 pajac	clown
 panna	miss
 panować	rule
@@ -89,6 +113,7 @@ pobrać	download
 podawać	serve
 poddać	subject
 podejście	approach
+podejść	approach
 podkreślać	emphasize
 podrzucić	drop
 podsumować	summarize
@@ -100,16 +125,21 @@ ponosić	bear
 poprowadzić	lead
 port	harbor
 porwać	kidnap
+porządek	order
 posiadłość	property
 postawa	attitude
 postawić	put
+posługiwać	use
 powiedzieć	say
 powodzenie	success
 powołać	call
+południe	Noun	south; noon
 południowy	southern
+pracować	Verb	to work
 praktycznie	practically
 prawdziwy	real
 praworządność	rule
+prosty	Adjective	simple; straight
 prowincja	province
 przebierać	up
 przebywać	stay
@@ -117,27 +147,33 @@ przeciętnie	average
 przegrany	loser
 przejęcie	acquisition
 przemieszczać	move
+przeprowadzić	Verb	to carry out, to conduct
 przestrzegać	comply
+przestrzeń	Noun	space
 przewodnik	guide
 przełom	breakthrough
 przeżywać	survive
 przeżyć	survive
-przybliżyć	approximate
+przybliżyć	closer
 przystąpić	join
 pudło	box
+północ	Noun	north; midnight
 płótno	canvas
 racja	point
-rada	council
 real	reality
 relaks	relaxation
 reżyserka	film
+robota	Noun	work, job
 roczny	annual
 ropa	oil
 rozgrywka	gameplay
 rozliczyć	account
 rozwinąć	develop
+rozwiązać	solve
 rudy	red
+rząd	government
 ród	family
+różnić	differ
 ręka	hand
 samodzielny	independent
 schować	hide
@@ -150,6 +186,8 @@ skręcić	turn
 skupiać	focus
 skupienie	focus
 skupić	focus
+składać	Verb	to submit; to put together; to fold
+socjalny	Adjective	social
 specjalnie	specially
 sportowy	sporting
 sprawca	perpetrator
@@ -158,8 +196,10 @@ spędzać	spend
 spędzić	spend
 stanowisko	position
 startować	take
+stawać	stop
 stać	stand
 stały	permanent
+stolik	Noun	small table
 stopień	degree
 straszny	terrible
 strzałka	arrow
@@ -169,9 +209,13 @@ szafa	closet
 szczep	strain
 szeregowy	private
 taśma	tape
+technologia	Noun	technology
+telewizyjny	Adjective	television
 temat	topic
 tendencja	tendency
 tura	turn
+ucieszyć	glad
+udać	succeed
 ujęcie	shot
 urodzony	born
 uruchomić	start
@@ -179,11 +223,13 @@ usprawiedliwienie	justification
 ustalić	determine
 ustawienie	setting
 utrzymać	maintain
+utrzymywać	maintain
+uważać	think
 ułożyć	arrange
 uścisk	hug
 waga	weight
 wart	worth
-wiadomo	needless
+wiadomo	known
 widzenie	vision
 więzienie	prison
 więzy	ties
@@ -193,38 +239,48 @@ wnosić	bring
 wotum	vote
 wpłynąć	influence
 wpływać	influence
+wraz	along
 wschód	east
 wskazówka	tip
+wspinać	climb
 wstawić	insert
 wstępny	preliminary
 wszyscy	everybody
 wymuszenie	extortion
 wymyślać	invent
 wyniosły	supercilious
+wyobrazić	imagine
+wyobrażać	imagine
 wypierdalać	out
 wypożyczyć	rent
 wyrobić	make
 wysadzić	blow
 wystartować	take
+wystąpić	appear
+występować	occur
 wywoływać	call
 wywóz	export
+wzór	pattern
 właśnie	just
 zaangażować	engage
 zachód	west
 zadzwonić	call
-zajść	drop
+zajść	occur
 zakończyć	end
+zależność	dependence
 zamach	assassination
 zanik	atrophy
 zarys	outline
 zarządzanie	management
 zasada	principle
 zaskoczenie	surprise
+zastanawiać	wonder
+zastanowić	wonder
 zatrzymywać	detain
 załamanie	breakdown
-założyć	found
 zbliżenie	close-up
 zbyt	too
+zdawać	seem
 zdecydowany	determined
 zdolny	capable
 zdradzać	cheat
@@ -233,12 +289,144 @@ zeznanie	testimony
 zgodność	compliance
 zjazd	exit
 zjebany	fucked
+znowu	again
+zostać	Verb	to become; to stay, to remain
 zużycie	wear
 zwalić	knock
 zwrot	return
 zwykle	usually
 zyskać	gain
+złożyć	Verb	to submit; to put together; to fold
 łańcuch	Noun	chain
 śmiało	boldly
 świadczenie	benefit
 żałosny	pathetic
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+hałas	Noun	noise, racket, din
+jagoda	Noun	berry
+uprzedzić	to notify in advance
+uruchamiać	to activate start launch boot
+toczyć	Verb	to roll; with się: to go on, to take place
+marchewka	Noun	carrot
+dół	Noun	bottom, lower part; pit
+akcja	Noun	action, campaign; share (in a company)
+mail	Noun	email
+odcinek	Noun	episode; section, stretch
+odtworzyć	Verb	to play (a recording); to recreate
+odtwarzać	Verb	to play (a recording); to recreate
+ustawiony	Adjective	set, arranged
+kurczak	Noun	chicken
+kurs	Noun	course; exchange rate
+rosół	Noun	chicken soup, broth
+post	Noun	fast, time without eating; post (on the internet)
+ziomek	Noun	mate, buddy; fellow countryman
+pętla	Noun	loop; noose
+obwód	Noun	circuit; circumference
+lampka	Noun	small lamp; glass (of wine)
+funt	Noun	pound
+gwiazdka	Noun	small star; Christmas; asterisk
+termin	Noun	date, deadline; term
+ekspres	Noun	express train; coffee machine
+szmatka	Noun	cloth, rag
+kostka	Noun	cube, dice; ankle
+zniżka	Noun	discount, price cut
+kantor	Noun	currency exchange office; cantor
+serwis	Noun	service; website
+zespół	Noun	team, group; band
+kapela	Noun	band
+reprezentacja	Noun	national team; representation
+przedstawienie	Noun	show, performance; presentation
+pierwiastek	Noun	element; root (in mathematics)
+gra	Noun	game
+kolejny	Adjective	next, another
+krytyczny	Adjective	critical
+ściągnąć	Verb	to take off, to pull down; to download
+rozkład	Noun	timetable; distribution; decay
+strona	Noun	side; page
+konto	Noun	account
+sala	Noun	hall, room
+przewinąć	Verb	to scroll, to rewind; to change (a baby)
+mój	Pronoun	my
+twój	Pronoun	your (to one person)
+swój	Pronoun	own (my own, your own, his own, her own, their own)
+nasz	Pronoun	our
+łódź	Noun	boat; Łódź (a city in Poland)
+puchar	Noun	cup, trophy; goblet
+wydać	Verb	to spend (money); to issue, to publish; to give out
+wydawać	Verb	to spend (money); to issue, to publish; to give out (wydawać się: to seem)
+wakacje	Noun	holidays
+przyjaciel	Noun	friend
+źródło	Noun	source; spring (of water)
+cień	Noun	shadow; shade
+reszta	Noun	rest, what is left; change (coins)
+pewny	Adjective	sure, certain; a certain
+patrzyć	Verb	to look, to watch
+chwila	Noun	moment, while
+tkać	Verb	to weave
+niebo	Noun	sky; heaven
+pozwolić	Verb	to allow, to let
+wyróżnienie	Noun	award, honour
+zgoda	Noun	agreement, consent; harmony
+kuchnia	Noun	kitchen; cooking
+wolny	Adjective	free; empty (of a seat)
+siedzieć	Verb	to sit
+stary	Adjective	old
+pływać	Verb	to swim; to float
+pocieszyć	Verb	to comfort
+tort	Noun	cake (with cream, for a birthday or a wedding)
+budować	Verb	to build
+skubnąć	Verb	to nibble; to pluck
+zdążyć	Verb	to have time to, to manage to
+dojrzały	Adjective	ripe; mature
+oglądać	Verb	to look at, to watch
+daleko	Adverb	far, far away
+zrobić	Verb	to do; to make
+robić	Verb	to do; to make
+dom	Noun	house, home
+raz	Noun	time (dwa razy: twice); once
+jakiś	Determiner	some, any, a certain
+codziennie	Adverb	every day, daily
+padać	Verb	to fall; to rain (pada: it is raining), to snow
+prawdopodobnie	Adverb	probably
+tyle	Adverb	so much, so many; as much
+sądzić	Verb	to think, to believe; to judge
+przyszły	Adjective	next, future
+prowadzić	Verb	to lead; to drive (a car); to run (a business)
+wystarczająco	Adverb	enough, sufficiently
+wolno	Adverb	slowly; it is allowed (nie wolno: it is not allowed)
+rada	Noun	advice; council
+obchodzić	Verb	to concern (nie obchodzi mnie to: I don't care); to celebrate
+prawdopodobny	Adjective	likely, probable
+chodzić	Verb	to go, to walk (chodzi o: it is about)
+ciasto	Noun	cake; dough
+mnóstwo	Noun	a lot, lots, plenty
+poprosić	Verb	to ask (poproszę kawę: a coffee, please)
+przyjęcie	Noun	party, reception
+uwielbiać	Verb	to love, to like very much
+znacznie	Adverb	much, considerably
+miło	Adverb	nice, nicely, pleasantly
+pochodzić	Verb	to come from, to be from
+nosić	Verb	to wear; to carry
+znieść	Verb	to stand, to bear; to bring down
+zakupy	Noun	shopping (iść na zakupy: to go shopping)
+golf	Noun	golf; turtleneck jumper
+niemożliwy	Adjective	impossible
+naprawić	Verb	to repair, to fix
+palić	Verb	to smoke; to burn
+palenie	Noun	smoking; burning
+zdjęcie	Noun	photo, picture
+historia	Noun	story; history
+środek	Noun	middle, centre; means (w środku: inside)
+złapać	Verb	to catch, to grab
+rozsądny	Adjective	reasonable, sensible
+poznać	Verb	to meet, to get to know; to recognise
+założyć	Verb	to put on (clothes); to start, to found; to assume
+zakładać	Verb	to assume; to put on (clothes); to start
+dosyć	Adverb	quite; enough (mam dosyć: I've had enough)
+udawać	Verb	to pretend
+pasować	Verb	to fit, to suit, to match
+spokój	Noun	peace, calm (daj mi spokój: leave me alone)
+ciepło	Adverb	warm, warmly
+przeszkadzać	Verb	to disturb, to bother
+mocno	Adverb	hard, strongly; tightly
+bawić	Verb	to entertain (bawić się: to play, to have fun)

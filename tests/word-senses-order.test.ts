@@ -34,6 +34,64 @@ describe("the word panel's meanings, in the dictionary's order", () => {
     expect(wordSenses(going, undefined, [], 'ذَهَبَ').map((s) => s.text)).toEqual(['going', 'to go, to travel']);
   });
 
+  it('keeps the own meaning first of a noun or adjective made from a verb, unless its page begins with a form (27 Dec 2026)', () => {
+    const coach: DictionaryEntry = {
+      word: 'مدرب',
+      phonetic: '',
+      lemma: 'درب',
+      lemmaDefinitions: [{ partOfSpeech: 'Noun', text: 'path, way', of: 'درب' }],
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'active participle of دَرَّبَ (darraba)', formOf: true, lemma: 'درب', group: 0 },
+        { partOfSpeech: 'Noun', text: 'trainer, coach', group: 0 },
+      ],
+    };
+    expect(wordSenses(coach, undefined, [], 'درب').map((s) => s.text)).toEqual(['trainer, coach', 'path, way']);
+    const tire: DictionaryEntry = {
+      word: 'tire',
+      phonetic: '',
+      lemma: 'tirer',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to pull', of: 'tirer' }],
+      definitions: [
+        { partOfSpeech: 'Verb', text: 'third-person singular present of tirer', formOf: true, lemma: 'tirer', group: 0 },
+        { partOfSpeech: 'Noun', text: 'pulling', group: 1 },
+        { partOfSpeech: 'Noun', text: 'verbal noun of tirer; pulling', formOf: true, group: 1 },
+      ],
+    };
+    expect(wordSenses(tire, undefined, [], 'tirer').map((s) => s.text)).toEqual(['to pull', 'pulling']);
+  });
+
+  it('puts what the page of an Indonesian verb with me- says before the word it is made from (memberikan "to give", 26 Dec 2026)', () => {
+    const give: DictionaryEntry = {
+      word: 'memberikan',
+      phonetic: '',
+      lemma: 'berikan',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to fish' }],
+      definitions: [
+        { partOfSpeech: 'Verb', text: 'active of berikan', formOf: true, lemma: 'berikan' },
+        { partOfSpeech: 'Verb', text: 'to give' },
+      ],
+    };
+    expect(wordSenses(give, undefined, [], 'berikan').map((s) => s.text)).toEqual(['to give', 'to fish']);
+  });
+
+  it('puts the verb of a feminine participle last, also when its level follows the verb (rotta "course", 26 Dec 2026)', () => {
+    const rotta: DictionaryEntry = {
+      word: 'rotta',
+      phonetic: '',
+      lemma: 'rotto',
+      lemmaDefinitions: [
+        { partOfSpeech: 'Adjective', text: 'broken', of: 'rotto' },
+        { partOfSpeech: 'Verb', text: 'to break', of: 'rompere', ofParticiplesVerb: true },
+      ],
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'course, route' },
+        { partOfSpeech: 'Adjective', text: 'feminine singular of rotto', formOf: true, lemma: 'rotto' },
+      ],
+    };
+    expect(wordSenses(rotta).map((s) => s.text)).toEqual(['course, route', 'broken', 'to break']);
+    expect(wordSenses(rotta, undefined, [], 'rompere').map((s) => s.text)).toEqual(['course, route', 'broken', 'to break']);
+  });
+
   it("keeps the word's own meanings first when the form comes after them", () => {
     const entry: DictionaryEntry = {
       word: 'vino',

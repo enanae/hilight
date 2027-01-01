@@ -5,9 +5,13 @@
  * the line; the state line after a mark grows the sheet upwards only; held in the left hand, ‹ moves to the right end.
  */
 import assert from 'node:assert/strict';
-import { closeSettings, openSettingsAt } from './lib/settings.mjs';
+import { wordsOfFamily } from './lib/word-family.mjs';
+import { closeSettings, openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 
 export const knownDefects = {};
+
+/** The choices picked on the page of Settings shown. */
+const pressedIn = (page) => page.evaluate(() => [...document.querySelectorAll('.modal [aria-pressed="true"]')].map((b) => b.textContent.trim()));
 
 const wait = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
 
@@ -60,10 +64,11 @@ async function drag(page, x, y, dy, steps = 16) {
   await wait(page, 700);
 }
 
-export async function openCasa(ctx, { setup = null, ...settings } = {}) {
+export async function openCasa(ctx, { setup = null, otherBook = null, ...settings } = {}) {
   const page = await ctx.newPage(settings);
   if (setup) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: setup });
   await page.goto(ctx.appUrl);
+  if (otherBook) await page.openBook(otherBook);
   await page.openBook(ctx.books.spanish);
   await tapWord(page, 'casa', 0);
   return page;
@@ -226,10 +231,12 @@ export async function theLeftHandSwapsTheArrows(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await openSettingsAt(page, 'study');
+  await openSettingsAt(page, 'reading');
   await page.clickButton('Left hand', { within: '.modal' });
+  const hand = await pressedIn(page);
+  await turnSettingsTo(page, 'opening');
   await page.clickButton('After I tap Show definition', { within: '.modal' });
-  const pressed = await page.evaluate(() => [...document.querySelectorAll('.modal [aria-pressed="true"]')].map((b) => b.textContent.trim()));
+  const pressed = [...hand, ...(await pressedIn(page))];
   assert.ok(pressed.includes('Left hand') && pressed.includes('After I tap Show definition'), `both choices picked (${pressed.join(', ')})`);
   await closeSettings(page);
   await tapWord(page, 'casa', 0);
@@ -327,7 +334,8 @@ export async function aPhraseOpensLowToo(ctx) {
 }
 
 export async function aPhraseMarkedLowStaysLow(ctx) {
-  const page = await openCasa(ctx);
+  // The card stays after a level with "Go to the next word" turned off.
+  const page = await openCasa(ctx, { setup: `localStorage.setItem('hilight-word-mode-move-on', 'off');` });
   const word = await sheet(page);
   await page.click(word.close.x, word.close.y);
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
@@ -471,8 +479,7 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
   await page.waitFor(() => [...document.querySelectorAll('#vocab-panel [role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page' });
   await page.clickButton('Family', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-parts') != null, { message: 'the parts above the tree' });
-  const relatives = () => page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-tree-relatives .vb-node-word')].map((n) => n.textContent));
-  assert.deepEqual((await relatives()).sort(), ['casar', 'casita']);
+  assert.deepEqual((await wordsOfFamily(page)).sort(), ['casar', 'casita']);
   const sa = await page.evaluate(() => {
     const cell = [...document.querySelectorAll('#vocab-panel .vb-parts > button')].find((b) => b.textContent.startsWith('sa'));
     cell.scrollIntoView({ block: 'center' });
@@ -481,7 +488,7 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
   });
   await page.click(sa.x, sa.y);
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-parts > button[aria-pressed="true"]')?.textContent.startsWith('sa'), { message: 'sa chosen' });
-  assert.deepEqual((await relatives()).sort(), ['sal', 'salero'], 'the family of sa, without casa itself');
+  assert.deepEqual((await wordsOfFamily(page)).sort(), ['sal', 'salero'], 'the family of sa, without casa itself');
 }
 
 export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
@@ -494,7 +501,7 @@ export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
   await page.waitFor(() => window.__e2e.popup() === null && [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary' });
   // It goes back where the reader came from (Ane, 9 Dec): the book, not a list they never opened.
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('#vocab-panel button')].some((b) => b.getAttribute('aria-label') === 'Back to Vocabulary')), false, 'no Back to Vocabulary');
-  await page.clickButton('Back to El reloj de la montaña', { within: '#vocab-panel' });
+  await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed, back in the book' });
 }
 
@@ -587,6 +594,9 @@ export async function aLongWordPutsItsDefinitionOnALineOfItsOwn(ctx) {
 export async function aPhraseOpensItsOwnPageWithEveryPlaceItIsIn(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
+  // The card stays after a level with "Go to the next word" turned off.
+  await page.evaluate(() => localStorage.setItem('hilight-word-mode-move-on', 'off'));
+  await page.reload();
   await page.openBook(ctx.books.spanish);
   await selectPhrase(page, 'La', 2);
   const counted = await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-times')?.getAttribute('aria-label') ?? null, { message: 'the count' });
@@ -602,9 +612,9 @@ export async function aPhraseOpensItsOwnPageWithEveryPlaceItIsIn(ctx) {
   assert.equal(places.length, n, `as many sentences as the panel counted (${counted})`);
   const head = await page.evaluate(() => document.querySelector('#vocab-panel .vt-sheet-phrase .vt-word-top').textContent);
   assert.doesNotMatch(head, /Dictionary|Translation/, 'no source label by the definition');
-  const back = await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-back').textContent.trim());
-  assert.equal(back, 'El reloj de la montaña');
-  await page.clickButton('Back to El reloj de la montaña', { within: '#vocab-panel' });
+  // Back would go where Close does, to the book: Close is there alone (Ane, 29 Dec).
+  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .frame-back')), null, 'no step back beside Close');
+  await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open') === null, { message: 'Vocabulary closed, the book again' });
 }
 

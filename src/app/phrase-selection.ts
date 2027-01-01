@@ -4,10 +4,11 @@
  * popup-keys.ts). The words are the reader's word spans; a word cut by markup
  * into several spans counts once, by its first piece.
  */
-import { signal } from '@preact/signals';
 import { blockOf } from '../text/blocks';
 import { runPlace } from '../text/block-model';
+import { rectAtRest } from '../glide';
 import { definition } from './state';
+import { phrase, shownPhrase } from './definition-card';
 import type { SavedPhrase } from '../phrases/db';
 import { clearOutline, drawOutline } from '../phrases/outline';
 
@@ -51,13 +52,7 @@ export interface Phrase {
   shownFrom?: HTMLElement;
 }
 
-/** The phrase whose sheet is open, or null. */
-export const phrase = signal<Phrase | null>(null);
-
-/** The phrase whose sheet is shown. */
-export function shownPhrase(): Phrase | null {
-  return phrase.value;
-}
+export { phrase, shownPhrase };
 
 const PHRASE_CLASS = 'hl-phrase';
 
@@ -145,11 +140,11 @@ export function phraseText(words: HTMLElement[]): string {
   return run.text.slice(start, run.offsets[end]! + last.data.length).replace(/\s+/g, ' ').trim();
 }
 
-/** The box around the words' pieces on screen. */
+/** The box around the words' pieces on screen, once the page rests. */
 export function phraseRect(words: HTMLElement[]): DOMRect | null {
   const rects = piecesOf(words)
     .filter((piece) => piece.isConnected)
-    .map((piece) => piece.getBoundingClientRect());
+    .map(rectAtRest);
   if (rects.length === 0) return null;
   const left = Math.min(...rects.map((r) => r.left));
   const top = Math.min(...rects.map((r) => r.top));
@@ -244,6 +239,13 @@ export function previewPhrase(from: HTMLElement, to: HTMLElement): void {
   const range = phraseRange(from, to);
   markPhrase(range.words);
   showStop(range.limit === null ? null : firstPiece(range.focus), range.words[0] === firstPiece(range.focus) && range.words.length > 1 ? 'start' : 'end');
+}
+
+/** Show the sheet of a phrase that was closed once more, where its words are now. */
+export function showPhraseAgain(closed: Phrase): void {
+  definition.value = null;
+  markPhrase(closed.words);
+  phrase.value = { ...closed, anchorRect: phraseRect(closed.words) ?? closed.anchorRect };
 }
 
 export function closePhrase(): void {

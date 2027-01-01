@@ -5,16 +5,17 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { deviceNoun, sendsCopies } from '../../../device-kind';
-import { copySavedVersion, lastCopySaved } from '../../backup-reminder';
+import { deviceNoun } from '../../../device-kind';
+import { copySavedVersion, lastCopySaved } from '../../backup-tally';
 import { backupNotes, backupRemind } from '../../backup-settings';
-import { backupHolds, lastBackupLine, sinceBackupLine, useNoteCount } from '../../backup-status';
+import { backupHolds, lastBackupLine, nothingToBackUp, sinceBackupLine, useNoteCount } from '../../backup-status';
 import type { SettingsPage } from '../../settings-book';
 import { sizeText } from '../../size-text';
 import { roomText, spaceUse, type SpaceUse } from '../../space';
 import { language, vocabularyVersion } from '../../state';
 import { totalWords, useWordsByLanguage } from '../../words-by-language';
 import { useLastChange } from '../copies/RecentChanges';
+import { backUpIcon } from '../back-up-icon';
 import { Icon } from '../Icon';
 import { PlacedMessage } from '../PlacedMessage';
 import { backUp } from './BackupPages';
@@ -57,8 +58,8 @@ function BackupCard({ onGo }: GoesTo): JSX.Element {
           <p class="settings-row-hint since-backup">{sinceBackupLine(words) ?? '\u00a0'}</p>
         </div>
         <div class="settings-row-actions">
-          <SmallAction disabled={neverBackedUp && words === 0} onClick={backUp('copy')}>
-            <Icon name={sendsCopies() ? 'share' : 'back-up'} size={18} />
+          <SmallAction disabled={nothingToBackUp(words)} onClick={backUp('copy')}>
+            <Icon name={backUpIcon()} size={18} />
             Back up now
           </SmallAction>
         </div>
@@ -89,7 +90,7 @@ function StorageRow({ onGo }: GoesTo): JSX.Element {
 function PrivacyRow({ onGo }: GoesTo): JSX.Element {
   // "your dictionary" only once a link is saved: until then words still go to Wiktionary (F-039).
   const dictionary = looksUpOwnDictionary(language.value) ? 'your dictionary' : 'Wiktionary';
-  return <FactRow icon="lock" label="Privacy" hint={`HiLight looks up words from your book in ${dictionary}. Your books and notes stay on this ${deviceNoun()}.`} onClick={() => onGo('privacy')} />;
+  return <FactRow icon="privacy" label="Privacy" hint={`HiLight looks up words from your book in ${dictionary}. Your books and notes stay on this ${deviceNoun()}.`} onClick={() => onGo('privacy')} />;
 }
 
 function RecentChangesRow({ onGo }: GoesTo): JSX.Element {

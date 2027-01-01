@@ -260,7 +260,7 @@ export async function practiseMoreAfterAWarmUp(ctx) {
   }
   await page.waitFor(() => document.querySelector('.practice-end-title'), { message: 'the end' });
   await page.clickButton('Practise more', { within: '.practice' });
-  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen, for another round' });
+  await page.waitFor(() => document.querySelector('.practice-content .practice-make'), { message: 'the start screen, for another round' });
 }
 
 /** A key of a French (AZERTY) keyboard: the key marked 1 gives "&" without Shift, the one marked 2 gives "é". */
@@ -295,4 +295,12 @@ export async function laptopPracticeKeysWorkOnAFrenchKeyboard(ctx) {
     timeout: 3000,
     message: 'the key marked 2 answered Knew it',
   });
+  // D answers Knew it, as → does (Ane, 27 Dec).
+  await page.waitFor(() => document.querySelector('.practice-show:not(:disabled)'), { message: 'the second card in place' });
+  await page.settled({ atLeast: 100 });
+  await azertyKey(page, 1);
+  await page.waitFor(() => document.querySelector('.practice-knew'), { message: 'the second answer shown' });
+  await page.settled({ atLeast: 100 });
+  await page.key('d');
+  await page.waitFor(() => document.querySelector('.practice-end-title'), { timeout: 3000, message: 'D answered Knew it' });
 }

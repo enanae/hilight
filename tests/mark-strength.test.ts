@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { chosenStrongerMarks, marksAreStrong, startMarkStrength, STRONGER_MARKS_KEY, strongerMarks } from '../src/app/mark-strength';
-import { writtenWithoutSpaces } from '../src/text/script';
+import { writtenWithoutSpaces } from '../src/languages/writing';
 import { language } from '../src/app/state';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');

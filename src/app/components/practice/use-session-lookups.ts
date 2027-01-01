@@ -4,15 +4,12 @@ import { lookupWord } from '../../../dictionary/lookup';
 import { wordTypesNow } from '../../../dictionary/word-types';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { shownForm } from '../../../vocab/shown-forms';
-import { standsFor } from '../../../vocab/stands-for';
-import { entryForSentence, splitAtWord } from '../../sentence-help';
+import { entryForCard } from '../../entry-for-card';
 import { pickDefinition as keepPick } from '../../picked-definition';
+import { wordOfEntry } from '../../sentence-help';
 import { entryShowing } from '../../shown-definition';
 import { sayInPlace } from '../../state';
 import type { DefinitionPicked } from './DefinitionsSheet';
-
-/** How long a card waits for its sentence's translation to choose the sense; after that it uses the dictionary's order. */
-const FIT_WAIT_MS = 1500;
 
 /** The sentence a word's card shows, or null. */
 type SentenceOf = (word: string) => string | null | Promise<string | null>;
@@ -75,14 +72,7 @@ export function useSessionLookups(lang: string, sentenceOf: SentenceOf, redraw: 
    */
   async function fittedToCardSentence(word: string, entry: DictionaryEntry, ofCard: SentenceOf = sentenceOf): Promise<DictionaryEntry> {
     const sentence = await Promise.resolve(ofCard(word)).catch(() => null);
-    const fitted = entryForSentence(entry, word, sentence, lang);
-    // The card does not wait long for it: the translation goes on in the background, for this word's next card. Until
-    // then the sentence's own words choose where they can (我得走 asks 得 as "must", break test 18 Dec 2026).
-    const around = sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, word, lang)) : null;
-    const byContext = () => entryShowing(entry, { language: lang, word, around }, wordTypesNow(lang));
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<DictionaryEntry>((resolve) => (timer = setTimeout(() => resolve(byContext()), FIT_WAIT_MS)));
-    return Promise.race([fitted, late]).finally(() => clearTimeout(timer));
+    return entryForCard(entry, word, sentence, lang);
   }
 
   /**
@@ -93,11 +83,13 @@ export function useSessionLookups(lang: string, sentenceOf: SentenceOf, redraw: 
    */
   function pickDefinition(word: string, text: string, { answersShown, wordHidden }: DefinitionPicked): void {
     const entryBefore = lookups.current.get(word);
-    const undoPick = keepPick(lang, word, text, entryBefore?.ok ? entryBefore.entry : null);
+    const entry = entryBefore?.ok ? entryBefore.entry : null;
+    const asked = entry ? wordOfEntry(entry, word) : word;
+    const undoPick = keepPick(lang, asked, text, entry);
     if (answersShown) heldPicks.current.add(word);
     else usePick(word);
     // Before Produce shows the word, the message must not name it.
-    const said = wordHidden ? 'Practice now uses this definition.' : `Practice now uses this definition for ${shownForm(lang, word)}.`;
+    const said = wordHidden ? 'Practice now uses this definition.' : `Practice now uses this definition for ${shownForm(lang, asked)}.`;
     sayInPlace('practice-card', word, said, async () => {
       undoPick();
       heldPicks.current.delete(word);
@@ -110,7 +102,7 @@ export function useSessionLookups(lang: string, sentenceOf: SentenceOf, redraw: 
   function usePick(word: string): void {
     const result = lookups.current.get(word);
     if (!result?.ok) return;
-    lookups.current.set(word, { ...result, entry: entryShowing(result.entry, { language: lang, word }, wordTypesNow(lang)) });
+    lookups.current.set(word, { ...result, entry: entryShowing(result.entry, { language: lang, word: wordOfEntry(result.entry, word) }, wordTypesNow(lang)) });
     redraw();
   }
 

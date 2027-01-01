@@ -1,31 +1,29 @@
 /**
- * The reading diary's record (story RD1): one entry per sitting, kept on this
- * device. A sitting is one time the reader sat down with a book: it starts when
- * a book is opened, or when reading goes on after a break of SITTING_GAP_MS,
- * and ends with the last moment of reading before the book is closed or the
- * break. Nothing is set by the reader.
+ * The reading diary's record: one entry per sitting, kept on this device. A sitting is one time the reader sat down
+ * with a book: it starts when a book is opened, or when reading goes on after a break of SITTING_GAP_MS, and ends with
+ * the last moment of reading before the book is closed or the break. Nothing is set by the reader.
  *
  * Each sitting holds the book, when it began and ended, the chapter and the
  * line it began and ended at, and the words looked up or whose level changed
  * in it, with the level each had before the sitting first changed it and the
  * level it ended at, so that a sitting's marks can be undone.
  *
- * For the sorting pile (story SP1), a sitting also holds the words passed on
- * screen while they had no level, with how many times each was met, the
- * phrases made, and a note for each "Mark the rest known" with the words it
- * marked, so that they can be looked over later. How many times a word was met
- * and looked up across sittings is worked out from these (metIn).
+ * For the sorting pile, a sitting also holds the words passed on screen while they had no level, with how many times
+ * each was met, the phrases made, and a note for each "Mark the rest known" with the words it marked, so that they can
+ * be looked over later. How many times a word was met and looked up across sittings is worked out from these (metIn).
  *
- * Stored in IndexedDB (db.ts), one row per sitting, and held in memory so
- * that reads are synchronous; before R22 as JSON under one localStorage key,
- * which is moved there once (loadSittings). At most MAX_SITTINGS, each with at most MAX_WORDS words, MAX_PASSED passed words,
- * MAX_PHRASES phrases and MAX_BULK notes of at most BULK_NOTE_WORDS words each. A bulk mark of more words is kept as
- * several notes, so that every word of it can be sorted again. The words a bulk mark changed are kept in its notes
- * only, not among the sitting's words, so that a big Mark the rest known does not fill MAX_WORDS.
+ * Stored in IndexedDB (db.ts), one row per sitting, and held in memory so that reads are synchronous. Older versions
+ * kept them as JSON under one localStorage key, which is moved there once (loadSittings). At most MAX_SITTINGS, each
+ * with at most MAX_WORDS words, MAX_PASSED passed words, MAX_PHRASES phrases and MAX_BULK notes of at most
+ * BULK_NOTE_WORDS words each. A bulk mark of more words is kept as several notes, so that every word of it can be
+ * sorted again. The words a bulk mark changed are kept in its notes only, not among the sitting's words, so that a big
+ * Mark the rest known does not fill MAX_WORDS.
  */
+import { dayName, dayOf, daysBefore } from '../days';
 import { searchFold } from '../text/word-key';
 import { TIME_AWAY_MS } from '../time-away';
 import { onRetrySaving, readStored, removeStored, saveFailed, storedOnce } from '../storage';
+import { betweenTabs, type StoredRows } from '../other-tabs';
 import { getSittings, writeSittingRows } from './db';
 import { isStoredLevel, UNKNOWN, type Level } from '../types';
 
@@ -41,6 +39,8 @@ export const MAX_WORDS = 300;
 export const MAX_PASSED = 400;
 export const MAX_PHRASES = 100;
 export const MAX_BULK = 20;
+/** A stored sitting with more chapters than this was not written by HiLight. */
+const MAX_CHAPTERS = 500;
 /** The words one bulk note keeps: a bulk mark of more is kept as several notes (withBulk). */
 export const BULK_NOTE_WORDS = 400;
 /** How many of a sitting's words a list names before "and N more" (History, the chapter end, Last time). */
@@ -71,6 +71,19 @@ export interface BulkMark {
   words: string[];
 }
 
+/** A chapter by its name in the contents and the section it begins in: two parts of a book can each have a chapter I. */
+export interface ChapterPlace {
+  chapter: string;
+  section: number;
+}
+
+/** What was read of one chapter in a sitting, counted as the sitting's own `read`, `lookUps` and `walked`. */
+export interface ChapterCount extends ChapterPlace {
+  read: number;
+  lookUps: number;
+  walked: number;
+}
+
 export interface Sitting {
   id: string;
   language: string;
@@ -88,15 +101,15 @@ export interface Sitting {
   firstLine?: string;
   lastLine?: string;
   words: DiaryWord[];
-  /** Words met without a level (story SP1), most recently met last. */
+  /** Words met without a level, most recently met last. */
   passed?: PassedWord[];
   /** The ids of the phrases made in the sitting. */
   phrases?: string[];
   /** The notes of the bulk marks made in the sitting. */
   bulk?: BulkMark[];
   /**
-   * Running words that came on screen while reading on (story PG3), each place in the text once per sitting; a screen
-   * reached by a jump is not counted. Sittings kept before this was noted have none.
+   * Running words that came on screen while reading on, each place in the text once per sitting; a screen reached by a
+   * jump is not counted. Sittings kept before this was noted have none.
    */
   read?: number;
   /**
@@ -108,6 +121,8 @@ export interface Sitting {
   lookUps?: number;
   /** Words the panel went on to by itself in the sitting (Next, Previous, or after a mark), each word once. */
   walked?: number;
+  /** The three counts for each chapter read. Kept from 28 Dec 2026 on (chaptersOf). */
+  chapters?: ChapterCount[];
 }
 
 // ─── Pure rules ──────────────────────────────────────────────────────
@@ -217,6 +232,8 @@ export function withPassed(sitting: Sitting, words: readonly string[]): Sitting 
 
 /** The sitting with a phrase noted as made in it, or, with `made` false, as forgotten again. */
 export function withPhrase(sitting: Sitting, id: string, made = true): Sitting {
+  // One changed later keeps its place in the order.
+  if (made && sitting.phrases?.includes(id)) return sitting;
   const phrases = (sitting.phrases ?? []).filter((p) => p !== id);
   if (made && phrases.length < MAX_PHRASES) phrases.push(id);
   return { ...sitting, phrases };
@@ -247,18 +264,43 @@ export function withoutBulk(sitting: Sitting, words: readonly string[]): Sitting
   return at === undefined ? sitting : { ...sitting, bulk: bulk.filter((mark) => mark.at !== at) };
 }
 
+export const chapterKey = ({ chapter, section }: ChapterPlace): string => `${section}\n${chapter}`;
+
+/** The chapters with `count` added to one of them. */
+function withCount(chapters: readonly ChapterCount[], place: ChapterPlace, count: 'read' | 'lookUps' | 'walked', more: number): ChapterCount[] {
+  const key = chapterKey(place);
+  const before = chapters.find((one) => chapterKey(one) === key) ?? { ...place, read: 0, lookUps: 0, walked: 0 };
+  return [...chapters.filter((one) => one !== before && chapterKey(one) !== key), { ...before, [count]: before[count] + more }];
+}
+
+/** The sitting with `more` added to one of its counts, and to that of the chapter it happened in when that is known. */
+function counting(sitting: Sitting, count: 'read' | 'lookUps' | 'walked', more: number, place: ChapterPlace | null): Sitting {
+  const next = { ...sitting, [count]: (sitting[count] ?? 0) + more };
+  // Not in a sitting begun before its chapters were counted: half a chapter's count would be wrong.
+  return place && sitting.chapters ? { ...next, chapters: withCount(sitting.chapters, place, count, more) } : next;
+}
+
 /** The sitting with `count` more running words read. */
-export function withRead(sitting: Sitting, count: number): Sitting {
-  return count > 0 ? { ...sitting, read: (sitting.read ?? 0) + count } : sitting;
+export function withRead(sitting: Sitting, count: number, place: ChapterPlace | null = null): Sitting {
+  return count > 0 ? counting(sitting, 'read', count, place) : sitting;
 }
 
 /**
  * The sitting with one more word opened by the reader (`by: 'reader'`) or reached by the panel going on by itself
  * (`by: 'panel'`). A sitting begun before these were kept is left as it is: half a sitting's count would be wrong.
  */
-export function withOpened(sitting: Sitting, by: 'reader' | 'panel'): Sitting {
-  if (by === 'reader') return sitting.lookUps === undefined ? sitting : { ...sitting, lookUps: sitting.lookUps + 1 };
-  return sitting.walked === undefined ? sitting : { ...sitting, walked: sitting.walked + 1 };
+export function withOpened(sitting: Sitting, by: 'reader' | 'panel', place: ChapterPlace | null = null): Sitting {
+  const count = by === 'reader' ? 'lookUps' : 'walked';
+  return sitting[count] === undefined ? sitting : counting(sitting, count, 1, place);
+}
+
+/** What a sitting read of each chapter. One kept before its chapters were counted tells it only when it stayed in one. */
+export function chaptersOf(sitting: Sitting): ChapterCount[] {
+  const { chapters, startChapter, endChapter, startSection, endSection, read, lookUps, walked } = sitting;
+  if (chapters) return chapters;
+  const stayed = startChapter !== undefined && startChapter === endChapter && startSection === endSection;
+  if (!stayed || read === undefined || lookUps === undefined || walked === undefined) return [];
+  return [{ chapter: startChapter, section: startSection, read, lookUps, walked }];
 }
 
 /** Whether a sitting is worth keeping: it has words, or it lasted a minute. */
@@ -310,13 +352,6 @@ export function longAgo(all: readonly Sitting[], book: string, now: number): Sit
   return last && now - last.end >= LONG_GAP_MS ? last : null;
 }
 
-/** The local day of a time, as "2026-12-04". */
-export function dayOf(at: number): string {
-  const d = new Date(at);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-
 /** A line kept short enough to store. */
 export const shortLine = (line: string | null | undefined): string | undefined => (line ? line.slice(0, MAX_LINE_CHARS) : undefined);
 
@@ -358,12 +393,23 @@ export function cleanSitting(value: unknown): Sitting | undefined {
   if (phrases.length > 0) sitting.phrases = phrases;
   const bulk = cleanList(s.bulk, cleanBulk, MAX_BULK);
   if (bulk.length > 0) sitting.bulk = bulk;
-  for (const key of ['read', 'lookUps', 'walked'] as const) if (Number.isInteger(s[key]) && (s[key] as number) >= 0) sitting[key] = s[key] as number;
+  for (const key of ['read', 'lookUps', 'walked'] as const) if (isCount(s[key])) sitting[key] = s[key];
+  if (Array.isArray(s.chapters)) sitting.chapters = cleanList(s.chapters, cleanChapter, MAX_CHAPTERS);
   return sitting;
 }
 
 function cleanList<T>(value: unknown, clean: (item: unknown) => T | undefined, max: number): T[] {
   return Array.isArray(value) ? value.map(clean).filter((x): x is T => x !== undefined).slice(0, max) : [];
+}
+
+const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
+
+function cleanChapter(value: unknown): ChapterCount | undefined {
+  const c = value as Record<string, unknown> | null;
+  if (typeof c !== 'object' || c === null || typeof c.chapter !== 'string' || c.chapter === '') return undefined;
+  const { section, read, lookUps, walked } = c;
+  if (!isCount(section) || !isCount(read) || !isCount(lookUps) || !isCount(walked)) return undefined;
+  return { chapter: c.chapter.slice(0, MAX_LINE_CHARS), section, read, lookUps, walked };
 }
 
 function cleanPassed(value: unknown): PassedWord | undefined {
@@ -397,8 +443,9 @@ let held: Sitting[] | null = null;
 let written = new Map<string, Sitting>();
 let loading: Promise<Sitting[]> | null = null;
 let loaded = false;
+const hearers = new Set<(all: Sitting[]) => void>();
 
-/** The localStorage copy kept before R22 (or put there by an older version since), or null. */
+/** The localStorage copy put there by an older version, or null. */
 function legacySittings(): Sitting[] | null {
   const raw = readStored(DIARY_KEY);
   if (raw === null) return null;
@@ -444,6 +491,32 @@ export function loadSittings(): Promise<Sitting[]> {
   return loading;
 }
 
+/** Each tab holds the whole diary and writes the sittings read in it: the others take those over (see other-tabs.ts). */
+const tellOtherTabs = betweenTabs('hilight-diary', ({ rows }) => void loadSittings().then((all) => takeOver(all, rows)));
+
+function takeOver(all: readonly Sitting[], rows: StoredRows['rows']): void {
+  const byId = new Map((held ?? all).map((s) => [s.id, s]));
+  for (const [id, row] of rows) {
+    // Changed here and not written yet: this tab's own change is written over the other's.
+    if (byId.get(id) !== written.get(id)) continue;
+    const sitting = cleanSitting(row);
+    if (sitting?.id === id) {
+      byId.set(id, sitting);
+      written.set(id, sitting);
+    } else if (row === null) {
+      byId.delete(id);
+      written.delete(id);
+    }
+  }
+  held = [...byId.values()].sort((a, b) => a.start - b.start);
+  for (const hear of hearers) hear(held);
+}
+
+/** Hear when another tab has changed the diary, with every sitting there is then. */
+export function onSittingsElsewhere(hear: (all: Sitting[]) => void): void {
+  hearers.add(hear);
+}
+
 /** Keep the sittings (in memory at once, in the database after); a write that fails is said and tried again (storage.ts). */
 export function writeSittings(sittings: readonly Sitting[]): void {
   held = sittings.slice(-MAX_SITTINGS);
@@ -474,9 +547,16 @@ function writeHeld(): Promise<boolean> {
     for (const s of put) written.set(s.id, s);
     for (const id of removed) written.delete(id);
     storedOnce();
+    tellOtherTabs({ language: '', rows: [...put.map((s): [string, Sitting] => [s.id, s]), ...removed.map((id): [string, null] => [id, null])] });
     return true;
   });
   return writing;
+}
+
+/** Resolves once every change made so far is in the database, or was refused. */
+export async function sittingsStored(): Promise<void> {
+  await loadSittings();
+  await writing;
 }
 
 onRetrySaving(() => (loaded ? writeHeld() : Promise.resolve(true)));
@@ -493,13 +573,6 @@ export function mergeSittings(stored: readonly Sitting[], restored: readonly Sit
 
 // ─── How a sitting is named ──────────────────────────────────────────
 
-/** "Thursday 3 December", with the year when it is not this year's. */
-export function dayName(at: number, now = Date.now()): string {
-  const d = new Date(at);
-  const sameYear = d.getFullYear() === new Date(now).getFullYear();
-  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', ...(!sameYear && { year: 'numeric' }) });
-}
-
 /** "08:10". */
 export function clockTime(at: number): string {
   return new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -515,13 +588,13 @@ export function placeOf(sitting: Pick<Sitting, 'startChapter' | 'endChapter'>): 
 /** "this morning", "yesterday evening", "on Thursday 3 December, in the morning". */
 export function whenSaid(at: number, now = Date.now()): string {
   const part = timeOfDay(at).toLowerCase();
-  const day = dayOf(at);
-  if (day === dayOf(now)) return part === 'night' ? 'tonight' : `this ${part}`;
-  if (day === dayOf(now - 24 * 60 * 60 * 1000)) return part === 'night' ? 'last night' : `yesterday ${part}`;
+  const days = daysBefore(at, now);
+  if (days === 0) return part === 'night' ? 'tonight' : `this ${part}`;
+  if (days === 1) return part === 'night' ? 'last night' : `yesterday ${part}`;
   return `on ${dayName(at, now)}, ${part === 'night' ? 'at night' : `in the ${part}`}`;
 }
 
-// ─── Dates for the Vocabulary tab (story VT3) ────────────────────────
+// ─── Dates for the Vocabulary tab ────────────────────────
 
 /**
  * When each word's level was last changed, as far as the diary knows: the end of the newest sitting that changed it,
@@ -540,7 +613,7 @@ export function lastChangeDates(all: readonly Sitting[], language: string): Map<
   return dates;
 }
 
-/** The words each bulk mark of a language gave a level, by the day it was made (R21 B: the stack in Vocabulary's days). */
+/** The words each bulk mark of a language gave a level, by the day it was made (the stack in Vocabulary's days). */
 export function bulkWordsByDay(all: readonly Sitting[], language: string): Map<string, Set<string>> {
   const days = new Map<string, Set<string>>();
   for (const sitting of all) {

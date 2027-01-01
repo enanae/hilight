@@ -7,13 +7,14 @@
 export class OverMemoryLimit extends Error {}
 
 /**
- * Returns what stops the check once a measurement is more than `allowed` MB above `from`; with no limit (`allowed`
- * null), nothing does.
+ * Returns what stops the check once a measurement is more than `allowed` MB, or that much above `from` where the limit is
+ * on a rise from a start (which `above` names); with no limit (`allowed` null), nothing does.
  */
-export function memoryLimit({ from, allowed, above, setting }) {
+export function memoryLimit({ from = 0, allowed, above, setting }) {
   return (mb, step) => {
     const more = mb - from;
     if (allowed === null || more <= allowed) return;
-    throw new OverMemoryLimit(`Stopped at "${step}": WebKit held ${mb} MB, ${more} MB above ${above} (${from} MB). The limit is ${allowed} MB (${setting}).`);
+    const rise = above ? `, ${more} MB above ${above} (${from} MB)` : '';
+    throw new OverMemoryLimit(`Stopped at "${step}": WebKit held ${mb} MB${rise}. The limit is ${allowed} MB (${setting}).`);
   };
 }

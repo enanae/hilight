@@ -11,17 +11,19 @@
  */
 import { formTable } from '../forms/registry';
 import { forms } from '../phrases/forms';
+import { placeInChunk } from '../phrases/chunks';
+import { KNOWN, type DictionaryEntry } from '../types';
 import { isVocabularySpan } from '../reader/highlighter';
 import { stopsAt } from '../reader/word-stops';
-import { foregroundLookups, onForegroundLookups } from './definition-memory';
+import { foregroundLookups, onForegroundLookups } from './lookup-events';
 import { createFetchAhead, fetchAheadAllowed, type ConnectionInfo, type FetchAheadConditions, type FetchAhead, type FetchAheadClock, type LookupOutcome } from './fetch-ahead';
 import { lookupWord } from './lookup';
 import { isLookupCached, peekLookup } from './cached-lookup';
-import type { DictionaryEntry } from '../types';
 import { opensSentence } from './casing';
 import { missedLately, rememberMissed } from './missed-words';
-import { isOnline, lastConnectionFailure, onNetworkChange } from './network';
+import { deviceSaysOffline, isOnline, lastConnectionFailure, onNetworkChange } from './network';
 import { remoteSwitches } from './remote-switches';
+import { isInStarterBook } from './starter-definitions';
 import { fetchAheadSetting } from './settings';
 
 /** What the page tells fetch-ahead; supplied by the app, which owns the reader. */
@@ -94,12 +96,18 @@ export function wordsOnScreen(spans: readonly HTMLElement[], alsoAsk?: (span: HT
     const word = span.dataset.lookup ?? span.dataset.word;
     if (!word || seen.has(word)) continue;
     if (printed && !span.dataset.lookup) printed.set(word, printedOf(span));
-    if (stopsAt(span, 'not-known')) words.push(word);
+    if (stopsAt(span, 'not-known') || inPhraseBeingLearned(span)) words.push(word);
     else if (alsoAsk && isVocabularySpan(span) && alsoAsk(span, word)) later.push(word);
     else continue;
     seen.add(word);
   }
   return [...words, ...later];
+}
+
+/** A word of a saved phrase that is not known: the phrase's panel shows its definition (Word by word). */
+function inPhraseBeingLearned(span: HTMLElement): boolean {
+  const inPhrase = placeInChunk(span);
+  return inPhrase !== null && inPhrase.level !== String(KNOWN);
 }
 
 /**
@@ -149,7 +157,7 @@ export function textBefore(element: Node, chars = 8): string {
 /** What the setting, the connection and the tab say about looking words up before they are asked for. */
 function deviceConditions(): Omit<FetchAheadConditions, 'foreground'> {
   const info = connection();
-  const browserOnline = navigator.onLine !== false;
+  const browserOnline = !deviceSaysOffline();
   return {
     // The site can turn fetch-ahead off for everyone (remote-switches.ts).
     allowed: remoteSwitches().fetchAhead && fetchAheadAllowed(fetchAheadSetting.value, info),
@@ -185,12 +193,22 @@ const split = (key: string) => {
   return { language: key.slice(0, at), word: key.slice(at + 1) };
 };
 
+/** The page's fetch-ahead while it runs, for the words the reader marks. */
+let askForMarked: ((key: string, as: PrintedWord | null) => void) | null = null;
+
+/** Have a word the reader has just marked looked up before the page's other words, as the setting and the connection allow. */
+export function lookUpMarked(language: string, word: string, span: HTMLElement): void {
+  askForMarked?.(keyOf(language, word), printedAt(span));
+}
+
 /** Start fetching ahead on the page; returns a function that stops it. */
 export function startFetchAhead(page: FetchAheadPage): () => void {
   /** The words last read from the page, until it moves or changes. */
   let words: string[] | null = null;
   /** How the words read from the page are printed there (Mutter for mutter), for the lookup. */
   const printed = new Map<string, PrintedWord>();
+  /** The same for the words the reader marked: they are looked up when their page may be gone. */
+  const printedMarked = new Map<string, PrintedWord>();
   /** Whether the chapter's end was on screen when the words were read. */
   let atEnd = false;
   /** The next chapter's first words, once read (keys), and how they are printed; null until asked for. */
@@ -228,7 +246,21 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
     }
     return [];
   };
-  const printedOfWord = (word: string): PrintedWord | undefined => printed.get(word) ?? after?.printed.get(word);
+  const printedOfWord = (word: string): PrintedWord | undefined => printed.get(word) ?? after?.printed.get(word) ?? printedMarked.get(word);
+
+  /** Look the word up as the panel will ask for it, `before` included: an Arabic verb after أَنْ is cached apart (arabic-vowels.ts). */
+  const lookUp = async (key: string, request: { signal?: AbortSignal; onRequest?: () => void } = {}): Promise<LookupOutcome> => {
+    const { language, word } = split(key);
+    const as = printedOfWord(word);
+    const result = await lookupWord(language, word, { ...request, background: true, ...(as && { printed: as.text, opening: as.opening, before: as.before }) });
+    if (result.ok) {
+      page.onEntry?.(language, word, result.entry);
+      return 'found';
+    }
+    if (result.reason !== 'not-found') return 'failed';
+    rememberMissed(key);
+    return 'missing';
+  };
 
   const fetchAhead: FetchAhead = createFetchAhead({
     clock,
@@ -241,27 +273,24 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
       const as = printedOfWord(word);
       const print = as && { printed: as.text, opening: as.opening, before: as.before };
       const cached = await isLookupCached(language, word, print);
+      // A starter book's word is on the device: it costs no request, so all of the page's words are read, however many.
+      // Their dictionary forms are then known before the reader marks one ("are" is "be", as "is" is).
+      if (!cached && (await isInStarterBook(language, word))) return (await lookUp(key)) !== 'failed';
       // A cached entry costs no request: reading it makes the word's dictionary form known (src/phrases/forms.ts).
       if (cached && !forms.known(language, word)) void lookupWord(language, word, { background: true, ...print }).catch(() => {});
       const entry = cached ? peekLookup(language, word, print ?? {}) : null;
       if (entry) page.onEntry?.(language, word, entry);
       return cached;
     },
-    lookup: async (key, signal, onRequest): Promise<LookupOutcome> => {
-      const { language, word } = split(key);
-      const as = printedOfWord(word);
-      // As the panel will ask for it, before included: an Arabic verb after أَنْ is cached apart (arabic-vowels.ts).
-      const result = await lookupWord(language, word, { signal, background: true, onRequest, ...(as && { printed: as.text, opening: as.opening, before: as.before }) });
-      if (result.ok) {
-        page.onEntry?.(language, word, result.entry);
-        return 'found';
-      }
-      if (result.reason !== 'not-found') return 'failed';
-      rememberMissed(key);
-      return 'missing';
-    },
+    lookup: (key, signal, onRequest) => lookUp(key, { signal, onRequest }),
     conditions: () => ({ ...deviceConditions(), foreground: foregroundLookups() > 0 || page.yields?.() === true }),
   });
+
+  const ask = (key: string, as: PrintedWord | null) => {
+    if (as) printedMarked.set(split(key).word, as);
+    fetchAhead.marked(key);
+  };
+  askForMarked = ask;
 
   const moved = () => {
     words = null;
@@ -318,6 +347,7 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
   moved();
 
   return () => {
+    if (askForMarked === ask) askForMarked = null;
     fetchAhead.stop();
     for (const stop of stops) stop();
     observer?.disconnect();

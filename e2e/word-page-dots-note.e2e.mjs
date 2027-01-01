@@ -27,7 +27,7 @@ export async function aWordPageShowsItsPracticeDotsAndANoteTab(ctx) {
     [...document.querySelectorAll('#vocab-panel .vt-word-top .vt-word-dots .practice-dot')].map((d) => ({
       missed: d.classList.contains('missed'),
       size: Math.round(d.getBoundingClientRect().width),
-      filled: getComputedStyle(d).getPropertyValue('--dot-part').trim() !== '0%',
+      filled: getComputedStyle(d, '::before').backgroundColor !== 'rgba(0, 0, 0, 0)',
     })),
   );
   assert.deepEqual(dots.map((d) => (d.missed ? 'm' : 'r')).join(''), 'rmr', `the dots under ${word}'s definition`);

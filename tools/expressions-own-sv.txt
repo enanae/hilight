@@ -2,13 +2,11 @@
 # entries for the pointing pairs a reader meets on every page (den här "this"), so their words were read one by one.
 de där	those
 de här	these
-den där	that (one)
-den här	this (one)
 det där	that
 det här	this
-falla på knä	to fall to one's knees
+falla på knä	to fall to your knees
 få tag i	to get hold of
-ge sig till känna	to make oneself known
+ge sig till känna	to make yourself known
 stå på spel	to be at stake
 om än	albeit, even if
 när det gäller	when it comes to, as regards
@@ -21,8 +19,8 @@ därför att	because
 i och för sig	in itself, as such; admittedly
 i och med	with, because of, as a result of
 vare sig	either; whether
-besluta sig för	to decide on, to make up one's mind to
-bestämma sig för	to decide on, to make up one's mind to
+besluta sig för	to decide on, to make up your mind to
+bestämma sig för	to decide on, to make up your mind to
 för att inte tala om	not to mention
 ge sig ut	to set out, to head out; to claim to be (ge sig ut för)
 # Added 15 Dec 2026: longer phrases that keep a shorter one from being read wrongly in novels.
@@ -46,9 +44,9 @@ sätta värde på	to value, set store by
 ett gott stycke	a good way, a fair distance
 gå hädan	to pass away, depart this life
 som om	as if, as though
-förstå sig på	to understand, know about, be a judge of
+förstå sig på	to understand, to have a good grasp of, to get
 # Added 15 Dec 2026 (fifth round): longer phrases that keep a shorter one from being misread.
-komma på benen	to get on one's feet
+komma på benen	to get on your feet
 # Added 15 Dec 2026: phrases missed in held-out text (fifth round).
 och dylikt	and the like
 rent ut sagt	frankly, to put it bluntly
@@ -61,10 +59,10 @@ föra ordet	to do the talking, be the spokesman
 för säkerhets skull	to be on the safe side
 ta slut	to run out, come to an end
 sida vid sida	side by side
-sätta sig in i	to familiarize oneself with, get into
-kasta ett öga på	to glance at
+sätta sig in i	to familiarize yourself with, get into
+kasta ett öga på	to glance at; to give something a quick check
 # Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
-för att	in order to; because
+för att	^ in order to; because
 så att	so that
 genom att	by (doing something); by means of
 till och med	even
@@ -83,25 +81,23 @@ en till	another one, one more
 ut och in	inside out
 då så	alright, that's settled then
 utan vidare	just like that, without further ado
-till och från	now and then, sometimes
 säga emot	to contradict
 tycka om	to like
 komma ihåg	to remember
 äga rum	to take place
 lära känna	to get to know
 ha råd	to afford
-hämta andan	to catch one's breath
+hämta andan	to catch your breath
 hur kommer det sig	how come
 gå an	to be acceptable
 finnas kvar	to remain, to still exist
 eller hur	right? isn't it?
-vara med	to take part, to be included
 hur står det till	how are you?
 komma undan	to get away, escape
-få igen	to get one's own back
+få igen	to get your own back
 sitta inne	to be in prison
 somna in	to fall asleep; to die
-ha ont	to be in pain
+ha ont	to be in pain, to hurt (jag har ont i benet: my leg hurts)
 se upp	to watch out; to look up
 håll käften	shut up
 håll mun	shut up
@@ -114,14 +110,13 @@ så mycket mer som	all the more since
 hålla före	to maintain, to hold the opinion
 om ock	even if
 må du tro	believe me, I can tell you
-få se	to catch sight of, to see
 i ett tag	in one go
 lika litet som	no more than, just as little as
 i samband med	in connection with, at the time of
 trots att	although, even though
 även om	even if, even though
 så länge	as long as; for now
-så fort	as soon as
+så fort	as soon as; so fast
 så snart	as soon as
 så mycket	so much, that much
 med hjälp av	with the help of, by means of
@@ -136,10 +131,9 @@ med tanke på	considering, given
 på så sätt	in that way, so
 på det sättet	in that way
 vad gäller	as regards, when it comes to
-se till att	make sure that
 ha rätt	to be right
 ha fel	to be wrong
-ta del av	to take part in; to read, to look through (ta del av rapporten)
+ta del av	to share in, to take part in; to read, to look through (ta del av rapporten: to read the report)
 ta ställning	to take a stand, to decide
 göra av med	to spend, to use up; to get rid of
 gå ut på	to be about, to aim at (det går ut på att: the idea is to)
@@ -157,7 +151,7 @@ beroende på	depending on; because of
 i fråga om	as regards, when it comes to
 om igen	again, over again
 i sista stund	at the last minute
-på egen hand	on one's own, by oneself
+på egen hand	on your own, by yourself
 i grund och botten	basically, at heart
 inom kort	shortly, soon
 i övrigt	otherwise, apart from that
@@ -170,7 +164,6 @@ vara arg på	to be angry with
 vara kär i	to be in love with
 vara bra på	to be good at
 ta hänsyn till	to take into account, to be considerate of
-ägna sig åt	to spend one's time on, to devote oneself to
 intressera sig för	to be interested in
 glömma bort	to forget
 klä på sig	to get dressed
@@ -205,9 +198,8 @@ veta om	to know about
 sköta om	to take care of, to look after
 gå igenom	to go through
 komma överens	to agree; to get on with someone
-se om	to look after; to see to
 slå ihop	to put together, to merge
-komma ifrån	to get away from, to escape
+komma ifrån	to come from; to get away from
 sitta kvar	to stay seated, to remain
 stanna kvar	to stay behind, to remain
 gå ihop	to go together, to add up; to merge
@@ -361,7 +353,7 @@ hålla upp med	to stop doing
 hålla i sig	to last; to persist
 hålla fast vid	to stick to; to hold on to
 hålla igen	to hold back
-hålla på att	to be about to; to be in the middle of
+hålla på att	to be in the middle of (håller på att läsa: is reading); to be about to
 hålla ögonen på	to keep an eye on
 sätta sig emot	to oppose
 sätta stopp för	to put a stop to
@@ -376,7 +368,7 @@ sätta sin prägel på	to leave your mark on
 ligga nära till hands	to be the obvious thing
 ligga i farozonen	to be at risk
 ligga till grund för	to be the basis of
-stå ut med	to put up with
+stå ut med	to put up with, to stand
 stå emot	to resist
 stå i begrepp att	to be about to
 stå och väga	to hang in the balance
@@ -387,7 +379,7 @@ stå på egna ben	to be independent
 stå inför	to face
 stå och falla med	to depend on completely
 tänka sig för	to think twice
-se sig för	to watch where one is going
+se sig för	to watch where you are going
 se bort från	to disregard
 se * i ögonen	to look someone in the eye
 vara tvungen att	to have to
@@ -397,7 +389,7 @@ vara ute efter	to be after; to be aiming at
 vara angelägen om	to be keen on
 vara på det klara med	to be clear about
 vara på gång	to be underway
-vara på väg	to be on the way
+vara på väg	to be on the way, to be going; to be about to
 vara i full gång	to be in full swing
 vara noga med	to be careful about
 vara mån om	to care about
@@ -553,7 +545,6 @@ det handlar om	it is about
 det spelar ingen roll	it doesn't matter
 det ligger något i det	there is something in that
 det gäller att	the thing is to
-det beror på	it depends
 det lönar sig	it pays off
 det räcker med	it is enough
 det är på tiden	it is about time
@@ -640,7 +631,7 @@ knyta an till	to connect with
 knyta näven	to clench your fist
 känna sig hemma	to feel at home
 känna sig träffad	to feel it applies to yourself
-leva sig in i	to empathise with
+leva sig in i	to imagine yourself in, to feel what somebody feels
 leva rullan	to live it up
 lämna ifrån sig	to hand over
 lämna plats för	to make room for
@@ -665,3 +656,375 @@ vara medveten om	to be aware of
 bli medveten om	to become aware of
 alldeles för	far too, much too
 så * som möjligt	as … as possible
+# Added 26 Dec 2026: read in 1,000 sentences of modern text (UD PUD), where a shorter one was found in their place.
+en del av	part of; some of
+en del i	a part of
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+där omkring	around there, thereabouts
+fan i mig	damn it, I swear (rude)
+flika in	to put in, to interject
+fälla in	to fold in; to fit in, to insert
+gå på nerverna	to get on someone's nerves
+gå åt helvete	to go to hell, to go badly wrong (rude)
+hinna upp	to catch up with
+hoppsan hejsan	^ whoops, oops
+inte sant	isn't it?, right?
+ja jävlar	^ bloody hell (rude)
+jo tjena	^ yeah right, as if
+jäklar och anåda	^ good heavens, wow
+knyckla till	to crumple
+larva sig	to fool around, to be silly
+ligga pyrt till	to be in trouble
+ligga risigt till	to be in trouble
+lika goda kålsupare	as bad as each other
+lätta på	to loosen, to ease, to relax
+låt gå	all right then, let it be
+mums filibabba	^ yum, yummy
+nu jävlar	^ now we're really going (rude)
+prutat och klart	and that's final (of a price)
+på senaste tiden	lately, recently
+på sista tiden	lately, recently
+på tok	wrong; far too
+se där	^ look at that, there you are
+skälva som ett asplöv	to shake like a leaf
+spä ut	to dilute, to water down
+svimma av	to faint, to pass out
+så in i vassen	terribly, awfully
+ta det piano	to take it easy
+tvi vale	^ ugh, yuck
+undan för undan	little by little, gradually
+utav fan	as hell, extremely (rude)
+utav helvete	as hell, extremely (rude)
+vara till lags	to please (someone)
+vete fan	^ who the hell knows (rude)
+vete fasen	^ who knows, heaven knows
+vette fan	^ who the hell knows (rude)
+vette fasen	^ who knows, heaven knows
+visst fan	^ oh right, damn it (rude)
+vyssan lull	^ hush-a-bye, lullaby
+slänga sig i väggen	eat your heart out! (you are no match for this)
+visa sig	to turn out, to become clear; to appear, to show yourself
+tänka sig	to imagine; to have in mind, to plan
+höra till	to belong to, to be one of
+klara sig	to manage, to get by; to come through safely
+bero på	to depend on; to be because of
+ställa sig	to go and stand; to take a view (on)
+som helst	any (vad som helst: anything); as much as you like
+i förväg	in advance, beforehand
+i stor utsträckning	to a large extent
+bestå av	to consist of, to be made of
+ta reda på	to find out
+känna sig	to feel (tired, happy, at home)
+se ut	to look, to appear; to pick out
+anstränga sig	to make an effort, to try hard
+anmäla sig	to sign up, to register
+arta sig	to turn out well, to take shape
+avlägsna sig	to leave, to go away
+bekanta sig	to get to know
+bete sig	to behave
+betjäna sig av	to make use of
+bära sig åt	to behave; to go about (doing something)
+finna sig	to put up with, to accept; to find yourself
+flytta sig	to move, to move over
+fåna sig	to fool around, to be silly
+föra sig	to carry yourself, to behave
+förbereda sig	to prepare, to get ready
+fördela sig	to be spread, to be divided
+föreställa sig	to imagine, to picture
+förhålla sig	to relate (to); to be, to stand (of how things are)
+förkyla sig	to catch a cold
+förlora sig	to get lost, to lose yourself
+förvissa sig	to make sure
+ge sig	to give in, to give up; to set off
+ge sig av	to leave, to set off
+ge sig på	to attack; to have a go at
+gifta sig	to get married, to marry
+glädja sig	to be glad, to look forward (to)
+gömma sig	to hide
+hämta sig	to recover
+hänföra sig	to relate (to), to date from
+hänge sig	to devote yourself to
+hävda sig	to assert yourself, to hold your own
+hålla sig till	to stick to, to keep to
+inställa sig	to appear, to turn up (when called)
+installera sig	to settle in
+kasta sig	to throw yourself, to rush
+klämma sig	to get pinched, to squeeze (through)
+komma sig för	to get round to
+lägga sig	to go to bed, to lie down; to die down
+lägga sig i	to interfere, to meddle
+legitimera sig	to show your ID
+lösa sig	to work out, to sort itself out
+nöja sig	to be content, to settle (for)
+passa sig	to watch out; to be suitable, to be proper
+presentera sig	to introduce yourself
+resa sig	to stand up, to get up; to rise up
+rätta sig	to follow, to go by
+samla sig	to pull yourself together; to gather
+skilja sig	to differ, to be different; to get divorced
+skicka sig	to behave yourself
+sluta sig	to close; to withdraw into yourself
+sluta sig till	to join; to work out, to conclude
+sträcka sig	to stretch, to reach; to extend
+sätta sig	to sit down; to settle
+ta sig för	to do, to get up to
+te sig	to seem, to appear
+tåra sig	to fill with tears, to water
+uppehålla sig	to stay, to be (in a place); to dwell (on)
+utveckla sig	to develop
+vika sig	to give in, to give way; to fold
+vänja sig vid	to get used to
+vårda sig	to take care (of yourself)
+yttra sig	to speak, to give an opinion; to show itself
+ägna sig åt	to spend your time on, to devote yourself to
+sälla sig	to join
+åta sig	to take on, to undertake
+ägna sig	to devote yourself (ägna sig åt: to spend your time on)
+hämna sig	to take revenge; to come back to haunt you (det hämnar sig)
+tycka sig	to think you see, hear or feel something
+ha tid	to have time
+ha lust	to feel like, to want to
+ha kul	to have fun
+ha roligt	to have fun
+ha otur	to be unlucky
+ha tillgång till	to have access to, to be able to use
+ha svårt	to find it hard
+ha svårt att	to find it hard to
+ha lätt att	to find it easy to
+ha på sig	to wear
+ha för avsikt	to intend
+gå bort	to die; to walk away
+gå sönder	to break, to stop working
+gå ner i vikt	to lose weight
+gå upp i vikt	to put on weight
+gå vilse	to get lost
+så klart	of course
+så mycket som möjligt	as much as possible
+så snart som möjligt	as soon as possible
+så fort som möjligt	as quickly as possible
+till höger	to the right, on the right
+till vänster	to the left, on the left
+bli kär	to fall in love
+bli arg	to get angry
+bli rädd	to become afraid
+bli sjuk	to fall ill
+bli klar	to be finished, to finish
+bli tvungen	to have to
+bli tvungen att	to have to
+bli förvånad	to be surprised
+bli trött	to get tired
+bli full	to get drunk
+bli gravid	to become pregnant
+än så länge	so far, for now
+från och med	from, starting from
+sätta igång	to start
+klä av sig	to get undressed
+klä ut sig	to dress up as something
+vara rädd	to be afraid
+vara tvungen	to have to
+vara överens	to agree
+vara överens om	to agree on
+vara försiktig	to be careful
+vara tyst	to be quiet
+vara förkyld	to have a cold
+ta med sig	to take with you, to bring
+ta av sig	to take off (clothes)
+ta farväl	to say goodbye
+ta farväl av	to say goodbye to
+ta tillvara	to make good use of
+ta sig igenom	to get through
+ta sin tid	to need a long time
+fatta beslut	to make a decision
+ställa en fråga	to ask a question
+ställa frågor	to ask questions
+ställa krav	to make demands
+komma hem	to come home
+komma i kontakt med	to get in touch with
+komma tillbaka	to come back
+komma igång	to get started
+tänka på	to think about
+tro på	to believe in
+prata om	to talk about
+delta i	to take part in
+drömma om	to dream of
+be om	to ask for
+tacka nej	to refuse, to say no
+tacka ja	to accept, to say yes
+reagera på	to react to
+få barn	to have a child
+få vara med	to be allowed to take part
+ge sig iväg	to leave, to set off
+göra slut med	to end a relationship with
+göra ont	to hurt
+göra sig redo	to get ready
+hålla käften	to shut up (rude)
+hålla tyst	to be quiet
+hålla andan	to hold your breath
+sträcka på sig	to stretch
+röra sig	to move
+vända sig om	to turn round
+vända sig till	to turn to; to be meant for
+vänja sig	to get used to it
+oroa sig för	to worry about
+låtsas som om	to pretend that
+sakna mening	to make no sense
+skilja sig från	to be different from
+stå upp	to stand up
+stå för	to be responsible for; to stand for
+slå fast	to establish, to state
+vakna upp	to wake up
+överens om	agreed on
+ett antal	a number of, several
+ett slags	a kind of
+en sorts	a kind of
+en massa	a lot of
+en stund	a while
+en dag	one day
+efter ett tag	after a while
+ett tag	a while
+flera gånger	several times
+för första gången	for the first time
+för länge sedan	a long time ago
+i början	at first, in the beginning
+i början av	at the beginning of
+i slutet	at the end
+i slutet av	at the end of
+i fred	in peace, alone
+i hemlighet	in secret
+i jämförelse med	compared with
+i mitten av	in the middle of
+i närheten av	near
+i taget	at a time
+i tron att	believing that
+i väg	away, off
+i vanliga fall	usually
+lika mycket	as much
+med avsikt	on purpose
+med tiden	over time
+mitt i	in the middle of
+mot bakgrund av	because of, given
+någon annan	someone else
+något annat	something else
+nästan aldrig	almost never
+om en stund	in a while
+på jakt efter	looking for
+på något sätt	somehow
+på samma sätt	in the same way
+på uppdrag av	on behalf of
+på väg att	about to
+sedan dess	since then
+steg för steg	step by step
+sluta med	to stop doing something
+ta plats	to sit down; to take up room
+utan att	without doing something
+var sin	one each, each their own
+var sitt	one each, each their own
+var sina	each their own
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+disponera över	to have for your own use
+erinra om	to remind of; to look or sound like
+full i fan	cheeky, playfully naughty
+för fem lingon	with a "not": not at all, not for anything
+för fem öre	with a "not": not at all
+het på gröten	too eager
+ironisera över	to speak of with irony, to make fun of
+leva på	to live on, to live off
+lita på	to trust
+lita till	to rely on
+mäkta med	to be able to manage
+puffa på	to push gently, to nudge; to encourage
+skumma av	to skim, to take the foam or cream off
+strida mot	to go against, to be contrary to
+stöka till	to make a mess
+sukta efter	to long for, to crave
+tufsa till	to ruffle, to make untidy
+vifta med	to wave, to wave about
+ägna åt	to spend on (time, attention)
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+döpa till	to name, to call
+köra över	to run over; to drive across; to overrule someone
+till och från	to and from; now and then
+det beror på	it is because of; it depends on; it depends
+se till att	to make sure that
+gå åt	to be used up
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+sluta upp	to stop; to join up (with others); to support (as a group)
+sluta upp att	to stop doing something
+ha rätt till	to have the right to
+göra sig kvitt	to get rid of
+dras till	to be drawn to, to be attracted to
+skjuta på	to push; to postpone
+stå till förfogande	to be available, to be at your disposal
+slå till reträtt	to retreat
+ge ut	to publish; to spend
+vara med	to be with; to take part, to be there
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+fri vilja	free will
+må illa	to feel sick
+före detta	former, ex-
+jag med	^ me too
+sätta ihop	to put together
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+god fortsättning	^ happy New Year (said after Christmas and in the first days of January)
+god middag	^ good day (said around noon)
+grena sig	to branch, to divide into branches
+gå till	^ to go to; to happen (hur gick det till?: how did it happen?)
+i allsin dar	on earth (vad i allsin dar?: what on earth?)
+i regn och rusk	in rain and bad weather
+kasta ut	to throw out
+kavla upp ärmarna	to roll up your sleeves
+knyta näven i fickan	to be angry without showing it
+kom igen	^ come on, hurry up
+kära nån	^ good grief, oh dear
+shit pommes frites	^ wow, holy cow
+skulle vilja	would like to
+skära sig	to cut yourself; to curdle (of milk or a sauce)
+strunt samma	^ never mind, it doesn't matter
+tack snälla	^ thank you so much
+till spillo	to waste (gå till spillo: to be wasted)
+till väga	about it (gå till väga: to go about something)
+trassla in sig	to get tangled up
+vart någonstans	^ where to?
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+det var en gång	once upon a time there was
+den här	this
+den där	that
+sätta på	to turn on; to put on
+lägga upp	to put up; to put online
+svara på	to answer
+gå på	to go to; to go on, to walk on
+säga till	to tell, to let somebody know
+i stället för	instead of
+befinna sig	to be, to be located
+följa med	to come along, to come with
+komma på	to think of, to come up with; to remember
+ta sig	to make your way, to get (somewhere); to have (a drink)
+slå på	to turn on; to hit
+i tid	in time; on time
+klockan tolv	at twelve o'clock
+sätta in	to put in; to deposit (money)
+på gång	on the way, going on
+till sist	in the end, finally
+hela tiden	all the time
+i själva verket	in fact, actually
+gå upp	to rise, to go up
+slå av	to turn off; to knock off
+komma fram till	to arrive at, to reach; to conclude
+bygga upp	to build up
+få syn på	to catch sight of
+hoppa över	to jump over; to skip
+slå sig ner	to sit down; to settle
+spela in	to record; to matter, to play a part
+hitta på	to make up, to invent; to find something to do
+tack vare	thanks to
+gå över	to cross; to pass, to stop (of pain or a feeling)
+mitt på dagen	in the middle of the day
+följa efter	to follow
+se om	to look after; to see whether; to watch again
+få se	to get to see, to catch sight of
+dela med sig av	to share, to give some of
+avlägga ed	to take an oath
+ta sig till	to get to (a place); to do (vad ska vi ta oss till?: what are we to do?)
+göra sig klar	to get ready
+göra sig klara	to get ready

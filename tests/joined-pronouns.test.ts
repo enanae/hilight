@@ -4,7 +4,8 @@
  * lists as "only used in me escabullía" is a form of escabullirse, not of the pronoun me.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { joinedPronouns } from '../src/dictionary/joined-pronouns';
@@ -123,7 +124,7 @@ describe('looking up a verb with joined pronouns that has no page', () => {
   it('finds an infinitive with a pronoun (levantarme) as that infinitive', async () => {
     const result = await lookupWord('es', 'levantarme');
     expect(result.ok && result.entry.definitions[0]?.text).toBe('infinitive of levantar combined with me');
-    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to lift, raise']);
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual([expect.stringMatching(/^to raise, to lift/), 'to lift, raise']);
   });
 
   it('finds Italian alzati as the imperative of alzarsi, whose meaning it takes, and sentirti as sentire combined with ti', async () => {

@@ -1,9 +1,7 @@
 {
-  "branch": "claude/project-thread-et4qiv",
-  "why": "Typing in every text field with a real finger and keyboard: dev before the correction of small text fields, and with it",
+  "branch": "claude/project-thread-7vcjkq",
+  "why": "The name of a word panel is seen above the keyboard on a phone on its side (30 Dec 2026), round 2: the Mac of round 1 never got to the first page",
   "runs": [
-    { "probe": "typing.js", "pack": "es" },
-    { "probe": "typing.js", "pack": "es", "app": "5c93ae59d7c69e938b109d8bf5c1fa2c10eec6bc" },
-    { "probe": "safari-walk.js", "pack": "es-reading" }
+    { "probe": "typing.js", "pack": "es-side" }
   ]
 }

@@ -41,7 +41,7 @@ export interface DialogFrame {
    * beside the book on a computer (PracticeFrame). Drawn in a dialog instead, Sort moved from a whole page to its low
    * sheet when its code arrived (launch checklist F6, 20 Dec 2026).
    */
-  shell?: ComponentType<{ title: string; onClose(): void; children: ComponentChildren }>;
+  shell?: ComponentType<{ title: string; onClose(): void; children: ComponentChildren; moves: boolean }>;
 }
 
 
@@ -151,7 +151,7 @@ function FramePlaceholder({ title, onClose, shell: Shell }: DialogFrame) {
   );
   if (Shell) {
     return (
-      <Shell title={title} onClose={onClose}>
+      <Shell title={title} onClose={onClose} moves={false}>
         {body}
       </Shell>
     );

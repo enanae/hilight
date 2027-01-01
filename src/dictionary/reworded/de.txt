@@ -1,0 +1,17 @@
+als	as (in the role of)	when (in the past)	as (als Kind: as a child); than (größer als: bigger than); when (als ich kam: when I came)
+als	than	when (in the past)	as (als Kind: as a child); than (größer als: bigger than); when (als ich kam: when I came)
+er	he	he; it (for a der noun)
+er	it (for a der noun)	he; it (for a der noun)
+ist	is	is; has (as in ist gegangen: has gone)
+ist	has (as in ist gegangen: has gone)	is; has (as in ist gegangen: has gone)
+vor	in front of, before	in front of, before; of (Angst vor Hunden: fear of dogs)
+# The same texts, now under the noun in small letters (grammar-senses/words-de.txt): a pick keeps its text.
+Abgeordnete	member of parliament	
+Angehörige	relative, member	
+Angeklagte	defendant	
+Beamte	official, civil servant	
+Freundin	friend (a woman or girl), girlfriend	
+Studierende	student	
+Vorgesetzte	boss	
+nach	after	after; to (nach Berlin: to Berlin)
+wird	will	he, she or it will (es wird kalt: it is getting cold; es wird gebaut: it is being built)

@@ -5,6 +5,7 @@
  * and from the first word back to the book.
  */
 import assert from 'node:assert/strict';
+import { pressWordOfFamily, wordsOfFamily } from './lib/word-family.mjs';
 
 export const knownDefects = {};
 
@@ -23,29 +24,28 @@ const shown = (page) =>
     return {
       word: sheet.getAttribute('aria-label'),
       tab: sheet.querySelector('[role="tab"][aria-selected="true"]')?.textContent.trim() ?? null,
-      back: sheet.querySelector('.vt-word-back')?.getAttribute('aria-label') ?? null,
+      back: document.querySelector('.vocab-panel .frame-back')?.getAttribute('aria-label') ?? null,
     };
   });
 
 /** In the Family tab of the word shown, opens a relative's own page. */
 async function openRelative(page, word) {
-  await page.waitFor(() => document.querySelector('.vocab-panel .vb-tree-relatives .vb-node') !== null, { message: 'the family tree' });
-  const found = await page.evaluate((w) => {
-    const node = [...document.querySelectorAll('.vocab-panel .vb-tree-relatives .vb-node')].find((n) => n.querySelector('.vb-node-word')?.textContent === w);
-    node?.click();
-    return Boolean(node);
-  }, word);
-  assert.ok(found, `${word} in the family tree`);
-  await page.waitFor(() => document.querySelector('.vocab-panel .vb-tp-open') !== null, { message: 'Open entry' });
-  await page.evaluate(() => document.querySelector('.vocab-panel .vb-tp-open').scrollIntoView({ block: 'center' }));
-  await wait(page, 300);
-  await page.clickButton('Open entry', { within: '.vocab-panel .vt-word-page' });
+  assert.ok(await pressWordOfFamily(page, word), `${word} in the family's circles`);
+  await page.clickButton('Open page', { within: '.vocab-panel .vb-family-card' });
   await page.waitFor((w) => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === w, { message: `${word}'s page` }, word);
   await wait(page, 300);
 }
 
+/** A word in casita's family that is neither casa nor casita. */
+async function anotherRelative(page) {
+  const word = (await wordsOfFamily(page)).find((w) => w !== 'casa' && w !== 'casita');
+  assert.ok(word, "another word in casita's family");
+  return word;
+}
+
 async function back(page) {
-  await page.clickButton(await page.evaluate(() => document.querySelector('.vocab-panel .vt-word-back').getAttribute('aria-label')), { within: '.vocab-panel .vt-word-last' });
+  // On the first word's page Close alone goes back, to the book.
+  await page.evaluate(() => (document.querySelector('.vocab-panel .frame-back') ?? document.querySelector('.vocab-panel .frame-close')).click());
   await wait(page, 400);
   return shown(page);
 }
@@ -71,20 +71,17 @@ export async function backGoesToTheWordStudiedOneLinkAtATime(ctx) {
   await wait(page, 400);
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === 'casa', { message: "casa's page" });
-  assert.equal((await shown(page)).back, 'Back to El reloj de la montaña');
+  assert.equal((await shown(page)).back, null, 'Back would go to the book, as Close does: Close is there alone');
 
   // Two links in a row, both from the Family tab.
-  await page.clickButton('Family', { within: '.vocab-panel .vt-word-last' });
+  await page.clickButton('Family', { within: '.vocab-panel' });
   await wait(page, 400);
   await shot(page, '1-casa-family');
   await openRelative(page, 'casita');
   await shot(page, '2-casita-back-to-casa');
   assert.deepEqual(await shown(page), { word: 'casita', tab: 'Define', back: 'Back to casa' }, 'a linked word opens on Define, its first tab (10 Dec), its Back names the word studied');
-  await page.clickButton('Family', { within: '.vocab-panel .vt-word-last' });
-  const second = await page.evaluate(() =>
-    [...document.querySelectorAll('.vocab-panel .vb-tree-relatives .vb-node:not(.vb-node-more) .vb-node-word')].map((n) => n.textContent).find((w) => w !== 'casa' && w !== 'casita'),
-  );
-  assert.ok(second, 'another word in casita\'s family');
+  await page.clickButton('Family', { within: '.vocab-panel' });
+  const second = await anotherRelative(page);
   await openRelative(page, second);
   assert.deepEqual(await shown(page), { word: second, tab: 'Define', back: 'Back to casita' });
 
@@ -92,7 +89,7 @@ export async function backGoesToTheWordStudiedOneLinkAtATime(ctx) {
   const backOnCasita = await back(page);
   await shot(page, '3-back-on-casita');
   assert.deepEqual(backOnCasita, { word: 'casita', tab: 'Family', back: 'Back to casa' }, 'back to casita, on Family');
-  assert.deepEqual(await back(page), { word: 'casa', tab: 'Family', back: 'Back to El reloj de la montaña' }, 'back to casa, on Family');
+  assert.deepEqual(await back(page), { word: 'casa', tab: 'Family', back: null }, 'back to casa, on Family');
   await shot(page, '3-back-on-casa-family');
   await back(page);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: "back in the book, casa's word panel open again" });
@@ -113,9 +110,14 @@ export async function thePhonesBackStepsTheSameWay(ctx) {
   await wait(page, 400);
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === 'casa', { message: "casa's page" });
-  await page.clickButton('Family', { within: '.vocab-panel .vt-word-last' });
+  await page.clickButton('Family', { within: '.vocab-panel' });
   await openRelative(page, 'casita');
+  await page.clickButton('Family', { within: '.vocab-panel' });
+  await openRelative(page, await anotherRelative(page));
   await page.evaluate(() => window.history.back());
   await wait(page, 500);
-  assert.deepEqual(await shown(page), { word: 'casa', tab: 'Family', back: 'Back to El reloj de la montaña' }, "the phone's Back goes to casa, on Family");
+  assert.deepEqual(await shown(page), { word: 'casita', tab: 'Family', back: 'Back to casa' }, "the phone's Back goes to casita, on Family");
+  await page.evaluate(() => window.history.back());
+  await wait(page, 500);
+  assert.deepEqual(await shown(page), { word: 'casa', tab: 'Family', back: null }, "the phone's Back goes to casa, on Family");
 }

@@ -1,0 +1,639 @@
+あっという間に	Adverb	in no time, in an instant
+あまりに	Adverb	too, so (much)
+いただける	Verb	to be able to receive (polite); could you please (教えていただけますか: could you please tell me?)
+うかがえる	Verb	can be seen, can be guessed (from signs); also: to be able to ask, to be able to visit (humble)
+おうち	Noun	house, home
+おばあちゃん	Noun	grandma, granny
+お仕事	Noun	work, job (polite)
+お伺い	Noun	asking; visiting (humble)
+お供え	Noun	offering (to a god or the dead)
+お便り	Noun	letter, news from somebody
+お元気	Adjective	well, healthy (お元気ですか: how are you?)
+お化粧	Noun	make-up
+お医者さん	Noun	doctor
+お天気	Noun	weather
+お好き	Adjective	liked (お好きですか: do you like it?)
+お客	Noun	guest; customer
+お寝坊さん	Noun	sleepyhead
+お尋ね	Noun	question (polite)
+お席	Noun	seat (polite)
+お年寄り	Noun	old person
+お待ち	Noun	waiting (お待ちください: please wait)
+お手伝い事	Noun	help with the housework, chores
+お手紙	Noun	letter (polite)
+お支払い	Noun	payment (polite)
+お望み	Noun	wish, what somebody wants
+お気	Noun	feelings (お気に入り: favourite; お気をつけて: take care)
+お気の毒	Adjective	sorry to hear it (polite)
+お目	Noun	eyes (お目にかかる: to meet, said humbly)
+お行儀	Noun	manners
+お見舞い	Noun	visit to a sick person, get-well present
+お許し	Noun	permission; forgiveness (polite)
+お話	Noun	story; talk
+お話し	Noun	talk, conversation (polite)
+お越し	Noun	coming, visiting (polite)
+お送り	Noun	sending; seeing somebody off (polite)
+お邪魔	Noun	bother, disturbance (お邪魔します: may I come in?)
+お金持ち	Noun	rich person
+お隣	Noun	next door; neighbour
+かかれる	Verb	to be able to start; to be able to see (a doctor)
+がんばれる	Verb	to be able to keep trying
+きける	Verb	to be able to ask, to be able to hear; to work (of a machine or a tool)
+ご招待	Noun	invitation (polite)
+ご注意	Noun	care; warning (polite)
+ご注文	Noun	order (in a shop or restaurant; polite)
+ご自由	Noun	freedom (ご自由に: as you like, help yourself)
+ご親切	Noun	kindness (polite)
+ご連絡	Noun	contact, message (polite)
+ご遠慮	Noun	holding back (ご遠慮ください: please do not)
+ご都合	Noun	convenience (ご都合はいかがですか: when would suit you?)
+しすぎる	Verb	to do too much
+しつづける	Verb	to keep doing
+してやる	Verb	to do something for somebody
+しゃべりすぎる	Verb	to talk too much
+し始める	Verb	to start doing
+し終える	Verb	to finish doing
+し続ける	Verb	to keep doing
+ずば抜ける	Verb	to be outstanding (ずば抜けて: by far)
+そういった	Adjective	such, that kind of
+その間	Noun	meanwhile, during that time
+たった今	Adverb	just now
+ちょっとした	Adjective	small, slight; quite a
+ちらりと	Adverb	for a moment (ちらりと見る: to glance)
+ついていける	Verb	to be able to keep up with, to be able to follow
+ついてる	Verb	to be lucky; to be on (of a light)
+つぎ込む	Verb	to put (money or effort) into
+つけっぱなし	Noun	leaving something on (a light or a machine)
+とりやめる	Verb	to cancel
+どれほど	Adverb	how much
+どんなに	Adverb	how much, however much
+にらみ合う	Verb	to glare at each other
+ねだる	Verb	to beg for, to pester for
+のぞき込む	Verb	to look into, to peer into
+ばあさん	Noun	old woman; grandma
+ひとふさ	Noun	one bunch (of bananas, grapes)
+ひと月	Noun	one month
+ほど遠い	Adjective	far from, nowhere near
+ほんとに	Adverb	really, truly
+まさかの	Adjective	unexpected
+めったに	Adverb	hardly ever (めったにない: rare)
+もうすぐ	Adverb	soon
+もう少し	Adverb	a little more; nearly
+もたれかかる	Verb	to lean against
+もらえる	Verb	to be able to get, to be able to receive; could you (手伝ってもらえる?: could you help me?)
+やっていける	Verb	to be able to get along, to be able to manage
+やり終える	Verb	to finish doing
+やれる	Verb	to be able to do
+わっ	Interjection	wow; boo
+アップルパイ	Noun	apple pie
+アニータ	Proper noun	Anita (a first name)
+アピヨ	Proper noun	Apiyo (a first name)
+イス	Noun	chair
+イボイノシシ	Noun	warthog
+インパラ	Noun	impala (an antelope)
+ウィリー	Proper noun	Willy (a first name)
+ウガリ	Noun	ugali, a stiff maize porridge
+ウチ	Noun	home; I, we (informal)
+エジソン	Proper noun	Edison (a surname)
+エネルギー源	Noun	source of energy
+エメット	Proper noun	Emmett (a first name)
+エレン	Proper noun	Ellen (a first name)
+オドンゴ	Proper noun	Odongo (a first name)
+カギ	Noun	key
+カゴ	Noun	basket
+カバン	Noun	bag
+カライ	Proper noun	Khalai (a first name)
+ギンギーレ	Proper noun	Gingile (a first name)
+ケイコ	Proper noun	Keiko (a first name)
+ケニヤ	Proper noun	Kenya
+ゲップ	Noun	burp
+サキマ	Proper noun	Sakima (a first name)
+サム	Proper noun	Sam (a first name)
+サンドラ	Proper noun	Sandra (a first name)
+ザーマ	Proper noun	Zama (a first name)
+シェークスピア	Proper noun	Shakespeare (a surname)
+シンジ	Proper noun	Shinji (a first name)
+シンベグィレ	Proper noun	Simbegwire (a first name)
+ジェイン	Proper noun	Jane (a first name)
+ジャイアンツ	Proper noun	the Giants (a baseball team)
+ジュディ	Proper noun	Judy (a first name)
+ジュリー	Proper noun	Julie (a first name)
+ジョーン	Proper noun	Joan (a first name)
+ジル	Proper noun	Jill (a first name)
+スポーツマン	Noun	sportsman, person who is good at sports
+スーザン	Proper noun	Susan (a first name)
+スージー	Proper noun	Susie (a first name)
+タクシー代	Noun	taxi fare
+ダン	Proper noun	Dan (a first name)
+ティム	Proper noun	Tim (a first name)
+ティンギ	Proper noun	Tingi (a first name)
+テニス部	Noun	tennis club
+ドサッ	Adverb	with a thud (the sound of something heavy falling)
+ナンシー	Proper noun	Nancy (a first name)
+ノジベレ	Proper noun	Nozibele (a first name)
+ハムレット	Proper noun	Hamlet (a play by Shakespeare, and the hero of the play)
+パクッ	Adverb	in one bite, with a snap of the mouth
+ビューン	Adverb	whoosh, zoom (the sound of something fast)
+ピョンピョン	Adverb	hopping, jumping again and again
+ブンブン	Adverb	buzz, buzzing (the sound of bees)
+ブーシー	Proper noun	Vusi (a first name)
+プラスティック	Noun	plastic
+ベン	Proper noun	Ben (a first name)
+ホーキング	Proper noun	Hawking (a surname)
+マゴズウェ	Proper noun	Magozwe (a first name)
+マザー・テレサ	Proper noun	Mother Teresa (a nun who helped the poor in India)
+マユコ	Proper noun	Mayuko (a first name)
+ミツオシエ	Noun	honeyguide (a bird)
+メアリ	Proper noun	Mary (a first name)
+メグ	Proper noun	Meg (a first name)
+メンドリ	Noun	hen
+ヤリ	Noun	spear
+ヨタヨタ	Adverb	with unsteady steps
+ラッシュアワー	Noun	rush hour
+ラヒーム	Proper noun	Rahim (a first name)
+リンダ	Proper noun	Linda (a first name)
+ルオ語	Proper noun	Luo (a language of Kenya)
+ルーシー	Proper noun	Lucy (a first name)
+ロイ	Proper noun	Roy (a first name)
+ロミオ	Proper noun	Romeo (the hero of a play by Shakespeare)
+ワンガリ	Proper noun	Wangari (a first name)
+ンゲデ	Proper noun	Ngede (a name)
+一冊	Noun	one (book)
+一枚	Noun	one sheet, one (flat thing)
+一気に	Adverb	all at once, without stopping
+一等賞	Noun	first prize
+一組	Noun	a pair, a set; one group
+一語	Noun	one word
+一輪	Noun	one (flower)
+三分の	Noun	third (三分の一: one third)
+三十分	Noun	thirty minutes
+三年間	Noun	three years
+三本	Noun	three (long thin things: sticks, bananas, trees)
+三杯	Noun	three cups, three glasses
+両腕	Noun	both arms
+主義者	Noun	person who believes in something (社会主義者: a socialist)
+乗り切れる	Verb	to be able to get through (a hard time)
+乗り遅れる	Verb	to miss (a train, bus or plane)
+乗れる	Verb	to be able to ride, to be able to get on
+争える	Verb	to be able to compete, to be able to fight over
+二本	Noun	two (long thin things: sticks, bananas, trees)
+二次	Adjective	second, secondary
+二週間	Noun	two weeks
+人びと	Noun	people
+今世紀	Noun	this century
+今学期	Noun	this term (at school)
+付き合える	Verb	to be able to go out with, to be able to keep company with
+仮に	Adverb	if, supposing; for the time being
+会える	Verb	to be able to meet
+伺える	Verb	to be able to ask, to be able to visit (humble)
+住める	Verb	to be able to live (in a place)
+何か月	Noun	how many months; several months
+何とも	Adverb	not at all (何とも思わない: to think nothing of it); really
+何らかの	Adjective	some, some kind of
+何マイル	Noun	how many miles
+何便	Noun	which flight
+何年間	Noun	how many years (何年間も: for years)
+何時間	Noun	how many hours (何時間も: for hours)
+何枚	Noun	how many (thin flat things: sheets, plates)
+何百万	Numeral	millions
+作り出せる	Verb	to be able to create
+作れる	Verb	to be able to make
+使いこなせる	Verb	to be able to use well
+依頼人	Noun	client
+信じ合える	Verb	to be able to trust each other
+信じ込む	Verb	to believe firmly (something untrue)
+倒せる	Verb	to be able to defeat, to be able to knock down
+働きすぎる	Verb	to work too much
+働き続ける	Verb	to keep working
+働き過ぎる	Verb	to work too much
+働ける	Verb	to be able to work
+元気づける	Verb	to cheer up, to encourage
+兄さん	Noun	older brother
+全人口	Noun	the whole population
+全財産	Noun	everything somebody owns
+全速力	Noun	full speed
+写せる	Verb	to be able to copy, to be able to take (a photo)
+出しっぱなし	Noun	leaving something out; leaving water running
+出せる	Verb	to be able to take out, to be able to put out
+出会える	Verb	to be able to meet (by chance)
+出席者	Noun	person who is present
+分かり合える	Verb	to be able to understand each other
+切り傷	Noun	cut (a wound)
+創造力	Noun	creativity
+助け合える	Verb	to be able to help each other
+動かせる	Verb	to be able to move (a thing)
+動き出す	Verb	to start moving
+動ける	Verb	to be able to move
+勝てる	Verb	to be able to win
+反対側	Noun	the opposite side
+取りかかる	Verb	to start on (a job)
+取りすぎる	Verb	to take too much
+取り出せる	Verb	to be able to take out
+取り戻せる	Verb	to be able to get back
+取り組める	Verb	to be able to work on
+受け取れる	Verb	to be able to receive
+右足	Noun	right foot, right leg
+同意見	Noun	the same opinion
+向かえる	Verb	to be able to head for
+吹きつける	Verb	to blow against; to spray on
+吹ける	Verb	to be able to blow, to be able to play (a flute, a trumpet)
+吹奏楽団	Noun	brass band
+味わえる	Verb	to be able to taste, to be able to enjoy
+呼べる	Verb	to be able to call
+喋れる	Verb	to be able to speak
+喜ばす	Verb	to please, to make happy
+喜べる	Verb	to be able to be glad
+嗅ぎつける	Verb	to smell out, to get wind of
+嗅げる	Verb	to be able to smell
+回せる	Verb	to be able to turn
+図れる	Verb	to be able to plan, to be able to work towards
+国内線	Noun	domestic flight
+国産品	Noun	goods made in your own country
+国際線	Noun	international flight
+売りつける	Verb	to push somebody into buying
+変われる	Verb	to be able to change
+夕暮	Noun	dusk, evening
+外し始める	Verb	to start taking off
+外せる	Verb	to be able to take off, to be able to remove
+夢にも	Adverb	not even in a dream (夢にも思わない: to never dream of it)
+大して	Adverb	not very, not much
+大事業	Noun	big project
+大勝利	Noun	great victory
+大学者	Noun	great scholar
+大成功	Noun	great success
+大打撃	Noun	heavy blow
+大火事	Noun	big fire
+大都会	Noun	big city
+太りすぎる	Verb	to be too fat
+奪い取る	Verb	to snatch away, to take by force
+奪える	Verb	to be able to take away
+女神像	Noun	statue of a goddess
+学び始める	Verb	to start learning
+学べる	Verb	to be able to learn
+学園祭	Noun	school festival
+学部長	Noun	dean (the head of a university faculty)
+守れる	Verb	to be able to protect; to be able to keep (a promise)
+家庭内	Noun	within the family
+容態	Noun	condition (of a sick person)
+寄りかかる	Verb	to lean on
+寄れる	Verb	to be able to drop in; to be able to come closer
+寝かしつける	Verb	to put (a child) to sleep
+導ける	Verb	to be able to guide
+小袋	Noun	small bag
+居残る	Verb	to stay behind
+山刀	Noun	machete, large knife
+巡り会える	Verb	to be able to meet (by chance)
+左足	Noun	left foot, left leg
+差し詰め	Adverb	for the moment; after all
+帰れる	Verb	to be able to go home, to be able to return
+平手打ち	Noun	slap
+年々	Adverb	year by year
+年末年始	Noun	the days around New Year
+幾晩	Noun	how many nights (幾晩も: for many nights)
+広々	Adverb	wide and open (広々とした: spacious)
+広辞苑	Noun	Kojien (a well-known Japanese dictionary)
+座れる	Verb	to be able to sit
+引きずり出す	Verb	to drag out
+引き出せる	Verb	to be able to draw out, to be able to withdraw (money)
+待ちかまえる	Verb	to be ready and waiting for
+待ち焦がれる	Verb	to long for
+待ち続ける	Verb	to keep waiting
+待てる	Verb	to be able to wait
+徐々に	Adverb	gradually, little by little
+得がたい	Adjective	hard to get, rare
+御自由	Noun	freedom (御自由に: as you like, help yourself)
+微笑みかける	Verb	to smile at
+心づくし	Noun	kindness, something done with care
+心地よい	Adjective	pleasant, comfortable
+忘れっぽい	Adjective	forgetful
+怒り狂う	Verb	to be furious, to rage
+思い出せる	Verb	to be able to remember
+思い違い	Noun	mistake, misunderstanding
+急ぎ	Noun	hurry; something urgent
+急げる	Verb	to be able to hurry
+悪名	Noun	bad name, bad reputation
+愛せる	Verb	to be able to love
+成り下がる	Verb	to sink to being something
+戦える	Verb	to be able to fight
+戻せる	Verb	to be able to put back
+戻れる	Verb	to be able to go back
+手伝える	Verb	to be able to help
+打てる	Verb	to be able to hit
+払える	Verb	to be able to pay
+扱える	Verb	to be able to handle, to be able to use
+投げかける	Verb	to throw at; to raise (a question)
+投げつける	Verb	to throw at
+投げ捨てる	Verb	to throw away
+抜け出せる	Verb	to be able to get out of
+抜け落ちる	Verb	to fall out
+押しつける	Verb	to press against; to force something on somebody
+押せる	Verb	to be able to push
+招待状	Noun	written invitation
+拾える	Verb	to be able to pick up
+持っていける	Verb	to be able to take along
+指さす	Verb	to point at
+振りまく	Verb	to spread around, to scatter
+捜し求める	Verb	to search for
+探し出す	Verb	to find, to track down
+探せる	Verb	to be able to look for
+接す	Verb	to touch; to deal with (people)
+描ける	Verb	to be able to draw, to be able to paint
+握れる	Verb	to be able to grip
+撃ち合う	Verb	to shoot at each other
+政敵	Noun	political opponent
+政治屋	Noun	politician who only seeks power (a bit rude)
+救える	Verb	to be able to save, to be able to rescue
+教われる	Verb	to be able to learn (from somebody)
+教授法	Noun	teaching method
+数か月	Noun	several months
+数ヶ月	Noun	several months
+数冊	Noun	several (books)
+数分	Noun	several minutes
+数千人	Noun	thousands of people
+数年間	Noun	several years
+数日間	Noun	several days
+数時間	Noun	several hours
+数枚	Noun	several sheets, several (flat things)
+数週間	Noun	several weeks
+新刊書	Noun	newly published book
+新型車	Noun	new model of car
+新製品	Noun	new product
+日照り続き	Noun	long dry spell
+早くから	Adverb	from early on
+映し出す	Verb	to show on a screen; to reflect
+映せる	Verb	to be able to show (on a screen)
+映画祭	Noun	film festival
+時どき	Adverb	sometimes
+暮らし向き	Noun	how well somebody lives, circumstances
+暮らせる	Verb	to be able to live
+曲がりくねる	Verb	to wind, to twist (of a road or river)
+書き始める	Verb	to start writing
+書き終える	Verb	to finish writing
+書き表す	Verb	to put into writing
+書ける	Verb	to be able to write
+木の下	Noun	under the tree
+木切れ	Noun	piece of wood
+未払い	Noun	not yet paid
+本当に	Adverb	really, truly
+本当は	Adverb	really, in fact
+東海岸	Noun	the east coast
+果たせる	Verb	to be able to fulfil, to be able to carry out
+極地	Noun	polar region
+楽しめる	Verb	to be able to enjoy
+歌える	Verb	to be able to sing
+止まれる	Verb	to be able to stop
+正せる	Verb	to be able to correct
+歩きまわる	Verb	to walk around
+歩き始める	Verb	to start walking
+歩き続ける	Verb	to keep walking
+歩ける	Verb	to be able to walk
+死ねる	Verb	to be able to die
+残せる	Verb	to be able to leave behind
+殺せる	Verb	to be able to kill
+母さん	Noun	mum
+気がつく	Verb	to notice, to realise
+気づける	Verb	to be able to notice
+水不足	Noun	water shortage
+水浸し	Noun	covered in water, flooded
+水遊び	Noun	playing in the water
+水飲み場	Noun	place to drink water
+決めかねる	Verb	to be unable to decide
+沈みかける	Verb	to be about to sink
+治せる	Verb	to be able to cure
+泊まり	Noun	staying the night
+泊まれる	Verb	to be able to stay the night
+泊る	Verb	to stay the night
+泣きだす	Verb	to burst into tears
+注意力	Noun	attention, being able to concentrate
+泳げる	Verb	to be able to swim
+洗える	Verb	to be able to wash
+洗濯物	Noun	washing, laundry
+消せる	Verb	to be able to put out, to be able to erase
+深み	Noun	depth
+渡せる	Verb	to be able to hand over
+渡れる	Verb	to be able to cross
+満ちあふれる	Verb	to be full to overflowing
+溺れかける	Verb	to nearly drown
+滑れる	Verb	to be able to skate, to be able to ski
+演説者	Noun	speaker, person who gives a speech
+漱石	Proper noun	Soseki (Natsume Soseki, a Japanese writer)
+潜れる	Verb	to be able to dive
+焼きたて	Noun	freshly baked
+父さん	Noun	dad
+狩り用	Noun	for hunting
+生かせる	Verb	to be able to make good use of
+生きていける	Verb	to be able to go on living, to be able to get by
+生き方	Noun	way of life
+生き続ける	Verb	to go on living
+生まれながら	Adverb	by birth, from birth
+生み出せる	Verb	to be able to create, to be able to produce
+申し込める	Verb	to be able to apply
+留置場	Noun	police cell
+疑える	Verb	to be able to doubt
+疲れきる	Verb	to be worn out
+疲れすぎる	Verb	to be too tired
+発明品	Noun	invention
+登れる	Verb	to be able to climb
+百人	Noun	a hundred people
+百円	Noun	a hundred yen
+的はずれ	Noun	beside the point
+直せる	Verb	to be able to repair, to be able to correct
+直行便	Noun	direct flight
+真向かい	Noun	directly opposite
+知らす	Verb	to let somebody know
+示せる	Verb	to be able to show
+祝える	Verb	to be able to celebrate
+禎子	Proper noun	Sadako, Teiko (a first name)
+移せる	Verb	to be able to move (something elsewhere)
+移り住む	Verb	to move (to live in another place)
+稼ぎ	Noun	earnings
+稼げる	Verb	to be able to earn
+積める	Verb	to be able to pile up, to be able to load
+窺える	Verb	can be seen, can be guessed (from signs)
+立たす	Verb	to make somebody stand
+立ちあがる	Verb	to stand up
+立ち寄れる	Verb	to be able to drop in
+立ち止る	Verb	to stop walking, to stand still
+競争力	Noun	competitiveness, being able to compete
+笑いだす	Verb	to burst out laughing
+笑いもの	Noun	person everybody laughs at
+笑い出す	Verb	to burst out laughing
+笑える	Verb	to be funny; to be able to laugh
+筆舌	Noun	words (筆舌に尽くしがたい: beyond words)
+筋違い	Noun	not right, not reasonable; diagonal
+範囲内	Noun	within the limits
+築ける	Verb	to be able to build
+紙くず	Noun	waste paper, scraps of paper
+紳士服	Noun	men's clothes
+終われる	Verb	to be able to finish
+組める	Verb	to be able to put together, to be able to team up
+経営側	Noun	the management side
+経営陣	Noun	the management
+経済力	Noun	economic power; being able to pay
+結びつける	Verb	to tie to, to connect
+結べる	Verb	to be able to tie
+縫える	Verb	to be able to sew
+置きかえる	Verb	to replace; to move
+置ける	Verb	to be able to put, to be able to place
+罰す	Verb	to punish
+習える	Verb	to be able to learn (from a teacher)
+老夫婦	Noun	old couple (husband and wife)
+考えつく	Verb	to think of, to come up with
+考え出す	Verb	to think up; to start thinking
+考え直す	Verb	to think again, to change your mind
+聞かす	Verb	to tell, to let somebody hear
+聞き取れる	Verb	to be able to catch, to be able to make out (what somebody says)
+聞き覚え	Noun	remembering something you have heard
+聞ける	Verb	to be able to hear, to be able to ask
+船積み	Noun	loading a ship
+芝刈り	Noun	mowing the lawn
+英語力	Noun	how good somebody is at English
+落ち着き	Noun	calm
+落ち込み	Noun	drop, fall; feeling down
+落とせる	Verb	to be able to drop, to be able to remove (dirt)
+行える	Verb	to be able to do, to be able to carry out
+行きだす	Verb	to start to go
+表せる	Verb	to be able to express
+補える	Verb	to be able to make up for
+西海岸	Noun	the west coast
+覆せる	Verb	to be able to overturn
+見つけ出せる	Verb	to be able to find
+見渡せる	Verb	to be able to look out over
+見知らぬ	Adjective	unknown, strange (見知らぬ人: a stranger)
+見込める	Verb	can be expected (成長が見込める: growth can be expected)
+視る	Verb	to look at, to watch
+親思い	Noun	caring about your parents
+解決法	Noun	solution
+解決策	Noun	solution
+言い当てる	Verb	to guess right
+言い表せる	Verb	to be able to put into words
+言明	Noun	statement
+訓練生	Noun	trainee
+記憶力	Noun	memory (being able to remember)
+許せる	Verb	to be able to forgive
+試せる	Verb	to be able to try out
+話しすぎる	Verb	to talk too much
+話し合える	Verb	to be able to discuss, to be able to talk together
+話し始める	Verb	to start talking
+話し相手	Noun	somebody to talk to
+話し続ける	Verb	to keep talking
+話せる	Verb	to be able to speak, to be able to talk
+誘える	Verb	to be able to invite
+語れる	Verb	to be able to tell, to be able to talk about
+読み取れる	Verb	to be able to read, to be able to make out
+読み始める	Verb	to start reading
+読み終える	Verb	to finish reading
+諸外国	Noun	foreign countries
+講演者	Noun	speaker (at a lecture)
+貝がら	Noun	seashell
+負える	Verb	to be able to carry, to be able to take on
+財宝	Noun	treasure
+貧乏人	Noun	poor person
+販売機	Noun	vending machine
+貫ける	Verb	to be able to stick to, to be able to pierce
+貰える	Verb	to be able to get; to be given
+買える	Verb	to be able to buy
+貸せる	Verb	to be able to lend
+走りさる	Verb	to run away, to run off
+走り出す	Verb	to start running
+走り去る	Verb	to run away, to run off
+走れる	Verb	to be able to run
+起き上がる	Verb	to get up, to sit up
+跳べる	Verb	to be able to jump
+踊れる	Verb	to be able to dance
+踏み出せる	Verb	to be able to take a step
+軽べつ	Noun	contempt
+農園主	Noun	farm owner
+近ごろ	Adverb	these days, recently
+返せる	Verb	to be able to give back
+追いつける	Verb	to be able to catch up
+追いつめる	Verb	to corner, to drive into a corner
+追って	Adverb	later, in due course
+送れる	Verb	to be able to send
+逃げ出せる	Verb	to be able to run away
+通える	Verb	to be able to go regularly (to school, to work)
+通りぬける	Verb	to pass through
+通れる	Verb	to be able to pass through
+連れていける	Verb	to be able to take (somebody) along
+遅くとも	Adverb	at the latest
+遊べる	Verb	to be able to play
+運べる	Verb	to be able to carry
+運転者	Noun	driver
+過ごせる	Verb	to be able to spend (time)
+道すがら	Adverb	on the way, along the way
+選べる	Verb	to be able to choose
+部数	Noun	number of copies
+郵便物	Noun	post, letters and parcels
+配れる	Verb	to be able to hand out
+配達人	Noun	person who delivers things
+酔いつぶれる	Verb	to get so drunk that you fall asleep
+重労働	Noun	hard physical work
+関わり合う	Verb	to be involved with
+防げる	Verb	to be able to prevent
+降りだす	Verb	to start to fall (of rain or snow)
+降り始める	Verb	to start to fall (of rain or snow)
+降り続く	Verb	to go on falling (of rain or snow)
+隠せる	Verb	to be able to hide
+雇える	Verb	to be able to employ
+雑貨店	Noun	general store
+離せる	Verb	to be able to let go of
+離婚率	Noun	divorce rate
+電話代	Noun	phone bill
+震え上がる	Verb	to tremble with fear
+青ざめる	Verb	to turn pale
+非喫煙	Noun	non-smoking
+非婚	Noun	not marrying
+面す	Verb	to face
+面前	Noun	in front of somebody
+革張り	Noun	covered in leather
+頂ける	Verb	to be able to receive (polite); could you please (教えていただけますか: could you please tell me?)
+頑として	Adverb	stubbornly (頑として聞かない: to refuse to listen)
+頑張れる	Verb	to be able to keep trying
+頼める	Verb	to be able to ask (somebody to do something)
+頼れる	Verb	to be able to rely on
+願える	Verb	to be able to ask for, to be able to wish for
+飛びそこねる	Verb	to fail to jump, to miss the jump
+飛びつく	Verb	to jump at
+飛び出せる	Verb	to be able to rush out
+飛び出る	Verb	to jump out; to stick out
+飛び込める	Verb	to be able to jump in
+飛べる	Verb	to be able to fly
+食える	Verb	to be able to eat (rough); to be able to make a living
+食べごろ	Noun	ripe, just right to eat
+食べすぎる	Verb	to eat too much
+食べ始める	Verb	to start eating
+食べ終える	Verb	to finish eating
+飲みすぎる	Verb	to drink too much
+飲み過ぎる	Verb	to drink too much
+飲める	Verb	to be able to drink
+飼い慣らす	Verb	to tame
+飼える	Verb	to be able to keep (an animal)
+飽き飽きする	Verb	to be fed up with
+飾れる	Verb	to be able to decorate
+養える	Verb	to be able to support (a family)
+首元	Noun	the neck, around the neck
+駆けよる	Verb	to run up to
+鳴りだす	Verb	to start ringing
+鳴り出す	Verb	to start ringing
+１つ	Noun	one (thing)
+１月	Noun	January
+１０月	Noun	October
+１１月	Noun	November
+１２月	Noun	December
+２つ	Noun	two (things)
+２月	Noun	February
+３つ	Noun	three (things)
+３月	Noun	March
+４つ	Noun	four (things)
+４月	Noun	April
+５つ	Noun	five (things)
+５月	Noun	May
+６つ	Noun	six (things)
+６月	Noun	June
+７つ	Noun	seven (things)
+７月	Noun	July
+８つ	Noun	eight (things)
+８月	Noun	August
+９つ	Noun	nine (things)
+９月	Noun	September
+ｔシャツ	Noun	T-shirt

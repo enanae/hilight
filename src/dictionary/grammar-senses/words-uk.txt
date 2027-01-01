@@ -1,0 +1,251 @@
+# Ukrainian spellings whose own page, or the word they are a form of, gives another definition first (батьки "father",
+# практики "practitioner"), 26 Dec 2026.
+батьки	Noun	parents
+батьків	Noun	parents
+батькам	Noun	parents
+батьками	Noun	parents
+батьках	Noun	parents
+практики	Noun	practice
+практику	Noun	practice
+практиці	Noun	practice
+математики	Noun	mathematics; mathematicians
+математику	Noun	mathematics
+фізично	Adverb	physically
+соціально	Adverb	socially
+раптово	Adverb	suddenly
+яко	Conjunction	as
+теплі	Adjective	warm
+матері	Noun	mother
+частіше	Adverb	more often
+ближче	Adverb	closer
+легше	Adverb	easier
+плачу	Verb	to cry, to weep; to pay (плачу за каву: I pay for the coffee)
+давай	Verb	come on, let's; to give
+давайте	Verb	come on, let's; to give
+пора	Noun	it is time (пора йти: it is time to go); time, season
+верхи	Adverb	on horseback, astride; the tops
+гнила	Adjective	rotten; it rotted
+графіті	Noun	graffiti
+добродії	Noun	gentlemen (when speaking to them)
+дурні	Adjective	stupid, silly; fools
+забирайтеся	Verb	go away!, get out!
+забирайтесь	Verb	go away!, get out!
+забирайся	Verb	go away!, get out!
+збуджено	Adverb	excitedly
+зле	Adverb	badly; angrily
+кесар	Noun	Caesar, emperor
+крою	Noun	cut (of clothes)
+купи	Noun	heap, pile (до купи: together); buy!
+любо	Adverb	pleasantly; it is nice
+математика	Noun	mathematics; of the mathematician
+очками	Noun	points (in a game); little eyes
+очках	Noun	points (in a game); little eyes
+палати	Verb	to blaze, to burn; ward, chamber
+подолі	Noun	Podil (a district of Kyiv); hem
+поділля	Noun	Podillia (a region of Ukraine)
+поробиш	Verb	you will do (що поробиш: what can you do, it cannot be helped)
+пускове	Adjective	starting, launching
+рвали	Verb	tore, were tearing
+родом	Adverb	by birth, from; kind, gender
+самий	Adjective	the very, the same (такий самий: just the same); alone
+саму	Adjective	the very, the same (ту саму: the same); herself
+самого	Adjective	the very, the same; himself
+самому	Adjective	the very, the same; himself, alone
+самій	Adjective	the very, the same; herself, alone
+самою	Adjective	the very, the same; herself, alone
+самих	Adjective	the very, the same; themselves, alone
+сни	Noun	dreams
+сні	Noun	dream (уві сні: in a dream, in your sleep)
+снів	Noun	dreams
+снами	Noun	dreams
+снах	Noun	dreams
+сходах	Noun	stairs
+сходи	Noun	stairs
+сходами	Noun	stairs
+сходів	Noun	stairs
+тире	Noun	dash (the mark: —)
+топила	Verb	heated; melted; drowned
+тризуба	Noun	trident; three-toothed
+умів	Verb	could, knew how to; minds
+вмів	Verb	could, knew how to
+усьому	Adjective	all, the whole; everything
+всьому	Adjective	all, the whole; everything
+заплаканими	Adjective	tear-stained, red from crying
+їдь	Verb	go! (by car, bus or train)
+їдьте	Verb	go! (by car, bus or train)
+єси	Verb	you are (old word)
+світлі	Adjective	light, bright
+веселіше	Adverb	more cheerful, more fun
+дешевше	Adverb	cheaper
+глибша	Adjective	deeper
+ширша	Adjective	wider
+гірше	Adverb	worse
+спокійніше	Adverb	more calmly
+цікавіше	Adverb	more interesting
+вимогливішій	Adjective	more demanding
+найближчі	Adjective	nearest, closest; next (of days)
+найближчий	Adjective	nearest, closest; next (of days)
+найближча	Adjective	nearest, closest
+найближчим	Adjective	nearest, closest; next (of days)
+найбільших	Adjective	biggest, largest
+найважливіше	Adjective	most important; the most important thing
+найважливіший	Adjective	most important
+найголовніше	Adjective	most important; the main thing
+найголовніший	Adjective	most important, main
+найефективніші	Adjective	most effective
+наймогутніша	Adjective	most powerful
+найпоширеніші	Adjective	most common, most widespread
+найпростіше	Adverb	simplest, easiest
+найсильніша	Adjective	strongest
+найпрекрасніший	Adjective	most beautiful
+багатозначно	Adverb	meaningfully
+махає	Verb	waves; flaps
+плескаю	Verb	I clap; I splash
+шерсті	Noun	fur, hair (of an animal); wool
+шерсть	Noun	fur, hair (of an animal); wool
+аж	Particle	as much as, even; until (аж поки: until)
+підпали	Verb	set fire to! (a command); also: arson
+брати	Noun	brothers; also: to take
+добре	Adverb	well; good, all right
+незграбо	Noun	you clumsy thing (said to somebody)
+шух	Interjection	whoosh, the sound of something moving fast
+мито	Noun	customs duty
+п'яти	Numeral	of five, five
+із	Preposition	from, out of; with
+том	Proper noun	Tom (a first name)
+том	Noun	volume (a book)
+став	Verb	he or it became; he stood, he took his place; he or it began to; also: pond
+дерева	Noun	of a tree, trees; of wood
+дереві	Noun	in the tree; in wood
+якось	Adverb	once, one day; somehow
+історії	Noun	stories, of a story; of history
+чим	Pronoun	what (with what); than
+чим	Conjunction	the more (чим більше: the more); than
+ціпок	Noun	stick, cane
+об	Preposition	against, on; at (an hour)
+дереться	Verb	he, she or it climbs, scratches, fights
+зла	Adjective	angry (of a woman); evil
+зла	Noun	of evil
+злі	Adjective	angry; evil
+колонки	Noun	water pumps, of the water pump; columns; loudspeakers
+колонці	Noun	in the water pump; in the column
+босі	Adjective	barefoot, bare
+коло	Preposition	near, beside
+коло	Noun	circle
+винен	Adjective	guilty, to blame; owes (money)
+поміститись	Verb	to fit, to have room
+виходило	Verb	it went out; it worked out (не виходило: did not work)
+опанував	Verb	he or it mastered; he or it took hold of (of a feeling)
+захід	Noun	west; sunset; event, measure (захід сонця: sunset)
+згадувала	Verb	she remembered; she mentioned
+усього	Pronoun	of all, of the whole; in all
+позичити	Verb	to lend; to borrow
+курчата	Noun	chicks
+посадка	Noun	boarding (of a bus or a plane); landing; planting
+пробити	Verb	to break through; to take (a penalty)
+ворота	Noun	gate; goal (in football)
+голів	Noun	of goals (in football); of heads
+стелила	Verb	she made (a bed), she spread out
+провести	Verb	to lead, to see off; to spend (time), to hold (an event)
+іди	Verb	go! (said to one person)
+ха	Interjection	ha! (laughter)
+розвів	Verb	he lit (a fire); he bred (animals); he moved apart
+вивернувши	Verb	having twisted, having sprained
+велика	Adjective	big, large; great
+великому	Adjective	big, large; great
+застав	Verb	he or it caught, found (someone doing something)
+дозрілих	Adjective	ripe
+дозрілі	Adjective	ripe
+стягнула	Verb	she pulled off, she dragged down; she pulled tight
+пригнічено	Adverb	sadly, in low spirits
+давно	Adverb	long ago; for a long time
+віддати	Verb	to give, to hand over; to give back
+мило	Noun	soap
+мило	Adverb	sweetly, nicely
+справи	Noun	matters, affairs; deeds (добрі справи: good deeds)
+хлюпалися	Verb	they splashed about
+тепло	Noun	warmth
+тепло	Adverb	it is warm; warmly
+охопило	Verb	it seized, it spread over (of flames, a feeling)
+солдатів	Noun	of soldiers, soldiers
+чужих	Adjective	other people's, strange; foreign
+любе	Adjective	dear, darling
+відраховував	Verb	he counted out
+сором'язливою	Adjective	shy
+сприйняла	Verb	she accepted, she took in
+злетів	Verb	he or it flew up, took off
+зіграти	Verb	to play (a game, a piece of music)
+дратуватися	Verb	to get annoyed
+повела	Verb	she led; she drove, she dribbled (the ball)
+заперечили	Verb	they objected; they denied
+наробив	Verb	he did, he caused (що ти наробив: what have you done)
+наробили	Verb	they or you did, caused (що ви наробили: what have you done)
+наробила	Verb	she did, she caused (що ти наробила: what have you done)
+правда	Noun	truth; true; isn't it? (at the end of a question)
+проведуть	Verb	they will spend (time); they will hold (an event); they will lead
+проводила	Verb	she spent (time); she held (an event)
+посмішкою	Noun	with a smile
+посміхнувся	Verb	he smiled
+зачепилася	Verb	she or it got caught, snagged
+матусю	Noun	mummy (when you speak to her)
+бабусині	Adjective	granny's, belonging to granny
+воскоїда	Noun	of the honeyguide (a bird)
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+більше	Adverb	more
+більше	Adverb	(не … більше) no longer
+вище	Adverb	above
+вище	Adverb	higher
+найбільше	Adverb	most, most of all
+найчастіше	Adverb	most often
+швидше	Adverb	faster
+швидше	Adverb	rather, sooner
+тому	Pronoun	that (to that)
+твоя	Determiner	your, yours
+твоє	Determiner	your, yours
+твої	Determiner	your, yours
+твою	Determiner	your, yours
+твого	Determiner	your, yours
+твоєї	Determiner	your, yours
+твоєму	Determiner	your, yours
+твоїм	Determiner	your, yours
+твоїх	Determiner	your, yours
+рада	Adjective	glad, happy
+рада	Noun	council; advice
+друга	Adjective	second
+друга	Noun	friend (of a friend)
+схоже	Adverb	it seems, it looks like; similar
+рації	Noun	right (мати рацію: to be right); radio set
+якісь	Determiner	some, any
+вина	Noun	guilt, fault; wine (of wine)
+мусив	Verb	he had to
+мусила	Verb	she had to
+мусить	Verb	must, has to
+мушу	Verb	I must, I have to
+шостій	Adjective	six o'clock (о шостій: at six); sixth
+уяви	Verb	imagine
+домашню	Adjective	home (домашнє завдання: homework); homemade
+домашнє	Adjective	home (домашнє завдання: homework); homemade
+засмучений	Adjective	upset, sad
+засмучена	Adjective	upset, sad
+зобов'язаний	Adjective	obliged (я зобов'язаний: I have to)
+зобов'язана	Adjective	obliged (я зобов'язана: I have to)
+вибачитися	Verb	to apologise
+зв'язатися	Verb	to get in touch, to contact
+томом	Proper noun	Tom (з Томом: with Tom)
+томом	Noun	volume (a book)
+томі	Proper noun	Tom (a first name)
+томі	Noun	volume (a book)
+томе	Proper noun	Tom (calling him)
+мері	Proper noun	Mary (a first name)
+мері	Noun	mayor (of a town)
+взагалі-то	Adverb	actually, in fact
+бутерброд	Noun	open sandwich
+упасти	Verb	to fall
+розповсюджений	Adjective	widespread, common
+задовго	Adverb	long before (задовго до війни: long before the war)
+спекотний	Adjective	hot (of weather)
+попісяти	Verb	to have a pee (informal)
+обіймав	Verb	he hugged; he held (обіймав посаду: he held a post)
+складі	Noun	make-up (у складі: as part of); warehouse
+десь	Adverb	somewhere; about (десь година: about an hour)
+чогось	Pronoun	something; for some reason

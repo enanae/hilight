@@ -4,13 +4,13 @@
  * of them, after its definition has arrived, so that the line never waits for them; a noun's article and plural come
  * from the form tables on the device where they know the word.
  */
+import { readingDescriptionOf } from '../../../languages/reading/all';
 import { useEffect, useState } from 'preact/hooks';
-import { loadedParadigms, loadParadigms, type ParadigmTable } from '../../../forms/paradigms';
 import { nounFactsFromTable } from '../../../forms/noun-facts';
-import { ARTICLE_LANGUAGES, articleFor, factsFor, genderBehindArticle, isProperNoun, type HeadFacts } from '../../../dictionary/head-facts';
+import { articleFor, factsFor, genderBehindArticle, isProperNoun, showsArticles, type HeadFacts } from '../../../dictionary/head-facts';
 import { fetchHeadFacts, keptHeadFacts } from '../../../dictionary/word-history';
 import { showsHanja } from '../../state';
-import { primaryLanguage } from '../../../text/word-key';
+import { useFormTables } from '../../use-language-file';
 
 export interface ShownHeadFacts {
   article: string | null;
@@ -24,38 +24,29 @@ export interface ShownHeadFacts {
 const NONE: ShownHeadFacts = { article: null, plural: null, hanja: null, after: null };
 
 
+/** What the language shows beside a word, besides its article. */
+const besideTheWord = (language: string) => readingDescriptionOf(language)?.wordPage?.besideTheWord;
+
 /** Whether the language's low line shows a head fact of a word of this part of speech (null: not known). */
 const wanted = (language: string, partOfSpeech: string | null) => {
-  const code = primaryLanguage(language);
+  const beside = besideTheWord(language);
   // "Pronoun" is no noun: Norwegian han, French ils had an article before them ("en han", "les ils"; 14 Dec 2026).
   const noun = partOfSpeech === null || /\bnoun\b/i.test(partOfSpeech);
-  if (code === 'ar') return true;
-  if (code === 'pl') return noun || /verb/i.test(partOfSpeech ?? '');
-  if (code === 'ko') return noun;
+  if (beside === 'root') return true;
+  if (beside === 'gender or partner') return noun || /verb/i.test(partOfSpeech ?? '');
+  if (beside === 'hanja') return noun;
   // A name's line has no article and no plural, so nothing to ask for: "Tomás", not "el Tomás" (17 Dec 2026).
-  return noun && !isProperNoun(partOfSpeech) && ARTICLE_LANGUAGES.has(code);
+  return noun && !isProperNoun(partOfSpeech) && showsArticles(language);
 };
 
 const GENDER_NAMES: Record<string, string> = { m: 'masculine', f: 'feminine', n: 'neuter' };
 
-function afterFor(code: string, facts: HeadFacts): string | null {
-  if (code === 'ar') return facts.root ?? null;
-  if (code !== 'pl') return null;
+function afterFor(language: string, facts: HeadFacts): string | null {
+  const beside = besideTheWord(language);
+  if (beside === 'root') return facts.root ?? null;
+  if (beside !== 'gender or partner') return null;
   if (facts.partner) return `${facts.partner.aspect} ${facts.partner.word}`;
   return facts.genders.length === 1 ? (GENDER_NAMES[facts.genders[0]!] ?? null) : null;
-}
-
-/** The language's form tables once fetched; asked for here, and drawn again when they arrive. */
-function useLoadedParadigms(language: string, wantedNow: boolean): ParadigmTable | null {
-  const [, arrived] = useState(0);
-  const table = loadedParadigms(language);
-  useEffect(() => {
-    if (table || !wantedNow || !ARTICLE_LANGUAGES.has(primaryLanguage(language))) return;
-    let live = true;
-    void loadParadigms(language).then((found) => live && found && arrived((n) => n + 1));
-    return () => void (live = false);
-  }, [language, table, wantedNow]);
-  return table;
 }
 
 /**
@@ -66,21 +57,21 @@ function useLoadedParadigms(language: string, wantedNow: boolean): ParadigmTable
  * moment and the word never moves (Ane, 10 Dec); Wiktionary's headword line is asked only for what the tables lack.
  */
 export function useHeadFacts(language: string, page: string | null, partOfSpeech: string | null, guess: string | null = null, name = false): ShownHeadFacts {
-  const code = primaryLanguage(language);
+  const beside = besideTheWord(language);
   const word = page ?? guess;
-  const table = useLoadedParadigms(language, word !== null);
+  const table = useFormTables(language, word !== null && showsArticles(language)) ?? null;
   const local = word !== null && wanted(language, partOfSpeech) ? nounFactsFromTable(language, table, word, partOfSpeech) : undefined;
   const asked = page !== null && wanted(language, partOfSpeech) && local === undefined;
   const shown = (all: Parameters<typeof factsFor>[0] | null | undefined): ShownHeadFacts => {
-    const facts = all ? (factsFor(all, partOfSpeech) ?? (code === 'ar' ? (all[0] ?? null) : null)) : null;
+    const facts = all ? (factsFor(all, partOfSpeech) ?? (beside === 'root' ? (all[0] ?? null) : null)) : null;
     if (!facts || !page) return NONE;
     // Worked out each time they are shown, so that facts kept before 17 Dec 2026 give a name no article either.
     const noun = !isProperNoun(facts.partOfSpeech) && !isProperNoun(partOfSpeech);
     return {
       article: noun ? articleFor(language, page, facts.genders, facts.pluralNoun === true) : null,
-      plural: noun && code === 'de' ? facts.plural : null,
-      hanja: code === 'ko' ? facts.hanja : null,
-      after: noun ? (genderBehindArticle(language, page, facts.genders, facts.pluralNoun === true) ?? afterFor(code, facts)) : afterFor(code, facts),
+      plural: noun && beside === 'plural' ? facts.plural : null,
+      hanja: beside === 'hanja' ? facts.hanja : null,
+      after: noun ? (genderBehindArticle(language, page, facts.genders, facts.pluralNoun === true) ?? afterFor(language, facts)) : afterFor(language, facts),
     };
   };
   const key = `${language}|${page}|${partOfSpeech}`;

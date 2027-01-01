@@ -98,8 +98,8 @@ describe('a backup with books', () => {
     expect(cleanBackupBooks(undefined, isLanguage)).toEqual([]);
   });
 
-  it('keeps how far through each book the reader was, so the start page says the same after a restore (R21: 55% then 47%)', () => {
-    const good = { ...entry('a'), openedAt: 1, data: toBase64(new Uint8Array([1])), progress: 0.5, story: 0.47 };
+  it('keeps how far through each book the reader was, and the text of the page there, so the start page says the same after a restore (R21: 55% then 47%)', () => {
+    const good = { ...entry('a'), openedAt: 1, data: toBase64(new Uint8Array([1])), progress: 0.5, story: 0.47, pageText: 'Era una vez' };
     expect(cleanBackupBooks([good], isLanguage)).toEqual([good]);
     expect(cleanBackupBooks([{ ...good, story: 2, progress: 'x' }], isLanguage)[0]).not.toHaveProperty('story');
   });

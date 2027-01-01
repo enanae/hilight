@@ -8,6 +8,7 @@
 import { wordLists } from '../text/word-lists';
 import { withParticiplesUnderVerbs } from './participle-rows';
 import type { FormTable } from './table';
+import { NO_PAIRS, withWordPairs, type WordPairs } from './word-pairs';
 
 /** The pairs of a file: spelling to the word it usually is. */
 export function parseUsualForms(text: string): ReadonlyMap<string, string> {
@@ -36,6 +37,7 @@ export function withUsualFirst(table: FormTable, usual: ReadonlyMap<string, stri
   return {
     size: table.size,
     withoutUsual: table,
+    usualWord: (key) => usual.get(key),
     family: (lemma) => table.family(lemma),
     formsOf: (lemma) => table.formsOf(lemma),
     candidates(key) {
@@ -50,6 +52,9 @@ export function withUsualFirst(table: FormTable, usual: ReadonlyMap<string, stri
   };
 }
 
-/** A language's table as the reader has it: each spelling's usual word first, and participles under their verbs. */
-export const tableInUse = (table: FormTable, language: string, usual: ReadonlyMap<string, string>): FormTable =>
-  withParticiplesUnderVerbs(withUsualFirst(table, usual), language, usual);
+/** A language's table as the reader has it: each spelling's usual word first, participles under their verbs, and for levels alone "niña" under niño (word-pairs.ts). */
+export function tableInUse(table: FormTable, language: string, usual: ReadonlyMap<string, string>, pairs: WordPairs = NO_PAIRS): FormTable {
+  const inUse = withParticiplesUnderVerbs(withUsualFirst(table, usual), language, usual);
+  const forLevels = withWordPairs(inUse, pairs);
+  return forLevels === inUse ? inUse : { ...inUse, forLevels };
+}

@@ -5,11 +5,11 @@ import { hasAnalyser, normalizeWord } from '../text/tokenizer';
 import type { Book } from '../types';
 import { analyserState } from './analysers';
 import { correctionsOf } from './corrections';
-import { primaryLanguage } from '../text/word-key';
+import { descriptionOf } from '../languages/all';
 
-/** Whether names are suggested for a language at all: only Chinese. */
+/** Whether names are suggested for a language at all. */
 export function suggestsNames(language: string): boolean {
-  return primaryLanguage(language) === 'zh';
+  return descriptionOf(language)?.words?.suggestNames === 'yes';
 }
 
 /** Names are suggested only while the Chinese analyser is in use: the browser's splitter cuts names differently. */

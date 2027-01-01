@@ -15,8 +15,11 @@ const READER_MOMENT_MS = 410;
 const TOUCH_ANSWER_MS = 20_000;
 const SLOW_TOUCH_MS = 3000;
 
+/** How long a tap or click stays down, ms. */
+const TAP_MS = 30;
+
 /** How long a finger is held still for the app to take it as a hold and not a tap. */
-const HOLD_MS = 650;
+const HOLD_MS = 700;
 
 /**
  * How long past its own limit a wait still gives the page to answer: a page busy for some seconds answers late, and one
@@ -97,6 +100,11 @@ export const PAGE_HELPERS = `(() => {
       for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
       return copy.textContent ?? '';
     },
+    /** Whether the reader sees this line of the book, or it is further down: a line that the top bar cuts is hidden (pale-lines.ts). */
+    isUncut: (el) => {
+      const r = el.getBoundingClientRect();
+      return r.height > 0 && r.top >= h.scroller().getBoundingClientRect().top - 1;
+    },
     /** A visible button or menu row whose accessible name (aria-label, else text) is name, or contains it with partial = true. */
     button: (name, within = document, partial = false) => {
       const scope = typeof within === 'string' ? document.querySelector(within) : within;
@@ -113,7 +121,7 @@ export const PAGE_HELPERS = `(() => {
       if (!el) return null;
       const ids = el.getAttribute('aria-labelledby');
       if (!ids) return el.getAttribute('aria-label');
-      return ids.split(/\\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join(' ').replace(/\\s+/g, ' ').trim();
+      return ids.split(/\\s+/).map((id) => document.getElementById(id)).map((named) => named?.getAttribute('aria-label') ?? named?.textContent ?? '').join(' ').replace(/\\s+/g, ' ').trim();
     },
     /** The popup's name ("Definition of casa", "Phrase: el gato"), or null with no popup. */
     popupLabel: () => h.labelOf(document.querySelector('.hl-popup[role="dialog"]')),
@@ -484,14 +492,17 @@ export class Page {
   async click(x, y, { pointer = this.mobile ? 'touch' : 'mouse', quick = false } = {}) {
     const wait = quick ? 0 : (this.lastClickAt ?? 0) + READER_MOMENT_MS - Date.now();
     if (wait > 0) await sleep(wait);
+    // The finger or button lifts without waiting for the page's answer to the press, as a reader's does. A page busy
+    // for half a second answered so late that the tap was a long press, which shows a definition and marks nothing.
+    const liftAfterTap = (lift) => sleep(TAP_MS).then(lift);
     if (pointer === 'touch') {
-      await this.touch('touchStart', [{ x, y }]);
-      await sleep(30);
-      await this.touch('touchEnd', []);
+      await Promise.all([this.touch('touchStart', [{ x, y }]), liftAfterTap(() => this.touch('touchEnd', []))]);
     } else {
       await this.mouse('mouseMoved', x, y);
-      await this.mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 });
-      await this.mouse('mouseReleased', x, y, { button: 'left', buttons: 0, clickCount: 1 });
+      await Promise.all([
+        this.mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 }),
+        liftAfterTap(() => this.mouse('mouseReleased', x, y, { button: 'left', buttons: 0, clickCount: 1 })),
+      ]);
     }
     // Let the click's handlers run.
     await sleep(60);
@@ -627,11 +638,18 @@ export class Page {
     await this.waitFor(() => document.querySelector('.modal') === null, { message });
   }
 
+  /** On Home: take a book off the list of recent books, as the reader does; the list stays open. */
+  async removeFromRecentBooks(title) {
+    if (!(await this.evaluate(() => document.querySelector('.home-books') !== null))) await this.clickButton('See all books');
+    await this.clickButton(`More about ${title}`, { within: '.home-books' });
+    await this.clickButton('Remove from Home', { within: '.home-books' });
+  }
+
   async openPlace(name) {
     const shown = { Contents: '#toc-panel.open', Vocabulary: '#vocab-panel.open', Text: '#text-sheet.open' }[name];
     const state = await this.evaluate(
       (sel) => ({
-        closes: document.querySelector('#footline .footline-row')?.getAttribute('aria-label') === 'Close',
+        closes: document.querySelector('#btn-desk')?.getAttribute('aria-label') === 'Close',
         desk: document.querySelector('#desk') !== null,
         same: sel ? document.querySelector(sel) !== null : false,
       }),
@@ -670,7 +688,8 @@ export class Page {
         !window.__e2e.busy() &&
         (!document.querySelector('#toc-panel.open') ||
           [...document.querySelectorAll('#toc-panel .toc-link[aria-current="true"] .toc-name, #toc-panel .toc-entry.now .toc-name')].some((e) => e.textContent.trim() === n)),
-      { message: `${message} shown` },
+      // A long book on a slow computer takes longer than the usual wait.
+      { message: `${message} shown`, timeout: 15_000 },
       name,
     );
     if (await this.evaluate(() => document.querySelector('#toc-panel.open') !== null)) {
@@ -682,6 +701,8 @@ export class Page {
   /** Open the shelf from the book's name and go to the start page with its "Home" tile, keeping the book (DD7, R21 D). */
   async moreBooks() {
     if (!(await this.evaluate(() => document.querySelector('#shelf:not([hidden])') !== null))) {
+      // The house comes with the text of the book open at launch (cover.ts).
+      await this.waitFor(() => document.querySelector('#btn-shelf')?.checkVisibility({ checkVisibilityCSS: true }), { message: 'the house shown' });
       const name = await this.evaluate(() => window.__e2e.rect(document.querySelector('#btn-shelf')));
       await this.click(name.x, name.y);
     }
@@ -768,7 +789,7 @@ export class Page {
    * opens and the option is pressed. Fails when there is no such choice or option.
    */
   async choose(label, value, { within = null } = {}) {
-    await this.waitFor(
+    const chosen = await this.waitFor(
       (l, v, w) => {
         const root = w ? document.querySelector(w) : document;
         const pill = [...(root?.querySelectorAll('.ink-pill') ?? [])].find((p) => p.getAttribute('aria-label')?.startsWith(`${l}: `));
@@ -777,14 +798,19 @@ export class Page {
           // A pill with words after it (then) sits in a span of its own: its menu follows that span.
           const option = pill.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`) ?? pill.closest('.ink-pill-then')?.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`);
           if (!option) return false;
+          // Some pills say something else than the option's name: those are not waited for.
+          const nameOf = (o) => o?.querySelector('.ink-menu-label')?.textContent;
+          const says = (name) => name && pill.getAttribute('aria-label') === `${l}: ${name}`;
+          const saysItsOption = says(nameOf(option.closest('.ink-menu')?.querySelector('[aria-checked="true"]')));
+          const shows = saysItsOption ? `${l}: ${nameOf(option)}` : null;
           option.click();
-          return true;
+          return { shows };
         }
         const select = root?.querySelector(`select[aria-label="${l}"]`);
         if (!select || ![...select.options].some((option) => option.value === v)) return false;
         select.value = v;
         select.dispatchEvent(new Event('change', { bubbles: true }));
-        return true;
+        return { shows: null };
       },
       { message: `a select named "${label}" with the option "${value}"` },
       label,
@@ -792,6 +818,18 @@ export class Page {
       within,
     );
     await sleep(40);
+    if (chosen.shows === null) return;
+    // A language chosen on the start page is shown once its words are read, and on a cold first visit once the reading
+    // app has arrived too: a button pressed before that still opened the free book of the language before it.
+    await this.waitFor(
+      (shows, start) => {
+        const pills = [...document.querySelectorAll('.ink-pill')].filter((p) => p.getAttribute('aria-label')?.startsWith(start));
+        return pills.length === 0 || pills.some((p) => p.getAttribute('aria-label') === shows);
+      },
+      { message: `"${label}" showing what was chosen`, timeout: 20_000 },
+      chosen.shows,
+      `${label}: `,
+    );
   }
 
   // ─── The reader ────────────────────────────────────────────────────
@@ -830,6 +868,8 @@ export class Page {
     // Pressed once the card has its answer, as a reader presses what they see: on a computer a card under its word grows
     // downwards as the answer arrives, and a press aimed a moment before landed on the row above the levels (full run
     // of 21 Dec 2026, practice-asked-form).
+    // First that a card came at all: once the press opened none, and the test said only that Learning was missing (26 Dec 2026).
+    await this.waitFor(() => window.__e2e.popup() !== null, { message: `the word panel open after a press on "${text}"` });
     await this.waitFor(() => !(window.__e2e.popup()?.textContent ?? '').includes('Looking up'), { message: 'the card has its answer', timeout: 10_000 });
     // With real form tables, the line on the word's form comes when the table is in use, which can be after the answer:
     // the card grows once more, and the levels move down (full run of 24 Dec 2026). `shows` names a part of that line.
@@ -884,7 +924,10 @@ export class Page {
   }
 
   async wordRect(text, nth = 0, { scroll = false } = {}) {
-    return this.evaluate(
+    // Scrolled to, a word is about to be pressed. With a language pack its words can be on the page while the loading
+    // page is still over them, and takes the press.
+    if (scroll) await this.waitFor(() => document.querySelector('[data-hl-finishing]') === null, { message: 'the loading page gone', timeout: 30_000 });
+    const found = await this.evaluate(
       async (t, n, s) => {
         const span = window.__e2e.words(t)[n];
         if (!span) return null;
@@ -902,6 +945,9 @@ export class Page {
       nth,
       scroll,
     );
+    // Measured once the word rests: a book that is being opened still moves into its place, and a press aimed at that
+    // moment opened the word on another line ("el" for "vivía", 28 Dec 2026).
+    return scroll && found ? { ...found, ...(await this.#wordAtRest(text, nth)) } : found;
   }
 
   /** Give a file input files from disk, as choosing them in the file dialog does (input and change events fire). */

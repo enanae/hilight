@@ -11,10 +11,10 @@ import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
-async function openBook(ctx) {
+async function openBook(ctx, moveOn = 'on') {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  await page.evaluate(() => localStorage.setItem('hilight-word-mode-move-on', 'on'));
+  await page.evaluate((on) => localStorage.setItem('hilight-word-mode-move-on', on), moveOn);
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
@@ -100,7 +100,8 @@ export async function phoneUnknownPutsAMistakenWordBackAndStays(ctx) {
 
 export async function phoneUnknownSavesAPhraseToo(ctx) {
   // Story R12 (Ane, 3 Dec): picking any level saves a phrase, Unknown included; it is forgotten with Forget, beside its levels.
-  const page = await openBook(ctx);
+  // The card stays after a level with "Go to the next word" turned off.
+  const page = await openBook(ctx, 'off');
   await selectThree(page, 'Marta');
   assert.deepEqual(await row(page), { names: ROW, pressed: [] }, 'the panel before saving: no level picked');
   assert.equal(await page.evaluate(() => /Save as/.test(window.__e2e.popup().textContent)), false, 'no "Save as" caption');
@@ -113,13 +114,19 @@ export async function phoneUnknownSavesAPhraseToo(ctx) {
   await page.clickButton('Forget this phrase', { within: '.hl-popup' });
   await page.waitFor(() => /The phrase is no longer saved/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase forgotten' });
   assert.deepEqual(await savedPhrases(page), []);
+  // Undone, the line says so: it read "T…: The phrase is no longer saved." (walkthrough of 29 Dec 2026).
+  await page.clickButton('Undo', { within: '.hl-popup .panel-message-line', partial: true });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line .message-line-text')?.textContent === 'Taken back: The phrase is no longer saved.', { message: 'the line says that the change was taken back' });
+  assert.equal(await page.evaluate(() => document.querySelector('.panel-message-line .message-line-word')), null, '"Taken back" is not shown as a word of the book');
+  assert.deepEqual(await savedPhrases(page), ['Marta vivía en'], 'saved again');
   await page.close();
 }
 
 /** A phrase forgotten with Forget stays forgotten when its sheet closes or Next moves on (Ane, 4 Dec). */
 export async function aForgottenPhraseIsNotKeptAgain(ctx) {
   for (const leave of ['Close', 'Next']) {
-    const page = await openBook(ctx);
+    // The card stays after a level with "Go to the next word" turned off.
+    const page = await openBook(ctx, 'off');
     await selectThree(page, 'Marta');
     await tapInRow(page, 'Learning');
     await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'the phrase saved' });

@@ -10,6 +10,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { forms } from '../../../phrases/forms';
 import { ROW_DWELL_MS } from './meaning';
 import { whenIdle } from '../../../browser-turns';
+import { deviceSaysOffline } from '../../../dictionary/network';
 
 /** The most dictionary forms looked up in one visit of the panel, and how many at a time (the dictionary refuses bursts). */
 const LEMMA_BUDGET = 30;
@@ -20,6 +21,8 @@ export interface Lemmas {
   lemmas: ReadonlyMap<string, string | null>;
   /** The cached forms have been read. */
   loaded: boolean;
+  /** They have been read, at this opening or an earlier one. */
+  known: boolean;
 }
 
 export function useLemmas(open: boolean, lang: string, panelElement: RefObject<HTMLElement | null>): Lemmas {
@@ -29,6 +32,7 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
   lemmasNow.current = lemmas;
   /** The language the forms in `lemmas` are of. */
   const lemmasOf = useRef(lang);
+  const readFor = useRef<string | null>(null);
 
   useEffect(() => {
     setLoaded(false);
@@ -44,6 +48,7 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
       .then((cached) => {
         if (stale) return;
         setLemmas(keptUnlessChanged(cached));
+        readFor.current = lang;
         setLoaded(true);
       });
     return () => void (stale = true);
@@ -62,7 +67,7 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
     const pump = async () => {
       if (running) return;
       running = true;
-      while (queue.length > 0 && spent < LEMMA_BUDGET && !controller.signal.aborted && navigator.onLine) {
+      while (queue.length > 0 && spent < LEMMA_BUDGET && !controller.signal.aborted && !deviceSaysOffline()) {
         const batch = queue.splice(0, Math.min(LEMMA_BATCH, LEMMA_BUDGET - spent));
         spent += batch.length;
         const found = await fetchLemmas(lang, batch, { signal: controller.signal }).catch(() => new Map<string, string | null>());
@@ -146,7 +151,7 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
     };
   }, [open, lang, loaded]);
 
-  return { lemmas, loaded };
+  return { lemmas, loaded, known: readFor.current === lang };
 }
 
 /** A state update to `next` that keeps the current map when it holds the same forms, so that nothing is grouped again. */

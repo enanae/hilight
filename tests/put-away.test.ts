@@ -5,7 +5,7 @@
  */
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearBook, getAllWords, loadBook, removeShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBooks } from '../src/vocab/db';
+import { clearBook, getAllWords, loadBook, removeShelfBook, renameShelfBook, saveBook, saveBookPosition, shelfBooks } from '../src/vocab/db';
 import { createVocabulary } from '../src/vocab/vocabulary';
 import { connectionLost } from '../src/storage';
 
@@ -58,7 +58,7 @@ describe('a page that Safari puts away', () => {
   it('ends a save that reads first, and makes it again when it is shown', async () => {
     await saveBook(aBook);
     const begun = transactionsBegun({ mode: 'readwrite', run: () => go('pagehide') });
-    const saving = saveBookPosition(3, 0.5, 0.4, null, undefined, 'casa');
+    const saving = saveBookPosition({ sectionIndex: 3, scrollFraction: 0.5, progress: 0.4, bookId: 'casa' });
     await vi.waitFor(() => expect(begun[0]!.end).toBe('abort'));
     await pause();
     expect(begun).toHaveLength(1);
@@ -72,15 +72,15 @@ describe('a page that Safari puts away', () => {
     await saveBook(aBook);
     const begun = transactionsBegun();
     go('pagehide');
-    await saveBookPosition(3, 0.5, 0.4, null, undefined, 'casa');
+    await saveBookPosition({ sectionIndex: 3, scrollFraction: 0.5, progress: 0.4, bookId: 'casa' });
     expect(begun).toHaveLength(0);
     go('pageshow');
     expect(await shelfBooks()).toMatchObject([{ id: 'casa', sectionIndex: 3, progress: 0.4 }]);
 
     go('pagehide');
-    await saveBookPosition(4, 0.5, 0.5, null, undefined, 'casa');
+    await saveBookPosition({ sectionIndex: 4, scrollFraction: 0.5, progress: 0.5, bookId: 'casa' });
     go('pageshow');
-    await saveBookPosition(5, 0.5, 0.6, null, undefined, 'casa');
+    await saveBookPosition({ sectionIndex: 5, scrollFraction: 0.5, progress: 0.6, bookId: 'casa' });
     expect(await shelfBooks()).toMatchObject([{ id: 'casa', sectionIndex: 5, progress: 0.6 }]);
   });
 
@@ -112,8 +112,8 @@ describe('a page that Safari puts away', () => {
   });
 
   it.each([
-    ['renamed', () => renameOpenShelfBook('Old name')],
-    ['left at a place', () => saveBookPosition(3, 0.5, 0.4, null, undefined, 'casa')],
+    ['renamed', () => renameShelfBook('casa', 'Old name')],
+    ['left at a place', () => saveBookPosition({ sectionIndex: 3, scrollFraction: 0.5, progress: 0.4, bookId: 'casa' })],
     ['taken off the shelf', () => removeShelfBook('casa')],
     ['closed', () => clearBook('faro')],
   ])('leaves a book alone that was %s before, and opened in the page opened anew', async (_, change) => {
@@ -131,30 +131,16 @@ describe('a page that Safari puts away', () => {
     expect(await loadBook()).not.toBeNull();
   });
 
-  it('never gives the title typed for one book to another, opened in the page opened anew', async () => {
-    await saveBook(aBook);
-    const begun = transactionsBegun({ mode: 'readwrite', run: () => go('pagehide') });
-    const renaming = renameOpenShelfBook('My house');
-    await vi.waitFor(() => expect(begun[0]!.end).toBe('abort'));
-
-    vi.resetModules();
-    const anew = await import('../src/vocab/db');
-    await anew.saveBook({ ...aBook, id: 'faro', title: 'El faro', file: new Blob(['y']) });
-    go('pageshow');
-    await renaming;
-    expect((await shelfBooks()).map(({ title }) => title)).toEqual(['El faro', 'La casa']);
-  });
-
   it('leaves no place for a book it cannot name, and one it names goes on that book though another is open', async () => {
     await saveBook(aBook);
     await saveBook({ ...aBook, id: 'faro', title: 'El faro', file: new Blob(['y']) });
     go('pagehide');
-    await saveBookPosition(3, 0.5, 0.4);
+    await saveBookPosition({ sectionIndex: 3, scrollFraction: 0.5, progress: 0.4 });
     go('pageshow');
     expect((await shelfBooks()).map(({ id, sectionIndex }) => [id, sectionIndex])).toEqual([['faro', 0], ['casa', 0]]);
 
     go('pagehide');
-    await saveBookPosition(3, 0.5, 0.4, null, undefined, 'casa');
+    await saveBookPosition({ sectionIndex: 3, scrollFraction: 0.5, progress: 0.4, bookId: 'casa' });
     go('pageshow');
     expect((await shelfBooks()).map(({ id, sectionIndex }) => [id, sectionIndex])).toEqual([['faro', 0], ['casa', 3]]);
   });
@@ -174,7 +160,7 @@ describe('a page that Safari puts away', () => {
     await saveBook(aBook);
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(agent);
     const begun = transactionsBegun({ mode: 'readwrite', run: () => go('pagehide', persisted) });
-    const saving = saveBookPosition(3, 0.5, 0.4, null, undefined, 'casa');
+    const saving = saveBookPosition({ sectionIndex: 3, scrollFraction: 0.5, progress: 0.4, bookId: 'casa' });
     await saving;
     expect(begun.map(({ end }) => end)).toEqual(['complete']);
   });

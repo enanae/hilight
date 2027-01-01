@@ -49,20 +49,20 @@ function offScale(css: string): string[] {
 const ON_PURPOSE: Record<string, number> = {
   'definition-popup.css': 2,
   'fix-tab.css': 1,
+  'level-bar.css': 1,
   'footline.css': 1,
-  'help.css': 2,
+  'help.css': 1,
   'level-band.css': 1,
   'level-ring.css': 1,
   'message-line.css': 2,
   'practice-band.css': 2,
   'practice-sessions.css': 1,
-  'running-head.css': 2,
   'settings-book.css': 6,
   'settings-rows.css': 1,
   'settings-words-and-data.css': 2,
-  'start-screen.css': 11,
+  'start-screen.css': 9,
+  'text-fields.css': 1,
   'vertical-text.css': 1,
-  'vocab-list.css': 1,
 };
 
 describe('the spacing scale', () => {

@@ -36,21 +36,13 @@ const SITE_BYTES = 950e6;
 /** The voice for each language: a Piper voice of its own, or the shared Supertonic 3 model. */
 const CHOICES = {
   en: 'en_GB-alba-medium',
-  es: 'es_ES-davefx-medium',
   fr: 'fr_FR-siwis-medium',
   de: 'de_DE-thorsten-medium',
-  pt: 'pt_BR-faber-medium',
-  ru: 'ru_RU-dmitri-medium',
   vi: 'vi_VN-vais1000-medium',
   tr: 'tr_TR-fahrettin-medium',
-  pl: 'pl_PL-gosia-medium',
   nl: 'nl_NL-ronnie-medium',
-  sv: 'sv_SE-nst-medium',
   nb: 'no_NO-talesyntese-medium',
   da: 'da_DK-talesyntese-medium',
-  fi: 'fi_FI-harri-medium',
-  // The small one: 20 MB, and as clear to a speech recogniser as the 77 MB uk_UA-ukrainian_tts-medium (24 Dec 2026).
-  uk: 'uk_UA-lada-x_low',
   // Supertonic 3 where no Piper voice may be shared: Piper's Arabic and Italian voices name no licence, and its Hindi
   // ones allow no commercial use. Chinese and Thai have neither (the one Chinese Piper voice names no licence).
   ar: 'supertonic-3',
@@ -58,6 +50,31 @@ const CHOICES = {
   it: 'supertonic-3',
   ko: 'supertonic-3',
   ja: 'supertonic-3',
+  // Ane's choice (28 Dec 2026). A speech recogniser understood 1 of 46 single words from the Piper voice
+  // (fi_FI-harri-medium), and 40 from Supertonic's voice 7, which reads Finnish (SPEAKERS in src/voice/supertonic.ts).
+  fi: 'supertonic-3',
+  // Ane's choice too (28 Dec 2026), after hearing both: of 40 single words, a speech recogniser understood 5 to 16 from
+  // the Piper voices of these languages, and 20 to 37 from Supertonic.
+  es: 'supertonic-3',
+  pt: 'supertonic-3',
+  ru: 'supertonic-3',
+  pl: 'supertonic-3',
+  sv: 'supertonic-3',
+  uk: 'supertonic-3',
+};
+/**
+ * The voice on an iPhone or iPad, which has no room for Supertonic, for languages that also have a Piper voice. On a
+ * computer, a reader who has it goes on hearing it until the new one is downloaded.
+ */
+const ON_IPHONE = {
+  fi: 'fi_FI-harri-medium',
+  es: 'es_ES-davefx-medium',
+  pt: 'pt_BR-faber-medium',
+  ru: 'ru_RU-dmitri-medium',
+  pl: 'pl_PL-gosia-medium',
+  sv: 'sv_SE-nst-medium',
+  // The small one: 20 MB, and as clear to a speech recogniser as the 77 MB uk_UA-ukrainian_tts-medium (24 Dec 2026).
+  uk: 'uk_UA-lada-x_low',
 };
 /** Files of our own that go beside a voice: the stressed vowels of its words (src/voice/stress.ts), and its licence where that asks to travel along. */
 const ADDED_FILES = {
@@ -118,14 +135,17 @@ async function main() {
   const inPublic = relative(join(REPO, 'public'), options.out);
   if (!inPublic.startsWith('..') && !inPublic.startsWith('/')) throw new Error('Refusing to write into public/: the voices are hosted apart from the app.');
   const languages = options.languages.length > 0 ? options.languages : Object.keys(CHOICES);
-  const table = existsSync(TABLE) ? JSON.parse(readFileSync(TABLE, 'utf8')) : { source: '', languages: {}, voices: {} };
+  const table = existsSync(TABLE) ? JSON.parse(readFileSync(TABLE, 'utf8')) : { source: '', languages: {}, onIPhone: {}, voices: {} };
   table.source = `sherpa-onnx GitHub releases, tag tts-models (${RELEASES}), read ${new Date().toISOString().slice(0, 10)}`;
   const done = new Set();
   const siteBytes = [];
-  for (const language of languages) {
-    const voice = CHOICES[language];
-    if (!voice) throw new Error(`No voice chosen for ${language}`);
-    table.languages[language] = voice;
+  const wanted = languages.flatMap((language) => {
+    if (!CHOICES[language]) throw new Error(`No voice chosen for ${language}`);
+    table.languages[language] = CHOICES[language];
+    if (ON_IPHONE[language]) table.onIPhone[language] = ON_IPHONE[language];
+    return [CHOICES[language], ON_IPHONE[language]].filter(Boolean).map((voice) => ({ language, voice }));
+  });
+  for (const { language, voice } of wanted) {
     if (done.has(voice)) continue;
     done.add(voice);
     const { folder, root, names, licence } = await voiceFiles(voice);

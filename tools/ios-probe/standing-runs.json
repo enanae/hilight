@@ -1,0 +1,8 @@
+[
+  { "probe": "typing.js", "pack": "es" },
+  { "probe": "typing.js", "pack": "es-side" },
+  { "probe": "safari-walk.js", "pack": "es-reading" },
+  { "probe": "safari-walk.js", "pack": "es-places" },
+  { "probe": "safari-walk.js", "pack": "es-settings" },
+  { "probe": "safari-walk.js", "pack": "es-turned" }
+]

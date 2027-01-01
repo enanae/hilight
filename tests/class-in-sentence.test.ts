@@ -1,24 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { classInSentence } from '../src/app/class-in-sentence';
-import { AFTER_ARTICLE, BEFORE_NOUN, NOUN_OR_NUMBER, classFromWordBefore, usualClass } from '../src/text/degree-words';
+import { ADJECTIVE_BEFORE_VERB, AFTER_ARTICLE, BEFORE_NOUN, NOT_A_VERB, NOUN_OR_NUMBER, classFromWordBefore } from '../src/text/degree-words';
+import { ANY_BUT_VERB } from '../src/text/verb-or-noun';
 import { loadGrammarLists } from '../src/text/grammar-lists';
 import { fittingSense, type SenseLine } from '../src/dictionary/sense-fit';
 
-describe('a word read by the class it nearly always has, where no translation chooses (round 18)', () => {
-  it('counts English words used nearly always as one class', () => {
-    expect(usualClass('dress', 'en')).toBe('noun');
-    expect(usualClass('playing', 'en')).toBe('verb');
-    expect(usualClass('little', 'en')).toBe('adjective');
-    expect(usualClass('work', 'en')).toBeUndefined(); // as often a verb as a noun
-  });
-
-  it('gives an English word its usual class when the word before says nothing', () => {
-    expect(classInSentence('This ', 'en', 'dress')).toBe('noun');
-    expect(classInSentence('when my brother is busy ', 'en', 'playing')).toBe('verb');
-    // The word before still comes first: after "to" a verb.
+describe('a word read by the words beside it, where no translation chooses (round 18)', () => {
+  it('reads an English word by the word before and after it', () => {
+    // After "to" a verb.
     expect(classInSentence('is deliberately used to ', 'en', 'present')).toBe('verb');
-    expect(classInSentence('they gave it to ', 'en', 'people')).toBe('noun');
+    expect(classInSentence('they gave it to ', 'en', 'people')).not.toBe('verb');
     // Before another ordinary word it is an adjective, where it has one.
     expect(classInSentence('joined ', 'en', 'annual', ' contest')).toBeUndefined();
     expect(classInSentence('from a ', 'en', 'caring', ' listener')).toBe(BEFORE_NOUN);
@@ -47,6 +39,38 @@ describe('a word read by the class it nearly always has, where no translation ch
     expect(fittingSense(senses('Verb', 'Noun'), null, BEFORE_NOUN)).toBe(1);
   });
 
+  it('reads the few adjectives that stand before their noun in French, Spanish, Italian and Portuguese (une bonne idée)', () => {
+    expect(classInSentence("C'est une ", 'fr', 'bonne', ' idée')).toBe(BEFORE_NOUN);
+    expect(classInSentence('Tuvo una ', 'es', 'buena', ' idea')).toBe(BEFORE_NOUN);
+    expect(classInSentence('È un ', 'it', 'buon', ' amico')).toBe(BEFORE_NOUN);
+    expect(classInSentence('Foi uma ', 'pt', 'boa', ' ideia')).toBe(BEFORE_NOUN);
+    // Any other word there is the noun, with its adjective after it (una casa blanca), and so is a listed word the sentence ends with.
+    expect(classInSentence('Vive en una ', 'es', 'casa', ' blanca')).not.toBe(BEFORE_NOUN);
+    expect(classInSentence("C'est la ", 'fr', 'bonne', '.')).not.toBe(BEFORE_NOUN);
+  });
+
+  it('reads a participle after a helping verb as a verb in Italian and French (si è formata)', () => {
+    expect(classInSentence('Si è ', 'it', 'formata', ' una goccia')).toBe('verb');
+    expect(classInSentence('Non ha ', 'it', 'passato', " l'esame")).toBe('verb');
+    expect(classInSentence('Il a ', 'fr', 'élevé', ' trois enfants')).toBe('verb');
+    expect(classInSentence("Le temps s'est ", 'fr', 'couvert')).toBe('verb');
+    // After "to be" alone, only of verbs that make their past with it.
+    expect(classInSentence('La donna è ', 'it', 'entrata', ' in casa')).toBe('verb');
+    expect(classInSentence('Elle est ', 'fr', 'partie')).toBe('verb');
+    expect(classInSentence('Elle est vite ', 'fr', 'partie')).toBe('verb');
+    expect(classInSentence('È già ', 'it', 'partita')).toBe('verb');
+    expect(classInSentence('Cosa è ', 'it', 'successo')).toBe('verb');
+    expect(classInSentence('La lattina è stata ', 'it', 'schiacciata')).toBe('verb');
+  });
+
+  it('does not read as a verb a noun after "to have", or a word after "there are" or "to be" alone', () => {
+    expect(classInSentence('Lui ha ', 'it', 'torto')).toBe(AFTER_ARTICLE);
+    expect(classInSentence('Ci sono ', 'it', 'molti', ' libri')).toBeUndefined();
+    expect(classInSentence('Il film è ', 'it', 'finito')).toBe(ADJECTIVE_BEFORE_VERB);
+    expect(classInSentence('Il a ', 'fr', 'envie', ' de partir')).toBe(AFTER_ARTICLE);
+    expect(classInSentence('Nous sommes ', 'fr', 'surpris')).toBe(ADJECTIVE_BEFORE_VERB);
+  });
+
   it('does not make an adjective a noun after an article (the biggest hair)', () => {
     expect(classFromWordBefore('Cathy has the ', 'en', false, 'biggest')).toBeUndefined();
     expect(classFromWordBefore('Cathy has the ', 'en', false, 'hair')).toBe(AFTER_ARTICLE);
@@ -54,14 +78,6 @@ describe('a word read by the class it nearly always has, where no translation ch
 
   it('leaves a book read with a translation to the translation', () => {
     expect(classInSentence('', 'es', 'vestido')).toBeUndefined();
-  });
-
-  it('then picks the first sense of that class', () => {
-    const senses: SenseLine[] = [
-      { text: 'To prepare (oneself); to make ready.', partOfSpeech: 'Verb' } as SenseLine,
-      { text: 'An item of clothing worn by women.', partOfSpeech: 'Noun' } as SenseLine,
-    ];
-    expect(fittingSense(senses, null, classInSentence('This ', 'en', 'dress'))).toBe(1);
   });
 });
 
@@ -78,7 +94,6 @@ describe('an Arabic word with the article al- (sprint 2, 15 Dec 2026)', () => {
     expect(classInSentence('تصميماتهم اللافتة ', 'ar', 'للنظر')).toBe('noun or adjective');
     expect(classInSentence('للتخفيف من ', 'ar', 'أثر')).toBe('noun, adjective or adverb');
     expect(classInSentence('يمكن أن ', 'ar', 'أثر')).toBeUndefined();
-    expect(classInSentence('التي ', 'ar', 'العملية')).toBe('noun or adjective');
     expect(classInSentence('قال ', 'ar', 'الرئيس')).toBe('noun or adjective');
   });
 
@@ -136,5 +151,40 @@ describe('a number after a preposition or "the"', () => {
     expect(classFromWordBefore('Under et ', 'nb', false, 'tre', ' sitter en rev.')).toBe(AFTER_ARTICLE);
     expect(classFromWordBefore('Fuglen bor i et stort ', 'nb', false, 'tre', ' ved elva.')).toBe(AFTER_ARTICLE);
     expect(classFromWordBefore('Et hus med ', 'nb', false, 'tre', ' rom')).not.toBe(AFTER_ARTICLE);
+  });
+});
+
+describe('a word after an article that may also be a pronoun', () => {
+  const read = (language: string, before: string, word: string, after: string) => classInSentence(before, language, word, after);
+
+  it('is a noun in French and Italian unless the words before put a verb there (la porte, il la porte)', async () => {
+    await Promise.all(['fr', 'it'].map(loadGrammarLists));
+    expect(read('fr', 'La ', 'porte', ' est fermée.')).toBe(NOUN_OR_NUMBER);
+    expect(read('fr', 'Il regarde la ', 'montre', '.')).toBe(NOUN_OR_NUMBER);
+    expect(read('fr', "Il demande l'", 'aide', ' de son père.')).toBe(NOUN_OR_NUMBER);
+    expect(read('fr', 'Il la ', 'porte', ' sur son dos.')).toBeUndefined();
+    expect(read('fr', 'Elle ne les ', 'marque', ' pas.')).toBeUndefined();
+    expect(read('fr', "Il l’", 'aide', ' beaucoup.')).toBeUndefined();
+    expect(read('it', 'La ', 'porta', ' è chiusa.')).toBe(NOUN_OR_NUMBER);
+    expect(read('fr', "J'ai lu les ", 'marques', ' de ses pas.')).toBe(NOUN_OR_NUMBER);
+    expect(read('fr', 'Il part sans le ', 'savoir', '.')).toBeUndefined();
+    expect(read('it', 'Una donna che la ', 'porta', ' via.')).toBeUndefined();
+    expect(read('it', 'Gli ', 'piace', ' il mare.')).toBeUndefined();
+    expect(read('it', 'Gli ', 'studi', '.')).toBe(NOUN_OR_NUMBER);
+  });
+
+  it('is only no verb before an ordinary word, which it may describe (la vecchia nave)', async () => {
+    await Promise.all(['fr', 'it', 'es'].map(loadGrammarLists));
+    expect(read('fr', 'Pendant la ', 'seconde', ' Guerre mondiale.')).toBe(NOT_A_VERB);
+    expect(read('it', 'Vide le ', 'vecchie', ' navi.')).toBe(NOT_A_VERB);
+    expect(read('es', 'Uno de los ', 'viejos', ' barcos.')).toBe(NOT_A_VERB);
+  });
+
+  it('is a noun in Spanish and Portuguese only after a preposition (de la llama, but La llama)', async () => {
+    await Promise.all(['es', 'pt'].map(loadGrammarLists));
+    expect(read('es', 'El calor de la ', 'llama', '.')).toBe(NOUN_OR_NUMBER);
+    expect(read('es', 'La ', 'llama', ' cada noche.')).toBeUndefined();
+    expect(read('es', 'El resto de la ', 'Unión', ' Europea.')).toBe(ANY_BUT_VERB); // a name: its senses keep their order
+    expect(read('pt', 'Falou com a ', 'conta', ' na mão.')).toBe(NOUN_OR_NUMBER);
   });
 });

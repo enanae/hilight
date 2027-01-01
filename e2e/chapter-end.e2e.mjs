@@ -10,6 +10,7 @@
  *   The footline says Finished.
  */
 import assert from 'node:assert/strict';
+import { knowMuchOfTheBook } from './lib/known-book.mjs';
 import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
@@ -95,7 +96,7 @@ async function chapterEndInOrder(ctx, size) {
   await shot(page, `chapter-end-${size === PHONE ? 'phone' : 'desktop'}`);
   assert.equal(parts.ornament, '❦');
   assert.equal(parts.title, 'End of La casa del río');
-  assert.equal(parts.cards.length, 1, `only Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
+  assert.equal(parts.cards.length, 1, `Mark the rest alone: no word is marked yet, and nothing in El puente to warm up for (${parts.cards})`);
   assert.match(parts.cards[0], /^\d+ words in this chapter are still unknown\.$/);
   // Mark them Known or Check them one by one, one under the other (Ane, 10 Dec). The first chapter end opens its words without a
   // press; the button under them closes them again (SP5).
@@ -123,6 +124,35 @@ export async function phoneChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
 
 export async function desktopChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
   await chapterEndInOrder(ctx, DESKTOP);
+}
+
+/** Until the card "Words in this book" is seen: it keeps its room, unseen, with made-up shares while the book is counted. */
+const wordsInBookCounted = (page) =>
+  page.waitFor(() => window.__e2e.root().querySelector('.hl-words-in-book')?.checkVisibility({ visibilityProperty: true }), { message: 'the words of the book counted in the card "Words in this book"' });
+
+/** Once words are marked, how much of the book is known comes first at a chapter's end, and its shares add up to 100. */
+export async function chapterEndSaysHowMuchOfTheBookIsKnown(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  await knowMuchOfTheBook(page);
+  await scrollToEnd(page);
+  await wordsInBookCounted(page);
+  assert.equal((await endParts(page)).cards[0], 'Words in this book');
+  const shares = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-words-in-book .level-shares b')].map((b) => parseInt(b.textContent, 10)));
+  assert.ok(shares[0] >= 50, `half of the book or more is Known (${shares})`);
+  assert.equal(shares.reduce((sum, share) => sum + share, 0), 100, `the shares add up (${shares})`);
+  await page.close();
+}
+
+/** A reader's first marked word is said, though it is far less than 1% of the book: never "0% Known, 100% Unknown" after it. */
+export async function chapterEndSaysTheFirstWordMarked(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  await knowMuchOfTheBook(page, { share: 0.0001, rareFirst: true });
+  await scrollToEnd(page);
+  await wordsInBookCounted(page);
+  const said = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-words-in-book .level-shares li')].map((li) => li.textContent));
+  assert.deepEqual(said, ['Under 1% Known', 'Over 99% Unknown']);
+  await shot(page, 'first-word-marked');
+  await page.close();
 }
 
 /**
@@ -178,6 +208,39 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   await page.click(settled.x, settled.y);
   await page.waitFor((n) => window.__e2e.counts().unknown === n, { message: 'the words back at unknown' }, before.unknown);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn') !== null, { message: 'the card back' });
+  await page.close();
+}
+
+/**
+ * On a laptop, after a click on Mark them Known, Enter answers the question with the button that has focus: Leave them
+ * unknown at first, and Mark N Known after Shift+Tab. It opened the first word on the page instead (29 Dec 2026).
+ */
+export async function desktopEnterAnswersMarkThemKnown(ctx) {
+  const page = await openSpanish(ctx, DESKTOP);
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn:not([disabled])'), { message: 'Mark them Known' });
+  await scrollToEnd(page);
+  const unknown = () => page.evaluate(() => window.__e2e.counts().unknown);
+  const before = await unknown();
+  const ask = async () => {
+    const button = await rectOf(page, '.hl-mark-rest-btn');
+    await page.click(button.x, button.y);
+    await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-keep')?.matches(':focus'), { message: 'Leave them unknown focused' });
+  };
+
+  await ask();
+  await page.key('Enter');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'the question answered' });
+  assert.equal(await page.evaluate(() => document.querySelector('.hl-popup')), null, 'no word opened');
+  assert.equal(await unknown(), before, 'the words left unknown');
+
+  await ask();
+  await page.key('Tab', { shift: true });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes')?.matches(':focus'), { message: 'Mark N Known focused' });
+  await page.key('Enter');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest.placed-message'), { message: 'the words marked' });
+  assert.equal(await page.evaluate(() => document.querySelector('.hl-popup')), null, 'no word opened');
+  assert.ok((await unknown()) < before, 'the words are Known');
   await page.close();
 }
 
@@ -264,7 +327,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
     await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter' });
     await page.settled({ atLeast: 500 });
   }
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-book-known'), { message: 'the end of the book', timeout: 10_000 });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-book-known')?.checkVisibility({ visibilityProperty: true }), { message: 'the end of the book', timeout: 10_000 });
   await scrollToEnd(page);
   // Step 1 (SP5, GE1): "The End", the ornament, "End of <title>"; on the darker end under them, the Vocabulary bar and
   // the first lines when the reader began and today; the band of buttons, pinned at the foot of the screen.
@@ -340,9 +403,9 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   // The start page then offers the next book, not the finished one again (25 Dec 2026).
   await page.settled({ atLeast: 300 });
   await shot(page, 'book-end-start-page');
-  const band = await page.evaluate(() => document.querySelector('.start-band').textContent.trim());
+  const band = await page.evaluate(() => document.querySelector('.home-go').textContent.trim());
   assert.equal(band, 'Open a book');
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.start-recent-list .upload-browse').length), 0, 'Open a book is offered once');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.home-covers .upload-browse').length), 0, 'Open a book is offered once');
   await page.close();
 }
 
@@ -358,7 +421,7 @@ export async function desktopBookEndSaysWhatIsKnownAndHasNoEmptyBox(ctx) {
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents' });
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel button')].find((b) => /NOTAS/.test(b.textContent))?.click());
-  await page.waitFor(() => !window.__e2e.busy() && /NOTAS/.test(window.__e2e.root().textContent) && window.__e2e.root().querySelector('.hl-book-end .hl-book-known'), { message: 'the notes and the end of the book' });
+  await page.waitFor(() => !window.__e2e.busy() && /NOTAS/.test(window.__e2e.root().textContent) && window.__e2e.root().querySelector('.hl-book-end .hl-book-known')?.checkVisibility({ visibilityProperty: true }), { message: 'the notes and the end of the book' });
   await scrollToEnd(page);
   const shown = await page.evaluate(() => {
     const root = window.__e2e.root();
@@ -398,10 +461,13 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   assert.equal(calm.open, false, 'a later chapter end starts calm');
   assert.equal(calm.sub, `1 word marked ${await partOfDay(page)}`, 'the reading named as History names it (R21 B)');
   // The first chapter has none before it: no Previous chapter.
-  assert.deepEqual(calm.buttons, ['Show your words and mark the rest']);
+  assert.equal(calm.buttons.length, 1);
+  assert.match(calm.buttons[0], /^See your 1 word and mark or check the \d+ unknown words$/);
   const before = await rectOf(page, '.hl-banner-row-end:not([hidden]) button');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-open'), { message: 'step 2' });
+  // The book is counted about two seconds after it opens: its shares take a second line then, over Go on.
+  await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-words-in-book .level-shares li').length === 3, { message: 'the book counted' });
   await page.settled({ atLeast: 300 });
   const after = await rectOf(page, '.hl-banner-row-end:not([hidden]) button');
   // What opened is seen from its top (Ane, 10 Dec: taller than the room above the button, its top was under the
@@ -815,12 +881,8 @@ export async function theEndOrnamentIsSetAsItComesIntoView(ctx) {
   assert.equal(after, '1', 'the ornament is plainly there once set');
 }
 
-/**
- * A phrase the reader marked is listed in "What you marked" with the words (interviews of 21 Dec 2026: a reader who
- * marked "Marta vivía en" asked where the phrase went at the chapter end).
- */
-export async function phoneWhatYouMarkedListsAPhraseMarkedInTheSitting(ctx) {
-  const page = await openSpanish(ctx, PHONE);
+/** Slide across "Marta vivía en" and save it as a phrase. */
+async function markMartaVivia(page) {
   const run = await page.evaluate(() => {
     const h = window.__e2e;
     const words = h.words();
@@ -831,6 +893,15 @@ export async function phoneWhatYouMarkedListsAPhraseMarkedInTheSitting(ctx) {
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
   await page.clickButton('Unknown', { within: '.hl-popup' });
   await page.escapeOut({ message: 'the sheet closed' });
+}
+
+/**
+ * A phrase the reader marked is listed in "What you marked" with the words (interviews of 21 Dec 2026: a reader who
+ * marked "Marta vivía en" asked where the phrase went at the chapter end).
+ */
+export async function phoneWhatYouMarkedListsAPhraseMarkedInTheSitting(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  await markMartaVivia(page);
   await page.markWord('ventana');
   await page.escapeOut({ message: 'the card closed' });
   await scrollToEnd(page);
@@ -844,6 +915,31 @@ export async function phoneWhatYouMarkedListsAPhraseMarkedInTheSitting(ctx) {
   assert.ok(rows.includes('ventana'), `the word too (${rows})`);
   if (await page.evaluate(() => window.__e2e.popup() !== null)) await page.escapeOut({ message: 'the card closed' });
   await shot(page, 'chapter-end-phrase');
+}
+
+/**
+ * The chapter end's count takes in the phrases marked, which it left out (simulated readers, 25 Dec 2026): a phrase
+ * alone first, when it said nothing was marked, then a word too. The count shows where the words wait behind the button.
+ */
+export async function phoneTheChapterEndCountsAPhraseMarked(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.evaluate(() => localStorage.setItem('hilight-chapter-end-seen', 'an earlier chapter'));
+  await page.openBook(ctx.books.spanish);
+  await page.waitForBook();
+  await page.settled({ atLeast: 500 });
+  const counted = (expected) =>
+    page.waitFor((text) => window.__e2e.root().querySelector('.hl-end-sub')?.textContent === text || null, { message: `"${expected}"` }, expected);
+  await markMartaVivia(page);
+  await scrollToEnd(page);
+  const when = await partOfDay(page);
+  await counted(`1 phrase marked ${when}`);
+  await page.markWord('ventana');
+  await page.escapeOut({ message: 'the card closed' });
+  await scrollToEnd(page);
+  await counted(`1 word and 1 phrase marked ${when}`);
+  await shot(page, 'chapter-end-phrase-counted');
 }
 
 /**
@@ -870,5 +966,36 @@ export async function phoneATapAtTheEdgeBesideTheEndTurnsThePage(ctx) {
   await page.click(at.width - 6, at.y);
   await page.settled({ atLeast: 800 });
   const after = await page.evaluate(() => ({ top: window.__e2e.scroller().scrollTop, chapterTwo: window.__e2e.root().querySelector('#cap2') !== null }));
-  assert.ok(after.top > at.top + 100 || after.chapterTwo, `the page turned from beside the end (${JSON.stringify({ at, after })})`);
+  // By a page, to the foot of the chapter where less than a page is left, or on to the next chapter.
+  assert.ok(after.top > Math.min(at.top + 100, at.max - 1) || after.chapterTwo, `the page turned from beside the end (${JSON.stringify({ at, after })})`);
+}
+
+/**
+ * "The End" came after the last story of a book of short stories with 4 of its 29 read (simulated reader, 27 Dec
+ * 2026). It is the end of that story, and the way on is another story.
+ */
+export async function phoneTheLastStoryOfACollectionIsNotTheBooksEnd(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.openBook(new URL('../public/starters/de.epub', import.meta.url).pathname, { timeout: 30_000 });
+  const openContents = () => document.querySelector('#toc-panel.open .toc-link') !== null;
+  await page.key('t');
+  await page.waitFor(openContents, { message: 'Contents open' });
+  await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].find((link) => link.textContent.includes('Magozwe')).click());
+  await page.waitFor(() => !window.__e2e.busy() && /Magozwe/.test(window.__e2e.root().querySelector('.hl-end-title')?.textContent ?? ''), { message: 'the end of the last story' });
+  // Where the stories end, before the pages about the book, is found a moment after the book opens.
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-primary'), { message: 'the way on from the last story', timeout: 10_000 });
+  await scrollToEnd(page);
+  const end = await page.evaluate(() => {
+    const block = window.__e2e.root().querySelector('.hl-chapter-end');
+    return { title: block.querySelector('.hl-end-title').textContent, said: block.textContent, main: block.querySelector('.hl-end-primary').textContent };
+  });
+  assert.equal(end.title, 'End of Magozwe');
+  assert.doesNotMatch(end.said, /The End/);
+  assert.match(end.said, /\d of 29 stories read/);
+  assert.equal(end.main, 'Choose another story');
+  await shot(page, 'last-story-end');
+  // Not by its place on screen: the way back to where the reader was may lie over it for a moment.
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-primary').click());
+  await page.waitFor(openContents, { message: 'Contents open from the end' });
 }

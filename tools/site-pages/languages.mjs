@@ -24,11 +24,11 @@ export function languagesPage({ icon, contactFoot }, support, rules) {
   const byName = [...support].sort((a, b) => name(a.code).localeCompare(name(b.code)));
   const columns = [
     { ic: 'tab-definitions', title: 'Definitions', cell: (l) => level(l.definitions) },
-    { ic: 'tab-words', title: 'Expressions and grammar', cell: (l) => level(l.phrases) },
-    { ic: 'text', title: 'Sentence translation', cell: (l) => (l.translation === 'yes' ? yes(`Bergamot, ${l.translationMb}&nbsp;MB`) : no('Not into English')) },
+    { ic: 'tab-phrase', title: 'Expressions and grammar', cell: (l) => level(l.phrases) },
+    { ic: 'translate-sentence', title: 'Sentence translation', cell: (l) => (l.translation === 'yes' ? yes(`Bergamot, ${l.translationMb}&nbsp;MB`) : no('Not into English')) },
     { ic: 'tab-forms', title: 'Conjugation tables', cell: (l) => tables(l) },
     { ic: 'tab-family', title: 'Word families', cell: (l) => (l.families === 'yes' ? yes() : no()) },
-    { ic: 'play', title: 'Read aloud', cell: (l) => voice(l.voice) },
+    { ic: 'listen', title: 'Read aloud', cell: (l) => voice(l.voice) },
   ];
   const head = `<tr><th class="lang">Language</th>${columns.map((c) => `<th>${icon(c.ic, 20)}<span>${c.title}</span></th>`).join('')}</tr>`;
   const rows = byName.map(
@@ -73,6 +73,7 @@ ${contactFoot('Is something here wrong for your language, or is there another la
 
   function voice(kind) {
     if (kind === 'hilight') return yes('Piper');
+    if (kind === 'hilight-smaller-on-ios') return yes('Supertonic, and Piper on iPhone and iPad');
     if (kind === 'hilight-not-ios') return yes('Supertonic, not on iPhone or iPad');
     return no('Your browser’s voice only');
   }

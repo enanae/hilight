@@ -18,7 +18,7 @@ setting, empty state, aria label and site page against them.
 3. **Words never to use:**
    - "quiet" or "quieter" (reads as AI-written).
    - "meaning" for a definition: say "definition".
-   - "Say it" for the third practice step: say "Produce".
+   - "Say it", or "Recognise", "Remember", "Choose" and "Produce", for the steps of Practice: say what to do, as Practice does: "Pick the definition", "Remember the definition", "Pick the word", "Remember the word" (`src/practice/steps.ts`).
    - "line" for a level mark: say "highlight", "mark" or "underlined".
      ("line" for a line of text is fine.)
    - "Back" for undoing the last practice answer: say "Undo".
@@ -47,6 +47,11 @@ setting, empty state, aria label and site page against them.
    book on page 3.", are fine. "The book did not say its language" shipped past
    the automatic check; since then every string was read by hand (thread
    "Review every sentence in the app by hand").
+   Browsers, systems and devices are things too (Ane, 28 Dec: "safari is not
+   an actor"): not "Safari can delete your words" but "Words saved in Safari
+   may be deleted". Companies such as Apple or GitHub are people and may act.
+   The hints in patterns.mjs catch only common shapes of this, so a line they
+   pass is not proven fine: every sentence is still read by hand.
 8. **Things do not own things (Ane, 17 and 18 Dec).** "The book's words" reads
    oddly; write "the words in this book". Write "in", "on", "of" or "for"
    instead of a possessive on a book, word, verb, page, chapter, language, file

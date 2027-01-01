@@ -118,6 +118,7 @@ ich	Determiner	their
 ich	Pronoun	them
 im	Pronoun	them, to them
 je	Pronoun	them, it
+je	Verb	to eat
 siebie	Pronoun	oneself, himself, herself, themselves
 sobie	Pronoun	oneself, to oneself
 sobą	Pronoun	oneself (with oneself)
@@ -152,7 +153,7 @@ tego	Pronoun	this, that (of this)
 tej	Determiner	this, that
 tym	Pronoun	this, that (about or with this)
 tych	Determiner	these, those
-taki	Determiner	such, like that
+taki	Determiner	such, so; like that
 taka	Determiner	such, like that
 takie	Determiner	such, like that
 jaki	Determiner	what, what kind of
@@ -246,3 +247,30 @@ można	Adverb	one can, it is possible
 trzeba	Adverb	one must, it is necessary
 musi	Verb	must, has to
 chce	Verb	wants
+bym	Conjunction	I would; so that I
+byś	Conjunction	you would; so that you
+byśmy	Conjunction	we would; so that we
+byście	Conjunction	you would (to more than one person); so that you
+żebym	Conjunction	so that I
+żebyś	Conjunction	so that you
+żebyśmy	Conjunction	so that we
+żebyście	Conjunction	so that you
+abym	Conjunction	so that I
+abyś	Conjunction	so that you
+abyśmy	Conjunction	so that we
+abyście	Conjunction	so that you
+gdybym	Conjunction	if I
+gdybyś	Conjunction	if you
+gdybyśmy	Conjunction	if we
+gdybyście	Conjunction	if you
+jaka	Determiner	what, what kind of
+jakie	Determiner	what, what kind of
+jakiego	Determiner	what, what kind of
+jakiej	Determiner	what, what kind of
+jakich	Determiner	what, what kind of
+jakim	Determiner	what, what kind of
+jaką	Determiner	what, what kind of
+jakimi	Determiner	what, what kind of
+jakiemu	Determiner	what, what kind of
+jacy	Determiner	what, what kind of
+ok	Interjection	OK

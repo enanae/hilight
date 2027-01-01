@@ -28,15 +28,12 @@ async function marginTap(page, side) {
 
 export const knownDefects = {};
 
-/** The first word of the page not more than half hidden at the top (the place the reader keeps), and where it stands. */
+/** The first word of the page that the top bar does not cut (the place the reader keeps), and where it stands. */
 function firstWordAtTheTop(page) {
   return page.evaluate(() => {
     const top = window.__e2e.scroller().getBoundingClientRect().top;
     const words = window.__e2e.words();
-    const index = words.findIndex((w) => {
-      const r = w.getBoundingClientRect();
-      return r.height > 0 && r.top + r.height / 2 > top;
-    });
+    const index = words.findIndex(window.__e2e.isUncut);
     const r = words[index].getBoundingClientRect();
     return { index, text: words[index].textContent, fromTop: r.top - top, height: r.height };
   });
@@ -212,6 +209,10 @@ export async function onlyTheListsOfTheLanguageReadAreKept(ctx) {
 export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
   const page = await openSpanish(ctx);
   await page.waitFor(() => navigator.serviceWorker?.controller != null, { timeout: 15_000, message: 'version A\'s worker controls the page' });
+  // Version A is recorded as one that started well, so it is the version to go back to and its files stay
+  // (service-worker.js, started). On the first visit that depends on whether its worker took over before the start was
+  // reported, so on a slow computer it was recorded and on a fast one not: said here, it is so every time.
+  await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'started' }));
   await page.evaluate(() => {
     localStorage.setItem('hilight-theme', 'sepia');
     document.documentElement.dataset.theme = 'sepia';
@@ -250,7 +251,7 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
     await page.waitFor((b) => Math.abs(window.__e2e.scroller().scrollTop - b) < 30, { timeout: 3000, message: 'the place restored' }, before).catch(() => {});
     const after = await page.evaluate(
       (w, a) => Promise.all([caches.keys(), window.__e2e.levelsOf(w), window.__e2e.scroller().scrollTop, document.documentElement.dataset.theme]).then(([keys, levels, scrollTop, theme]) => ({
-        oldCacheGone: !keys.includes(a),
+        earlierKept: keys.includes(a),
         levels,
         scrollTop,
         theme,
@@ -258,7 +259,7 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
       word.word,
       cacheA,
     );
-    assert.ok(after.oldCacheGone, 'version A\'s files are deleted once B is in charge');
+    assert.ok(after.earlierKept, 'version A, which started well, is kept to go back to');
     assert.ok(after.levels.length > 0 && after.levels.every((l) => l === '1'), `"${word.word}" is still learning (${after.levels})`);
     assert.ok(Math.abs(after.scrollTop - before) < 30, `the place is kept (${Math.round(before)} before, ${Math.round(after.scrollTop)} after)`);
     assert.equal(after.theme, 'sepia', 'the setting is kept');
@@ -353,7 +354,7 @@ export async function aBackupWarningComesBackAfterReloadToUpdate(ctx) {
     timeout: 8000,
     message: 'the backup reminder at the chapter end after the update',
   });
-  assert.equal(asked, '260 words changed, and you have no backup yet.');
+  assert.equal(asked, '260 words have changed, and you have no backup yet.');
 }
 
 /** Sprint 23: a reload with a book stored shows the reading screen with the title from the start; the start screen never shows. */

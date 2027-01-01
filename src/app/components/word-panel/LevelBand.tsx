@@ -16,40 +16,22 @@
  * above it. bandRows and withIgnore are kept for rows that still show names. The digit keys 1 to 6 follow the same
  * order (popup-keys.ts).
  */
-import { ACTION_KEYS } from '../../action-keys';
+import { ACTION_KEYS, dataKey } from '../../action-keys';
 import { displayLevel, type LevelDef } from '../../../levels/config';
-import type { Level } from '../../../types';
+import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { offPath, shownLevels } from '../../level-order';
 import { language, levels } from '../../state';
 import { reader } from '../../book-reader';
 import { levelSample, markSide } from '../../../levels/sample';
 import { LevelMark } from '../LevelMark';
-import { useRef } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { useFollowFinger } from '../../level-row-slide';
-import { levelNamesFit, levelNamesShown } from '../../level-names';
+import { levelNamesLarge, levelNamesShown } from '../../level-names';
+import { LevelNamesFit } from './LevelNamesFit';
 import { hasDefaultLevels, LEVEL_PURPOSE, LEVEL_PURPOSE_SHORT } from '../../level-purpose';
 
-/** More levels than this and the band takes two rows of three. */
-const ONE_ROW_MOST = 4;
-const PER_ROW = 3;
-/**
- * The longest name four buttons in one row show in full on a phone (about 85 px each): "Learning", "Familiar".
- * A longer one ("Useful nouns") puts the four in two rows of two, so that every button keeps its whole name.
- */
-const FOUR_IN_A_ROW_LONGEST = 8;
-
-/**
- * The band's rows: the levels in shown order; four in one row when their names are short, else two rows of two;
- * five or six in rows of three.
- */
-export function bandRows<T>(shown: readonly T[], nameOf: (level: T) => string = () => ''): T[][] {
-  if (shown.length < ONE_ROW_MOST) return [[...shown]];
-  if (shown.length === ONE_ROW_MOST) {
-    const fits = shown.every((level) => nameOf(level).length <= FOUR_IN_A_ROW_LONGEST);
-    return fits ? [[...shown]] : [shown.slice(0, 2), shown.slice(2)];
-  }
-  return [shown.slice(0, PER_ROW), shown.slice(PER_ROW)];
-}
+/** The arrow that gives a level where the row asks for one, as Sort's keys know it (sort-keys.ts). */
+const ARROW_OF: ReadonlyMap<Level, string> = new Map([[UNKNOWN, dataKey('notKnown')], [KNOWN, dataKey('known')]]);
 
 /** Ignore at the band's end: a name, or a word in another language, is not counted and skipped when you step. */
 export interface BandIgnore {
@@ -62,17 +44,6 @@ export interface BandIgnore {
   forget?: () => void;
 }
 
-/**
- * The rows with Ignore's slot (null) added: at the end of the last row when its levels still fit beside it on a small
- * phone (two levels, or three short names: Unknown, Learning, Known), else in a row of its own. Like the levels'
- * rows, it depends only on the reader's levels, never on the word.
- */
-export function withIgnore<T>(rows: T[][], nameOf: (level: T) => string = () => ''): (T | null)[][] {
-  const last = rows.at(-1) ?? [];
-  const room = last.length <= 2 || (last.length === 3 && last.every((level) => nameOf(level).length <= FOUR_IN_A_ROW_LONGEST));
-  return room ? [...rows.slice(0, -1), [...last, null]] : [...rows, [null]];
-}
-
 export function LevelBand({
   current,
   label,
@@ -80,6 +51,8 @@ export function LevelBand({
   keys = true,
   disabled = false,
   ignore,
+  names: asked,
+  asks = false,
 }: {
   current: number | null;
   label: string;
@@ -87,7 +60,14 @@ export function LevelBand({
   /** Whether the digit keys set the level here (the word panel); elsewhere (Settings' Try) no key chip is shown. */
   keys?: boolean;
   disabled?: boolean;
-  ignore?: BandIgnore;
+  ignore?: BandIgnore | undefined;
+  /** False where the reader's own word panel has the levels without names; else as Settings has it. */
+  names?: boolean | undefined;
+  /**
+   * The row asks for the level of a word that is gone once it has one (Sort): no line under it names a chosen level, and
+   * ← and → press Unknown and Known, as they answer in Practice.
+   */
+  asks?: boolean;
 }) {
   const shown = shownLevels.value;
   const off = offPath.value;
@@ -99,17 +79,21 @@ export function LevelBand({
   const sample = levelSample(lang);
   const vertical = reader.vertical?.value === true;
   const row: (LevelDef | null)[] = ignore ? [...shown, null] : [...shown];
-  const names = levelNamesShown() && levelNamesFit(shown);
+  const wanted = asked ?? levelNamesShown();
+  const [fit, setFit] = useState(true);
+  const names = wanted && fit;
+  const written = shown.map((level) => level.name);
   const rowRef = useRef<HTMLDivElement>(null);
   useFollowFinger(rowRef);
   return (
     <div
-      class={names ? 'level-band level-band-samples level-band-names' : 'level-band level-band-samples'}
+      class={`level-band level-band-samples${names ? ` level-band-names${levelNamesLarge(shown) ? '' : ' level-band-names-small'}` : ''}`}
       role="group"
       aria-label={label}
       data-mark-side={vertical && !names ? markSide(lang) : undefined}
-      style={names ? { '--cells': row.length, '--longest-name': Math.max(...shown.map((level) => level.name.length)) } : undefined}
+      style={names ? { '--cells': row.length, '--longest-name': Math.max(...written.map((name) => name.length)) } : undefined}
     >
+      {wanted && <LevelNamesFit names={written} cells={row.length} onFit={setFit} />}
       <div ref={rowRef} class="level-band-row">
         {row.map((level, i) => {
           // Null is Ignore's slot.
@@ -131,6 +115,7 @@ export function LevelBand({
               data-name={names ? undefined : level.name}
               data-slides=""
               aria-keyshortcuts={keys ? String(key) : undefined}
+              data-key={asks ? ARROW_OF.get(level.id) : undefined}
               disabled={disabled}
               onClick={() => onChoose(level.id)}
             >
@@ -148,7 +133,7 @@ export function LevelBand({
         })}
       </div>
       {/* The chosen level's name, and with the app's own levels what it is for. A space holds the line's height. */}
-      <ChosenLevelName current={current} class="level-band-chosen" />
+      {!asks && <ChosenLevelName current={current} class="level-band-chosen" />}
     </div>
   );
 }

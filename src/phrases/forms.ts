@@ -8,7 +8,7 @@
  * other languages it is the printed word, and its dictionary form becomes
  * known only from a dictionary entry: the lemma cache that the vocabulary
  * panel fills (`lemma-cache` in hilight-vocab), and every entry this session
- * reads or looks up (definition-memory.ts). Forms learned from an inflected
+ * reads or looks up (lookup-events.ts). Forms learned from an inflected
  * entry are added to the lemma cache, so that they are there after a reload,
  * and so is a lookup's answer that a word is its own dictionary form.
  * A word whose form is not known stands for itself.
@@ -26,7 +26,7 @@
  *      ("мочь", saved from "могу", is not then read as a form of смочь);
  *  (c) what a lookup of this very word gave (the lemma cache, or this session's lookups);
  *  (d) the table's own first candidate (for Norwegian the Wiktionary table
- *      comes before the word bank's, see public/forms/index.json, so the first
+ *      comes before the word bank's, see public/forms/tables.json, so the first
  *      candidate is the Wiktionary table's where it knows the word).
  * A word the table does not know is itself.
  *
@@ -42,12 +42,12 @@
  * stored on a word's dictionary form, and formsOf() names the printed forms
  * that show it.
  */
-import { foregroundLookups, onRemembered } from '../dictionary/definition-memory';
+import { foregroundLookups, onRemembered } from '../dictionary/lookup-events';
 import { whenReaderPauses } from '../reader-pause';
-import { formTable, formTableSettled, onFormTable, tableAnswer, type TableAnswer } from '../forms/registry';
+import { formsWithLevelOf, formTableSettled, onFormTable, tableAnswer, type TableAnswer } from '../forms/tables-in-use';
 import { getLemmas, putLemmas } from '../vocab/db';
 import { readStored, writeStored } from '../storage';
-import { spellingKeyOf } from '../text/word-key';
+import { oneWordForm, oneWordForms, spellingKeyOf } from '../text/word-key';
 import type { DictionaryEntry } from '../types';
 
 export interface FormStore {
@@ -78,7 +78,7 @@ export interface FormStore {
    * when any word's may have (a table of forms added or removed). Returns a
    * function that stops listening.
    */
-  subscribe(listener: (language: string, words: string[], all?: boolean) => void): () => void;
+  subscribe(listener: (language: string, words: string[], all?: boolean, reread?: boolean) => void): () => void;
   /** Whether the word's dictionary form is known: from a lookup, the lemma cache or the table (also when it is the word itself). */
   known(language: string, word: string): boolean;
   /** The dictionary forms the word could follow: the table's (the word itself included when the table lists it) and a lookup's answer, in that order. */
@@ -189,10 +189,10 @@ function tableMemory(tables: FormTables | null, joined: (language: string, word:
   };
 }
 
-/** The tables in use (src/forms/registry.ts). */
+/** The tables in use (src/forms/tables-in-use.ts). */
 export const registryTables: FormTables = {
   answer: tableAnswer,
-  formsOf: (language, lemma) => formTable(language)?.formsOf(lemma) ?? [],
+  formsOf: formsWithLevelOf,
   subscribe: onFormTable,
   settled: formTableSettled,
 };
@@ -205,7 +205,7 @@ function keptReadings(readings: Readings, each: (language: string, word: string,
   const of = (language: string): Map<string, string> => {
     let map = known.get(language);
     if (!map) {
-      known.set(language, (map = readings.read(language)));
+      known.set(language, (map = oneWordForms(language, readings.read(language))));
       for (const [word, form] of map) if (form !== word) each(language, word, form);
     }
     return map;
@@ -241,6 +241,14 @@ function keptReadings(readings: Readings, each: (language: string, word: string,
   };
 }
 
+/**
+ * Whether a lookup's answer that the word is its own dictionary form gives way to the table: one that lists it as such
+ * but puts another first, the word it usually is, counted in real text (usual.ts). "baja" has a noun of its own, but in
+ * "una voz baja" and mostly it is bajo, "low" (Ane, 10 Dec). So does one that the table lists only as a form: Polish
+ * poszła, "she went", has a page that says "get out!" first (26 Dec 2026).
+ */
+const isUsuallyAnother = ({ counted, candidates, self }: TableAnswer): boolean => counted === true || candidates.includes(self);
+
 export function createFormStore({
   read = (language) => getLemmas(language),
   write = (language, lemmas) => putLemmas(language, lemmas),
@@ -272,7 +280,7 @@ export function createFormStore({
   /** Per language: the words whose form has been written to the lemma cache by keep() or learn(). */
   const kept = new Map<string, Set<string>>();
   const loading = new Map<string, Promise<void>>();
-  const listeners = new Set<(language: string, words: string[], all: boolean) => void>();
+  const listeners = new Set<(language: string, words: string[], all: boolean, reread: boolean) => void>();
 
   const of = (language: string) => made(forms, language, () => new Map());
   const reverseOf = (language: string) => made(reverse, language, () => new Map());
@@ -290,8 +298,8 @@ export function createFormStore({
       made(back, form, () => new Set()).add(word);
     }
   };
-  const notify = (language: string, words: string[], all = false) => {
-    if (words.length > 0 || all) for (const listener of [...listeners]) listener(language, words, all);
+  const notify = (language: string, words: string[], all = false, reread = false) => {
+    if (words.length > 0 || all) for (const listener of [...listeners]) listener(language, words, all, reread);
   };
   const itselfOf = (language: string) => made(itself, language, () => new Set());
 
@@ -310,14 +318,14 @@ export function createFormStore({
     // (b) a saved word that the table lists as a dictionary form is that word.
     const own = saved.isSaved(language, word) ? answer.candidates.find((c) => c === word || spellingKeyOf(c, language) === word) : undefined;
     if (own !== undefined) return own;
-    // (c) what a lookup of this word gave. A lookup's answer that the word is its own dictionary form gives way to a
-    // table that lists it as one but puts another first: the word it usually is, counted in real text (usual.ts).
-    // "baja" has a noun of its own, but in "una voz baja" and mostly it is bajo, "low" (Ane, 10 Dec).
+    const isItself = lookups && itself.get(language)?.has(word) === true;
+    // Words that share a level by the list (word-pairs.ts) share it whatever a lookup says: "mich", looked up, has the
+    // level of ich. Only one that was given a level of its own after a lookup, before 29 Dec 2026, keeps it.
+    if (first !== undefined && answer.paired && !(isItself && saved.isSaved(language, word))) return first;
+    // (c) what a lookup of this word gave.
     if (looked !== undefined) return looked;
-    const usuallyAnother = first !== undefined && answer.candidates.includes(answer.self);
-    if (lookups && itself.get(language)?.has(word) && !usuallyAnother) return word;
     // (d) the table's first candidate.
-    return first ?? word;
+    return isItself && !isUsuallyAnother(answer) ? word : (first ?? word);
   }
 
   /**
@@ -380,7 +388,7 @@ export function createFormStore({
   readings.subscribe?.(() =>
     readAsKept.takeIn((language, words) => {
       forget(language);
-      notify(language, words.flatMap((word) => withDependents(language, word)));
+      notify(language, words.flatMap((word) => withDependents(language, word)), false, true);
     }),
   );
 
@@ -476,7 +484,7 @@ export function createFormStore({
 
     learn(language, word, answer, keep = false) {
       // A word that shows another word's level stays with that word: looking it up never takes away the level it shows.
-      const form = saved.showsLevelOf(language, word) ?? answer;
+      const form = oneWordForm(language, word, saved.showsLevelOf(language, word) ?? answer);
       forget(language);
       const map = of(language);
       if (form === word) {
@@ -515,14 +523,14 @@ export function createFormStore({
 
     readingOf: (language, word) => readAsOf(language).get(word),
 
-    readAs(language, word, form) {
-      const map = readAsOf(language);
-      const earlier = map.get(word);
+    readAs(language, word, answer) {
+      const form = oneWordForm(language, word, answer);
+      const earlier = readAsOf(language).get(word);
       if (earlier === form) return;
       forget(language);
       if (earlier !== undefined) reverse.get(language)?.get(earlier)?.delete(word);
       readAsKept.set(language, word, form);
-      notify(language, withDependents(language, word));
+      notify(language, withDependents(language, word), false, true);
     },
 
     subscribe(listener) {
@@ -535,8 +543,8 @@ export function createFormStore({
 }
 
 /** The dictionary form an entry gives for the word it was asked for: its lemma for an inflected form, else the form it was found under. */
-export function entryForm(word: string, entry: DictionaryEntry): string {
-  return entry.lemma ?? entry.word ?? word;
+export function entryForm(language: string, word: string, entry: DictionaryEntry): string {
+  return oneWordForm(language, word, entry.lemma ?? entry.word ?? word);
 }
 
 /**
@@ -545,12 +553,9 @@ export function entryForm(word: string, entry: DictionaryEntry): string {
  * noun drage, then the verb dra). A sense the word has as itself is offered
  * only when it comes first.
  */
-export function entryForms(word: string, entry: DictionaryEntry): string[] {
-  const offered = [entryForm(word, entry)];
-  for (const definition of entry.definitions) {
-    if (definition.formOf && definition.lemma && !offered.includes(definition.lemma)) offered.push(definition.lemma);
-  }
-  return offered;
+export function entryForms(language: string, word: string, entry: DictionaryEntry): string[] {
+  const named = entry.definitions.flatMap(({ formOf, lemma }) => (formOf && lemma ? [oneWordForm(language, word, lemma)] : []));
+  return [...new Set([entryForm(language, word, entry), ...named])];
 }
 
 /** Where the spellings the reader reads as another word are kept. */
@@ -621,7 +626,7 @@ export function mergeReadings(restored: Record<string, Record<string, string>>):
 
 onRemembered((language, word, entry) => {
   // An inflected form's lemma is kept (the lemma cache holds the same answer, see lemmaOf in wiktionary.ts).
-  const learn = () => forms.learn(language, word, entryForm(word, entry), entry.lemma !== undefined && entry.word === word);
+  const learn = () => forms.learn(language, word, entryForm(language, word, entry), entry.lemma !== undefined && entry.word === word);
   // An answer nobody is waiting for (a word looked up ahead) is learnt in a pause between the reader's presses: it
   // may show many words of the page at a new level, and a press then would wait for it (see reader-pause.ts).
   if (foregroundLookups() > 0) learn();

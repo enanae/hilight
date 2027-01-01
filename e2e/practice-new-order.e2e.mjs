@@ -34,7 +34,7 @@ async function saveTheWords(ctx) {
   return page;
 }
 
-/** Start Words due today from Practice's start screen, answer each card, and return the words in the order they came. */
+/** Start the words to practise today from Practice's start screen, answer each card, and return the words in the order they came. */
 async function practiseInOrder(page) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await chooseDueOrNew(page);
@@ -88,9 +88,7 @@ export async function withNoBookOpenTheOrderStillComesFromTheReadersBooks(ctx) {
   const page = await saveTheWords(ctx);
   await page.key('h');
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
-  await page.clickButton('Practice', { within: '.start-row', partial: true }).catch(() =>
-    page.evaluate(() => [...document.querySelectorAll('.start-row')].find((b) => b.textContent.includes('Practice'))?.click()),
-  );
+  await page.clickButton('Choose words to practise', { within: '#upload-area', reveal: true });
   const order = await practiseInOrder(page);
   assert.deepEqual(order.slice(0, 5), BY_BOOK.slice(0, 5), 'the most frequent first, with no book open');
 }

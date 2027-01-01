@@ -25,14 +25,14 @@ export function useChoosing({ open, book, lang, levelNameOf }: { open: boolean; 
   }, [open, book, lang]);
 
   /**
-   * Start choosing words (VT8). Wherever the bars fold with the list, the title row and the choose bar then stay above the list, so
+   * Start choosing words (VT8). Wherever the bars fold with the list, the choose bar then stays above the list, so
    * the row at the top of the screen is kept where it was (no jump under the finger).
    */
   const keepRow = useRef<{ key: string; top: number } | null>(null);
   function startChoosing(): void {
     const scroller = listScroll.current;
     const box = scroller?.getBoundingClientRect();
-    const row = box ? [...scroller!.querySelectorAll<HTMLElement>('.vb-row')].find((r) => r.getBoundingClientRect().bottom > box.top + 80) : undefined;
+    const row = box ? [...scroller!.querySelectorAll<HTMLElement>('.vb-row')].find((r) => r.getBoundingClientRect().bottom > box.top) : undefined;
     keepRow.current = row?.dataset.key ? { key: row.dataset.key, top: row.getBoundingClientRect().top } : null;
     setEntries([]);
     setChosen(new Set());
@@ -59,7 +59,7 @@ export function useChoosing({ open, book, lang, levelNameOf }: { open: boolean; 
     setChosen(null);
     const count = `${formatCount(rows.length)} ${rows.length === 1 ? 'word' : 'words'}`;
     try {
-      const undo = level === 'ignore' ? await ignoreRows(lang, rows) : await giveLevel(lang, rows, level);
+      const undo = level === 'ignore' ? ignoreRows(lang, rows) : await giveLevel(lang, rows, level);
       const said = `${count} ${rows.length === 1 ? 'is' : 'are'} now ${level === 'ignore' ? 'ignored' : levelNameOf(level)}`;
       sayInPlace('vocab-row', ALL_ROWS, said, undo);
       say(said);

@@ -4,11 +4,13 @@
  * so it has a handle; the list behind it is dimmed. After either, an Undo stays at the top of the list.
  */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { Level } from '../../../types';
 import { writtenWord, type WordGroup } from '../../../vocab/groups';
 import { formatCount } from '../../format';
 import { LevelMark } from '../LevelMark';
+import { FrameHandle } from '../frame/FrameParts';
+import { useSheetCloses } from '../use-sheet';
 import { LevelRow } from './SheetFrame';
 import { ReasonLine } from '../ReasonLine';
 import { usePressDrawn } from '../../use-press-drawn';
@@ -26,17 +28,21 @@ export function ReviewSheet(props: {
 }): JSX.Element {
   const { rows, language } = props;
   const [level, setLevel] = useState<Level | null>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  useSheetCloses(sheet, props.onCancel);
   const drawn = usePressDrawn() ? rows : rows.slice(0, WORDS_FIRST);
   const count = `${formatCount(rows.length)} ${rows.length === 1 ? 'word' : 'words'}`;
   return (
     <>
       <div class="vt-review-dim" aria-hidden="true" onClick={props.onCancel} />
-      <div class="vt-review" role="dialog" aria-labelledby="vt-review-title">
-        <div class="vt-review-handle" aria-hidden="true" />
-        <h3 id="vt-review-title" class="vt-review-title">
-          Review before saving
-        </h3>
-        <div class="vt-review-body">
+      <div ref={sheet} class="vt-review frame-sheet" role="dialog" aria-labelledby="vt-review-title">
+        <FrameHandle />
+        <div class="frame-head">
+          <h3 id="vt-review-title" class="frame-title">
+            Review before saving
+          </h3>
+        </div>
+        <div class="frame-body vt-review-body">
           <p class="vt-review-ask">Pick a level for {rows.length === 1 ? 'this word' : `these ${count}`}:</p>
           <p class="vt-review-words book-lang" lang={language}>
             {drawn.map((row) => (
@@ -50,9 +56,9 @@ export function ReviewSheet(props: {
             {rows.length === 1 ? 'Ignore it instead' : 'Ignore them instead'}
           </button>
           <p class="vt-info">You can undo it after saving</p>
+          <ReasonLine reason={level === null ? 'Choose a level first' : null} />
         </div>
-        <ReasonLine reason={level === null ? 'Choose a level first' : null} />
-        <div class="vt-review-last">
+        <div class="frame-last vt-review-last">
           <button type="button" class="btn btn-secondary" onClick={props.onCancel}>
             Cancel
           </button>

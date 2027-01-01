@@ -4,8 +4,8 @@
  * nothing while it loads, for a language without one, for a word the file does not split, or when the reader turned
  * the parts off in Settings. It does not wait for the dictionary: the file is on the device (walkthrough, root cause 2).
  */
-import { useEffect, useState } from 'preact/hooks';
-import { loadFamilies, type FamilyData } from '../../../families/families';
+import { readingDescriptionOf } from '../../../languages/reading/all';
+import type { FamilyData } from '../../../families/families';
 import { familyHanja, sharedSyllable, wordParts, type SharedSyllable, type WordPart } from '../../../families/word-parts';
 import type { PatternEnd } from '../../expression-here';
 import { asksForHanja } from '../../hanja-question';
@@ -13,28 +13,14 @@ import { shownEndings } from '../../../text/analysers/korean-endings';
 import { UNKNOWN } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { showsHanja, showsWordParts, vocabularyVersion } from '../../state';
-import { primaryLanguage } from '../../../text/word-key';
+import { useFamilyFile } from '../../use-language-file';
 
 export type ShownParts = { kind: 'parts'; parts: WordPart[] } | { kind: 'shared'; shared: SharedSyllable } | null;
-
-/** The language's family file once fetched; null while it is fetched, when `wanted` is false, or when there is none. */
-function useFamilyData(language: string, wanted: boolean): FamilyData | null {
-  const [data, setData] = useState<{ language: string; data: FamilyData | null } | null>(null);
-  useEffect(() => {
-    if (!wanted) return;
-    let current = true;
-    void loadFamilies(language).then((loaded) => current && setData({ language, data: loaded }));
-    return () => {
-      current = false;
-    };
-  }, [language, wanted]);
-  return data?.language === language ? data.data : null;
-}
 
 /** `word`: the dictionary form the low line looks up; null when no row is wanted. */
 export function useWordParts(language: string, word: string | null): ShownParts {
   const wanted = word !== null && showsWordParts.value;
-  const data = useFamilyData(language, wanted);
+  const data = useFamilyFile(language, wanted);
   // A word the reader marks elsewhere can become the example of a shared syllable.
   void vocabularyVersion.value;
   if (!wanted || !data) return null;
@@ -43,15 +29,15 @@ export function useWordParts(language: string, word: string | null): ShownParts 
 
 /** A Sino-Korean word's hanja from the Korean family file, for a reader who reads them; null otherwise (root cause 6). */
 export function useFamilyHanja(language: string, word: string | null): string | null {
-  const wanted = word !== null && primaryLanguage(language) === 'ko' && showsHanja.value === true;
-  const data = useFamilyData(language, wanted);
+  const wanted = word !== null && readingDescriptionOf(language)?.wordPage?.besideTheWord === 'hanja' && showsHanja.value === true;
+  const data = useFamilyFile(language, wanted);
   return wanted && data ? familyHanja(data, word) : null;
 }
 
 /** The same hanja for the question whether to show them (HanjaQuestion.tsx), at a word that asks it; null otherwise. */
 export function useHanjaToAsk(language: string, word: string | null): string | null {
-  const wanted = word !== null && primaryLanguage(language) === 'ko' && asksForHanja(word);
-  const data = useFamilyData(language, wanted);
+  const wanted = word !== null && readingDescriptionOf(language)?.wordPage?.besideTheWord === 'hanja' && asksForHanja(word);
+  const data = useFamilyFile(language, wanted);
   return wanted && data ? familyHanja(data, word) : null;
 }
 

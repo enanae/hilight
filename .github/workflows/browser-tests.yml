@@ -24,6 +24,10 @@ on:
         description: How many times to run all the tests on this commit, 1 or 3
         type: number
         default: 1
+      join:
+        description: From merge-line.yml, a commit of dev and the pull requests to test on it; the checkout as it is when left out
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -31,13 +35,8 @@ concurrency:
   # A run on dev is never cut off by the next merge: merges close together would otherwise leave dev without a result
   # for hours. The newest merge waits for the run before it, and stands in for any merge that was waiting already.
   # Three rounds have a line of their own: they are neither stopped by a push nor replaced by the next merge.
-  group: browser-tests-${{ inputs.rounds && github.run_id || github.ref }}
+  group: browser-tests-${{ (inputs.rounds || inputs.join) && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-env:
-  # Fetching the repository stood still for 11 and 14 minutes on one machine of two runs (25 Dec 2026), with the others
-  # done in 5 seconds. A fetch that gets nothing for 20 seconds is now given up, and the checkout step tries again.
-  GIT_HTTP_LOW_SPEED_LIMIT: 1000
-  GIT_HTTP_LOW_SPEED_TIME: 20
 
 jobs:
   most-used:
@@ -50,7 +49,17 @@ jobs:
       group: most-used-actions-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '2') || endsWith(github.event.number, '4') || endsWith(github.event.number, '6') || endsWith(github.event.number, '8') }}-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '1') || endsWith(github.event.number, '2') || endsWith(github.event.number, '3') || endsWith(github.event.number, '4') }}
       queue: max
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Fetching the repository stands still now and then, for as long as the job may take: 11 and 14 minutes on 25 Dec
+      # 2026, and 2 of 640 times on 28 Dec, while the others took 30 seconds at most. Git's own limit for a slow fetch
+      # (GIT_HTTP_LOW_SPEED_TIME) did not stop them. So the step is stopped after two minutes, and done again.
+      - &code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: code
+        continue-on-error: true
+        timeout-minutes: 2
+      - &code-again
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-test-machine
       - run: node e2e/run.mjs --most-used --jobs=3
       - name: Screenshots and logs of the failures
@@ -62,9 +71,35 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
 
+  already:
+    # A pull request that the line for merging tested, and asked to be merged by hand: dev holds just what was tested.
+    name: Tested in the line for merging already
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: read
+    outputs:
+      tested: ${{ steps.already.outputs.tested }}
+    steps:
+      - *code
+      - *code-again
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - id: already
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node tools/merge-line.mjs already
+
   all:
     name: All tests (machine ${{ matrix.machine }} of 6${{ inputs.rounds == 3 && format(', round {0}', matrix.round) || '' }})
-    if: github.event_name != 'pull_request' || inputs.rounds
+    needs: already
+    # Also when "already" was skipped or failed: only a clear "yes" saves the tests.
+    if: ${{ !cancelled() && needs.already.outputs.tested != 'yes' && (github.event_name != 'pull_request' || inputs.rounds) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
@@ -77,7 +112,24 @@ jobs:
         round: ${{ fromJSON(inputs.rounds == 3 && '[1, 2, 3]' || '[1]') }}
         machine: [1, 2, 3, 4, 5, 6]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &joined-code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: code
+        continue-on-error: true
+        timeout-minutes: 2
+        with:
+          fetch-depth: ${{ inputs.join && '0' || '1' }}
+          filter: ${{ inputs.join && 'blob:none' || '' }}
+      - &joined-code-again
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: ${{ inputs.join && '0' || '1' }}
+          filter: ${{ inputs.join && 'blob:none' || '' }}
+      - uses: ./.github/actions/join-pulls
+        if: inputs.join
+        with:
+          join: ${{ inputs.join }}
       - uses: ./.github/actions/browser-test-machine
       - name: This machine's share of the browser tests
         run: node e2e/run.mjs --machine=${{ matrix.machine }}/6 --jobs=3 --repeat-failures --results=results-${{ matrix.round }}-${{ matrix.machine }}.json
@@ -98,8 +150,8 @@ jobs:
 
   report:
     name: Report
-    needs: all
-    if: always() && (github.event_name != 'pull_request' || inputs.rounds)
+    needs: [already, all]
+    if: always() && needs.already.outputs.tested != 'yes' && (github.event_name != 'pull_request' || inputs.rounds)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -107,7 +159,8 @@ jobs:
       statuses: write
       pull-requests: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *code
+      - *code-again
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22

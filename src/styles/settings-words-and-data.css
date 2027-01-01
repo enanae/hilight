@@ -1,42 +1,5 @@
 /* === Settings: how you study, word corrections, your data === */
 
-/* --- How you study: Word by word traced --- */
-.trace {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-groups);
-}
-.trace-text {
-  margin: 0;
-  font-family: var(--font-book);
-  font-size: var(--text-xl);
-  line-height: 2.6;
-}
-.trace-word {
-  position: relative;
-  display: inline-block;
-  line-height: 1.5;
-}
-.trace-dot {
-  position: absolute;
-  left: 50%;
-  bottom: -0.875rem;
-  width: 1rem;
-  height: 1rem;
-  margin-left: -0.5rem;
-  border-radius: 50%;
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1rem;
-  text-align: center;
-  color: var(--bg);
-  background: var(--text);
-}
-.trace-dot-known {
-  background: var(--text-muted);
-}
-
 /* --- Choices inside sentences: ink pills and their menus --- */
 .ink-sentence {
   position: relative;
@@ -161,6 +124,17 @@
 .data-map svg {
   flex: none;
 }
+/* One column of icons, so that every text beside them starts at the same place. */
+.data-device svg {
+  width: 24px;
+  height: 24px;
+}
+.data-device .data-word {
+  box-sizing: border-box;
+  min-width: 24px;
+  padding: 0 var(--mark-room);
+  text-align: center;
+}
 /* The reader's device: an ink outline round what stays on it. */
 .data-device {
   padding: var(--space-5) var(--space-6);
@@ -168,18 +142,22 @@
   background: var(--layer-card);
 }
 .data-map .data-device-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 24px 1fr;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0 8px;
-  margin-bottom: 8px;
+  column-gap: var(--gap-groups);
+  margin-bottom: var(--gap-rows);
+}
+.data-device-head > svg {
+  grid-row: 1 / span 2;
 }
 .data-device-head b {
   font-weight: 600;
 }
 .data-device-items {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* One column where two would break the names into short pieces. */
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: var(--gap-parts) var(--gap-rows);
   margin: 0;
   padding: 0;
@@ -189,7 +167,7 @@
 .data-map .data-device-stays {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--gap-groups);
 }
 .data-map .data-device-stays {
   margin-top: var(--gap-rows);
@@ -223,10 +201,10 @@
 /* One card per outside service: its direction, name and kind, what it gets, and its control. */
 .data-service {
   display: grid;
-  grid-template-columns: 30px 1fr auto;
+  grid-template-columns: 24px 1fr auto;
   align-items: center;
-  gap: var(--gap-parts) var(--gap-rows);
-  padding: 8px 12px;
+  gap: var(--gap-parts) var(--gap-groups);
+  padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--layer-card);
 }
@@ -287,9 +265,6 @@
   line-height: 1.45;
   color: var(--text);
 }
-.data-more {
-  margin-top: var(--gap-groups);
-}
 .storage-bar {
   display: flex;
   gap: 2px;
@@ -316,7 +291,6 @@
   font-weight: 600;
   color: var(--text);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 .data-sources > summary::-webkit-details-marker {
   display: none;

@@ -25,6 +25,9 @@ export function deviceKindOf(userAgent: string, maxTouchPoints = 0, shortSide?: 
   return 'computer';
 }
 
+/** Browsers made on Safari's engine: every browser on an iPhone, and Safari on a Mac. */
+export const isSafarisEngine = (): boolean => /AppleWebKit\//.test(navigator.userAgent) && !/Chrom(e|ium)\//.test(navigator.userAgent);
+
 /** This device's kind. */
 export function thisDevice(): DeviceKind {
   try {
@@ -59,19 +62,22 @@ export function deviceHere(kind: DeviceKind = thisDevice()): string {
   }
 }
 
-/** Phones and tablets send a saved copy on at once (their share sheet), since a copy left on the same device is not safe. */
-export function sendsCopies(kind: DeviceKind = thisDevice()): boolean {
+/** Whether the device is a phone or a tablet, not a computer. */
+export function isPhoneOrTablet(kind: DeviceKind = thisDevice()): boolean {
   return kind === 'iPhone' || kind === 'iPad' || kind === 'Android phone' || kind === 'Android tablet';
 }
+
+/** Phones and tablets send a saved copy on at once (their share sheet), since a copy left on the same device is not safe. */
+export const sendsCopies = isPhoneOrTablet;
 
 /**
  * Where a downloaded file goes, as the reader finds it (R16 D3), said without claiming the save: the page cannot know
  * whether the reader tapped Download in Safari's question, or where a browser set to ask put it (B3, 13 Dec).
  */
 export function downloadsHere(kind: DeviceKind = thisDevice()): string {
-  if (kind === 'iPhone' || kind === 'iPad') return 'If Safari asks, tap Download. The file goes to the Files app, in Downloads.';
+  if (kind === 'iPhone' || kind === 'iPad') return 'If you see Download, tap it. The file goes to the Files app, in Downloads.';
   if (kind === 'Android phone' || kind === 'Android tablet') return 'The file goes to Downloads.';
-  return 'The file goes to your Downloads folder, unless your browser asks where to save it.';
+  return 'The file goes to your Downloads folder, unless you are asked where to save it.';
 }
 
 /** The ways this device has to send a file straight to another (R22 graham-5: an Android phone was told of AirDrop). */

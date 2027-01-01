@@ -1,3 +1,5 @@
+import { isOutOfSight } from './out-of-sight';
+
 /** Long work whose end cannot be told ahead: waited for as long as it gets further, and given up when it stops answering. */
 
 /** The work was given up because nothing came from it any more; what it was reading is not known to be damaged. */
@@ -12,7 +14,9 @@ export function whileItMoves<T>(seconds: number, work: (moved: () => void) => Pr
   return new Promise((resolve, reject) => {
     // Counted and not measured by the clock: a phone locked for an hour has not waited for an hour.
     let still = 0;
+    // Nor is a page out of sight: nobody waits there, and on a phone its language pack rests (prepared.ts).
     const timer = setInterval(() => {
+      if (isOutOfSight()) return;
       if (++still < seconds) return;
       clearInterval(timer);
       reject(new StoodStillError(`No answer for ${seconds} seconds`));

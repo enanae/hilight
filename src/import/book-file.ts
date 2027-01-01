@@ -22,7 +22,10 @@ export interface DraftBook {
   language?: string;
 }
 
-const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Characters that XML does not allow, from a PDF's own title or copied along with a text: with one in its title, the book did not open. */
+const NOT_IN_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/gu;
+
+const escape = (text: string): string => text.replace(NOT_IN_XML, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * A page of the book. No language or direction is written: HiLight finds the language from the text, as it does for
@@ -56,7 +59,7 @@ const NAMED_LANGUAGE = /\.([a-z]{2})(?:[-_]([a-z]{2,4}))?$/iu;
 
 const stemOf = (name: string): string => name.replace(/\.[a-z0-9]{1,5}$/iu, '');
 
-/** The language a file's name gives ("anna.da.srt": da), or null (red team 21 Dec, F2: the name's da was ignored). */
+/** The language a file's name gives ("anna.da.srt": da), or null (the name's da was ignored). */
 export function languageFromFileName(name: string): string | null {
   const found = NAMED_LANGUAGE.exec(stemOf(name));
   return found ? [found[1]!.toLowerCase(), found[2]].filter(Boolean).join('-') : null;
@@ -64,7 +67,7 @@ export function languageFromFileName(name: string): string | null {
 
 /**
  * A name for the book made from its file's name: "my_book.pdf" and "la-casa-del-rio.pdf" read "my book", "la casa del
- * rio"; a language tag in it is left out ("anna.da.srt" reads "anna", not "anna.da": red team 21 Dec, F7).
+ * rio"; a language tag in it is left out ("anna.da.srt" reads "anna", not "anna.da").
  */
 export function titleFromFileName(name: string): string {
   const stem = stemOf(name).replace(NAMED_LANGUAGE, '');

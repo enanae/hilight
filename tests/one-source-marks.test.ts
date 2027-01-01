@@ -2,7 +2,8 @@
 // B2, one source for every number: a reading session's marks, the words due for practice and a sort's round are each
 // counted by one function, and every screen that says the number reads it.
 import { describe, expect, it } from 'vitest';
-import { BULK_NOTE_WORDS, bulkMarksOf, bulkWordsByDay, dayOf, sittingMarks, withBulk, withLevel, withoutBulk, withoutBulkLevels, withoutMarks, type Sitting } from '../src/diary/sittings';
+import { BULK_NOTE_WORDS, bulkMarksOf, bulkWordsByDay, sittingMarks, withBulk, withLevel, withoutBulk, withoutBulkLevels, withoutMarks, type Sitting } from '../src/diary/sittings';
+import { dayOf } from '../src/days';
 import { dueParts, isDueAgain, type PracticeRecord } from '../src/practice/schedule';
 import { BEFORE_ROUND, roundTake } from '../src/pile/pile';
 

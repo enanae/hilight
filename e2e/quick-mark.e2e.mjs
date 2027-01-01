@@ -42,6 +42,18 @@ async function openSpanish(ctx, { size = PHONE, theme = process.env.E2E_THEME ??
 const levelOf = (page, word) => page.evaluate((w) => window.__e2e.levelsOf(w)[0], word);
 
 /** Tap a word with a finger and wait until its level is `level`. */
+/** The words noted as marked with one tap, once there are `count`: a word is noted only after its level is saved. */
+async function notedMarks(page, count) {
+  return page.waitFor(
+    (wanted) => {
+      const marks = Object.values(JSON.parse(localStorage.getItem('hilight-quick-marks') ?? '{}')).flat();
+      return marks.length === wanted ? marks : null;
+    },
+    { message: `${count} words noted` },
+    count,
+  );
+}
+
 async function tapTo(page, word, level) {
   const at = await page.wordRect(word, 0, { scroll: true });
   await page.click(at.x, at.y);
@@ -69,13 +81,13 @@ export async function phoneWithFiveLevelsTheTapMarksWaitForTheirLevels(ctx) {
   for (const word of ['casa', 'río', 'ventana']) await tapTo(page, word, '1');
   // A second tap makes a word Known: it no longer waits.
   await tapTo(page, 'ventana', '2');
-  const waiting = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('hilight-quick-marks')))[0].map((m) => [m.word, m.section, m.sentence.length > 10]));
-  assert.deepEqual(waiting, [
+  const waiting = await notedMarks(page, 2);
+  assert.deepEqual(waiting.map(({ word, section, sentence }) => [word, section, sentence.length > 10]), [
     ['casa', 0, true],
     ['río', 0, true],
   ]);
   // "casa" was tapped in the chapter's title: the note keeps a sentence of the text instead, never the heading.
-  const casaSentence = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('hilight-quick-marks')))[0][0].sentence);
+  const casaSentence = waiting[0].sentence;
   assert.ok(!casaSentence.startsWith('Capítulo') && casaSentence.includes('casa'), `a sentence of the text: ${casaSentence}`);
 
   // The chapter end has no card of its own for them (Ane, 10 Dec: "Give them levels" meant nothing there): Sort lists them.
@@ -116,7 +128,7 @@ export async function phoneSortListsMarkedWhileReadingFirst(ctx) {
 export async function phoneThreeLevelsShowNothingToGive(ctx) {
   const page = await openSpanish(ctx, { gestures: 'ring' });
   await tapTo(page, 'casa', '1');
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-quick-marks')).es.length), 1, 'noted with three levels too');
+  await notedMarks(page, 1);
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;

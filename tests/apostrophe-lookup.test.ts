@@ -3,7 +3,8 @@
  * Wiktionary's page names have ', and it has no page for most words as books print them.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 

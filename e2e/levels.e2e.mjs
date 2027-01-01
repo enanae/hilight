@@ -5,6 +5,8 @@
  * room, the popup names the levels and the digits mark with them, and the counts fit one line.
  */
 import assert from 'node:assert/strict';
+import { knowMuchOfTheBook } from './lib/known-book.mjs';
+import { storeLevelNames } from './lib/level-names.mjs';
 import { closeSettings, openSettingsAt } from './lib/settings.mjs';
 import { assertNoMovement, layoutsByState } from './marks.e2e.mjs';
 
@@ -40,18 +42,13 @@ async function clickRadio(page, within, name) {
 async function fourLevels(ctx, options = {}) {
   const page = await ctx.newPage(options);
   await page.goto(ctx.appUrl);
-  // The bottom bar shows how much is known only when turned on (story PG1).
-  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
-  await page.reload();
   await page.openBook(ctx.books.spanish);
+  await knowMuchOfTheBook(page);
   await openSettingsAt(page, 'try', 'marks');
   await page.evaluate(() => window.__e2e.button('+ Add a level before Known').scrollIntoView({ block: 'center' }));
   await page.clickButton('+ Add a level before Known');
   await page.waitFor(() => document.querySelectorAll('.level-card').length === 4, { message: 'a fourth level' });
-  // The new level, third: its card opened, its name typed, coloured text in red.
-  const name = await page.evaluate(() => document.querySelectorAll('.level-card')[2].getAttribute('aria-label'));
-  await page.evaluate((n) => window.__e2e.button(`Change ${n}`).scrollIntoView({ block: 'center' }), name);
-  await page.clickButton(`Change ${name}`);
+  // The new level, third, its card opened by adding it: its name typed, coloured text in red.
   await page.waitFor(() => document.querySelector('.level-editor input.level-name'), { message: 'the level open' });
   await page.evaluate(() => {
     document.querySelector('.level-editor').id = 'new-level';
@@ -120,17 +117,17 @@ export async function levelsSetInSettingsCycleAndShow(ctx) {
   const signatures = new Set(Object.values(marks).map((m) => JSON.stringify(m)));
   assert.equal(signatures.size, 4, 'the four levels look different');
 
-  // The footline's bar has a part in each level's colour, known first, on one thin line at 375 px.
+  // The bottom bar's strip has a part in each level's colour, known first, on one thin line at 375 px.
   const bar = await page.evaluate(() => {
-    const parts = [...document.querySelectorAll('#footline .footline-bar i')];
+    const parts = [...document.querySelectorAll('#footline .book-strip i')].filter((p) => p.getBoundingClientRect().width > 0);
     const row = document.querySelector('#footline .footline-row').getBoundingClientRect();
     const tops = new Set(parts.map((p) => Math.round(p.getBoundingClientRect().top)));
     return { levels: parts.map((p) => p.dataset.level), rows: tops.size, right: Math.max(...parts.map((p) => p.getBoundingClientRect().right)), width: row.width };
   });
   // Known first, then back along the path (the word tapped round to unknown leaves Known with no part).
-  const order = ['2', '3', '1', '0'];
-  assert.deepEqual(bar.levels, order.filter((level) => bar.levels.includes(level)), 'known first, unknown last');
-  assert.ok(bar.levels.includes('0'), `unknown words have a part (${bar.levels})`);
+  const order = ['2', '3', '1'];
+  assert.deepEqual(bar.levels, order.filter((level) => bar.levels.includes(level)), 'known first, back along the path');
+  assert.ok(bar.levels.length > 0 && !bar.levels.includes('0'), `Unknown is what is left of the strip (${bar.levels})`);
   assert.equal(bar.rows, 1, 'the bar on one line');
   assert.ok(bar.right <= bar.width, 'the bar inside the footline');
 
@@ -186,7 +183,7 @@ export async function levelOffThePath(ctx) {
   await openSettingsAt(page, 'try', 'marks');
   const lists = await page.evaluate(() => [...document.querySelectorAll('.level-cards')].map((list) => [...list.querySelectorAll('.level-card')].map((card) => card.getAttribute('aria-label'))));
   assert.deepEqual(lists, [['Unknown', 'Learning', 'Known'], ['Useful nouns']], 'the path, then the level off it');
-  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.level-off-label')].some((p) => p.textContent === 'Left out of practice')), 'the group is named');
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.level-off-label')].some((p) => p.textContent === 'Left out of Practice')), 'the group is named');
   await closeSettings(page);
 
   const word = await page.evaluate(() => {
@@ -215,4 +212,47 @@ export async function levelOffThePath(ctx) {
   const focused = await page.evaluate(() => window.__e2e.root().querySelector('.hl-pressed').dataset.word);
   await page.key('4');
   await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '3', { message: 'marked with 4' }, focused);
+}
+
+const PATH_OF_FIVE = ['Unknown', 'Met once', 'Learning', 'Nearly', 'Known'];
+const PATH_OF_SIX = ['Unknown', 'Met once', 'Seen', 'Learning', 'Nearly', 'Known'];
+/** Levels with these names: Unknown first and Known last, as they always are. */
+const levelsNamed = (names) => names.map((name, i) => ({ ...FOUR_LEVELS[0], id: i === 0 ? 0 : i === names.length - 1 ? 2 : [1, 3, 4, 5][i - 1], name }));
+
+/**
+ * The names stand on the level buttons wherever they fit, whole and on two lines at most, and a row they do not fit in
+ * shows "Aa" (number 23 of the design session on five levels, Ane, 28 Dec 2026). Settings says when they do not fit.
+ */
+export async function namesStandOnFiveLevelButtonsWhereTheyFit(ctx) {
+  for (const { names, width, fit } of [
+    { names: PATH_OF_FIVE, width: 390, fit: true },
+    { names: PATH_OF_FIVE, width: 360, fit: true },
+    { names: PATH_OF_SIX, width: 360, fit: false },
+    // On a computer Ignore shares the word panel's row, so five names have no room there.
+    { names: PATH_OF_FIVE, width: 1280, fit: false },
+    { names: ['Unknown', 'Learning', 'Known'], width: 1280, fit: true },
+  ]) {
+    const mobile = width < 600;
+    const where = `${names.length} levels, ${width} px`;
+    const page = await ctx.newPage({ width, height: 780, mobile });
+    await page.goto(ctx.appUrl);
+    await page.evaluate((levels) => localStorage.setItem('hilight-levels', JSON.stringify(levels)), levelsNamed(names));
+    await storeLevelNames(page, 'names-chosen');
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books.spanish);
+    const word = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((span) => window.__e2e.inView(span) && span.dataset.level === '0')));
+    await (mobile ? page.longPress(word.x, word.y) : page.key('Tab'));
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the word panel' });
+    await page.settled({ atLeast: 300 });
+    const buttons = await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band-row > button[data-slides] > .level-mark')].map((mark) => ({ said: mark.textContent, whole: mark.scrollWidth <= mark.clientWidth && mark.scrollHeight <= mark.clientHeight })));
+    assert.deepEqual(buttons.map(({ said }) => said), fit ? names : names.map(() => 'Aa'), where);
+    assert.ok(buttons.every(({ whole }) => whole), `${where}: no name is cut`);
+    if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/names-${names.length}-${width}.png`);
+    await page.clickButton('Close', { within: '.hl-popup' });
+    await openSettingsAt(page, 'marking');
+    await page.settled({ atLeast: 300 });
+    const says = await page.evaluate(() => document.querySelector('.settings-book').innerText.includes('to fit on the buttons'));
+    assert.equal(says, !fit, `${where}: Settings says so only when the names do not fit`);
+    await page.close();
+  }
 }

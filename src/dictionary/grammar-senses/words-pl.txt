@@ -1,0 +1,227 @@
+# Polish spellings whose own page, or the word they are a form of, gives a rarer sense first (dzwony as "bell-bottoms",
+# starsza as "old lady"): the definition of the right word, 26 Dec 2026. Most are the dictionary's own, shortened.
+kogo	Pronoun	who, whom
+tą	Pronoun	this, that
+da	Verb	will give
+dzwony	Noun	bells
+marszałka	Noun	marshal; speaker of parliament
+marszałkiem	Noun	marshal; speaker of parliament
+marszałkowi	Noun	marshal; speaker of parliament
+podane	Adjective	given
+robotnicy	Noun	workers
+starszy	Adjective	older; elderly
+starsza	Adjective	older; elderly
+starsze	Adjective	older; elderly
+starszego	Adjective	older; elderly
+starszej	Adjective	older; elderly
+starszych	Adjective	older; elderly
+starszym	Adjective	older; elderly
+starszą	Adjective	older; elderly
+starszymi	Adjective	older; elderly
+starszemu	Adjective	older; elderly
+starsi	Adjective	older; elderly
+młodszy	Adjective	younger
+młodsza	Adjective	younger
+młodsze	Adjective	younger
+młodszego	Adjective	younger
+młodszej	Adjective	younger
+młodszych	Adjective	younger
+młodszym	Adjective	younger
+młodszą	Adjective	younger
+młodszymi	Adjective	younger
+młodszemu	Adjective	younger
+młodsi	Adjective	younger
+panią	Noun	you (polite, to a woman); lady, woman
+pana	Noun	you (polite, to a man); man, gentleman
+panu	Noun	you (polite, to a man); man, gentleman
+panem	Noun	you (polite, to a man); man, gentleman
+lepiej	Adverb	better
+lodów	Noun	ice cream
+wybory	Noun	elections; choices
+wyborów	Noun	elections; choices
+wyborach	Noun	elections; choices
+wyborami	Noun	elections; choices
+wyborom	Noun	elections; choices
+czasem	Adverb	sometimes
+czasami	Adverb	sometimes
+razem	Adverb	together
+przypadkiem	Adverb	by chance
+wcześniej	Adverb	earlier, before
+później	Adverb	later
+dalej	Adverb	further; still
+środki	Noun	means, measures; funds
+środków	Noun	means, measures; funds
+środkami	Noun	means, measures; funds
+środkom	Noun	means, measures; funds
+środkach	Noun	means, measures; funds
+znowu	Adverb	again
+wraz	Adverb	together with
+czego	Pronoun	what
+postrzelony	Adjective	shot and wounded; scatterbrained, a bit crazy (spoken)
+latek	Noun	years (the age of a child); 24-latek: a 24-year-old man or boy
+uważaj	Verb	to be careful, to watch out
+załóż	Verb	to put on; to set up
+chodź	Interjection	come here, come on
+bądź	Conjunction	or
+bądź	Verb	be (bądź cicho: be quiet)
+stało	Verb	to stand; stało się: it happened
+dobrze	Adverb	well; all right
+maili	Noun	emails
+odtwarzanie	Noun	playing (of a recording); recreating
+pieczonego	Adjective	roast, baked
+kopię	Noun	copy
+należy	Verb	you should, you must; to belong
+zajęcia	Noun	classes, lessons; activities
+jaśniej	Adverb	more brightly; more clearly
+śmieci	Noun	rubbish
+ubrania	Noun	clothes
+ubranie	Noun	clothes, clothing
+korkami	Noun	traffic jams; corks
+korki	Noun	traffic jams; corks; private lessons (in speech)
+wypada	Verb	to fall out; to fall (on a day); to be fitting
+słucham	Verb	I listen, I am listening; hello? (on the phone)
+pomiędzy	Preposition	between, among
+poza	Preposition	outside, beyond; apart from
+czym	Pronoun	what (by what, with what, about what)
+coraz	Adverb	more and more (coraz lepiej: better and better)
+kogoś	Pronoun	someone
+znów	Adverb	again
+gdańska	Proper noun	Gdańsk (a city in Poland)
+zakopanego	Proper noun	Zakopane (a town in southern Poland)
+zając	Noun	hare
+łapce	Noun	paw, little hand; trap
+odparł	Verb	he answered, he replied; he fought off
+pragnienie	Noun	desire, wish; thirst
+zajęte	Adjective	busy; taken, occupied
+kiedyś	Adverb	once, a long time ago; one day, some day
+kłócili	Verb	they argued, they quarrelled (kłócić się: to argue)
+mach	Interjection	whoosh, swish (of something waved or moved fast)
+podjadał	Verb	he nibbled, he snacked
+skazana	Adjective	sentenced; doomed (skazana na: doomed to)
+skazany	Adjective	sentenced; doomed (skazany na: doomed to)
+skazany	Noun	convict
+skazane	Adjective	sentenced; doomed (skazane na: doomed to)
+przegrana	Noun	defeat, loss
+przegraną	Noun	defeat, loss
+przegranej	Noun	defeat, loss
+myślą	Verb	they think
+myślą	Noun	with the thought
+szacunków	Noun	of estimates
+szacunki	Noun	estimates
+wydawało	Verb	with się: it seemed (wydawało mi się: it seemed to me); without it: it spent, it published
+wydają	Verb	with się: they seem; without it: they spend, they publish
+został	Verb	he or it was (został wybrany: he was chosen); he or it stayed; he or it became
+została	Verb	she or it was (została wybrana: she was chosen); she or it stayed; she or it became
+zostało	Verb	it was (zostało zrobione: it was done); it stayed, it was left; it became
+zostały	Verb	they were (zostały sprzedane: they were sold); they stayed, they were left; they became
+zostali	Verb	they were (zostali wybrani: they were chosen); they stayed; they became
+wydaje	Verb	with się: he, she or it seems (wydaje mi się: it seems to me); without it: he, she or it spends, publishes
+tom	Proper noun	Tom (a first name)
+tom	Noun	volume (one book of several)
+ziarenko	Noun	little seed, grain
+ziarenka	Noun	little seeds, grains
+stonoga	Noun	centipede; woodlouse
+stonogę	Noun	centipede; woodlouse
+stonogi	Noun	centipedes; centipede's; woodlice
+słuchać	Verb	to listen
+wnuczka	Noun	granddaughter; grandson (widzę wnuczka: I see my grandson)
+dokładnie	Adverb	exactly; carefully
+rzuciło	Verb	it threw; gave up, left (school, a job)
+juma	Proper noun	Juma (a first name)
+źli	Adjective	angry; bad
+zły	Adjective	bad; angry
+zła	Adjective	bad; angry
+radzę	Verb	I advise (radzę sobie: I manage)
+najlepiej	Adverb	best
+najbardziej	Adverb	most, most of all
+najdalej	Adverb	farthest; at the latest
+dotarli	Verb	they reached, arrived
+koza	Noun	goat
+jedni	Pronoun	some (people)
+kulkę	Noun	small ball
+kulka	Noun	small ball
+ciągle	Adverb	still; all the time
+ziemi	Noun	earth, ground, soil
+zachodzie	Noun	west (na zachodzie: in the west); sunset (o zachodzie słońca: at sunset)
+zarobionych	Adjective	earned
+nobla	Proper noun	Nobel (Nagroda Nobla: the Nobel Prize)
+kura	Noun	hen
+przespanej	Adjective	slept through
+pióra	Noun	feathers; pens
+grzebała	Verb	she scratched about, dug about
+grzebie	Verb	he, she or it scratches about, digs about; buries
+odpowiadają	Verb	they answer
+podróżnym	Noun	travellers
+kopał	Verb	he kicked; he dug
+bramce	Noun	goal (in football); small gate
+główki	Noun	little heads; header (in football)
+zorientowały	Verb	they realised (zorientowały się: they realised)
+słałam	Verb	I made (a bed); I sent
+posłała	Verb	she sent; made (a bed)
+zwrócił	Verb	he gave back, he returned (zwrócił się do: he turned to, he spoke to)
+zwróciła	Verb	she gave back, she returned (zwróciła się do: she turned to, she spoke to)
+samym	Adjective	same; alone, by yourself
+plaster	Noun	slice; plaster (for a cut); honeycomb
+głęboko	Adverb	deep, deeply
+kłów	Noun	fangs, tusks
+kostkę	Noun	ankle; cube
+odwracała	Verb	she turned over; turned away
+przejęci	Adjective	excited; worried
+przejęte	Adjective	excited; worried
+nosili	Verb	they carried; wore
+pieczoną	Adjective	roast, baked
+zatrzyma	Verb	he, she or it will stop, will keep
+zajmować	Verb	to occupy, to take up (zajmować się: to look after)
+stara	Adjective	old
+chwilę	Noun	moment, while
+czuły	Verb	they felt; also: tender, sensitive
+przejmował	Verb	he took over (przejmował się: was upset, worried)
+odbiło	Verb	it bounced back (odbiło mu się: he burped)
+koronie	Noun	crown; top (of a tree)
+podeszła	Verb	she came up, she went up (to someone)
+maty	Noun	mats
+przedstawiały	Verb	they showed; introduced
+tymi	Pronoun	these, those
+spotykali	Verb	they met (spotykali się: they met each other)
+nuciła	Verb	she hummed
+wymieni	Verb	he, she or it will name, will list; will exchange
+macie	Verb	you have; also: mat
+staliśmy	Verb	we stood
+biega	Verb	he, she or it runs
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+przyjaciółka	Noun	friend (a woman)
+prawda	Noun	truth (to prawda: that's true)
+pewien	Adjective	sure, certain; some, a certain
+bardziej	Adverb	more
+mogłem	Verb	I could, I was able to
+mogłam	Verb	I could, I was able to
+taka	Determiner	such, so; like that
+takie	Determiner	such, so; like that
+nami	Pronoun	us (with us, by us)
+jakieś	Determiner	some, any, a certain
+jakaś	Determiner	some, any, a certain
+jakąś	Determiner	some, any, a certain
+jakichś	Determiner	some, any, a certain
+dłużej	Adverb	longer
+działa	Verb	works (nie działa: it doesn't work); acts
+działa	Noun	cannons
+cokolwiek	Pronoun	anything, whatever
+chodźmy	Verb	let's go
+szkoda	Noun	pity, shame (szkoda: what a pity); damage, harm
+wolę	Verb	I prefer, I would rather
+wolę	Noun	will, free will
+samego	Adjective	alone; the same (tego samego: the same)
+zakupy	Noun	shopping (iść na zakupy: to go shopping)
+palenie	Noun	smoking; burning
+państwo	Noun	you (polite, to several people); state, country
+najszybciej	Adverb	fastest, most quickly (jak najszybciej: as soon as possible)
+kimś	Pronoun	someone, somebody
+ciepło	Adverb	warm, warmly
+ciepło	Noun	warmth, heat
+zrobione	Adjective	made, done
+zrobiony	Adjective	made, done
+zrobiona	Adjective	made, done
+prawdopodobnie	Adverb	probably
+dosyć	Adverb	quite; enough (mam dosyć: I've had enough)
+panie	Noun	sir (calling a man); ladies
+nowym	Adjective	new

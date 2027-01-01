@@ -29,6 +29,7 @@ danser danse
 dekket dekke
 design design
 di di
+døde dø
 dør dø
 eier eie
 elsker elske
@@ -40,6 +41,7 @@ etablert etablere
 fangene fange
 fanger fange
 fans fan
+faste fast
 fengslet fengsle
 finner finne
 fjæra fjære
@@ -63,6 +65,7 @@ gir gi
 gitt gi
 gjengen gjeng
 glitrende glitrende
+gode god
 gråt gråte
 går gå
 hakket hakk
@@ -83,6 +86,7 @@ hoppene hopp
 hytta hytte
 håret hår
 innlegg innlegg
+innlegget innlegg
 intervjuet intervjue
 jakter jakte
 jobber jobbe
@@ -101,9 +105,11 @@ klokker klokke
 kopper kopp
 koster koste
 krangler krangle
+kristne kristen
 krøllene krølle
 kulturmidlene kulturmiddel
 lager lage
+landets land
 legger legge
 leier leie
 leker leke
@@ -116,7 +122,7 @@ lista liste
 lo le
 lokalene lokale
 lommen lomme
-lot late
+lot la
 lukker lukke
 lytter lytte
 løper løpe
@@ -133,11 +139,13 @@ nettet nett
 nevner nevne
 nyhetene nyhet
 nyheter nyhet
+nære nær
 ofre offer
 ol ol
 opphør opphør
 oppleves oppleves
 overfall overfall
+overfallet overfall
 paragrafer paragraf
 passer passe
 passet passe
@@ -189,6 +197,7 @@ snittet snitt
 sosialkomiteen sosialkomité
 sparket sparke
 spiller spille
+spillets spill
 starter starte
 stedde stede
 steder sted
@@ -232,6 +241,7 @@ varsler varsle
 vasker vaske
 velger velge
 verdier verdi
+vervet verv
 vevet vev
 vinner vinne
 virvler virvle
@@ -239,6 +249,7 @@ viser vise
 vist vise
 været vær
 åpner åpne
+årets år
 én én
 ønsket ønske
 øyene øye

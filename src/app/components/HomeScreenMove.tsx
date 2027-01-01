@@ -26,7 +26,7 @@ function MoveSteps() {
   return (
     <ol class="home-screen-steps start-tile-text">
       <li>In Safari, open HiLight and tap Back up now (on HiLight’s Home page, or in Help).</li>
-      <li>Choose Save to Files, or Download if Safari asks. Either way, the file is then in the Files app.</li>
+      <li>Choose Save to Files, or Download if you see that instead. Either way, the file is then in the Files app.</li>
       <li>Open HiLight from the Home Screen and tap Choose the backup file.</li>
     </ol>
   );
@@ -67,7 +67,7 @@ const STILL_IN_SAFARI = 'Your words are still in Safari';
 const STARTS_EMPTY = 'Nothing is saved here yet. To bring your words and books here:';
 export const OPEN_THE_FILE = 'Choose the backup file';
 const FRESH = 'Starting fresh?';
-const LEFT_IN_SAFARI = 'Your words in Safari are not moved here. Safari deletes them if you don’t open HiLight there for seven days.';
+const LEFT_IN_SAFARI = 'Your words in Safari are not moved here. If you don’t open HiLight in Safari for seven days, they may be deleted.';
 export const GO_TO_START = 'Start fresh';
 export const COPY_ADDRESS = 'Copy';
 
@@ -199,8 +199,9 @@ export function HomeScreenWelcome() {
 
 /**
  * On the start screen in a Safari tab on an iPhone or iPad, before the reader
- * adds HiLight to the Home Screen: the Home Screen app starts empty, and the
- * button that makes the file to bring the words along. Hidden for good once put away.
+ * adds HiLight to the Home Screen: the words are kept there without the seven
+ * days (backup-risk.ts), the Home Screen app has none at first, and the button
+ * makes the file to bring them along. Hidden for good once put away.
  */
 export function HomeScreenNote() {
   const [hidden, setHidden] = useState(homeScreenNoteHidden);
@@ -215,7 +216,8 @@ export function HomeScreenNote() {
         Adding HiLight to your Home Screen?
       </h2>
       <p class="start-tile-text">
-        {`${WHY} The Home Screen app starts empty. Back up your words and books first, then restore the backup there.`}
+        On the Home Screen, your words are kept even if you don’t open HiLight for a week. At first there are no words or books there, because the ones in Safari stay in Safari. To have
+        them on the Home Screen too, make a backup here in Safari, then restore it in HiLight on the Home Screen.
       </p>
       <button type="button" class="btn-secondary start-wide" onClick={saveWordsAndBooks}>
         Back up now

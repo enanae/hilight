@@ -27,12 +27,53 @@
   padding: 0 var(--panel-gutter);
   overflow: hidden;
 }
+/* The paper is an image and no background colour. Safari 26 and later gives its bar the one background colour it finds at the foot of
+   the page; where it finds two inside each other it keeps the colour from before (LocalFrameView.cpp in WebKit). */
+.word-panel-low-sheet.word-panel {
+  background: linear-gradient(var(--panel-head), var(--panel-head));
+}
+/* Its top edge on the way to a new height (use-top-edge.ts): the panel's paper is a sheet of its own that moves behind
+   what the panel holds, long enough at its foot to reach the screen's edge wherever it is. Only its round top is drawn as
+   a picture (::before). All below it is a plain colour (::after), for which Safari's engine keeps no picture: drawn as
+   one, the paper was as high as the panel and a whole screen, and each new height added to the memory held (30 Dec 2026:
+   about 90 MB more after 30 words, tools/webkit-memory.mjs). */
+.word-panel-low-sheet[data-edge-moves] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.word-panel-low-sheet[data-edge-moves]::before,
+.word-panel-low-sheet[data-edge-moves]::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  background: var(--panel-head);
+}
+.word-panel-low-sheet[data-edge-moves]::after {
+  inset: var(--layer-radius) 0 -100vh;
+}
+.word-panel-low-sheet[data-edge-moves]::before {
+  inset: -1px 0 auto;
+  /* Past the round corners, so that no line shows where the plain part begins. */
+  height: calc(var(--layer-radius) + 8px);
+  border-top: 1px solid var(--border);
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  box-shadow: var(--shadow-up);
+}
+/* What it holds is over its own top edge while a lower panel comes down. The class is written twice so that this counts for
+   a panel of the reader's own as well, whose body hides what does not fit (own-word-panel.css). */
+.word-panel-low-sheet.word-panel-low-sheet[data-edge-moves] :is(.hl-popup-body, .word-panel-low) {
+  overflow: visible;
+}
 .word-panel-low {
   display: flex;
   align-items: center;
   /* As tall as a button, so that Show definition or Name fits without the line growing (LP2), and no taller. */
   box-sizing: border-box;
   min-height: var(--target-min);
+  /* Cut off a little outside its own sides, so that the focus ring of what stands at an end is whole. */
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
   overflow: hidden;
   cursor: pointer;
   /* A drag on the line moves the sheet, as the handle does (LP3). */
@@ -94,7 +135,7 @@
 .word-panel-low-fact {
   color: var(--text-muted);
 }
-/* A phrase's download progress takes the room of the line it replaced ("Download needed (37 MB)"), so the line
+/* A phrase's download progress takes the room of the line it replaced ("Offline translation, 37 MB"), so the line
    neither moves from beside the phrase to under it nor back while the download runs (Ane, 18 Dec). */
 .phrase-low-progress {
   display: inline-grid;
@@ -163,7 +204,7 @@
 }
 /* The word and its definition follow the reader's text size, never smaller than the panel's own (focus group, 9 Dec:
    at the largest sizes the book's words were bigger than the panel's). --panel-book-size is the book's size. */
-.word-panel-low-sheet .word-panel-low-row > .word-panel-low-gloss {
+.word-panel-low-sheet :is(.word-panel-low-row, .own-line-part) > .word-panel-low-gloss {
   font-size: max(var(--text-lg), calc(var(--panel-book-size, 18px) - 2px));
 }
 /* As tall as the face's letters, so that a large word at the panel's top edge is not cut off. */
@@ -179,7 +220,7 @@
 /* Listen beside the word it says (focus group, 9 Dec), a round soft button as on the computer's word card. Its middle
    is the middle of the word's line, whatever the definition beside it wraps to (Ane, 10 Dec: centred on the whole
    row, it sat lower than the word once the definition took two lines). */
-.word-panel-low-row > .word-panel-low-listen {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-listen {
   flex: none;
   align-self: flex-start;
   margin-block: calc((var(--low-word-line) - var(--low-control-h)) / 2) 0;
@@ -190,7 +231,7 @@
   padding: 0;
   justify-content: center;
 }
-.word-panel-low-row > .word-panel-low-listen svg {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-listen svg {
   width: 16px;
   height: 16px;
 }
@@ -327,11 +368,11 @@
 /* Translate the sentence, and Listen with HiLight's voice, while they work: a download fills the button from its start
    (--done), and work with no measure is a soft band that moves across it. Nothing else in the panel moves. */
 .word-panel-low-actions > .word-panel-low-working,
-.word-panel-low-row > .word-panel-low-working {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-working {
   background-image: linear-gradient(90deg, color-mix(in srgb, currentColor 18%, transparent) 0 var(--done, 0%), transparent var(--done, 0%));
 }
 .word-panel-low-actions > .word-panel-low-working:not([style*='--done']),
-.word-panel-low-row > .word-panel-low-working:not([style*='--done']) {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-working:not([style*='--done']) {
   background-image: linear-gradient(90deg, transparent 0, color-mix(in srgb, currentColor 18%, transparent) 50%, transparent 100%);
   background-size: 50% 100%;
   background-repeat: no-repeat;
@@ -347,7 +388,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .word-panel-low-actions > .word-panel-low-working:not([style*='--done']),
-    .word-panel-low-row > .word-panel-low-working:not([style*='--done']) {
+    :is(.word-panel-low-row, .own-line-part) > .word-panel-low-working:not([style*='--done']) {
     animation: none;
     background-size: 100% 100%;
   }
@@ -384,7 +425,7 @@
 }
 /* Show definition in the definition's place stands on the word's line as Listen does, not on the word's baseline,
    which put it 4 px lower and made the line 4 px taller while the definition was covered. */
-.word-panel-low-row > .word-panel-low-show {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-show {
   align-self: flex-start;
   margin-block: calc((var(--low-word-line) - var(--low-control-h)) / 2) 0;
 }
@@ -395,7 +436,6 @@
 }
 .word-panel-low-name-button {
   flex: none;
-  margin-inline-start: var(--gap-rows);
 }
 /* A pattern's word rows, each on a line of its own (Ane, 17 Dec 2026: in Safari they ran into each other), and
    scrolled in their own box once there are more than fit, so that the panel stays low enough for the whole phrase
@@ -444,7 +484,7 @@
 }
 /* A guessed name of several words is cut with an ellipsis rather than pushing Name out of the line, once what follows
    it has given way. */
-.word-panel-low-row > .word-panel-low-word {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-word {
   flex: none;
   max-width: 100%;
   min-width: 0;

@@ -170,7 +170,7 @@ bug	Noun	a small insect; a mistake in a computer program; or a mild illness
 building	Noun	a thing with walls and a roof, such as a house or an office
 burden	Noun	something heavy to carry, or a hard duty or worry
 cabinet	Noun	the group of ministers who lead a government; or a piece of furniture with shelves or drawers
-call	Noun	a talk by phone; a shout; or a public request for something
+call	Noun	a talk by phone; a shout, or the cry of a bird; or a public request for something
 call	Verb	to phone someone; to give someone or something a name; to say something loudly; or, in "call for", to ask for something publicly
 camera	Noun	a device for taking photos or making films
 camp	Noun	a place with tents or huts, where people stay for a time, such as refugees, soldiers or people on holiday
@@ -371,7 +371,7 @@ driver	Noun	a person who drives a vehicle
 drop	Noun	a small round amount of liquid; or a fall in an amount
 drop	Verb	to fall, or to let something fall; or to become lower
 due	Adjective	expected at a certain time; or because of something ("due to")
-earth	Noun	the planet we live on; or soil
+earth	Noun	the ground, soil; or the planet we live on
 economy	Noun	the system of trade, work and money in a country
 edge	Noun	the outer line or side of something
 editor	Noun	a person in charge of a newspaper or magazine; or a person who corrects or cuts texts or films
@@ -451,7 +451,7 @@ flood	Noun	a large amount of water that covers land that is usually dry; or a ve
 focus	Verb	to give your attention to something
 folk	Noun	people; or traditional music
 follow	Verb	to go or come after something or someone; or to do what a rule or person says
-following	Adjective	next; coming after
+following	Adjective	next, coming after
 force	Noun	a group of soldiers or police; strength or violence; or a power that moves things
 forecast	Noun	a statement of what is expected, such as about the weather
 form	Noun	a type of something; a paper with questions to fill in; or a shape
@@ -502,10 +502,10 @@ hard	Adjective	difficult; or solid and not soft
 haul	Verb	to pull or carry something heavy
 haven	Noun	a safe place
 head	Noun	the top part of the body, with the eyes, mouth and brain; or the person in charge
-head	Verb	to go in a certain direction; or to be in charge of something
+head	Verb	to go in a certain direction; to be in charge of something; or to hit a ball with your head
 health	Noun	how well a person's body and mind are
 hearing	Noun	the ability to hear; or a meeting where a court or committee listens to facts
-heart	Noun	the part of the body that pumps blood; or a person's feelings
+heart	Noun	the part of the body that pumps blood; a person's feelings; or the middle of something
 heaven	Noun	the place where God is and good people go after death, in some religions; or the sky
 heavily	Adverb	very much, or in large amounts
 heavy	Adjective	having a lot of weight; or great in amount, such as rain or traffic
@@ -571,7 +571,7 @@ latter	Adjective	the second of two; or nearer to the end
 launch	Noun	the start of something new; or the sending up of a rocket
 launch	Verb	to start something new, such as a product or a plan; or to send up a rocket or put a ship to sea
 lawsuit	Noun	a case that a person or company brings to court against another
-lay	Verb	to put something down carefully; or to produce eggs
+lay	Verb	was lying flat; to put something down carefully; or to produce eggs
 layer	Noun	a thin sheet of something that lies over or under something else
 lead	Noun	the first place in a race or competition; a piece of information that may help; or a heavy, soft metal
 lead	Verb	to be in charge of people, or show them the way; or to go or be in front
@@ -604,7 +604,7 @@ long	Adjective	of great length, or taking a lot of time
 long	Adverb	for a lot of time
 look	Verb	to turn your eyes towards something; or to seem
 loose	Adjective	not firmly fixed or not tight
-lose	Verb	to no longer have something; or to not win
+lose	Verb	to no longer have something; to be beaten; or, in lost, not knowing where you are
 low	Adjective	not high; small in amount; or less important than others
 major	Adjective	very important, large or serious
 majority	Noun	more than half, or most, of a group
@@ -623,7 +623,7 @@ master	Noun	a person who is very good at something, or who controls something
 match	Noun	a game between two people or teams; a small stick for lighting a fire; or a thing that goes well with another
 material	Noun	what something is made of; information used for a book or film; or cloth
 matter	Noun	a subject or problem to think about; or what everything is made of
-mean	Adjective	unkind
+mean	Adjective	unkind; or not wanting to spend or give money
 mean	Verb	to stand for something, as a word does; to want or plan; or to have something as a result
 measure	Noun	an action taken to deal with a problem; or a way of saying how big or how much something is
 measure	Verb	to find the size, amount or speed of something
@@ -637,7 +637,7 @@ minor	Adjective	small and not very important
 minor	Noun	a person who is not yet an adult by law
 minority	Noun	less than half of a group; or a group of people who are different from most others in a country, such as by race or religion
 minute	Noun	a period of sixty seconds; or a short time
-miss	Verb	to feel sad because someone or something is not there; to not hit, catch or see something; or to be too late for something
+miss	Verb	to fail to hit, catch or meet someone or something; or to feel sad because someone or something is not there
 missing	Adjective	lost, or not in the usual place
 mission	Noun	an important task, often far from home; or a group of people sent to do it
 mobile	Adjective	able to move or be moved; or using a mobile phone
@@ -763,7 +763,7 @@ power	Verb	to give a machine the energy to work
 practice	Noun	something done often or usually; or doing something again and again to get better
 practice	Verb	to do something again and again to get better at it (American); or to work as a doctor or lawyer
 present	Adjective	in a place; or happening or existing now
-present	Noun	the time now; or something given to someone, a gift
+present	Noun	something given to someone, a gift; or the time now
 present	Verb	to give or show something to people
 president	Noun	the leader of a country without a king or queen; or the head of an organisation
 press	Noun	newspapers and the people who write for them; or a machine for printing
@@ -921,7 +921,7 @@ session	Noun	a period of time for a certain activity, or a meeting
 set	Noun	a group of things that belong together; or the place where a film or play is acted
 set	Verb	to put something in a place; to decide or fix something, such as a date or a goal; or to go down, as the sun does
 setting	Noun	the place and time of a story or an event; or a choice that changes how a machine works
-settle	Verb	to end an argument; to go and live in a place; or to become calm or still
+settle	Verb	to go and live in a place; to come to rest; to end an argument; or to become calm
 settlement	Noun	an agreement that ends an argument; or a place where people have come to live
 setup	Noun	the way something is arranged
 sex	Noun	the act of making love; or the state of being male or female
@@ -930,11 +930,11 @@ shame	Noun	a bad feeling about something wrong you have done; or something to be
 shape	Noun	the form of something, such as round or square
 shape	Verb	to give something a certain form, or decide how it develops
 share	Noun	a part of something that is divided; or a part of a company that can be bought
-share	Verb	to use, have or tell something together with others
+share	Verb	to let others have or use something too; or to divide something between people
 sheet	Noun	a flat piece of paper; or a thin cloth for a bed
 shift	Noun	a change; or a period of work in a day
 shift	Verb	to move or change
-shoot	Verb	to fire a gun, or to hit someone with a bullet; or to make a film or photo
+shoot	Verb	to fire a gun, or to hit someone with a bullet; to kick or throw a ball at a goal; or to make a film or photo
 short	Adjective	not long, or not tall
 shot	Noun	the firing of a gun; a photo or part of a film; or a kick or throw in a game
 side	Noun	a part of something to the left or right, or on the outside; or a group of people against another
@@ -1135,3 +1135,114 @@ writing	Noun	words that are written; or the activity of writing texts
 yard	Noun	an area of ground next to a building; or a length of 91 centimetres
 year	Noun	a period of twelve months
 youth	Noun	the time when a person is young; young people; or a young man
+striker	Noun	a football player whose main job is to score goals; or a worker who is on strike
+congregation	Noun	the people who come together to pray in a church
+condominium	Noun	a flat that you own in a building shared with others
+joint	Adjective	shared by two or more people or groups, or done by them together
+mews	Noun	a small street or yard with houses that were once stables
+sterling	Noun	the money of the United Kingdom
+fell	Verb	the past form of "fall"; or to cut down a tree
+northeast	Noun	the direction halfway between north and east
+MP	Noun	Member of Parliament: a person elected to a parliament
+AM	Adverb	in the morning: between midnight and noon
+PM	Adverb	in the afternoon or evening: between noon and midnight
+PM	Noun	prime minister: the head of a government
+ATM	Noun	a cash machine: a machine in the street or in a bank that gives you money from your bank account
+FBI	Proper noun	Federal Bureau of Investigation: a police organisation of the United States
+person	Noun	a human being: a man, a woman or a child (people: more than one person)
+ever	Adverb	at any time; always (as in for ever)
+less	Determiner	a smaller amount of
+less	Adverb	not as much
+deep	Adjective	going a long way down or in; strong (of feelings); low (of a voice)
+double	Adjective	two times as much or as many; made of two parts; for two people
+double	Verb	to become twice as big, or to make something twice as big
+prime	Adjective	first in importance (prime minister: the head of a government); of the best quality
+cent	Noun	a coin of small value, a hundredth of a dollar or a euro (per cent: in every hundred)
+sanction	Noun	a punishment that one country or group puts on another, such as stopping trade; or official permission
+hysterical	Adjective	unable to control strong feelings such as fear or anger; or very funny
+calibre	Noun	quality, or level of ability; or the width of the inside of a gun
+caliber	Noun	quality, or level of ability; or the width of the inside of a gun
+normalcy	Noun	the state of being normal
+Jordan	Proper noun	a country in Western Asia, or the river there; or a first name
+Washington	Proper noun	the capital city of the United States (Washington, D.C.); or a state in the north-west of the country
+Tony	Proper noun	a first name, short for Anthony; or a prize for plays and musicals in New York
+Ross	Proper noun	a first name; or a surname
+take	Verb	to get hold of something, or to carry it or lead someone somewhere; to need an amount of time; or to do, as in take a photo
+ask	Verb	to say a question to someone; or to say that you want something, or want someone to do something
+keep	Verb	to go on having something; to go on doing something; or to make something stay as it is
+feel	Verb	to have a feeling in your body or mind; to touch something; or to think that something is so
+orange	Noun	a round, sweet fruit; or the colour between red and yellow
+orange	Adjective	of the colour between red and yellow
+bush	Noun	a plant like a small tree; or wild land with trees and bushes
+right	Adverb	exactly, directly; correctly; or to the side opposite the left
+creep	Verb	to move slowly and quietly, often close to the ground
+handle	Noun	the part of a tool, a door or a bag that you hold
+change	Noun	when something becomes different; coins; or the money given back when you have paid too much
+shy	Adjective	nervous with other people
+shock	Noun	a sudden surprise and fear; or something bad that you did not expect
+stay	Verb	to remain in a place; or to go on being the same
+lost	Adjective	not knowing where you are; or not able to be found
+lost	Verb	no longer had something; or did not win
+hee	Interjection	the first part of hee-haw, the sound a donkey makes
+haw	Interjection	the last part of hee-haw, the sound a donkey makes
+dream	Verb	to see things in your mind while you sleep; or to wish for something
+pot	Noun	a deep, round container, often for cooking or for plants
+spin	Verb	to turn round and round quickly; or to make thread
+wound	Verb	turned a thread or a rope round something; or to injure someone
+round	Preposition	around, on all sides of
+easier	Adjective	less difficult
+mount	Noun	a mountain, in names such as Mount Kenya
+brilliant	Adjective	very clever or very good; or very bright
+appear	Verb	to come into sight; or to seem
+bare	Adjective	with nothing covering it or growing on it
+fool	Noun	a stupid person
+tout	Noun	a person who shouts in the street to sell tickets
+funny	Adjective	making people laugh; or strange
+drift	Verb	to move slowly, without being steered, as on water or in the air
+goal	Noun	something you want to do or be able to do; or, in football, the frame a ball is kicked into, or a point scored
+dribble	Verb	to move a ball along with small kicks or bounces; or to let saliva drip from your mouth
+cry	Verb	to have tears come from your eyes; or to shout
+kraal	Noun	in southern Africa, a pen for cattle; or a small village
+show	Verb	to let someone see something; to explain something; or to be able to be seen
+stretcher	Noun	a bed for carrying a sick or injured person
+pick	Verb	to choose something; or to take a fruit or a flower from a plant
+smart	Adjective	clever; or neat and well dressed
+cock	Noun	a male chicken, a rooster
+cock	Verb	to tilt to one side; or to make a gun ready to fire
+smoke	Verb	to give off smoke; or to breathe in smoke from a cigarette
+comb	Noun	a flat piece of plastic or wood with teeth, for making hair tidy; or a honeycomb
+fat	Adjective	big and heavy, with too much fat; or thick
+grub	Noun	a young insect that looks like a short worm; or, in everyday talk, food
+flitter	Verb	to fly about lightly and quickly
+lovely	Adjective	very nice; or beautiful
+lesson	Noun	a time when something is taught; or something you learn from what has happened to you
+glorious	Adjective	wonderful; or worth great praise
+ones	Pronoun	people or things of the kind just mentioned
+past	Preposition	going by, up to and further than; or later than
+else	Adverb	other, different, as in someone else; or, in or else, if not
+scrap	Noun	a small piece that is left over
+rustle	Verb	to make a soft, dry sound, as leaves or paper do
+tuck	Verb	to put something somewhere safe or hidden; or to cover someone up warmly in bed
+treatment	Noun	the way someone behaves towards a person or a thing; or what a doctor does to make someone well
+dirt	Noun	earth, mud or dust that makes things unclean
+serious	Adjective	thoughtful, not joking; or bad and important, as a serious problem
+tenth	Adjective	number ten in order
+sore	Adjective	painful
+waste	Adjective	thrown away, no longer wanted
+buys	Verb	gets something by paying for it
+Clare	Proper noun	a first name; or a county of Ireland
+Christian	Proper noun	a first name
+Fabian	Proper noun	a first name
+Winny	Proper noun	a first name
+Welch	Proper noun	a surname
+Rukia	Proper noun	a first name
+Tingi	Proper noun	a first name
+Zama	Proper noun	a first name
+Gimo	Proper noun	a surname
+doing	Verb	carrying out, busy with
+done	Verb	carried out; or finished
+do	Verb	to carry out an action; also used to make questions and negatives (as in do you know?)
+wear	Verb	to have clothes or shoes on your body; or, in worn, old and damaged by use
+suppose	Verb	to think that something is probably true; or, in supposed to, meant to or expected to
+Earth	Proper noun	the planet we live on; or the ground, soil
+tenth	Noun	one of ten equal parts of a whole; or number ten in order

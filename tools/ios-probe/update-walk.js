@@ -110,15 +110,18 @@
     await until(() => e2e()?.words?.().length > 0 || button('Continue reading'), 'the book or the start page', 120000);
     if (e2e().words().length === 0) button('Continue reading').click();
     await until(() => e2e().words().length > 0 && !e2e().busy(), 'the book open', 300000);
-    await until(() => !document.querySelector('.hl-loading-overlay.first:not(.lifting), .language-pack-progress, [data-hl-finishing]'), 'the book ready', 300000);
+    await until(() => !document.querySelector('.hl-loading-overlay.first, .language-pack-progress, [data-hl-finishing]'), 'the book ready', 300000);
     const seconds = Math.round((performance.now() - started) / 1000);
     await sleep(15000);
     return seconds;
   };
   const escape = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   const panelWord = () => e2e().popup()?.querySelector('.word-panel-low-word')?.textContent ?? null;
-  /** Presses the word on screen at this place in the list and gives it Known, or Learning when it is Known already. */
-  const giveLevel = async (index) => {
+  /**
+   * Presses the word on screen at this place in the list and gives it Known, or Learning when it is Known already. A name
+   * or a grammar word gets no level (its level buttons are switched off): the word after it is taken, and `skipped` tells.
+   */
+  const giveLevel = async (index, skipped = []) => {
     const word = onScreen().filter((w) => w.textContent.length > 2 && w.getBoundingClientRect().top > 120)[index];
     const text = word.textContent;
     const was = levelOf(word);
@@ -126,12 +129,18 @@
     await until(() => e2e().popup()?.querySelector('.level-band') && !e2e().popup().textContent.includes('Looking up'), 'the word panel', 30000);
     await sleep(1000);
     const known = e2e().button('Known', '.hl-popup .level-band', true);
+    if (!known && e2e().popup().textContent.includes('don’t get a level')) {
+      escape();
+      await sleep(1500);
+      return giveLevel(index + 1, [...skipped, text]);
+    }
+    if (!known) throw new Error(`no Known button for ${text}: ${e2e().popup().textContent.slice(0, 200)}`);
     const level = known.getAttribute('aria-pressed') === 'true' || known.getAttribute('aria-checked') === 'true' ? 'Learning' : 'Known';
     e2e().button(level, '.hl-popup .level-band', true).click();
     await sleep(2000);
     escape();
     await sleep(1500);
-    return { word: text, level, was, now: e2e().words().filter((w) => w.textContent === text).map(levelOf)[0] };
+    return { word: text, skipped, level, was, now: e2e().words().filter((w) => w.textContent === text).map(levelOf)[0] };
   };
   const nextWords = async () => {
     tap(onScreen().filter((w) => w.textContent.length > 2 && w.getBoundingClientRect().top > 120)[0]);

@@ -9,10 +9,10 @@ export const knownDefects = {};
 
 async function closeBook(page) {
   await page.moreBooks();
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-book'), { message: 'the start screen with its recent books' });
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home'), { message: 'the start screen with its recent books' });
 }
 
-const recentTitles = (page) => page.evaluate(() => [...document.querySelectorAll('.start-recent-list .start-book-title')].map((t) => t.textContent));
+const recentTitles = (page) => page.evaluate(() => [...document.querySelectorAll('.home .start-book-title')].map((t) => t.textContent));
 
 export async function closedBooksStayOnTheListMostRecentFirst(ctx) {
   const page = await ctx.newPage();
@@ -24,7 +24,7 @@ export async function closedBooksStayOnTheListMostRecentFirst(ctx) {
 
   // A reload keeps the list and, with no book open when the page was left, stays on the start screen.
   await page.reload();
-  await page.waitFor(() => document.querySelectorAll('.start-recent-list .start-book').length === 2, { message: 'two recent books after a reload' });
+  await page.waitFor(() => document.querySelectorAll('.home .start-book-title').length === 2, { message: 'two recent books after a reload' });
   assert.equal(await page.evaluate(() => window.__e2e.words().length), 0, 'no book is reopened');
 }
 
@@ -38,7 +38,7 @@ export async function recentBookReopensWhereItWasLeft(ctx) {
   await closeBook(page);
 
   // The book read last is the large one, gone on with by Continue.
-  await page.clickButton('Continue reading', { within: '.start-current' });
+  await page.clickButton('Continue reading', { within: '.home-band' });
   await page.waitForBook();
   assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('#cap2') !== null), 'the book opens at chapter 2, where it was left');
 }
@@ -49,18 +49,18 @@ export async function recentBookCanBeRemoved(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.openBook(ctx.books.arabic);
   await closeBook(page);
-  await page.clickButton('Remove El reloj de la montaña from recent books', { within: '.start-books' });
+  await page.removeFromRecentBooks('El reloj de la montaña');
   await page.waitFor(() => document.querySelectorAll('.start-book:not(.start-removed-book)').length === 1, { message: 'one recent book left' });
-  // The × takes it off at once (R17); its row stays where it was, saying "Removed" with Undo (round A, MA4), no toast.
+  // Remove takes it off at once (R17); its row stays where it was, saying so with Undo (round A, MA4), no toast.
   const removed = await page.evaluate(() => document.querySelector('.start-removed-book')?.textContent);
-  assert.match(removed ?? '', /El reloj de la montaña.*Removed.*Undo/);
+  assert.match(removed ?? '', /El reloj de la montaña was removed from Home\..*Undo/);
   assert.equal(await page.evaluate(() => document.querySelector('.undo-toast')), null, 'no toast');
   await page.clickButton('Undo', { within: '.start-removed-book', partial: true });
   await page.waitFor(() => document.querySelectorAll('.start-book').length === 2 && !document.querySelector('.start-removed-book'), { message: 'the book back after Undo' });
-  await page.clickButton('Remove El reloj de la montaña from recent books', { within: '.start-books' });
+  await page.removeFromRecentBooks('El reloj de la montaña');
   await page.waitFor(() => document.querySelectorAll('.start-book:not(.start-removed-book)').length === 1, { message: 'one recent book left again' });
   await page.reload();
-  await page.waitFor(() => document.querySelectorAll('.start-book').length === 1, { message: 'still one after a reload' });
+  await page.waitFor(() => document.querySelectorAll('.home .start-book-title').length === 1, { message: 'still one after a reload' });
   assert.deepEqual(await recentTitles(page), ['الخريطة القديمة']);
 }
 
@@ -80,6 +80,21 @@ export async function starterBookOpensAtOnce(ctx) {
   await closeBook(page);
   const [title] = await recentTitles(page);
   assert.match(title, /^Cuentos de Global Storybooks/);
+}
+
+/** A language picked while the reading app is still on its way: the page and the free book are in that language at once. */
+export async function theFreeBookIsInTheLanguagePickedOnASlowConnection(ctx) {
+  const page = await ctx.newPage();
+  const letGo = page.holdRequests('/book-language-');
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
+  assert.notEqual(await page.evaluate(() => document.querySelector('.start-book-name')?.lang), 'da', 'not Danish before the pick');
+  await page.choose('Language you are learning', 'da', { within: '.start-language' });
+  assert.equal(await page.evaluate(() => document.querySelector('.start-book-name')?.lang), 'da', 'the free book offered');
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
+  await letGo();
+  await page.waitFor(() => document.querySelector('.reader-area.open') && !window.__e2e.busy(), { timeout: 30_000, message: 'the starter book open' });
+  await page.waitFor(() => window.__e2e.content().textContent.includes('Jeg kan lide at læse'), { message: 'the Danish book open' });
 }
 
 /** The first Tab on the start page goes to its one main button, which is last on the page (red team 21 Dec, L8). */
@@ -105,7 +120,7 @@ export async function starterBookOpensInTheCatalogueLanguage(ctx) {
   // Past the title page, on the first sentence of the easiest story.
   await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'aime', { timeout: 10_000, message: 'the book open on "J’aime lire"' });
   await closeBook(page);
-  await page.waitFor(() => document.querySelector('.start-recent-list .start-book-title')?.lang === 'fr', { message: 'the book listed as French' });
+  await page.waitFor(() => document.querySelector('.home .start-book-title')?.lang === 'fr', { message: 'the book listed as French' });
 }
 
 export async function arabicStarterBookOpensRightToLeft(ctx) {
@@ -136,7 +151,7 @@ export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
   await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#footline .footline-chapter')?.textContent === '나는 책 읽기를 좋아해요!', { timeout: 30_000, message: 'the first story' });
   await page.waitFor(() => window.__e2e.words().length > 20, { timeout: 30_000, message: 'the first story with its words marked' });
   await closeBook(page);
-  await page.waitFor(() => document.querySelector('.start-recent-list .start-book-title')?.lang === 'ko', { message: 'the book listed as Korean' });
+  await page.waitFor(() => document.querySelector('.home .start-book-title')?.lang === 'ko', { message: 'the book listed as Korean' });
 }
 
 /**
@@ -177,13 +192,9 @@ export async function continueKeepsTheSameFirstWord(ctx) {
   await tallWordBoxes();
   const firstWord = () =>
     page.evaluate(() => {
-      // The first word at least half on screen: a sliver of the line above is not where the reader is.
-      const top = window.__e2e.scroller().getBoundingClientRect().top;
+      // The first word that the top bar does not cut.
       const words = window.__e2e.words();
-      const index = words.findIndex((w) => {
-        const r = w.getBoundingClientRect();
-        return r.height > 0 && r.top + r.height / 2 > top;
-      });
+      const index = words.findIndex(window.__e2e.isUncut);
       return { index, text: words[index]?.textContent };
     });
   // Partly above the top of the page, as a place usually is.
@@ -200,7 +211,7 @@ export async function continueKeepsTheSameFirstWord(ctx) {
   const before = await firstWord(page);
   for (const time of ['first', 'second', 'third']) {
     await closeBook(page);
-    await page.clickButton('Continue reading', { within: '.start-current' });
+    await page.clickButton('Continue reading', { within: '.home-band' });
     await page.waitForBook();
     await tallWordBoxes();
     await page.settled();
@@ -227,7 +238,7 @@ export async function listOfBooksOpenedRightAfterContinueKeepsThePlace(ctx) {
   });
   await page.waitForPlaceKept();
   await closeBook(page);
-  await page.clickButton('Continue reading', { within: '.start-current' });
+  await page.clickButton('Continue reading', { within: '.home-band' });
   await page.waitForBook();
   const pageTop = () => page.evaluate(() => window.__e2e.scroller().getBoundingClientRect().top);
   const offset = () => page.evaluate(() => window.__e2e.scroller().scrollTop);
@@ -260,7 +271,7 @@ export async function openingABookInAnotherLanguageKeepsTheLanguageBeingLearned(
   await page.openBook(ctx.books.spanish);
   assert.equal(await page.evaluate(() => document.documentElement.querySelector('#upload-area.hidden') !== null), true, 'the book is open');
   await closeBook(page);
-  await page.waitFor(() => document.querySelector('.start-language')?.textContent?.includes('Italian'), { message: 'the start screen says Italian again' });
+  await page.waitFor(() => document.querySelector('.app-header .ink-pill')?.textContent?.includes('Italian'), { message: 'the start screen says Italian again' });
 }
 
 /**
@@ -338,7 +349,7 @@ export async function aPlaceOpenedFromTheStartPageTakesTheOpenOnesPlace(ctx) {
     }));
   await row('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary open' });
-  await row('Practice');
+  await row('Choose words to practise');
   await page.waitFor(() => document.querySelector('dialog.practice-content')?.open, { message: 'Practice open' });
   assert.deepEqual(await open(), { vocabulary: false, practice: true }, 'Practice in Vocabulary’s place');
   await row('Vocabulary');
@@ -360,8 +371,8 @@ export async function phoneTheStartPageOffersOneRoundOfPractice(ctx) {
   await page.markWord('casa');
   await page.key('Escape');
   await page.moreBooks();
-  const round = await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-round')?.textContent.trim() ?? null, { message: 'the round under Practice' });
-  assert.equal(round, 'Review the 2 new words from your reading');
+  const round = await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home-practise')?.textContent.trim() ?? null, { message: 'the round under Practice' });
+  assert.equal(round, 'Practise 2 words');
   if (process.env.SHOTS) await page.screenshot(`${process.env.SHOTS}/start-page-round.png`);
   await page.clickButton(round, { within: '#upload-area' });
   const word = await page.waitFor(() => document.querySelector('.practice-card .practice-word')?.textContent ?? null, { message: 'a card of the round, at once' });

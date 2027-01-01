@@ -1,10 +1,11 @@
 /** Keeps the word of the open panel in view: the book is scrolled, by the least that shows it. */
+import { glideThrough } from '../../../glide';
 import { makeRoomToScrollTo } from '../../keep-under-finger';
 import { pressedExpressionRect } from '../../pressed-word';
 import { cardBeside } from '../../side-panel';
-import { asSheet, END_DOT_ROOM_PX, GAP, placeSheet, revealScroll, roomBetweenBars, visibleArea } from '../popup-place';
+import { asSheet, END_DOT_ROOM_PX, GAP, placeSheet, revealScroll, roomBetweenBars } from '../popup-place';
+import { visibleArea } from '../../visible-area';
 import type { OpenPanel } from './open-panel';
-import { scrollForPanel } from './panel-scroll';
 
 /**
  * On a phone, scroll the word into the visible part above the sheet, if the sheet would cover it. `placeAgain` places
@@ -39,12 +40,36 @@ export function revealWord(panel: OpenPanel, placeAgain: () => void): void {
   // The start dot stands above the word's line (end-handles.ts): it is kept clear of the book's bar too (walk of 6 Dec).
   const wanted = revealScroll(popup ? wordOrExpression(word, room.top + END_DOT_ROOM_PX, sheetTop) : word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);
   if (wanted === 0) return;
-  // Near the end of a short chapter the page ends before the word is clear of a tall sheet (a grammar pattern's card in
-  // Chinese, 25 Dec 2026): it gets the room it lacks, and gives it back as the reader scrolls up.
-  if (wanted > 0) makeRoomToScrollTo(scroller, scroller.scrollTop + wanted, chapterFoot(scroller));
-  const delta = Math.max(-scroller.scrollTop, Math.min(wanted, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
-  if (Math.abs(delta) < 1) return;
-  scrollForPanel(memory, scroller, delta, placeAgain);
+  glideThrough(
+    scroller,
+    () => {
+      // Near the end of a short chapter the page ends before the word is clear of a tall sheet (a grammar pattern's card
+      // in Chinese, 25 Dec 2026): it gets the room it lacks, and gives it back as the reader scrolls up.
+      if (wanted > 0) makeRoomToScrollTo(scroller, scroller.scrollTop + wanted, chapterFoot(scroller));
+      scroller.scrollBy({ top: wanted, behavior: 'auto' });
+    },
+    placeAgain,
+  );
+}
+
+/**
+ * Keeps the word clear of a panel that changed by itself (its definition arrived, a message came). Not once the reader
+ * has scrolled on from the word: a definition that came late took the page back from what they were reading (27 Dec 2026).
+ */
+export function keepWordClear(panel: OpenPanel, placeAgain: () => void): void {
+  const { surface, memory } = panel;
+  if (surface && memory.scrolledAwayFrom.current === surface.anchor) return;
+  revealWord(panel, placeAgain);
+}
+
+/** Called as the reader scrolls the page: remembers whether the word of the open panel is still in sight. */
+export function noteReaderScroll({ surface, element, memory, liveRect }: OpenPanel): void {
+  const word = liveRect();
+  if (!surface || !word) return;
+  const room = roomBetweenBars(visibleArea());
+  const foot = asSheet() ? (element.current?.getBoundingClientRect().top ?? room.bottom) : room.bottom;
+  const inSight = word.bottom > room.top && word.top < foot;
+  memory.scrolledAwayFrom.current = inSight ? null : surface.anchor;
 }
 
 /** What stands last on the page: the chapter's end, or the page itself where a chapter has none. */
@@ -65,11 +90,11 @@ function messageLineHeight(panel: HTMLElement | null): number {
 }
 
 /** Beside a pinned card the word is never under it: only a word above or below the room is scrolled into it. */
-function revealPinned({ memory, liveRect, liveScroller }: OpenPanel): void {
+function revealPinned({ liveRect, liveScroller }: OpenPanel): void {
   const scroller = liveScroller();
   const word = liveRect();
   if (!scroller || !word) return;
   const room = roomBetweenBars(visibleArea());
   if (word.top >= room.top + END_DOT_ROOM_PX && word.bottom <= room.bottom) return;
-  scrollForPanel(memory, scroller, word.top + word.height / 2 - (room.top + room.bottom) / 2);
+  glideThrough(scroller, () => scroller.scrollBy({ top: word.top + word.height / 2 - (room.top + room.bottom) / 2, behavior: 'auto' }));
 }

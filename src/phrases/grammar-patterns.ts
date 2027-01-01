@@ -23,7 +23,8 @@
  * - "!個": a word that is not this one. A step of such shapes is a word of any kind but those, which the pattern is
  *   built around like a gap's: in 一……就…… the word after 一 is a verb (一看就懂), never a measure word (一隻狗就跑了
  *   is "a dog then ran"). Written after a step's other shapes, it leaves that word out of them ("-ir|!plaisir"), and
- *   "!-ly" leaves out every word with that end.
+ *   "!-ly" leaves out every word with that end. With a capital it leaves out a name only: "may|!May" is the verb in
+ *   "May I?", and not in "Mrs May will announce".
  * - "…" or "…4": one word, or one to four, of any kind: the words the pattern is built around (要下雨了). They do not
  *   run across a comma unless written "…,4". "…4?" may also be no word at all.
  * - "$": the clause ends here: the next word, if any, comes after a comma or a stop. It takes no word. Chinese
@@ -36,7 +37,11 @@
  * - ">に" or ">!を|!へ": the next word, in the same sentence with nothing but spaces before it, is one of these (or, with
  *   "!", none of them; no next word is then none of them too). It takes no word. Japanese その通り ("that's right") is
  *   not followed by を: その通りを歩いた is "walked along that street". "<" asks the same of the word before: まである
- *   ("it could even be") is not after a time, "<!-時": 三時まであります is "there is class until three".
+ *   ("it could even be") is not after a time, "<!-時": 三時まであります is "there is class until three". "$" among the
+ *   words stands for no next word before a mark: "the rich" is people in "taxed the rich." and "the rich are", ">$|are",
+ *   and not in "the rich food".
+ * - ">…,": a comma ends the clause that goes on from here. It takes no word. "Should you have questions, call me" is
+ *   "if you should", while "Should you call?" asks.
  *
  * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME", or "@NAME?" where it may be left
  * out: Spanish has one for an infinitive, with the pronouns it may take ("@INF"). A named step for a word of an open
@@ -64,6 +69,7 @@ export type PatternStep =
   | { kind: 'words'; shapes: readonly Shape[]; optional: boolean; slot?: boolean }
   | { kind: 'gap'; least: number; most: number; acrossCommas: boolean }
   | { kind: 'clause-end' }
+  | { kind: 'comma-later' }
   | { kind: 'sentence-start' }
   | { kind: 'repeat'; back: number }
   /** ">に", ">!を", "<!-時": the word after (or before) is, or is not, one of these; it takes no word. */
@@ -71,7 +77,7 @@ export type PatternStep =
 
 /** One shape a step's word may take; see above. A step may mix them: "-ar|-er|-ir|ir" (an infinitive, ir among them). */
 export interface Shape {
-  kind: 'end' | 'begin' | 'word' | 'form' | 'not';
+  kind: 'end' | 'begin' | 'word' | 'form' | 'not' | 'not-name';
   text: string;
   /** For an end or a start: how one of the word's dictionary forms must end ("-도=다": 다, a Korean verb's or adjective's). */
   formEnd?: string;
@@ -179,6 +185,7 @@ function namedStep(named: ReadonlyMap<string, string>, step: string): string {
 
 function parseStep(written: string): PatternStep {
   if (written === '$') return { kind: 'clause-end' };
+  if (written === '>…,') return { kind: 'comma-later' };
   if (written === '^') return { kind: 'sentence-start' };
   const repeat = /^&([1-9])$/u.exec(written);
   if (repeat) return { kind: 'repeat', back: Number(repeat[1]) };
@@ -204,6 +211,7 @@ function shapeWritten(written: string): Shape {
   const begin = /^([^-=!][^-=]*)-(?:=(.+))?$/u.exec(written);
   if (begin) return begin[2] ? { kind: 'begin', text: begin[1]!, formEnd: begin[2] } : { kind: 'begin', text: begin[1]! };
   if (written.length > 1 && written.startsWith('=')) return { kind: 'form', text: written.slice(1) };
+  if (/^!\p{Lu}\p{Ll}/u.test(written)) return { kind: 'not-name', text: written.slice(1) };
   if (written.length > 1 && written.startsWith('!')) return { kind: 'not', text: written.slice(1) };
   return { kind: 'word', text: written };
 }
@@ -235,7 +243,7 @@ export function patternWordsBefore(pattern: GrammarPattern): string[] | null {
 function stepWords(pattern: GrammarPattern): string[] {
   const mark = /^[〜～]/u.test(pattern.shown) ? '〜' : '-';
   return pattern.steps.flatMap((step) => {
-    if (step.kind === 'clause-end' || step.kind === 'sentence-start' || step.kind === 'look') return [];
+    if (step.kind === 'clause-end' || step.kind === 'comma-later' || step.kind === 'sentence-start' || step.kind === 'look') return [];
     // A ditto mark: the word said again.
     if (step.kind === 'repeat') return ['〃'];
     if (step.kind === 'gap') return step.least === 0 ? [] : ['…'];
@@ -409,6 +417,7 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   const first = i === 0 || steps[i - 1]!.kind === 'sentence-start' || (taken.length === 0 && end === at - 1 && steps.slice(0, i).every((step) => step.kind === 'look' || step.kind === 'sentence-start'));
   const joined = (where: number) => first || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true)) || leadsOff(steps, i, taken, end, at);
   if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
+  if (step.kind === 'comma-later') return endsWithComma(words, at) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
   if (step.kind === 'sentence-start') return at === 0 || (at < words.length && holdsStop(words[at]!.before)) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
   if (step.kind === 'repeat') {
     const said = words[at - step.back]?.printed;
@@ -469,6 +478,12 @@ function leadsOff(steps: readonly PatternStep[], i: number, taken: readonly numb
   return true;
 }
 
+/** Whether the first mark after the words from `at` on is a comma. */
+function endsWithComma(words: readonly PatternWord[], at: number): boolean {
+  const marked = words.slice(at).find((word) => /\S/u.test(word.before));
+  return marked !== undefined && marked.before.trimStart().startsWith(',');
+}
+
 /**
  * Whether the word next to `at` (the word at `at` for ">", the one before it for "<") is as a look step asks: one of its
  * shapes, or, with "!", none of them. Only a word of the same sentence with nothing but spaces between counts as next.
@@ -481,7 +496,8 @@ function looksRight(step: Extract<PatternStep, { kind: 'look' }>, words: readonl
   const printed = word ? lowered(word.printed) : '';
   const negative = step.shapes.every((shape) => shape.kind === 'not');
   if (negative) return !word || step.shapes.every((shape) => fits(shape, printed, word.forms));
-  return word !== null && step.shapes.some((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms));
+  if (!word) return step.shapes.some((shape) => shape.text === '$');
+  return  step.shapes.some((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms));
 }
 
 /**
@@ -522,16 +538,20 @@ function capitalInside(word: PatternWord): boolean {
   return /^\p{Lu}/u.test(word.printed) && word.before !== '' && !holdsStop(word.before);
 }
 
+/** What someone says starts after this mark, and so may a sentence: he said, "May I?" */
+const OPENS_SPEECH = /["“„«‘]\s*$/u;
+
 /** The first of a step's shapes that the word takes; null for none. */
 function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, given: PatternWord, gluedNegatives = false): Shape | null {
   const word = foldedWord(given);
   const printed = lowered(word.printed);
   const whole = lowered(word.whole);
-  if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms, whole)) ? null : step.shapes[0];
-  // A word named with "!" after the other shapes is never one of them: "-ir|!plaisir" is an infinitive, but not plaisir.
+  // A word named with "!" is never one of a step's own: "-ir|!plaisir" is an infinitive, but not plaisir. A step of "!" words alone takes any other word.
   if (step.shapes.some((shape) => shape.kind === 'not' && !fits(shape, printed, word.forms, whole))) return null;
+  if (step.shapes[0]?.kind === 'not') return step.shapes[0];
   const named = capitalInside(given);
-  const takes = (shape: Shape) => shape.kind !== 'not' && !(named && (shape.kind === 'end' || shape.kind === 'begin')) && fits(shape, printed, word.forms, whole);
+  if (named && !OPENS_SPEECH.test(given.before) && step.shapes.some((shape) => shape.kind === 'not-name' && shape.text === given.printed)) return null;
+  const takes = (shape: Shape) => shape.kind !== 'not' && shape.kind !== 'not-name' && !(named && (shape.kind === 'end' || shape.kind === 'begin')) && fits(shape, printed, word.forms, whole);
   return candidatesFor(step, printed).find(takes) ?? (gluedNegatives && !named ? gluedNegativeEnd(step, printed) : null);
 }
 
@@ -600,6 +620,8 @@ function fits(written: Shape, printed: string, forms: readonly string[], whole =
       // "!+et": no word that is only ever one of its dictionary forms with that ending ("resultatet": resultat + et).
       if (shape.text.length > 1 && shape.text.startsWith('+')) return !onlyFormPlus(printed, forms, shape.text.slice(1));
       return !fits({ ...shape, kind: 'form' }, printed, forms, whole);
+    case 'not-name':
+      return false;
   }
 }
 

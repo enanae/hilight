@@ -6,23 +6,24 @@ import { KNOWN } from '../types';
 import { linePosition } from './axis';
 import { FAR } from './far-text';
 import { isVocabularySpan } from './highlighter';
-import { CHUNK_CLASS } from '../phrases/chunks';
+import { placeInChunk } from '../phrases/chunks';
 
 /**
  * Which words Next and Previous stop at (Ane, 18 Dec): every word, whatever its level, names and grammar words too
- * (M); or, by default, the Unknown and highlighted words. Word by word inside saved phrases either way.
+ * (M); or, by default, the Unknown and highlighted words, and once at a saved phrase.
  */
 export type StopRule = 'every' | 'not-known';
 
 /**
  * Whether the mode stops at a word span: with the rule 'every', at every word. Otherwise not at names, grammar words or
- * known words, except that every word of a saved phrase (a chunk) that is not known is a stop, even when the word itself
- * is known, a name or a grammar word ("sin embargo"): the phrase is highlighted, and the steps go through it word by word.
+ * known words, and once at a saved phrase (a chunk) that is not known, at its first word, which opens the whole phrase
+ * (Ane, 26 Dec 2026: "Stop once on the phrase"). Its other words are passed over, whatever their own levels, as are all
+ * the words of a known phrase. The words in a grammar pattern's gap are outside the chunk, and are stops of their own.
  */
 export function stopsAt(span: HTMLElement, rule: StopRule): boolean {
   if (rule === 'every') return true;
-  const chunk = span.closest<HTMLElement>(`.${CHUNK_CLASS}`);
-  if (chunk !== null && chunk.dataset.level !== String(KNOWN)) return true;
+  const inPhrase = placeInChunk(span);
+  if (inPhrase) return inPhrase.first && inPhrase.level !== String(KNOWN);
   return isVocabularySpan(span) && span.dataset.level !== String(KNOWN);
 }
 

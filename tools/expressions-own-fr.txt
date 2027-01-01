@@ -3,14 +3,13 @@
 faire face à	to face, to deal with, to cope with
 faire l'objet de	to be the subject of
 fil rouge	common thread
-avoir lieu	to take place
+avoir lieu	to take place, to happen
 avoir l'air	to seem, to look
 # Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
 # readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
 d'ailleurs	besides, moreover; incidentally
-d'après	according to
 d'accord	OK, agreed; in agreement
-d'où	hence; from where
+d'où	from where, where from; hence
 d'entre	of, among (d'entre eux: of them)
 aussi bien	as well, just as well
 et puis	and then; and besides
@@ -27,7 +26,7 @@ de trop près	too closely, from too close
 que trop bien	all too well
 # Added 15 Dec 2026 (third novel round): longer phrases whose sense differs from the shorter one inside them.
 tout le long de	all through, throughout (tout le long du jour: all day long)
-il faut bien que	(one) simply must, (one) really has to
+il faut bien que	it really is necessary that
 # Added 15 Dec 2026: phrases missed in held-out novels and treebank text (fourth round).
 il est vrai	it is true, admittedly
 c'est-à-dire	that is to say, in other words
@@ -35,7 +34,7 @@ faire cercle	to form a circle
 # Added 15 Dec 2026: phrases missed in held-out text (fifth round).
 s'en douter	to suspect as much
 au lieu de	instead of
-çà et là	here and there
+çà et là	here and there, hither and thither
 qu'importe	what does it matter
 c'est que	the thing is, it is that
 # Added 15 Dec 2026: phrases missed in held-out text (sixth round, 50 sentences per language).
@@ -58,8 +57,7 @@ du côté de	near, around
 ma foi	well, indeed
 s'en aller	to go away, to leave
 à la place	instead
-à bout	at the end of one's tether
-histoire de	just to, in order to
+à bout	at the end of your tether
 l'autre jour	the other day
 faire face	to face, to deal with
 mettre fin	to put an end to
@@ -122,8 +120,7 @@ prendre parti	to take sides
 pour une fois	for once
 pas à pas	step by step
 pas question	no way
-pas de quoi	you're welcome
-ouvrir les yeux	to open one's eyes; to wake up (to)
+ouvrir les yeux	to open your eyes; to wake up (to)
 livrer bataille	to give battle
 je t'en prie	please; you're welcome
 hors d'haleine	out of breath
@@ -151,7 +148,7 @@ se mettre au lit	to go to bed
 # Added 16 Dec 2026: phrases judges marked missed in novels (rounds 7-8).
 faire semblant de	to pretend to
 malheur à	woe to
-il faut que	it is necessary that, (someone) must
+il faut que	it is necessary that, have to (il faut que je parte: I have to go)
 il fallait que	it was necessary that, (someone) had to
 # Added 16 Dec 2026: phrases judges marked missed in novels (round 9).
 se garder de	to take care not to
@@ -160,3 +157,467 @@ il s'agit de	it is a matter of, it is about
 il s'agissait de	it was a matter of, it was about
 c'est ainsi que	that is how
 en odeur de sainteté	in the odour of sanctity, thought of as holy
+# Added 26 Dec 2026: read in 1,000 sentences of modern text (UD PUD), where a shorter one was found in their place.
+le nombre de	the number of
+coup de grâce	finishing blow
+au fond de	at the bottom of; at the back of
+passe de tête	header (a pass made with the head, in football)
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+attraper la grosse tête	to get big-headed
+au black	off the books, cash in hand
+au cas où	in case, just in case
+bougre de	you damned (idiot, liar)
+c'est mort	it's over, there's no chance
+d'une seule traite	in one go
+dont acte	duly noted
+en foi de quoi	in witness of which
+envoyer au bain	to send packing
+gagner sa croûte	to earn a living
+n'est-ce pas	isn't it?, right?
+nom d'un chien	damn it!, for goodness' sake
+poursuivre sur une lancée	to keep going in the same way
+quoi que	whatever, no matter what
+rangé des bécanes	settled down (after a wild life)
+saisir aux tripes	to move deeply, to hit in the gut
+se ranger des bécanes	to settle down (after a wild life)
+un coup	^ once, one time; just, quickly
+un max	loads, a lot
+à bon entendeur	a word to the wise
+avoir la tête ailleurs	to have your mind elsewhere
+est-ce que	at the start of a question (est-ce que tu viens ?: are you coming?)
+s'offrir en spectacle	to make a spectacle of yourself
+se mettre	to start (se mettre à pleurer: to start crying); to put yourself, to sit or stand somewhere
+par exemple	for example, for instance
+un grand nombre de	a large number of, many
+bon nombre de	a good many, quite a few
+à l'origine de	behind, the cause of
+au plus près	as close as possible
+un peu partout	almost everywhere, all over the place
+faire appel à	to call on, to turn to; to call for, to need
+une fois de plus	once again, once more
+point de non-retour	point of no return
+avec la lettre	printed with the title (of an engraving)
+avoir envie de	to feel like, to want to
+avoir envie	to feel like it, to want to
+avoir faim	to be hungry
+avoir soif	to be thirsty
+avoir sommeil	to be sleepy
+avoir mal à la tête	to have a headache
+avoir peur de	to be afraid of
+avoir hâte	to look forward to, to be eager
+avoir hâte de	to look forward to, to be eager to
+avoir le temps	to have time
+avoir l'habitude de	to be used to, to usually do
+avoir l'intention de	to intend to, to mean to
+avoir du mal à	to find it hard to
+avoir confiance en	to trust
+avoir le droit de	to be allowed to
+avoir l'impression	to have the feeling
+il y a	there is, there are; ago (il y a deux ans: two years ago)
+il faut	it is necessary to, you must
+il vaut mieux	it is better to
+au-dessous de	below, under
+autour de	around
+pour que	so that
+faire semblant	to pretend
+faire partie de	to be part of, to belong to
+faire la cuisine	to cook
+faire des courses	to go shopping
+faire confiance à	to trust
+faire connaissance	to get to know each other
+faire froid	to be cold (the weather)
+faire beau	to be nice weather
+faire demi-tour	to turn back
+faire une promenade	to go for a walk
+faire preuve de	to show (a quality)
+faire en sorte que	to make sure that
+se souvenir de	to remember
+se moquer de	to make fun of; not to care about
+se rappeler	to remember
+se servir de	to use
+se méfier de	to be suspicious of, not to trust
+se débarrasser de	to get rid of
+s'apercevoir de	to notice
+s'approcher de	to come closer to
+s'intéresser à	to be interested in
+s'attendre à	to expect
+s'habituer à	to get used to
+se marier avec	to marry
+se taire	to stop talking, to be silent
+se tromper	to be wrong, to make a mistake
+se dépêcher	to hurry
+se passer	to happen
+se trouver	to be, to be located
+se sentir	to feel
+se demander	to wonder
+se lever	to get up
+se coucher	to go to bed
+se mettre en colère	to get angry
+se faire mal	to hurt yourself
+tenir compte de	to take into account
+prendre soin de	to take care of
+prendre une décision	to make a decision
+prendre le petit déjeuner	to have breakfast
+prendre fin	to end
+prendre conscience de	to become aware of
+prendre des nouvelles	to ask how someone is
+tomber amoureux	to fall in love
+tomber amoureux de	to fall in love with
+tomber sur	to come across, to find by chance
+en avoir marre	to be fed up
+en vouloir à	to be angry with, to hold something against
+être d'accord	to agree
+être au courant	to know about it
+être en retard	to be late
+être sur le point de	to be about to
+être obligé de	to have to
+mettre fin à	to put an end to
+rendre visite à	to visit (a person)
+rendre compte de	to give an account of
+passer du temps	to spend time
+passer un examen	to take an exam
+poser une question	to ask a question
+poser des questions	to ask questions
+penser à	to think about
+rêver de	to dream of
+essayer de	to try to
+commencer à	to start to
+réussir à	to manage to
+arriver à	to arrive at; to manage to
+oublier de	to forget to
+appartenir à	to belong to
+dépendre de	to depend on
+ressembler à	to look like
+avoir recours à	to use, to turn to
+donner lieu à	to cause, to lead to
+donner envie de	to make you want to
+donner un coup de main	to help
+jouer un rôle	to play a part
+à plusieurs reprises	several times
+à partir du moment où	from the moment when
+au début de	at the beginning of
+au fur et à mesure	little by little, as things go on
+beaucoup de	a lot of, many, much
+chaque fois que	every time that
+la plupart de	most of
+la plupart du temps	most of the time
+peut-être que	perhaps
+plus tard	later
+quelqu'un d'autre	someone else
+tout au long de	throughout, during the whole of
+une fois que	once, as soon as
+un peu de	a little, some
+arrêter de	to stop doing something
+avoir beau	to do something in vain (j'ai beau essayer: however hard I try)
+cesser de	to stop doing something
+continuer à	to go on doing something
+faire de la peine	to make someone sad
+faire plaisir à	to please, to make someone happy
+finir par	to end up doing something
+sans que	without (sans que personne le sache: without anyone knowing)
+se tromper de	to get the wrong (se tromper de porte: to go to the wrong door)
+être en train de	to be in the middle of (il est en train de manger: he is eating)
+avoir chaud	to be hot
+avoir froid	to be cold
+avoir honte	to be ashamed, to feel ashamed
+avoir mal	to have a pain, to have an ache
+avoir raison	to be right, to be correct
+avoir tort	to be wrong, to be incorrect
+faire chaud	to be hot (of the weather)
+faire confiance	to trust, to have trust
+faire exprès	to do deliberately, to do on purpose
+faire l'amour	to make love, to have sex
+perdre connaissance	to lose consciousness, to pass out, to keel over, to faint
+rendre visite	to visit, to pay a visit to
+tomber malade	to fall ill, to take sick
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+un certain nombre de	a number of, several
+mise en garde	warning
+tenir le coup	to hold on, to cope
+en état d'ébriété	drunk
+sans pour autant	without actually, but without
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+chanter comme une seringue	to sing very badly
+donner le mot	to pass the word on, to tell others in secret
+prendre en filature	to follow someone in secret
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+heure de pointe	rush hour
+heures de pointe	rush hour, the busiest hours
+sur le fond	in substance, on the main point; on the facts (in a court)
+pas de quoi	^ you're welcome
+au pied	^ to heel!
+pour de bon	for good; really
+en travers	across; in the way
+à la base de	at the root of; at the bottom of
+en béton	made of concrete; watertight, rock solid
+de face	from the front; head-on
+pas mal	not bad, quite well; quite a lot
+pas mal de	quite a lot of
+on ne peut plus	^ very, extremely, most
+en tête à tête	alone together, one to one
+trop de	too much, too many
+de quoi	about what, of what; enough to, reason to (il y a de quoi rire: there is good reason to laugh)
+à hauteur de	level with; up to (a sum)
+en garde	^ of a ready defensive position; of a state of heightened attention
+# Added 28 Dec 2026, the phrase before a shortened de or que, as in à cause d’une erreur, where the whole phrase is not found.
+il s'agit	it is about, it is a matter of; this is
+en cas	in case of, in the event of
+au cours	during, in the course of
+à la suite	after, following (à la suite d'un accident: after an accident); in a row
+en raison	because of, due to
+dans le cadre	as part of, within
+au sein	within, inside
+en tant	as (en tant qu'ami: as a friend)
+jusqu'à ce	until
+en matière	when it comes to, as regards
+à partir	from, starting from; to leave (prêt à partir: ready to leave)
+un grand nombre	a large number of, many
+un certain nombre	a number of, several
+c'est ainsi	that is how; that is the way it is
+au profit	for the benefit of, in favour of
+à moins	unless (à moins d'un miracle: unless there is a miracle); for less
+à l'aide	with, by means of (à l'aide d'un couteau: with a knife); help!
+en vue	in sight; with the aim of (en vue d'obtenir: in order to get)
+à titre	as (à titre d'exemple: as an example); by way of
+à la faveur	thanks to, helped by
+par le biais	by means of, through
+aux côtés	beside, alongside
+à l'occasion	on the occasion of (à l'occasion d'une fête: on the occasion of a party); occasionally
+à base	made from, based on
+si bien	so well; so much so that
+en l'honneur	in honour of
+dans l'espoir	in the hope of
+chaque fois	every time
+au nom	in the name of, on behalf of
+au milieu	in the middle, in the midst
+au lieu	instead of
+au fil	in the course of, over (au fil d'une journée: over a day)
+à l'issue	at the end of, after
+à l'exception	except for
+à l'encontre	against, contrary to
+à condition	provided that, on condition of
+à cause	because of
+sur le plan	in terms of, as regards
+sur la base	on the basis of
+sous couvert	under cover of
+pour cause	because of; with good reason
+le long	along, alongside
+il s'agissait	it was about, it was a matter of
+faire l'objet	to be the subject of
+en vertu	by virtue of, under
+en train	in the middle of doing (en train d'écrire: busy writing); by train
+en termes	in terms of, as regards
+en mesure	able to, in a position to
+en faveur	in favour of
+en compagnie	in the company of, with
+en charge	in charge of
+dans le cas	in the case of; in the event that
+au détriment	at the expense of
+au bout	at the end; after (au bout d'une heure: after an hour)
+au bord	at the edge, by the side; on the verge
+de sorte	so that, in such a way that
+de la part	from, on behalf of
+se débarrasser	to get rid of
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+chemin de fer	railway
+chemins de fer	railways
+bande dessinée	comic book
+bandes dessinées	comic books
+match nul	draw (in sport)
+matchs nuls	draws (in sport)
+coupe du monde	World Cup
+siège social	head office
+cours d'eau	river, stream
+disque dur	hard drive
+disques durs	hard drives
+point de vue	point of view
+points de vue	points of view
+chef d'orchestre	conductor (of an orchestra)
+metteur en scène	director (of a play or film)
+metteurs en scène	directors (of plays or films)
+mise en scène	staging, direction (of a play or film)
+mise en place	setting up, introduction
+mise en service	bringing into use
+mise en examen	formal charge (in law)
+mise en œuvre	carrying out, putting into practice
+mise à jour	update
+mises à jour	updates
+prise de vue	shooting, shot (of a film)
+prises de vue	shots (of a film)
+prise de conscience	realisation, becoming aware
+prise de position	stand, stated opinion
+pièce de théâtre	play
+pièces de théâtre	plays
+chaîne de télévision	television channel
+chaînes de télévision	television channels
+grève de la faim	hunger strike
+chiffre d'affaires	turnover, total sales
+appel d'offres	call for tenders
+appels d'offres	calls for tenders
+homme d'affaires	businessman
+hommes d'affaires	business people
+affaires étrangères	foreign affairs
+juge d'instruction	examining magistrate
+droit d'auteur	copyright
+droits d'auteur	copyright, royalties
+droits de l'homme	human rights
+milieu de terrain	midfielder; midfield
+gardien de but	goalkeeper
+coup de pied	kick
+coups de pied	kicks
+coup de poing	punch
+coups de poing	punches
+coup de feu	gunshot
+coups de feu	gunshots
+coup d'état	coup, overthrow of a government
+coups d'état	coups
+coup de téléphone	phone call
+coups de téléphone	phone calls
+coup de main	helping hand
+coup d'œil	glance, quick look
+coup d'envoi	kick-off, start
+coup de soleil	sunburn
+coup de foudre	love at first sight
+premier plan	foreground; of great importance
+petite fille	little girl
+petit déjeuner	breakfast
+décalage horaire	time difference; jet lag
+fer à cheval	horseshoe
+bassin versant	river basin
+plan d'eau	lake, stretch of water
+eaux usées	waste water
+état des lieux	review of the situation; inventory of a rented home
+hôtel de ville	town hall
+salle de bain	bathroom
+salles de bain	bathrooms
+salle à manger	dining room
+station balnéaire	seaside resort
+stations balnéaires	seaside resorts
+vice de forme	legal flaw in the procedure
+population active	working population
+demi de mêlée	scrum half (in rugby)
+chef de file	leader
+bras droit	right-hand man, right-hand woman
+base de données	database
+bases de données	databases
+carte postale	postcard
+cartes postales	postcards
+carte bancaire	bank card
+cartes bancaires	bank cards
+pomme de terre	potato
+pommes de terre	potatoes
+fil de fer	wire
+arme à feu	firearm
+armes à feu	firearms
+feu d'artifice	firework display
+feux d'artifice	fireworks
+feu rouge	red light, traffic light
+tour de force	great achievement
+fait divers	short news story
+faits divers	short news stories
+grande surface	large supermarket
+grandes surfaces	large supermarkets
+lune de miel	honeymoon
+jeux de mots	plays on words
+jeu de mots	play on words
+lieu commun	commonplace, cliché
+lieux communs	things everybody says, clichés
+maison d'édition	publishing house
+maisons d'édition	publishing houses
+poids lourd	lorry; heavyweight
+poids lourds	lorries; heavyweights
+point commun	thing in common
+points communs	things in common
+sang froid	calm, self-control
+tiers monde	Third World
+vol à voile	gliding
+voie ferrée	railway line
+voies ferrées	railway lines
+quartier général	headquarters
+trou noir	black hole
+trous noirs	black holes
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+alors que	while, whereas, even though
+bon après-midi	have a good afternoon
+bon rétablissement	get well soon
+bonne après-midi	have a good afternoon
+bonne journée	have a nice day
+bonne matinée	have a good morning
+bonne nuit	good night
+bonne soirée	have a good evening
+c'est de l'hébreu	it's all Greek to me
+c'est du chinois	it's all Greek to me
+c'est du russe	it's all Greek to me
+comme des petits pains	like hot cakes
+comment donc	of course, certainly
+câline de bine	good heavens
+de plus en plus	more and more
+eh bien	well
+j'sais pas quoi	something, I don't know what
+nota bene	take note
+pour vous servir	at your service
+prière de	please (prière de frapper: please knock)
+quoi faire	what to do; why
+qu'est-ce qui	what (qu'est-ce qui se passe ?: what is happening?)
+tant mieux	so much the better, that's good
+zut alors	oh no, how annoying
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+il était une fois	once upon a time there was
+de bonne heure	early
+un peu	a little, a bit
+d'après	according to; after, following (la semaine d'après: the week after)
+histoire de	story of, history of; just to (histoire de rire: just for fun)
+sur le dos de	on the back of; at the expense of
+un autre	another
+y compris	including
+à partir de	from, starting from
+en matière de	when it comes to, in the matter of
+quelque chose	something
+à nouveau	again, once more
+par contre	on the other hand, however
+quand même	all the same, anyway
+à travers	through, across
+à l'écoute	listening to, attentive to
+de même que	just as, as well as
+à venir	to come, coming
+prendre la parole	to speak, to take the floor
+d'autre part	besides, on the other hand
+en conséquence	as a result, therefore
+jusqu'à présent	so far, until now
+en réalité	in reality, actually
+prendre le pas	to take over from, to become more important than
+en l'occurrence	in this case, as it happens
+à un moment donné	at some point
+ça va	how are you?; I'm fine, it's all right
+faire les gros titres	to hit the headlines
+hors de prix	far too expensive
+remettre en question	to question, to cast doubt on
+en souffrance	waiting, held up
+à l'heure actuelle	at the moment, currently
+dans le cas de	in the case of
+de fait	in fact, actual
+à peu près	more or less, about
+au vu de	in view of, considering
+à ciel ouvert	in the open air
+au maximum	at most; as much as possible
+n'importe quoi	anything; nonsense
+tomber en ruine	to fall into ruin
+au profit de	for the benefit of, in favour of
+se mettre à	to start (se mettre à rire: to start laughing)
+tant que	as long as, while; as much as
+de premier plan	leading, major
+un jour	one day, some day
+mettre à profit	to make good use of
+tout de même	all the same, still
+reprendre le flambeau	to take over, to carry on the work
+par le biais de	through, by means of
+mettre au point	to develop, to perfect; to focus (a camera)
+en fin de compte	in the end
+auprès de	near, close to; with, among
+en vigueur	in force (of a law)
+du coup	so, as a result
+à la fin	in the end, at the end
+passer l'aspirateur	to vacuum, to clean the floor with a machine
+prêter serment	to take an oath
+prendre rendez-vous	to make an appointment

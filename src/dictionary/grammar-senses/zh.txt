@@ -143,10 +143,10 @@
 对于	Preposition	about, regarding, for
 對於	Preposition	about, regarding, for
 会	Auxiliary	will, would
-会	Auxiliary	can (a learned skill)
+会	Verb	can, to know how to
 会	Noun	meeting
 會	Auxiliary	will, would
-會	Auxiliary	can (a learned skill)
+會	Verb	can, to know how to
 會	Noun	meeting
 不会	Auxiliary	will not, won't
 不会	Auxiliary	cannot (a learned skill)
@@ -170,14 +170,14 @@
 要	Auxiliary	want to, will
 要	Auxiliary	need to, must
 要	Verb	to want
-该	Determiner	this, the (one named)
 该	Auxiliary	should, ought to
-該	Determiner	this, the (one named)
+该	Determiner	this, the (one named)
 該	Auxiliary	should, ought to
+該	Determiner	this, the (one named)
 应该	Auxiliary	should, ought to
 應該	Auxiliary	should, ought to
 又	Adverb	again
-又	Adverb	and also (both ... and)
+又	Adverb	both, as well (又大又圓: both big and round)
 能	Auxiliary	can, be able to
 能够	Auxiliary	can, be able to
 能夠	Auxiliary	can, be able to
@@ -229,11 +229,9 @@
 得	Verb	to get, to gain
 得	Auxiliary	must, have to
 过	Particle	have ever done, have done before
-过	Verb	to pass, to cross
-过	Verb	to spend (time)
+过	Verb	to pass, to cross; to spend (time)
 過	Particle	have ever done, have done before
-過	Verb	to pass, to cross
-過	Verb	to spend (time)
+過	Verb	to pass, to cross; to spend (time)
 起	Particle	up (after a verb: 站起 stand up)
 起	Verb	to rise, to get up
 同	Preposition	with, and
@@ -246,8 +244,8 @@
 为	Verb	to be, to act as (formal)
 為	Preposition	for
 為	Verb	to be, to act as (formal)
-为了	Preposition	for, in order to
-為了	Preposition	for, in order to
+为了	Preposition	in order to, for
+為了	Preposition	in order to, for
 甚至	Adverb	even
 里	Postposition	in, inside
 裡	Postposition	in, inside
@@ -296,6 +294,7 @@
 整个	Determiner	whole, entire
 整個	Determiner	whole, entire
 若	Conjunction	if (formal)
+若	Verb	to be like (formal)
 一切	Pronoun	all, everything
 之中	Postposition	in, among
 左右	Postposition	about, around (after a number)
@@ -316,15 +315,13 @@
 已经	Adverb	already
 已經	Adverb	already
 已	Adverb	already
-再	Adverb	again
+再	Adverb	again; then, not until
 只	Adverb	only, just
 只	Classifier	counts animals, or one of a pair
 隻	Classifier	counts animals, or one of a pair
 正在	Adverb	is, are doing (right now)
-什么	Pronoun	what
-什么	Pronoun	anything, something
-什麼	Pronoun	what
-什麼	Pronoun	anything, something
+什么	Pronoun	what; something, anything
+什麼	Pronoun	what; something, anything
 谁	Pronoun	who
 誰	Pronoun	who
 哪	Pronoun	which
@@ -337,10 +334,8 @@
 为什么	Adverb	why
 為什麼	Adverb	why
 多少	Pronoun	how many, how much
-几	Numeral	how many
-几	Numeral	a few
-幾	Numeral	how many
-幾	Numeral	a few
+几	Numeral	a few, several; how many (in a question)
+幾	Numeral	a few, several; how many (in a question)
 给	Preposition	to, for
 给	Verb	to give
 給	Preposition	to, for
@@ -357,7 +352,11 @@
 那麼	Adverb	so, that
 那麼	Conjunction	then, in that case
 一些	Determiner	some, a few
+种	Noun	kind, type; seed
+种	Verb	to plant, to grow
 种	Classifier	kind, type
+種	Noun	kind, type; seed
+種	Verb	to plant, to grow
 種	Classifier	kind, type
 次	Classifier	time (once, twice)
 位	Noun	place, position

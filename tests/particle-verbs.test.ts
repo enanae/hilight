@@ -195,6 +195,10 @@ describe('a joined verb the table of word forms knows', () => {
         ausstrahlen: ['ausstrahlt'],
         ruhen: ['ruhe'],
         ausruhen: ['ausruhe'],
+        blicken: ['blickten'],
+        anblicken: ['anblickten'],
+        langen: ['lange'],
+        anlangen: ['anlange'],
         Ruhe: ['ruhen'],
         fallen: ['fiel'],
         umfallen: ['umfiel'],
@@ -241,6 +245,12 @@ describe('a joined verb the table of word forms knows', () => {
     useTable();
     expect(keys('de', 'Er kommt an und geht.')).toEqual(['Er', 'kommt:ankommen', 'an:ankommen', 'und', 'geht']);
     expect(keys('de', 'Wir gehen dort ab und zu.')).toEqual(['Wir', 'gehen', 'dort', 'ab', 'und', 'zu']);
+  });
+
+  it('a word before a noun is the verb only where no verb stands before it', () => {
+    useTable();
+    expect(keys('de', 'Sie blickten einander lange Zeit an.')).toEqual(['Sie', 'blickten:anblicken', 'einander', 'lange', 'Zeit', 'an:anblicken']);
+    expect(keys('de', 'Er nahm Brot an.')).toEqual(['Er', 'nahm:annehmen', 'Brot', 'an:annehmen']);
   });
 
   it('a plural verb printed as its infinitive, and not a participle', () => {

@@ -2,16 +2,20 @@ import type { ComponentChildren } from 'preact';
 import { whileWorking } from '../while-working';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { percentText } from '../../percent';
-import { noTranslationLine } from '../../phrases/why-none';
+import { noTranslationLine, type NoTranslation } from '../../phrases/why-none';
 import { dictionaryAnsweredLately } from '../../dictionary/lookup';
 import { fillInAfterDownload } from '../../phrases/fill-in';
+import { downloadAccepted, downloadDeclined, type downloadUnasked } from '../translation-invite';
 import { SourceLabel } from './word-panel/PhraseDefinition';
-import { DOWNLOAD_FAILURE_MESSAGES, type DownloadBytes, type DownloadProgress } from '../../translate/files';
-import { translatePhrase } from '../../phrases/translate-phrase';
+import type { DownloadBytes, DownloadProgress } from '../../downloads/file-store';
+import { DOWNLOAD_FAILURE_MESSAGES } from '../../translate/files';
+import { NotTranslatedError, translatePhrase } from '../../phrases/translate-phrase';
 import { stopTranslationDownload, targetLanguage, translate, TranslationDownloadError, translationLink, translationSupport } from '../../translate/translator';
 import { language, languageName } from '../state';
 import { sheetSaid } from '../announce';
 import { Icon } from './Icon';
+import { deviceSaysOffline } from '../../dictionary/network';
+import { WaitWords } from './WaitWords';
 
 export type State =
   | { kind: 'idle' }
@@ -20,14 +24,31 @@ export type State =
   /** `bytes`: how much of the files has arrived, when known. */
   | { kind: 'working'; progress: number | null; bytes?: DownloadBytes }
   | { kind: 'done'; text: string }
-  /** The browser cannot translate this pair: a link to a translation site is offered. */
-  | { kind: 'link' }
+  /** No translation can be made here, and why: a link to a translation site is offered. */
+  | { kind: 'link'; why: NoTranslation }
   /** The download of the translation files failed: the reason, a way to try again, and the link. */
   | { kind: 'failed'; message: string }
-  /** A phrase whose download the reader said No thanks to: why there is none (PD3), Download and the link. */
+  /** Needs a download that nobody asked for and the reader said No thanks to before: nothing is shown. */
+  | { kind: 'left out' }
+  /** The reader said No thanks to the download: why a phrase has no translation (PD3), Download and the link. */
   | { kind: 'declined'; downloadMb: number }
   /** A phrase on a device that is offline and has no translation ready: it is added when back online (PD3). */
   | { kind: 'offline' };
+
+const NO_TRANSLATOR: State = { kind: 'link', why: { kind: 'none' } };
+
+/** Why no translation came; null while one may still come. */
+function whyNoTranslation(state: State): NoTranslation | { kind: 'failed'; message: string } | null {
+  if (state.kind === 'link') return state.why;
+  if (state.kind === 'declined') return { kind: 'download', mb: state.downloadMb };
+  return state.kind === 'failed' || state.kind === 'offline' ? state : null;
+}
+
+/** What is shown after a translation failed. */
+function stateAfter(error: unknown): State {
+  if (error instanceof TranslationDownloadError) return { kind: 'failed', message: error.message };
+  return error instanceof NotTranslatedError ? { kind: 'link', why: { kind: 'not-translated' } } : NO_TRANSLATOR;
+}
 
 /**
  * Whether to offer sending the text to another app: on a touch device whose
@@ -56,7 +77,7 @@ export const TRANSLATION_TOO_SLOW = 'Translating took too long, so HiLight stopp
  * download when it passes a quarter (25, 50, 75 %), then the translation, the question, or why there is none;
  * each as the sheet shows it.
  */
-export function translationSaid(state: State, quarter: { current: number }, from: string, to: string): string | null {
+export function translationSaid(state: State, quarter: { current: number }, from: string, to: string, noun: 'phrase' | 'sentence' = 'phrase'): string | null {
   if (state.kind === 'working') {
     if (state.progress === null) return null;
     const reached = Math.floor(state.progress * 4);
@@ -71,15 +92,54 @@ export function translationSaid(state: State, quarter: { current: number }, from
   if (state.kind === 'done') return state.text;
   if (state.kind === 'ask') return `Translating ${languageName(from)} into ${languageName(to)} on this device needs a one-time download.`;
   if (state.kind === 'failed') return state.message;
+  if (state.kind === 'link' && state.why.kind === 'not-translated') return noTranslationLine(state.why, languageName(from), false);
   if (state.kind === 'link') return `This browser cannot translate ${languageName(from)} here.`;
-  if (state.kind === 'declined' || state.kind === 'offline') return noTranslationLine(state.kind === 'offline' ? { kind: 'offline' } : { kind: 'download', mb: state.downloadMb }, languageName(from), false);
+  if (state.kind === 'declined' || state.kind === 'offline') return noun === 'phrase' ? waitingLine(state, from, false) : null;
   return null;
+}
+
+/** Why a phrase has no translation yet, after No thanks or offline. A sentence has only its buttons then. */
+function waitingLine(state: Extract<State, { kind: 'declined' | 'offline' }>, from: string, saved: boolean): string {
+  return noTranslationLine(state.kind === 'offline' ? state : { kind: 'download', mb: state.downloadMb }, languageName(from), saved);
 }
 
 /** Megabytes, with one decimal under 10. */
 function megabytes(bytes: number): string {
   const mb = bytes / 1e6;
   return mb < 10 ? mb.toFixed(1) : String(Math.round(mb));
+}
+
+/** The question before a translation that needs a download first, with the size of it. */
+function DownloadQuestion({ from, to, size, extra, onDownload, onNoThanks }: {
+  from: string;
+  to: string;
+  size: { downloadMb: number; memoryMb: number };
+  extra: ComponentChildren;
+  onDownload: ReturnType<typeof whileWorking>;
+  onNoThanks(): void;
+}) {
+  return (
+    <>
+      <p class="question-main">
+        To translate {languageName(from)} into {languageName(to)} on this device, a one-time download is needed.
+      </p>
+      <div class="phrase-translation-actions">
+        <button type="button" class="btn-secondary" onClick={onDownload}>
+          Download and translate
+        </button>
+        <button type="button" class="btn btn-secondary btn-small" onClick={onNoThanks}>
+          No thanks
+        </button>
+        {extra}
+      </div>
+      {/* The size after the buttons: on a short phone the question and its buttons stay whole above the levels and
+          Close (the ergonomics round, PR 636, made that band taller); the size sits just under them. */}
+      <p class="question-detail">
+        The download is {size.downloadMb} MB. It stays on your device, so translating works offline after that. Translating uses about{' '}
+        {size.memoryMb} MB of memory.
+      </p>
+    </>
+  );
 }
 
 /**
@@ -106,7 +166,7 @@ export function PhraseTranslation({
   noneLine,
   onNone,
   onWorking,
-  startDownload = false,
+  needsDownload = 'offer',
 }: {
   text: string;
   /** For a phrase: the sentence it is in, whose translation the phrase's is read off where it can be (translate-phrase.ts). */
@@ -126,10 +186,10 @@ export function PhraseTranslation({
   extra?(kind: State['kind']): ComponentChildren;
   /** The book's language, when not the open book's (a saved phrase of another language). */
   language?: string;
-  /** What a phrase's sheet says when this device has no translator, in place of the panel's line. */
-  noneLine?: string;
-  /** Hears that no translation came: none can be made here, the reader said No thanks, or it failed (with why). */
-  onNone?(failure?: string): void;
+  /** What a phrase's sheet says when nothing here can translate it, in place of the panel's line. */
+  noneLine?(why: NoTranslation): string;
+  /** Hears that no translation came, and why: none can be made here, the reader said No thanks, or it failed. */
+  onNone?(why: NoTranslation | { kind: 'failed'; message: string }): void;
   /**
    * The button that asked for the translation shows its progress (the low word panel, word panel check 8 Dec): then
    * no line says "Translating..." or the download's progress, and the panel keeps its height. Hears 0 to 1 while
@@ -137,10 +197,10 @@ export function PhraseTranslation({
    */
   onWorking?(progress: number | null): void;
   /**
-   * The reader already pressed Download (the low phrase panel, whose line named the download): it starts at once,
-   * with no second question (promise A-009).
+   * What to do when a download comes first: offer it, start it at once because the reader pressed Download already (the
+   * low phrase panel, whose line named the download, promise A-009), or show nothing (translation-invite.ts).
    */
-  startDownload?: boolean;
+  needsDownload?: ReturnType<typeof downloadUnasked>;
 }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   /** Saved phrases waiting for a translation got one after the download made here (PD5). */
@@ -156,14 +216,13 @@ export function PhraseTranslation({
     else onWorking(null);
   }, [state]);
   useEffect(() => () => onWorking?.(null), []);
-  useEffect(() => {
-    if (state.kind === 'link' || state.kind === 'declined' || state.kind === 'failed' || state.kind === 'offline') onNone?.(state.kind === 'failed' ? state.message : undefined);
-  }, [state.kind]);
+  const whyNone = whyNoTranslation(state);
+  useEffect(() => void (whyNone && onNone?.(whyNone)), [state.kind]);
   // Said through the sheet's live region (DefinitionPopup.tsx): the download's progress at most every quarter, and the
   // end (the translation, or why there is none). Emptied when the sheet closes, so nothing more is said after it.
   const quarter = useRef(-1);
   useEffect(() => {
-    const said = translationSaid(state, quarter, from, to);
+    const said = translationSaid(state, quarter, from, to, noun);
     if (said !== null) sheetSaid.value = said;
   }, [state]);
   useEffect(() => () => void (sheetSaid.value = ''), []);
@@ -182,16 +241,14 @@ export function PhraseTranslation({
     }, TRANSLATING_MS);
     const support = await translationSupport(from, to).finally(() => clearTimeout(asking));
     if (attempt.current !== id) return;
-    if (support === 'none') {
-      setState({ kind: 'link' });
-      return;
-    }
+    if (support === 'none') return setState(NO_TRANSLATOR);
     // Offline, a download cannot start: a phrase says it is added when back online (PD3, PD5).
-    if (support !== 'ready' && noun === 'phrase' && navigator.onLine === false && !dictionaryAnsweredLately()) {
+    if (support !== 'ready' && noun === 'phrase' && deviceSaysOffline() && !dictionaryAnsweredLately()) {
       setState({ kind: 'offline' });
       return;
     }
-    if (typeof support === 'object' && !startDownload) {
+    if (support !== 'ready' && needsDownload === 'leave out') return setState({ kind: 'left out' });
+    if (typeof support === 'object' && needsDownload === 'offer') {
       setState({ kind: 'ask', downloadMb: support.downloadMb, memoryMb: support.memoryMb });
       return;
     }
@@ -207,6 +264,7 @@ export function PhraseTranslation({
     const id = ++attempt.current;
     const current = () => attempt.current === id;
     setState({ kind: 'working', progress: downloading ? 0 : null });
+    if (downloading) downloadAccepted(from);
     // Nothing arrived after NOT_STARTED_MS, or nothing more for STALLED_MS: the download is stopped, and the sheet
     // says it could not reach the files.
     let seen = { progress: 0, received: 0 };
@@ -240,7 +298,7 @@ export function PhraseTranslation({
     } catch (error) {
       if (!current()) return;
       console.error('[hilight] translation failed:', error);
-      setState(error instanceof TranslationDownloadError ? { kind: 'failed', message: error.message } : { kind: 'link' });
+      setState(stateAfter(error));
     } finally {
       clearTimeout(stall);
     }
@@ -253,9 +311,9 @@ export function PhraseTranslation({
     </a>
   );
   return (
-    // The download question with its buttons is shown whole, past the sheet's usual grow share: the sheet grows for it (word-panel/place-panel.ts, SHEET_WHOLE_TO_ROOM).
-    <div class={compact ? 'phrase-translation phrase-translation-compact' : 'phrase-translation'} data-sheet-whole={state.kind === 'ask' ? 'to-room' : undefined}>
-      {!onWorking && (state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint">Translating…</p>}
+    // The download question with its buttons is shown whole where a card has room for it (wholeHeight in popup-place.ts).
+    <div class={compact ? 'phrase-translation phrase-translation-compact' : 'phrase-translation'} data-sheet-whole={state.kind === 'ask' ? '' : undefined}>
+      {!onWorking && (state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint"><WaitWords>Translating…</WaitWords></p>}
       {!onWorking && state.kind === 'working' && state.progress !== null && (
         <p class="hint">
           {/* The low word panel's line is one line wide: the language is the book's, and the number is what matters. */}
@@ -264,30 +322,17 @@ export function PhraseTranslation({
         </p>
       )}
       {state.kind === 'ask' && (
-        <>
-          <p class="question-main">
-            To translate {languageName(from)} into {languageName(to)} on this device, a one-time download is needed.
-          </p>
-          <div class="phrase-translation-actions">
-            <button type="button" class="btn-secondary" onClick={whileWorking(() => go(true))}>
-              Download and translate
-            </button>
-            <button
-              type="button"
-              class="btn btn-secondary btn-small"
-              onClick={() => setState(noun === 'phrase' ? { kind: 'declined', downloadMb: state.downloadMb } : { kind: 'link' })}
-            >
-              No thanks
-            </button>
-            {extra?.('ask')}
-          </div>
-          {/* The size after the buttons: on a short phone the question and its buttons stay whole above the levels and
-              Close (the ergonomics round, PR 636, made that band taller); the size sits just under them. */}
-          <p class="question-detail">
-            The download is {state.downloadMb} MB. It stays on your device, so translating works offline after that. Translating uses about{' '}
-            {state.memoryMb} MB of memory.
-          </p>
-        </>
+        <DownloadQuestion
+          from={from}
+          to={to}
+          size={state}
+          extra={extra?.('ask')}
+          onDownload={whileWorking(() => go(true))}
+          onNoThanks={() => {
+            downloadDeclined(from);
+            setState({ kind: 'declined', downloadMb: state.downloadMb });
+          }}
+        />
       )}
       {state.kind === 'done' && (
         <>
@@ -301,7 +346,7 @@ export function PhraseTranslation({
       )}
       {(state.kind === 'declined' || state.kind === 'offline') && (
         <>
-          <p class="hint">{noTranslationLine(state.kind === 'offline' ? { kind: 'offline' } : { kind: 'download', mb: state.downloadMb }, languageName(from), saved)}</p>
+          {noun === 'phrase' && <p class="hint">{waitingLine(state, from, saved)}</p>}
           <div class="phrase-translation-actions">
             {state.kind === 'declined' && (
               <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => go(true))}>
@@ -315,10 +360,7 @@ export function PhraseTranslation({
       )}
       {state.kind === 'failed' && (
         <>
-          {/* In little room the reason is said whole by the live region and kept as the line's title. */}
-          <p class="hint" title={compact ? state.message : undefined}>
-            {compact ? 'HiLight could not translate this.' : state.message}
-          </p>
+          <p class="hint">{state.message}</p>
           <div class="phrase-translation-actions">
             <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => (state.message === TRANSLATION_TOO_SLOW ? run() : go(true)))}>
               Try again
@@ -331,7 +373,7 @@ export function PhraseTranslation({
       {state.kind === 'link' && (
         <>
           <p class="hint">
-            {noun === 'phrase' ? (noneLine ?? noTranslationLine({ kind: 'none' }, languageName(from), saved)) : `This browser cannot translate ${languageName(from)} here.`}
+            {noun === 'phrase' ? (noneLine?.(state.why) ?? noTranslationLine(state.why, languageName(from), saved)) : `This browser cannot translate ${languageName(from)} here.`}
           </p>
           <div class="phrase-translation-actions">
             {link}

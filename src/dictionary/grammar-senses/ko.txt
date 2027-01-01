@@ -48,3 +48,13 @@
 고	Particle	(quotes: that)
 라고	Particle	(quotes: that, called)
 이라고	Particle	(quotes: that, called)
+년	Noun	year
+제	Pronoun	I, my (polite)
+안녕하세요	Interjection	hello
+안녕하세요	Adjective	hello
+하다	Verb	to do; to make, to say
+# Added 28 Dec 2026: words whose other senses in the dictionary are rare, which the sentence's translation chose.
+잘	Adverb	well
+어떻게	Adverb	how
+하지만	Conjunction	but, however
+락	Noun	rock (music)

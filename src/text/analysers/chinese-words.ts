@@ -17,10 +17,10 @@
  * classifier for birds). The list also holds the words the current CC-CEDICT has, and their entries come in a
  * file of their own (public/words/zh-entries.txt.gz, see tools/build-chinese-words.mjs).
  */
-import { gunzipText } from '../../forms/download';
+import { onceEach, siteText, type FetchFile } from '../../downloads/site-lists';
 import { bestSplit, parseWordCounts, type WordCounts } from '../best-split';
 import { toSimplified } from '../simplified';
-import { spelledNames } from './chinese-names';
+import { commonCharacters, dotsBeside, namesAmong, namesBesideDots } from './chinese-names';
 import { keptApart } from './chinese-apart';
 import { place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
@@ -51,6 +51,8 @@ const NUMERALS = /^[一二三四五六七八九十百千萬万兩两零〇]$/u;
 export const keyOf = (word: string): string => toSimplified(toSimplified(word));
 
 let words: WordCounts | null = null;
+/** The characters used most as words of their own, which no name found by its family name has (chinese-names.ts). */
+let common: ReadonlySet<string> = new Set();
 /** The names found in the book shown, by key (chinese-names.ts). */
 let names: ReadonlySet<string> = new Set();
 
@@ -58,7 +60,6 @@ let names: ReadonlySet<string> = new Set();
 export function setBookNames(found: Iterable<string>): void {
   names = new Set(Array.from(found, keyOf));
 }
-let loading: Promise<boolean> | null = null;
 
 /** An entry of the current CC-CEDICT for a word lindera's dictionary lacks. */
 interface NewEntry {
@@ -91,7 +92,8 @@ export function setNewEntries(entries: ReadonlyMap<string, NewEntry>): void {
 /** Use these counts for Chinese from now on; null goes back to lindera's own split. */
 export function setChineseWords(list: WordCounts | null): void {
   words = list && { ...list, perWord: PER_WORD };
-  if (!list) loading = null;
+  common = list ? commonCharacters(list) : new Set();
+  if (!list) chineseLists.forget('zh');
 }
 
 /** The counts in use, or null before they are loaded. */
@@ -99,41 +101,22 @@ export function chineseWords(): WordCounts | null {
   return words;
 }
 
-/** Fetch the counts and the new words' entries, and use them; false when the counts cannot be fetched. */
-async function loadFiles(fetchFile: (url: string) => Promise<Response>): Promise<boolean> {
-  const text = async (name: string) => {
-    const response = await fetchFile(`${base()}${name}`);
-    return response.ok ? gunzipText(new Uint8Array(await response.arrayBuffer())) : null;
-  };
-  try {
-    // Without the new words' entries, a new word is cut as lindera cuts it, as before they were added.
-    const [counts, entries] = await Promise.all([text('zh.txt.gz'), text('zh-entries.txt.gz').catch(() => null)]);
-    if (counts === null) return false;
-    if (entries !== null) setNewEntries(parseNewEntries(entries));
-    setChineseWords(parseWordCounts(counts));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** The folder of the word lists, ending in "/". */
-function base(): string {
-  const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-  return new URL(`${root}words/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
-}
+/** The counts and the new words' entries, put to use once fetched. */
+const chineseLists = onceEach(async (_language, fetchFile) => {
+  // Without the new words' entries, a new word is cut as lindera cuts it, as before they were added.
+  const [counts, entries] = await Promise.all([siteText('words/zh.txt.gz', fetchFile), siteText('words/zh-entries.txt.gz', fetchFile).catch(() => null)]);
+  if (counts === null) return null;
+  if (entries !== null) setNewEntries(parseNewEntries(entries));
+  setChineseWords(parseWordCounts(counts));
+  return true;
+});
 
 /**
  * Fetch the Chinese word counts and use them. Resolves to whether they are in use; false when they cannot be
  * fetched, and lindera's split is kept. Fetches once however often it is called.
  */
-export function loadChineseWords(fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<boolean> {
-  if (words) return Promise.resolve(true);
-  loading ??= loadFiles(fetchFile).then((done) => {
-    if (!done) loading = null;
-    return done;
-  });
-  return loading;
+export async function loadChineseWords(fetchFile?: FetchFile): Promise<boolean> {
+  return words !== null || (await chineseLists.load('zh', fetchFile)) !== null;
 }
 
 const isHan = (text: string, item: Placed) => HAN_ONLY.test(text.slice(item.start, item.end));
@@ -188,13 +171,15 @@ function splitRun(text: string, run: readonly Placed[], tokenizer: LinderaTokeni
     at += word.length;
     character += size;
   }
-  return withSpelledNames(text, out, tokenizer);
+  return withNames(text, out, tokenizer);
 }
 
-/** The pieces of a run with each foreign name spelled in single characters made one piece (chinese-names.ts). */
-function withSpelledNames(text: string, pieces: Placed[], tokenizer: LinderaTokenizer): Placed[] {
-  const single = pieces.map((item) => (item.end - item.start === 1 ? keyOf(text.slice(item.start, item.end)) : null));
-  const found = spelledNames(single);
+/** The pieces of a run with each name written in single characters, or beside the dot of a foreign name, made one piece (chinese-names.ts). */
+function withNames(text: string, pieces: Placed[], tokenizer: LinderaTokenizer): Placed[] {
+  const keys = pieces.map((item) => keyOf(text.slice(item.start, item.end)));
+  const besideDots = namesBesideDots(keys, dotsBeside(text, pieces[0]!.start, pieces.at(-1)!.end));
+  const single = keys.map((key, i) => (key.length === 1 && !besideDots.some(([from, to]) => from <= i && i < to) ? key : null));
+  const found = [...besideDots, ...namesAmong(single, common)].sort((a, b) => a[0] - b[0]);
   if (found.length === 0) return pieces;
   const out: Placed[] = [];
   let next = 0;
@@ -202,7 +187,7 @@ function withSpelledNames(text: string, pieces: Placed[], tokenizer: LinderaToke
     out.push(...pieces.slice(next, from));
     const name = { start: pieces[from]!.start, end: pieces[to - 1]!.end };
     const word = text.slice(name.start, name.end);
-    out.push({ ...name, piece: namePiece(word, readPieces(tokenizer, word)) });
+    out.push({ ...name, piece: namePiece(word, readPieces(tokenizer, word), besideDots.some(([start]) => start === from)) });
     next = to;
   }
   out.push(...pieces.slice(next));
@@ -223,6 +208,12 @@ function placedAs(word: string, at: { start: number; end: number }, run: readonl
   return place(word, pieces).map((item) => ({ ...item, start: item.start + at.start, end: item.end + at.start }));
 }
 
+/** The dictionary's entry for a word as printed, or null when it has none for the whole of it. */
+export function entryOf(word: string, tokenizer: LinderaTokenizer): LinderaPiece | null {
+  const [only, more] = placedAs(word, { start: 0, end: word.length }, [], tokenizer);
+  return only && !more && !only.piece.is_unknown ? only.piece : null;
+}
+
 /** A word lindera's dictionary lacks, as one piece with its entry from the current CC-CEDICT (see above); null when there is none. */
 function newWordPiece(word: string): LinderaPiece | null {
   const entry = newEntries.get(keyOf(word));
@@ -231,16 +222,20 @@ function newWordPiece(word: string): LinderaPiece | null {
   return { surface: word, details, byte_start: 0, byte_end: new TextEncoder().encode(word).length, is_unknown: false };
 }
 
-/** A name as one piece, read as its characters are; it has no definition of its own. */
-function namePiece(word: string, pieces: readonly LinderaPiece[]): LinderaPiece {
+/** A name as one piece, read as its characters are; it has no definition of its own. `besideDot`: a part of a foreign name with a dot. */
+function namePiece(word: string, pieces: readonly LinderaPiece[], besideDot = false): LinderaPiece {
   const reading = pieces.map((piece) => piece.details[4] ?? '*');
-  const details = ['*', '*', '*', '*', reading.includes('*') ? '*' : reading.join(' '), word, keyOf(word)];
+  const details = [besideDot ? BESIDE_DOT : '*', '*', '*', '*', reading.includes('*') ? '*' : reading.join(' '), word, keyOf(word)];
   return { surface: word, details, byte_start: 0, byte_end: new TextEncoder().encode(word).length, is_unknown: false };
 }
 
 /** Whether a piece is a name kept whole (namePiece): it has no senses column, which every dictionary entry has. */
 export const isKeptName = (piece: LinderaPiece): boolean => !piece.is_unknown && piece.details.length === NAME_FIELDS;
 const NAME_FIELDS = 7;
+const BESIDE_DOT = 'beside a dot';
+
+/** Whether a kept name was found beside the dot of a foreign name. */
+export const isBesideDot = (piece: LinderaPiece): boolean => piece.details[0] === BESIDE_DOT;
 
 /**
  * Whether a dictionary entry is a name: CC-CEDICT writes a name's pinyin with a capital (Shui3 li3). The book's 水裡

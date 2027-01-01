@@ -7,6 +7,7 @@
  * section: a page that only quotes the form in an example is not its
  * dictionary form.
  */
+import { descriptionOf } from '../languages/all';
 import { wordKeyOf } from '../text/word-key';
 import { isRecord } from './wiktionary';
 
@@ -22,7 +23,7 @@ const SEARCH_RESULTS = 10;
 const SHARED_START = 2;
 
 /**
- * Languages where the search was measured to find the right dictionary form
+ * Whether the search was measured to find the right dictionary form
  * far more often than a wrong one. On 20 forms each without an entry
  * (2026-11), right, wrong and nothing found: Russian 19, 0, 1; Hindi 18, 0, 2;
  * Finnish 19, 1, 0; Turkish 12, 1, 7. Left out: Norwegian 0 of 17 and Arabic
@@ -30,7 +31,10 @@ const SHARED_START = 2;
  * Arabic word starts with a prefix), German 4 of 20, Polish 0 of 4 (nearly
  * every Polish form has a page of its own).
  */
-export const SEARCH_LANGUAGES = new Set<string>(['ru', 'hi', 'fi', 'tr']);
+export function searchFindsForm(language: string): boolean {
+  const answer = descriptionOf(language)?.definitions?.searchFindsForm;
+  return typeof answer === 'object' && answer.value === 'yes';
+}
 
 /** The URL searching the language's lemma pages for a word. */
 export function searchUrl(languageName: string, word: string): string {

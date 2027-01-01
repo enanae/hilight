@@ -179,3 +179,551 @@
 骨架	frame
 鬼子	japanese
 魂魄	soul
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+公社	Noun	commune
+執政官	Noun	consul
+打底	Verb	to lay a foundation
+括弧	Noun	brackets; parentheses
+無話可說	Phrase	to have nothing to say; to be wordless; can't say anything more
+白茶	Noun	white tea
+積極分子	Noun	activist
+草書	Noun	cursive script
+蛇皮	Noun	snakeskin
+黑暗料理	Noun	awful cooking (a joke, for food that looks or tastes terrible)
+# Single characters with HiLight's own words, where the meaning their family shares is not what they mean alone (賣 "to sell", not
+# "to betray"), or is no noun and no verb: Practice needs their class (高 "tall" beside other adjectives). Written by hand, 29 Dec 2026.
+三	Numeral	three
+二	Numeral	two
+五	Numeral	five
+四	Numeral	four
+六	Numeral	six
+八	Numeral	eight
+九	Numeral	nine
+丈	Noun	zhang, about 3.3 metres
+丐	Noun	beggar
+专	Adjective	special, for one purpose
+專	Adjective	special, for one purpose
+丟	Verb	to lose; to throw away
+丢	Verb	to lose; to throw away
+亏	Verb	to lose money; to be short of
+虧	Verb	to lose money; to be short of
+严	Adjective	strict; severe
+嚴	Adjective	strict; severe
+丽	Adjective	beautiful
+麗	Adjective	beautiful
+举	Verb	to lift, to hold up; to give (an example)
+舉	Verb	to lift, to hold up; to give (an example)
+久	Adjective	long (of time)
+乾	Adjective	dry
+燥	Adjective	dry
+亡	Noun	death; the dead
+亮	Adjective	bright
+朗	Adjective	bright; loud and clear
+亲	Noun	parent, relative
+亲	Verb	to kiss
+親	Noun	parent, relative
+親	Verb	to kiss
+仇	Noun	hatred; enemy
+今	Noun	now, today
+传	Verb	to pass on, to spread
+傳	Verb	to pass on, to spread
+递	Verb	to pass, to hand over
+遞	Verb	to pass, to hand over
+伟	Adjective	great
+偉	Adjective	great
+伤	Noun	wound, injury
+傷	Noun	wound, injury
+供	Verb	to supply
+侧	Noun	side
+側	Noun	side
+促	Verb	to urge, to hurry
+俗	Adjective	vulgar; common
+保	Verb	to protect; to guarantee
+倦	Adjective	tired
+偏	Adjective	leaning to one side; partial
+假	Adjective	fake, false
+假	Noun	holiday, time off
+停	Verb	to stop
+健	Adjective	healthy
+傲	Adjective	proud, arrogant
+傻	Adjective	silly
+僵	Adjective	stiff
+淡	Adjective	light (in colour or taste)
+免	Verb	to avoid; to be excused from
+典	Noun	classic work
+规	Noun	rule
+規	Noun	rule
+况	Noun	situation
+況	Noun	situation
+冷	Adjective	cold
+寒	Adjective	cold
+凄	Adjective	miserable
+惨	Adjective	miserable
+慘	Adjective	miserable
+淒	Adjective	miserable
+凉	Adjective	cool
+涼	Adjective	cool
+劃	Noun	stroke (of a character); plan
+创	Verb	to create, to start
+創	Verb	to create, to start
+劲	Adjective	strong
+勁	Adjective	strong
+力	Noun	strength, force
+豪	Adjective	bold; grand
+勇	Adjective	brave
+匆	Adjective	hasty
+升	Verb	to rise; to promote
+升	Noun	litre
+半	Noun	half
+卖	Verb	to sell
+賣	Verb	to sell
+危	Adjective	dangerous
+险	Adjective	dangerous
+險	Adjective	dangerous
+厉	Adjective	severe; strong
+厲	Adjective	severe; strong
+猛	Adjective	fierce
+厚	Adjective	thick
+浓	Adjective	strong (of taste); thick
+濃	Adjective	strong (of taste); thick
+变	Verb	to change, to become
+變	Verb	to change, to become
+古	Adjective	ancient, old
+右	Adjective	right
+吉	Adjective	lucky
+含	Verb	to hold in the mouth; to contain
+告	Verb	to tell
+喚	Verb	to call
+唤	Verb	to call
+响	Adjective	loud
+商	Noun	trade, business
+询	Verb	to ask
+詢	Verb	to ask
+善	Adjective	good, kind
+喜	Adjective	happy
+喧	Adjective	noisy
+固	Adjective	firm
+牢	Adjective	firm
+图	Noun	picture, chart
+圖	Noun	picture, chart
+土	Noun	earth, soil
+坚	Adjective	firm, strong
+堅	Adjective	firm, strong
+塑	Verb	to mould, to model
+墨	Noun	ink
+大	Adjective	big
+奇	Adjective	strange, odd
+奥	Adjective	deep, hard to understand
+奧	Adjective	deep, hard to understand
+娘	Noun	mother; young woman
+妙	Adjective	wonderful
+妥	Adjective	proper, settled
+妹	Noun	younger sister
+娇	Adjective	delicate; spoilt
+嬌	Adjective	delicate; spoilt
+嫩	Adjective	tender
+孤	Adjective	lonely
+安	Adjective	safe, calm
+稳	Adjective	steady
+穩	Adjective	steady
+定	Verb	to decide, to fix
+宜	Adjective	suitable
+实	Adjective	real, true; solid
+實	Adjective	real, true; solid
+宽	Adjective	wide
+寬	Adjective	wide
+闊	Adjective	wide
+阔	Adjective	wide
+寂	Adjective	silent, still
+悄	Adjective	silent, still
+密	Adjective	dense; secret
+富	Adjective	rich
+小	Adjective	small
+嶽	Noun	high mountain; wife's parents
+岳	Noun	high mountain; wife's parents
+左	Adjective	left
+巧	Adjective	skilful; lucky (of a chance)
+巨	Adjective	huge
+差	Adjective	bad, poor; short of
+幸	Adjective	lucky
+广	Adjective	wide, broad
+廣	Adjective	wide, broad
+廉	Adjective	cheap; honest
+弯	Adjective	bent, curved
+彎	Adjective	bent, curved
+弱	Adjective	weak
+心	Noun	heart, mind
+忙	Adjective	busy
+忠	Adjective	loyal
+忽	Adverb	suddenly
+突	Adverb	suddenly
+蓦	Adverb	suddenly
+驀	Adverb	suddenly
+怎	Pronoun	how
+恭	Adjective	respectful
+恰	Adverb	exactly, just
+悲	Adjective	sad
+悶	Adjective	bored, low in spirits; stuffy
+闷	Adjective	bored, low in spirits; stuffy
+惑	Adjective	confused
+愧	Adjective	ashamed
+慌	Adjective	flustered
+慎	Adjective	careful
+謹	Adjective	careful
+谨	Adjective	careful
+慢	Adjective	slow
+缓	Adjective	slow
+緩	Adjective	slow
+迟	Adjective	slow
+遲	Adjective	slow
+慨	Adjective	deeply moved
+慮	Verb	to think over; to worry about
+虑	Verb	to think over; to worry about
+戏	Noun	play, drama; game
+戲	Noun	play, drama; game
+托	Verb	to hold up in the hand; to entrust
+投	Verb	to throw; to send; to cast (a vote)
+担	Verb	to carry on the shoulder; to take on
+擔	Verb	to carry on the shoulder; to take on
+拆	Verb	to take apart, to tear down
+挚	Adjective	sincere
+摯	Adjective	sincere
+誠	Adjective	sincere
+诚	Adjective	sincere
+挣	Verb	to earn; to struggle free
+挽	Verb	to pull; to save
+捷	Adjective	quick
+摄	Verb	to take (a photo); to absorb
+攝	Verb	to take (a photo); to absorb
+敞	Adjective	open, spacious
+整	Adjective	whole; exact (of time)
+新	Adjective	new
+旧	Adjective	old, used
+舊	Adjective	old, used
+旬	Noun	period of ten days
+暖	Adjective	warm
+暗	Adjective	dark
+暢	Adjective	smooth, free
+畅	Adjective	smooth, free
+暴	Adjective	violent
+果	Noun	fruit; result
+柔	Adjective	soft
+軟	Adjective	soft
+软	Adjective	soft
+桃	Noun	peach
+极	Adverb	extremely
+極	Adverb	extremely
+朴	Adjective	simple, plain
+樸	Adjective	simple, plain
+横	Adjective	horizontal, across
+橫	Adjective	horizontal, across
+机	Noun	machine; chance
+機	Noun	machine; chance
+殊	Adjective	special
+残	Adjective	incomplete, damaged; cruel
+殘	Adjective	incomplete, damaged; cruel
+毅	Adjective	firm, determined
+永	Adjective	always, for ever
+沿	Preposition	along
+泉	Noun	spring (of water)
+流	Verb	to flow
+洼	Adjective	low-lying
+窪	Adjective	low-lying
+浅	Adjective	shallow; light (in colour)
+淺	Adjective	shallow; light (in colour)
+浊	Adjective	muddy
+濁	Adjective	muddy
+润	Adjective	moist, smooth
+潤	Adjective	moist, smooth
+湿	Adjective	wet
+濕	Adjective	wet
+净	Adjective	clean
+淨	Adjective	clean
+潔	Adjective	clean
+洁	Adjective	clean
+深	Adjective	deep
+渐	Adverb	gradually
+漸	Adverb	gradually
+温	Adjective	warm
+溫	Adjective	warm
+准	Adjective	accurate
+準	Adjective	accurate
+潮	Adjective	damp
+潮	Noun	tide
+焦	Adjective	burnt; anxious
+熟	Adjective	ripe, cooked; familiar
+牛	Noun	cow, ox
+狭	Adjective	narrow
+狹	Adjective	narrow
+理	Noun	reason; order
+理	Verb	to pay attention to
+琴	Noun	musical instrument (piano, violin or zither)
+甜	Adjective	sweet
+画	Noun	picture, painting
+画	Verb	to draw, to paint
+畫	Noun	picture, painting
+畫	Verb	to draw, to paint
+異	Adjective	different, strange
+异	Adjective	different, strange
+疯	Adjective	mad
+瘋	Adjective	mad
+疲	Adjective	tired
+痛	Adjective	painful
+痛	Noun	pain
+白	Adjective	white
+皇	Adjective	imperial
+盛	Adjective	flourishing, grand
+盲	Adjective	blind
+瞧	Verb	to look
+睏	Adjective	sleepy
+短	Adjective	short
+矮	Adjective	short, not tall
+硬	Adjective	hard
+碎	Adjective	broken into small pieces
+露	Verb	to show
+露	Noun	dew
+私	Adjective	private
+稀	Adjective	rare; thin, watery
+穷	Adjective	poor
+窮	Adjective	poor
+貧	Adjective	poor
+贫	Adjective	poor
+空	Adjective	empty
+空	Noun	free time; sky, air
+算	Verb	to count, to work out
+簡	Adjective	simple
+简	Adjective	simple
+粗	Adjective	thick; rough
+糯	Adjective	sticky (of rice)
+紅	Adjective	red
+红	Adjective	red
+純	Adjective	pure
+纯	Adjective	pure
+紛	Adjective	many and confused
+纷	Adjective	many and confused
+细	Adjective	thin, fine; careful
+細	Adjective	thin, fine; careful
+綠	Adjective	green
+绿	Adjective	green
+綿	Adjective	soft; continuous
+綿	Noun	cotton
+绵	Adjective	soft; continuous
+绵	Noun	cotton
+隙	Noun	crack, gap
+繁	Adjective	numerous, complicated
+罗	Verb	to spread out; to collect
+羅	Verb	to spread out; to collect
+聪	Adjective	clever
+聰	Adjective	clever
+肃	Adjective	solemn
+肅	Adjective	solemn
+肩	Noun	shoulder
+肿	Adjective	swollen
+腫	Adjective	swollen
+背	Verb	to carry on the back; to learn by heart
+背	Noun	back
+胖	Adjective	fat
+舒	Adjective	comfortable
+艰	Adjective	difficult
+艱	Adjective	difficult
+艳	Adjective	bright, colourful
+豔	Adjective	bright, colourful
+苦	Adjective	bitter; hard (of life)
+苦	Noun	hardship
+茂	Adjective	lush
+茫	Adjective	vast and unclear
+草	Noun	grass
+荒	Adjective	wild, not cultivated
+蓝	Adjective	blue
+藍	Adjective	blue
+薯	Noun	potato, sweet potato, yam
+虽	Conjunction	although
+雖	Conjunction	although
+衣	Noun	clothes
+複	Adjective	complex; again
+复	Adjective	complex; again
+褐	Adjective	brown
+记	Verb	to remember; to write down
+記	Verb	to remember; to write down
+诉	Verb	to tell; to complain
+訴	Verb	to tell; to complain
+详	Adjective	detailed
+詳	Adjective	detailed
+误	Adjective	mistaken
+誤	Adjective	mistaken
+谦	Adjective	modest
+謙	Adjective	modest
+贵	Adjective	expensive; precious
+貴	Adjective	expensive; precious
+质	Noun	quality; nature
+質	Noun	quality; nature
+涨	Verb	to rise, to go up
+漲	Verb	to rise, to go up
+转	Verb	to turn
+轉	Verb	to turn
+输	Verb	to lose; to transport
+輸	Verb	to lose; to transport
+运	Verb	to transport
+运	Noun	luck
+運	Verb	to transport
+運	Noun	luck
+远	Adjective	far
+遠	Adjective	far
+逐	Verb	to chase
+逐	Adverb	one by one
+造	Verb	to make, to build
+邪	Adjective	evil
+锐	Adjective	sharp
+銳	Adjective	sharp
+镜	Noun	mirror; lens
+鏡	Noun	mirror; lens
+钟	Noun	clock; bell
+鐘	Noun	clock; bell
+闪	Verb	to flash; to dodge
+阁	Noun	pavilion; cabinet (of a government)
+閣	Noun	pavilion; cabinet (of a government)
+隐	Adjective	hidden
+隱	Adjective	hidden
+雄	Adjective	male (of animals)
+雅	Adjective	elegant
+雌	Adjective	female (of animals)
+面	Noun	face; noodles; surface, side
+韧	Adjective	tough
+韌	Adjective	tough
+顺	Adjective	smooth
+顺	Preposition	along
+順	Adjective	smooth
+順	Preposition	along
+频	Adverb	often
+頻	Adverb	often
+食	Noun	food, meal
+饮	Verb	to drink
+飲	Verb	to drink
+体	Noun	body
+體	Noun	body
+高	Adjective	high, tall
+鬱	Adjective	sad, low in spirits
+鲁	Adjective	rude, rough
+魯	Adjective	rude, rough
+鲜	Adjective	fresh; delicious
+鮮	Adjective	fresh; delicious
+麦	Noun	wheat
+麥	Noun	wheat
+麵	Noun	noodles; flour
+黑	Adjective	black
+默	Adjective	silent
+龙	Noun	dragon
+龍	Noun	dragon
+年	Noun	year
+矛	Noun	spear
+餓	Adjective	hungry
+饿	Adjective	hungry
+尖	Adjective	sharp, pointed
+竟	Adverb	unexpectedly
+银	Adjective	silver
+銀	Adjective	silver
+公	Adjective	public; male (of animals)
+贪	Adjective	greedy
+貪	Adjective	greedy
+脏	Adjective	dirty
+髒	Adjective	dirty
+懒	Adjective	lazy
+懶	Adjective	lazy
+笨	Adjective	stupid
+臭	Adjective	smelly
+辣	Adjective	hot, spicy
+咸	Adjective	salty
+鹹	Adjective	salty
+蠢	Adjective	stupid
+低	Adjective	low
+互	Adverb	each other
+相	Adverb	each other
+唯	Adverb	only
+否	Adverb	no, not
+基	Noun	base, foundation
+武	Adjective	military
+天	Noun	day; sky
+羊	Noun	sheep, goat
+油	Noun	oil
+毫	Noun	tiny bit
+彩	Noun	colour
+覺	Verb	to feel, to think
+觉	Verb	to feel, to think
+始	Verb	to begin
+轄	Verb	to govern
+辖	Verb	to govern
+郵	Noun	post, mail
+邮	Noun	post, mail
+牌	Noun	sign, plate; brand; card (for a game)
+炮	Noun	cannon; firecracker
+酒	Noun	alcohol, wine
+班	Noun	class (at school); work shift
+叛	Verb	to rebel, to betray
+禪	Noun	Zen
+禅	Noun	Zen
+農	Noun	farming; farmer
+农	Noun	farming; farmer
+頰	Noun	cheek
+颊	Noun	cheek
+臟	Noun	organ (inside the body)
+兒	Noun	child, son
+儿	Noun	child, son
+貌	Noun	look, appearance
+荷	Noun	lotus
+蹤	Noun	trace, track
+跡	Noun	trace, track
+迹	Noun	trace, track
+甲	Noun	shell, armour; nail; first
+团	Noun	group; ball
+團	Noun	group; ball
+术	Noun	skill, art
+術	Noun	skill, art
+叹	Verb	to sigh
+嘆	Verb	to sigh
+帘	Noun	curtain, blind
+簾	Noun	curtain, blind
+伦	Noun	human relations, ethics
+倫	Noun	human relations, ethics
+剖	Verb	to cut open
+产	Verb	to give birth to; to produce
+產	Verb	to give birth to; to produce
+医	Noun	doctor; medicine
+醫	Noun	doctor; medicine
+构	Verb	to build, to form
+構	Verb	to build, to form
+码	Noun	number; code
+碼	Noun	number; code
+毁	Verb	to destroy
+毀	Verb	to destroy
+盟	Noun	alliance
+田	Noun	field
+堂	Noun	hall
+壽	Noun	long life; age
+寿	Noun	long life; age
+益	Noun	benefit
+胞	Noun	cell (of a living thing)
+衡	Verb	to weigh, to balance
+豆	Noun	bean
+籌	Verb	to plan, to prepare
+筹	Verb	to plan, to prepare
+歷	Verb	to go through, to experience
+历	Verb	to go through, to experience
+注	Verb	to pour; to concentrate
+虫	Noun	insect, worm
+蟲	Noun	insect, worm
+阶	Noun	step, stair
+階	Noun	step, stair
+帖	Noun	post (online); invitation
+玉	Noun	jade
+辞	Noun	words, speech
+辞	Verb	to resign; to say goodbye
+辭	Noun	words, speech
+辭	Verb	to resign; to say goodbye
+木	Noun	wood; tree
+柄	Noun	handle
+钻	Verb	to get into; to drill
+鑽	Verb	to get into; to drill
+醒	Verb	to wake up
+禽	Noun	bird
+誕	Verb	to be born
+诞	Verb	to be born

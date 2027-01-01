@@ -8,9 +8,9 @@ else HiLight is built from are listed in ../licences/README.txt.
    The word-form pairs in forms.nb.wiktionary.txt.gz, forms.nb.nynorsk.txt.gz (Norwegian Nynorsk entries; only
    forms the Bokmål tables lack or know only as rare words), forms.es.txt.gz, forms.ar.txt.gz, forms.it.txt.gz,
    forms.pt.txt.gz, forms.fr.txt.gz, forms.de.txt.gz, forms.ru.txt.gz, forms.tr.txt.gz, forms.sv.txt.gz,
-   forms.da.txt.gz, forms.nl.txt.gz, forms.pl.txt.gz, forms.fi.txt.gz, forms.id.txt.gz and forms.uk.txt.gz (the last thirteen: export of 2026-12, tools/build-forms.py;
+   forms.da.txt.gz, forms.nl.txt.gz, forms.pl.txt.gz, forms.fi.txt.gz, forms.id.txt.gz, forms.uk.txt.gz and forms.en.txt.gz (the last fourteen: export of 2026-12, tools/build-forms.py;
    Italian stress marks inside a word and Russian stress marks left out; Turkish: only the forms of words in the
-   wordfreq list; Finnish: only the spellings in the wordfreq list;
+   wordfreq list; Finnish: only the spellings in the wordfreq list; English: only words and spellings in the wordfreq list;
    Indonesian: with the words of src/dictionary/glosses/glosses-id.txt, written for HiLight;
    Ukrainian: with the words of tools/own-forms-uk.txt, written for HiLight) are derived from
    English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history,
@@ -83,6 +83,10 @@ else HiLight is built from are listed in ../licences/README.txt.
 The two Norwegian files are separate works; each keeps its own licence. The app reads both and joins
 them in memory.
 
+Words that share a level (src/forms/pairs/)
+   Forms of a word, and the pairs that Wiktionary names as each other's feminine and masculine, from the word data at https://kaikki.org
+   (December 2026), licence CC BY-SA 4.0. Changes: chosen and sorted by hand; the lists are shared under the same licence.
+
 Usual words of Italian spellings (src/forms/usual/it.txt)
    Counted as the Spanish ones below, in the Universal Dependencies treebanks UD_Italian-MarkIT, UD_Italian-ParlaMint
    and UD_Italian-PUD (https://universaldependencies.org), licences CC BY 4.0 (MarkIT), CC BY-SA 4.0 (ParlaMint)
@@ -119,6 +123,10 @@ Usual words of Danish spellings (src/forms/usual/da.txt)
 
 Usual words of Dutch spellings (src/forms/usual/nl.txt)
    Counted as the Spanish ones below, in the Universal Dependencies treebank UD_Dutch-Alpino
+   (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
+
+Usual words of English spellings (src/forms/usual/en.txt)
+   Counted as the Spanish ones below, in the Universal Dependencies treebank UD_English-EWT
    (https://universaldependencies.org), licence CC BY-SA 4.0; only the counts are used.
 
 Usual words of Polish spellings (src/forms/usual/pl.txt)

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeDatabases } from '../src/vocab/db';
 import { joinTables, parseFormTable, tableKey } from '../src/forms/table';
 import { lookUpForms, setFormTable, tableForm } from '../src/forms/registry';
+import { withUsualFirst } from '../src/forms/usual';
 import { tableSplit } from '../src/dictionary/compounds';
 import { createFormStore, type FormTables } from '../src/phrases/forms';
 import type { FormTable } from '../src/forms/table';
@@ -217,6 +218,12 @@ describe('choosing between dictionary forms', () => {
     const later = device();
     await later.load('es');
     expect(later.formOf('es', 'fue')).toBe('ser');
+  });
+
+  it('(c) does not follow a lookup that found a page of the spelling\'s own, where real text says it is usually another word (Polish poszła)', () => {
+    const { store } = storeWith({ es: withUsualFirst(es, new Map([['fue', 'ser']])) });
+    store.learn('es', 'fue', 'fue');
+    expect(store.formOf('es', 'fue')).toBe('ser');
   });
 
   it('(d) takes the table\'s first candidate: the word itself when it is a dictionary form in its own right', () => {

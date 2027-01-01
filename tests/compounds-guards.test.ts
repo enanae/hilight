@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, isSuffix, mayBeParts, tableSplit } from '../src/dictionary/compounds';
+import { compoundSplits, isPrefix, isSuffix, mayBeParts, readsOnlyPartsInTheTable, tableSplit } from '../src/dictionary/compounds';
 import { useGrammarLists } from '../src/text/grammar-lists';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 
@@ -20,6 +20,14 @@ describe('compound splits that are inflection, not compounds', () => {
       expect(read('nb', word)).toEqual([]);
     });
   }
+
+  it('reads the ending of a noun made from a verb as no second part (Danish vedtagelse was vedta + el "electricity")', () => {
+    for (const word of ['ledelse', 'vedtagelsen', 'rystelser', 'udmærkelserne']) expect(read('da', word).filter((split) => /\+els?e?/u.test(split))).toEqual([]);
+    expect(read('nb', 'bevegelsene').filter((split) => /\+els?e?/u.test(split))).toEqual([]);
+    expect(read('sv', 'rörelserna').filter((split) => /\+els?e?/u.test(split))).toEqual([]);
+    // A real compound of the same words stays.
+    expect(read('da', 'bankforbindelse')).toContain('bank+forbindelse');
+  });
 
   it('also holds in Danish, German and Dutch', () => {
     expect(read('da', 'kattene')).toEqual([]);
@@ -129,6 +137,11 @@ describe('a linking s gives way to a head that starts with s (tableSplit)', () =
   it('a first part that always takes a linking s keeps it: forsamlingshus', () => {
     expect(tableSplit('nb', 'forsamlingshus', formOf)).toEqual({ first: 'forsamling', head: 'hus' });
   });
+
+  it('handel keeps its s too: Danish handelskrig is a trade war, not trade + skrig ("scream")', () => {
+    const withScream = (part: string) => ({ handel: 'handel', krig: 'krig', skrig: 'skrig' })[part] ?? null;
+    expect(tableSplit('da', 'handelskrig', withScream)).toEqual({ first: 'handel', head: 'krig' });
+  });
 });
 
 describe('Dutch base forms come before a compound split', () => {
@@ -148,6 +161,7 @@ describe('Finnish compounds are read only through the table of forms', () => {
     syksy: 'syksy', päivä: 'päivä', kaupungin: 'kaupunki', talo: 'talo', koti: 'koti', maa: 'maa',
     lentokone: 'lentokone', lento: 'lento', kone: 'kone', koneessa: 'kone',
     vallan: 'valta', neet: 'ee', tuli: 'tulla', puna: 'puna', ottaja: 'ottaja', tani: 'ani',
+    tulva: 'tulva', ansa: 'ansa',
   };
   const formOf = (part: string) => forms[part.toLocaleLowerCase()] ?? null;
 
@@ -162,11 +176,13 @@ describe('Finnish compounds are read only through the table of forms', () => {
     expect(tableSplit('fi', 'vallanneet', formOf)).toBeNull();
     expect(tableSplit('fi', 'tulipuna', formOf)).toBeNull();
     expect(tableSplit('fi', 'ottajatani', formOf)).toBeNull();
+    // Endings that are spelled like a word: tulvaansa is "into its flood", never "flood" and "trap".
+    expect(tableSplit('fi', 'tulvaansa', formOf)).toBeNull();
   });
 
   it('is the only way Finnish compounds are read', () => {
-    expect(TABLE_SPLITS_ONLY.has('fi')).toBe(true);
-    expect(TABLE_SPLITS_ONLY.has('nb')).toBe(false);
+    expect(readsOnlyPartsInTheTable('fi')).toBe(true);
+    expect(readsOnlyPartsInTheTable('nb')).toBe(false);
   });
 });
 
@@ -187,8 +203,10 @@ describe('Finnish particles on the end of a word are taken off to find it', () =
 
 describe('Finnish endings for whose a thing is are taken off to find the word', () => {
   it('takes off -nsa, -ni and a long vowel and n after a case ending', () => {
-    expect(fallbackForms('fi', 'aittansa')).toEqual(['aitta']);
-    expect(fallbackForms('fi', 'kotini')).toEqual(['koti']);
+    expect(fallbackForms('fi', 'aittansa')).toEqual(['aitta', 'aittan']);
+    // The n of a case ending is dropped before it: puhuneen + nsa, "that they had spoken".
+    expect(fallbackForms('fi', 'puhuneensa')).toContain('puhuneen');
+    expect(fallbackForms('fi', 'kotini')[0]).toBe('koti');
     expect(fallbackForms('fi', 'kolinallaan')).toEqual(['kolinalla']);
     expect(fallbackForms('fi', 'hetkeäkään')).toEqual(['hetkeä']);
   });

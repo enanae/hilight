@@ -10,7 +10,7 @@
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { chooseDueOrNew } from './lib/practice-start.mjs';
+import { chooseDueOrNew, showRows } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 export const timeouts = { memoryStaysFlatOverALongSession: 15 * 60_000 };
@@ -93,7 +93,7 @@ async function openDefinitions(page, count) {
 
 async function practise(page) {
   await page.key('l');
-  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the practice start' });
+  await showRows(page);
   await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a practice session' });
@@ -104,9 +104,10 @@ async function practise(page) {
     await sleep(150);
   }
   await page.waitFor(() => document.querySelector('.practice-end-title'), { timeout: 10_000, message: 'the end of the session' });
-  // Escape at a session's end steps back to Practice's start (PR 1135), and a second Escape closes Practice.
+  // Escape at a session's end steps back to Practice's start, as ‹ Practice does, and a second Escape closes Practice.
+  // The start can say "Done for today" as the end does, but only the session has ‹ Practice.
   await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('.practice-end-title'), { message: "back at Practice's start" });
+  await page.waitFor(() => !document.querySelector('.practice-content .frame-back'), { message: "back at Practice's start" });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'practice closed' });
 }

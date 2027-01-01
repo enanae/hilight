@@ -6,12 +6,14 @@
  * ⋮⋮ handle (only the handle drags: a swipe elsewhere scrolls) and removed
  * with the bin, which asks first, inside the card, because removing is for
  * good. Levels practice leaves out sit under Known, as "Off the path"
- * (levels/path.ts). Then: add a level, Stronger marks, and a way back to the defaults.
+ * (levels/path.ts). Above them: Thicker underlines, for every level at once. Below: add a level, which opens the new
+ * card with its name ready to be written, and a way back to the defaults.
  */
+import { writtenWithoutSpaces } from '../../../languages/writing';
 import type { JSX } from 'preact';
 import { whileWorking } from '../../while-working';
 import { Icon } from '../Icon';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
   CURATED_COLOURS,
   DEFAULT_LEVELS,
@@ -30,15 +32,17 @@ import { colourValues } from '../../../levels/marks';
 import { offPath } from '../../level-order';
 import { chosenStrongerMarks, strongerMarks } from '../../mark-strength';
 import { pressWord } from '../../input-modality';
+import { scrollerOf } from '../../keep-under-finger';
 import { fontSample, language, levels, messageAt, showUndo } from '../../state';
-import { UNKNOWN } from '../../../types';
+import { UNKNOWN, type Level } from '../../../types';
 import { addReaderLevel, removedLevelAt, removeReaderLevel, wordCountsAtLevel, wordsInLanguages } from '../../word-levels';
 import { DeleteButton } from '../DeleteButton';
 import { PlacedMessage } from '../PlacedMessage';
 import { LevelMark } from '../LevelMark';
 import { LevelSample } from '../LevelSample';
+import { heldInPlace, useHeldOrder } from './held-order';
 import { TickRow, SmallAction } from './parts';
-import { LEFT_OUT, StartCircle } from './PracticeStart';
+import { OWN_WORDS } from '../../typing-help';
 
 const STYLE_NAMES: Record<LevelStyle, string> = { underline: 'Underline', highlight: 'Highlight', text: 'Coloured text', none: 'No mark' };
 const COLOUR_NAMES: Record<CuratedColour, string> = { violet: 'Violet', blue: 'Blue', teal: 'Teal', green: 'Green', amber: 'Amber', orange: 'Orange', red: 'Red', grey: 'Grey' };
@@ -50,13 +54,17 @@ export function MarksTab(): JSX.Element {
   const [editing, setEditing] = useState<ReadonlySet<number>>(new Set());
   const [removing, setRemoving] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState<Level | null>(null);
+  const held = useHeldOrder();
   const samples = sampleWords(language.value, config.length);
   const canAdd = config.length - 2 < MAX_READER_LEVELS;
 
   async function add(): Promise<void> {
     setAdding(true);
     try {
-      await addReaderLevel();
+      const id = await addReaderLevel();
+      setEditing((open) => new Set(open).add(id));
+      setAdded(id);
     } finally {
       setAdding(false);
     }
@@ -64,6 +72,9 @@ export function MarksTab(): JSX.Element {
 
   return (
     <div class="try-tab">
+      {/* Above the cards, not in one: it changes them all, and below them it was not found (25 Dec 2026: 3 readers opened
+          the Unknown card for it). */}
+      <TickRow label="Thicker underlines" hint={<StrongerSample />} checked={strongerMarks.value} onChange={(on) => (chosenStrongerMarks.value = on)} />
       {(() => {
         // A level practice leaves out is off the path, listed under Known (levels/path.ts).
         const off = (id: LevelDef['id']) => offPath.value.has(id);
@@ -77,6 +88,7 @@ export function MarksTab(): JSX.Element {
               count={config.length}
               sample={samples[index]!}
               editing={editing.has(level.id)}
+              justAdded={added === level.id}
               removing={removing === level.id}
               onEdit={() => {
                 setRemoving(null);
@@ -95,24 +107,26 @@ export function MarksTab(): JSX.Element {
                 setRemoving(level.id);
               }}
               onKeep={() => setRemoving(null)}
+              onDragStart={() => held.hold(config.map(({ id }) => String(id)))}
+              onDragEnd={held.release}
             />
           );
         };
+        const rowsOf = (rows: JSX.Element[]) => heldInPlace(rows, held.keys);
         const aside = config.filter((level) => off(level.id));
         return (
           <>
             <ol class="level-cards" aria-label="Levels, in the order a word moves through them">
-              {withRemovedRow(config.filter((level) => !off(level.id)).map(cardOf))}
+              {rowsOf(withRemovedRow(config.filter((level) => !off(level.id)).map(cardOf)))}
             </ol>
             {aside.length > 0 && (
               <>
                 {/* Named for what these levels are (F-020): "Other levels" did not say they are left out of practice. */}
                 <p class="try-label level-off-label">
-                  <StartCircle value={LEFT_OUT} size={16} />
-                  Left out of practice
+                  Left out of Practice
                 </p>
                 <ol class="level-cards" aria-label="Left out of practice">
-                  {aside.map(cardOf)}
+                  {rowsOf(aside.map(cardOf))}
                 </ol>
               </>
             )}
@@ -125,7 +139,6 @@ export function MarksTab(): JSX.Element {
         </button>
       )}
       <p class="try-hint">{pressWord()} a card to change it. Drag the handle on its edge to move it.</p>
-      <TickRow label="Thicker underlines" hint={<StrongerSample />} checked={strongerMarks.value} onChange={(on) => (chosenStrongerMarks.value = on)} />
       <p class="try-actions">
         <SmallAction
           label="Reset levels to the defaults"
@@ -145,6 +158,9 @@ export function MarksTab(): JSX.Element {
   );
 }
 
+/** The room left between the pinned book card and a new level's card. */
+const ROOM_ABOVE_PX = 8;
+
 /** The level list's cards, with a row where a level was just removed saying so, with Undo (MA4). */
 function withRemovedRow(cards: JSX.Element[]): JSX.Element[] {
   if (!messageAt('level-list', 'removed')) return cards;
@@ -160,19 +176,24 @@ function withRemovedRow(cards: JSX.Element[]): JSX.Element[] {
 /**
  * Words of the language's sample sentence for the cards, a different one on
  * each card as the mockups show: words of four letters or more, or two
- * characters at a time in a script without spaces. Cards beyond the words start over.
+ * characters at a time in a script without spaces. Cards beyond the words start over. The last card, Known, keeps its
+ * word when a level is added before it: with another word it looked like another card.
  */
 function sampleWords(code: string, count: number): { word: string; lang: string }[] {
   const { text, lang } = fontSample(code);
-  const words = /^(ja|zh|th)$/.test(lang)
+  const words = writtenWithoutSpaces(lang)
     ? pairsOf([...text.replace(/[\s.,!?。、]/g, '')])
     : text
         .split(/\s+/)
         .map((w) => w.replace(/[.,!?¡¿;:]/g, ''))
         .filter((w) => [...w].length >= 4);
   const pool = words.length > 0 ? words : [text];
-  return Array.from({ length: count }, (_, i) => ({ word: pool[i % pool.length]!, lang }));
+  const placeOf = (card: number) => (card === count - 1 ? KNOWN_WORD : card < KNOWN_WORD ? card : card + 1);
+  return Array.from({ length: count }, (_, card) => ({ word: pool[placeOf(card) % pool.length]!, lang }));
 }
+
+/** The place of Known's word in the sample sentence: the third, as with the three levels of a new reader. */
+const KNOWN_WORD = 2;
 
 function pairsOf(characters: string[]): string[] {
   const pairs: string[] = [];
@@ -186,18 +207,27 @@ interface CardProps {
   count: number;
   sample: { word: string; lang: string };
   editing: boolean;
+  /** The reader just added this level: its card is brought into view, ready for a name. */
+  justAdded: boolean;
   removing: boolean;
   onEdit(): void;
   onAskRemove(): void;
   onKeep(): void;
+  onDragStart(): void;
+  onDragEnd(): void;
+  /** Its place in the list while a card is dragged (held-order.ts). */
+  style?: { order: number };
 }
 
-function LevelCard({ level, index, count, sample, editing, removing, onEdit, onAskRemove, onKeep }: CardProps): JSX.Element {
+function LevelCard({ level, index, count, sample, editing, justAdded, removing, onEdit, onAskRemove, onKeep, onDragStart, onDragEnd, style }: CardProps): JSX.Element {
   const own = index > 0 && index < count - 1;
   const card = useRef<HTMLLIElement>(null);
-  const drag = useDrag(card, level, own);
+  const drag = useDrag(card, level, own, { onDragStart, onDragEnd });
+  useLayoutEffect(() => {
+    if (justAdded && card.current) readyForAName(card.current);
+  }, [justAdded]);
   return (
-    <li ref={card} class={'level-card' + (removing ? ' level-card-removing' : '') + (drag.active ? ' level-card-dragging' : '')} style={drag.style} aria-label={level.name}>
+    <li ref={card} class={'level-card' + (removing ? ' level-card-removing' : '') + (drag.active ? ' level-card-dragging' : '')} style={{ ...style, ...drag.style }} aria-label={level.name}>
       <div class="level-card-head">
         {own ? (
           <button
@@ -206,9 +236,7 @@ function LevelCard({ level, index, count, sample, editing, removing, onEdit, onA
             aria-label={`Move ${level.name}: drag, or press the up and down arrow keys`}
             onPointerDown={drag.onPointerDown}
             onKeyDown={drag.onKeyDown}
-          >
-            ⋮⋮
-          </button>
+          />
         ) : (
           <span class="level-handle level-handle-fixed" aria-hidden="true" />
         )}
@@ -230,6 +258,18 @@ function LevelCard({ level, index, count, sample, editing, removing, onEdit, onA
       {editing && <LevelEditor level={level} />}
     </li>
   );
+}
+
+/** Bring a new level's open card right under the pinned book card, whole, with the cursor in its name. */
+function readyForAName(card: HTMLElement): void {
+  const scroller = scrollerOf(card);
+  const pinned = card.closest('.try-on')?.querySelector('.try-pinned');
+  if (scroller) {
+    const isPinned = pinned && getComputedStyle(pinned).position === 'sticky';
+    const top = scroller.getBoundingClientRect().top + (isPinned ? pinned.getBoundingClientRect().height : 0);
+    scroller.scrollTop += card.getBoundingClientRect().top - top - ROOM_ABOVE_PX;
+  }
+  card.querySelector<HTMLInputElement>('.level-name')?.focus({ preventScroll: true });
 }
 
 /** Asked inside the card before a level goes; the list then says what moved, with Undo. */
@@ -280,6 +320,7 @@ function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
       <input
         id={`level-name-${level.id}`}
         type="text"
+        {...OWN_WORDS}
         class="input-full level-name"
         maxLength={NAME_MAX}
         enterKeyHint="done"
@@ -331,9 +372,12 @@ function shade(colour: LevelDef['color'], style: LevelStyle): string {
 const CARD_STEP_FALLBACK_PX = 64;
 
 /** Dragging a level's card by its handle, and moving it with the arrow keys there; each step past a card moves the level one place. */
-function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: boolean) {
+function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: boolean, { onDragStart, onDragEnd }: Pick<CardProps, 'onDragStart' | 'onDragEnd'>) {
   const [offset, setOffset] = useState<number | null>(null);
   const start = useRef<{ y: number; moved: number; step: number } | null>(null);
+
+  // A level that goes to the other list, or Settings closed, under the finger: the drag is over.
+  useEffect(() => () => void (start.current && onDragEnd()), []);
 
   function moveBy(by: -1 | 1): void {
     levels.value = moveLevel(levels.value, level.id, by);
@@ -347,6 +391,7 @@ function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: bo
     const box = card.current?.getBoundingClientRect();
     start.current = { y: event.clientY, moved: 0, step: box ? box.height + 8 : CARD_STEP_FALLBACK_PX };
     setOffset(0);
+    onDragStart();
     const onMove = (move: PointerEvent) => {
       const from = start.current;
       if (!from) return;
@@ -363,6 +408,7 @@ function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: bo
     const onEnd = () => {
       start.current = null;
       setOffset(null);
+      onDragEnd();
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onEnd);
       handle.removeEventListener('pointercancel', onEnd);

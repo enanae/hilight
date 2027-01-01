@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { englishBase, fittingSense, ownWords, senseFittingTranslation } from '../src/dictionary/sense-fit';
 import { wordClass } from '../src/app/components/word-panel/senses';
+import { surely } from '../src/text/sure-class';
+import { HELPER_NOT_ENDING } from '../src/text/analysers/japanese-word-class';
 import type { DictionaryEntry } from '../src/types';
 
 describe('the meaning the translation fits (F1)', () => {
@@ -25,6 +27,36 @@ describe('the meaning the translation fits (F1)', () => {
     expect(senseFittingTranslation(['one', 'the same', 'a, an'], 'An elephant wants to drink water.', 'en')).toBe(2);
   });
 
+  it('counts only what the translation says of a long definition: "were working" is "to work", not "to be effective"', () => {
+    const hataraku = ['to work', 'to work properly, to operate; to be effective, to come into play'];
+    expect(senseFittingTranslation(hataraku, 'were working', 'en')).toBe(0);
+  });
+
+  it('reads square brackets as notes: Italian mangiare is "to eat", not "to gnaw … eat away at"', () => {
+    expect(senseFittingTranslation(['to eat [auxiliary avere]', 'to gnaw, to nibble, to eat away at (of insects)'], 'eating', 'en')).toBe(0);
+  });
+
+  it('reads "used" as "use", and "leaves" and "lives" as nouns too', () => {
+    expect(senseFittingTranslation(['to use; to employ', 'to be used to (to have the habit of)'], 'used', 'en')).toBe(0);
+    expect(senseFittingTranslation(['leaf; sheet (of paper)', 'to cover with leaves'], 'leaves', 'en')).toBe(0);
+    expect(senseFittingTranslation(['life', 'cost of living'], 'lives', 'en')).toBe(0);
+  });
+
+  it('counts a word that a meaning has twice once: "Feuer!" is "fire", not "fire; the act of firing"', () => {
+    expect(senseFittingTranslation(['fire (chemical process)', 'fire; the act of firing'], 'Look, fire!', 'en')).toBe(0);
+  });
+
+  it('prefers "to burn" to "burning" where the translation says "burns": El fuego quema', () => {
+    const quema = ['burning', 'fire; flame', 'to burn'];
+    expect(senseFittingTranslation(quema, 'burns', 'en')).toBe(2);
+    expect(senseFittingTranslation(quema, 'the burning of waste', 'en')).toBe(0);
+    expect(senseFittingTranslation(['burning', 'flame'], 'burns', 'en')).toBe(0);
+    // Not one verb for another: Polish dopytywał.
+    expect(senseFittingTranslation(['to finish asking', 'to find by asking'], 'asked', 'en')).toBe(0);
+    // Arabic سماعه is the noun, also where the translation says "to hear it".
+    expect(fittingSense([{ text: 'hearing', partOfSpeech: 'Noun' }, { text: 'to hear', partOfSpeech: 'Verb' }], { whole: 'used to hear it', own: ['hear'], to: 'en', nounsForActs: true })).toBe(0);
+  });
+
   it('finds no fit when the translation shares no word', () => {
     expect(senseFittingTranslation(['house, home', 'household, family'], 'Marta lived by the river.', 'en')).toBe(-1);
   });
@@ -41,6 +73,22 @@ describe('the meaning the translation fits (F1)', () => {
     // Alone, "be" still chooses: stava in "stava facendo" ("was doing"), era as "to exist, there be".
     expect(senseFittingTranslation(['to stay, remain', 'to be doing something'], 'was', 'en')).toBe(1);
     expect(senseFittingTranslation(['Denotes absolute time', 'to exist, there be'], 'it was', 'en')).toBe(1);
+  });
+
+  it('needs the translation to say a definition, not one loose word of it (Arabic starter book, 27 Dec 2026)', () => {
+    const fits = (meanings: string[], translation: string) => senseFittingTranslation(meanings, translation, 'en');
+    expect(fits(['life', 'to be ashamed'], 'was')).toBe(-1);
+    expect(fits(['scholarship, study grant', 'additional money given to the employees; bonus, premium'], 'she gave it to her')).toBe(-1);
+    expect(fits(['to fall down, to fall', 'to be firm, solid, fortified'], 'are')).toBe(-1);
+    expect(fits(['wax', 'to make waterproof or wax-coated'], 'the wax')).toBe(0);
+    expect(fits(['work, job', 'to make (someone) an administrator or governor'], 'to make')).toBe(-1);
+    expect(fits(['road', 'a transliteration of the English male given name Lewis'], 'Lewis Hamilton won')).toBe(1);
+    // One of its wordings is enough, and what stands in brackets does not count against it.
+    expect(fits(['to be confirmed', 'to be or become convinced or certain or sure'], 'make sure')).toBe(1);
+    expect(fits(['to laugh', 'to make (someone) laugh'], 'make me laugh')).toBe(1);
+    expect(fits(['to play (to render (a musical title, by an actor), as in a film)'], 'played')).toBe(0);
+    expect(fits(['a male given name, equivalent to English Robert'], 'Robert')).toBe(0);
+    expect(fits(['diminutive of цепь (cepʹ) chain, chainlet'], 'chains')).toBe(0);
   });
 
   it("never picks an editor's note, and matches a description by no words while a sense gives words", () => {
@@ -197,7 +245,8 @@ describe('an Arabic word written as no verb (24 Dec 2026)', () => {
 
   it('is not read as the word it is made from because the translation has one of that word\'s other meanings', () => {
     for (const written of ['noun or adjective', 'noun, adjective or adverb']) expect(fittingSense(complexity, translation, written), written).toBe(0);
-    expect(fittingSense(complexity, translation)).toBe(1);
+    // Nor without a class: "making" alone does not say "making of magic knots" (27 Dec 2026).
+    expect(fittingSense(complexity, translation)).toBe(-1);
   });
 
   it('is still read by the word it is a form of', () => {
@@ -210,5 +259,68 @@ describe('an Arabic word written as no verb (24 Dec 2026)', () => {
     expect(fittingSense(only, translation, 'noun or adjective')).toBe(1);
     const making = [{ text: 'to make', partOfSpeech: 'Verb' }, { text: 'verbal noun of جَعَلَ', partOfSpeech: 'Noun' }];
     expect(fittingSense(making, null, 'noun, adjective or adverb'), 'the verb says more than the note').toBe(-1);
+  });
+});
+
+describe('Japanese そう, "I hear that" in 降るそうだ and "looks" in 降りそうだ', () => {
+  const sou = [
+    { partOfSpeech: 'Suffix', text: 'looks, seems', ownSense: true as const },
+    { partOfSpeech: 'Auxiliary', text: 'I hear that', ownSense: true as const },
+  ];
+  const seems = { whole: 'It seems to snow tomorrow.', own: ['seems'], to: 'en' };
+
+  it('is the one the grammar says, whatever the translation says', () => {
+    expect(fittingSense(sou, seems, HELPER_NOT_ENDING)).toBe(1);
+    expect(fittingSense(sou, seems, 'Suffix')).toBe(0);
+  });
+});
+
+describe('a word whose class the translation speaks against (28 Dec 2026)', () => {
+  const senses = (...lines: [string, string][]) => lines.map(([partOfSpeech, text]) => ({ partOfSpeech, text }));
+  const said = (word: string) => ({ whole: `It is ${word}.`, own: [word], to: 'en' });
+
+  it('is read by an earlier sense that the translation names: Italian presto is "soon", not "to lend"', () => {
+    expect(fittingSense(senses(['Adverb', 'soon'], ['Verb', 'to lend']), said('soon'), 'verb')).toBe(0);
+  });
+
+  it('keeps its class where a sense of it fits, or where only a later sense of another class does', () => {
+    expect(fittingSense(senses(['Adverb', 'soon'], ['Verb', 'to lend']), said('lend'), 'verb')).toBe(1);
+    expect(fittingSense(senses(['Noun', 'change (coins)'], ['Verb', 'to make money']), said('money'), 'noun')).toBe(0);
+  });
+});
+
+describe('a word that turned into nothing but helping words', () => {
+  const line = (partOfSpeech: string, text: string, fromAnalyser?: true) => ({ partOfSpeech, text, ...(fromAnalyser && { fromAnalyser }) });
+
+  it('does not take a verb that says more: Korean 하다 in "had to do" is no "to have, to eat"', () => {
+    const senses = [line('Verb', 'to do'), line('Verb', 'to have, to eat'), line('Verb', 'to have to')];
+    const said = (own: string[]) => fittingSense(senses, { whole: 'They had to do everything at night.', own, to: 'en' }, 'Verb');
+    expect(said(['had'])).toBe(2);
+    expect(fittingSense(senses.slice(0, 2), { whole: 'They had to do everything at night.', own: ['had'], to: 'en' }, 'Verb')).toBe(0);
+  });
+
+  it('takes a verb that says that helping word itself: "did" is machen, "had" is haber', () => {
+    const verbs = (...texts: string[]) => texts.map((text) => ({ partOfSpeech: 'Verb', text }));
+    const said = (...own: string[]) => ({ whole: `You ${own.join(' ')} that.`, own, to: 'en' });
+    expect(fittingSense(verbs('to make, to produce', 'to do, perform'), said('did'))).toBe(1);
+    expect(fittingSense(verbs('to have; forms the perfect tenses', 'to have to'), said('had'))).toBe(0);
+  });
+
+  it('keeps the sense its analyser read in the sentence: 한 is "one" where the translation has "An"', () => {
+    const senses = [line('', 'one', true), line('Determiner', 'about, around'), line('Determiner', 'one')];
+    expect(fittingSense(senses, { whole: 'An elephant will drink water.', own: ['An'], to: 'en' }, 'Determiner')).toBe(0);
+  });
+});
+
+describe('a class that a rule is sure of (28 Dec 2026)', () => {
+  const por = [
+    { partOfSpeech: 'Conjunction', text: 'as soon as, when', ownSense: true as const },
+    { partOfSpeech: 'Adverb', text: 'enough', ownSense: true as const },
+  ];
+  const enough = { whole: 'Enough, Lamut asked.', own: ['Enough'], to: 'en' };
+
+  it('is kept whatever the translation says, where a likely class is not: Thai พอ at the start of a clause', () => {
+    expect(fittingSense(por, enough, surely('conjunction'))).toBe(0);
+    expect(fittingSense(por, enough, 'conjunction')).toBe(1);
   });
 });

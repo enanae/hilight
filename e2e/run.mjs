@@ -16,6 +16,7 @@
  * --repeat-failures  run each failed test once more at the end, to tell a test that keeps failing from one that gives
  *           different answers on the same code; the run fails either way. With --jobs, once the other runs are done,
  *           so that a test that only fails beside other runs passes here
+ * --used-code=<folder>  also write which functions of the app each test runs, one file per test (lib/used-code.mjs)
  * --slow=N  slow the page's processor down N times, as on a slow phone or a busy machine; a test has N times as long
  * --times=N run each test N times. Together with --slow and --jobs this makes a test that fails now and then fail often
  * --help    print this
@@ -35,7 +36,8 @@ import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { dealFiles, expectedSeconds, parseMachine } from './lib/deal-files.mjs';
 import { mostUsedFiles } from './lib/most-used.mjs';
 import { Page } from './lib/page.mjs';
-import { freePort, previewServer, viteBin } from './lib/preview-server.mjs';
+import { previewServer, viteBin } from './lib/preview-server.mjs';
+import { noteUsedCode, sourceOf } from './lib/used-code.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 import { writeFullBook } from './fixtures/full-book.mjs';
 import { writeFormTables } from './fixtures/form-tables.mjs';
@@ -55,7 +57,7 @@ const ALL_LANGUAGES = ['en', 'es', 'fr', 'de', 'it', 'pt', 'ko', 'ja', 'zh', 'ar
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--') && !a.includes('=')));
 const KNOWN_FLAGS = ['--reuse', '--dist', '--most-used', '--repeat-failures', '--part', '--help'];
-const KNOWN_OPTIONS = ['files', 'jobs', 'machine', 'results', 'again', 'slow', 'times'];
+const KNOWN_OPTIONS = ['files', 'jobs', 'machine', 'results', 'again', 'slow', 'times', 'used-code'];
 const unknown = args.filter((a) => a.startsWith('--') && !KNOWN_FLAGS.includes(a) && !KNOWN_OPTIONS.some((name) => a.startsWith(`--${name}=`)));
 if (unknown.length > 0 || flags.has('--help')) {
   // Without this, a mistyped option was passed over and all the tests ran.
@@ -74,6 +76,7 @@ const ONLY_FILES = flags.has('--most-used') ? mostUsedFiles() : (option('files')
 /** The share of the test files this machine takes; null for all of them. */
 const MACHINE = option('machine') ? parseMachine(option('machine')) : null;
 const RESULTS_FILE = option('results');
+const USED_CODE = option('used-code');
 const SLOW = atLeastOne('slow');
 const TIMES = atLeastOne('times');
 /** More failures than this are one large fault, not tests that change their answer: running them again tells nothing. */
@@ -264,7 +267,8 @@ async function main() {
   // The small table of word forms that pages made with formTables: 'small' get (not into dist/).
   if (!flags.has('--dist')) writeFormTables(join(outDir, 'e2e-forms'));
 
-  const server = previewServer(outDir, await freePort());
+  if (USED_CODE) mkdirSync(USED_CODE, { recursive: true });
+  const server = previewServer(outDir);
   cleanups.push(() => server.stop());
   lastResorts.push(() => server.kill());
   await server.start();
@@ -272,6 +276,9 @@ async function main() {
   const work = mkdtempSync(join(tmpdir(), 'hilight-e2e-'));
   cleanups.push(async () => rmSync(work, { recursive: true, force: true }));
   lastResorts.push(() => rmSync(work, { recursive: true, force: true }));
+  // The files that tests write go to this run's own folder: a run beside it wrote the same long Korean book just as a test
+  // here opened it, and HiLight was given half a file ("not a zip archive", 27 Dec 2026).
+  process.env.TMPDIR = work;
   const books = { ...writeBooks(join(work, 'books')), ...writeFullBook(join(work, 'books')) };
   const fixtures = JSON.parse(readFileSync(join(E2E, 'fixtures', 'wiktionary.json'), 'utf8'));
 
@@ -284,9 +291,11 @@ async function main() {
   console.log(`${version.product}, serving ${outDir.replace(`${ROOT}/`, '')} at ${server.url}\n`);
 
   const measurements = [];
+  const placeOf = USED_CODE ? sourceOf(outDir) : null;
   /** Runs one test and prints its result; null when the run was interrupted meanwhile. */
   async function runTest(test, { attempt = AGAIN ? 2 : 1 } = {}) {
     const pages = [];
+    const usedCode = new Set();
     // Each test's tabs live in a browser context of their own, thrown away after it: a tab of the test before, closed,
     // could still write to the app's storage after the next test had cleared it (the reading place, saved as the page
     // hid), and that test then opened as a returning reader, at the old place, with the "What's new" card over the
@@ -310,8 +319,9 @@ async function main() {
       // "Go to the next word after marking" on (launch plan A5). The default; false gives the settings before them, with
       // 'ring' gestures (a tap changes the level, the default before the hold menu, 2026-12-01) and move-on off.
       // gestures: the touch gestures a page starts with, unless a test stores its own; null leaves the app's default.
-      // moveOn: "Go to the next word after marking", on with a new reader's settings; false for a test of the panel or
-      // word by word staying on a word after a level.
+      // moveOn: "Go to the next word" after a level, on as for readers from before 27 Dec 2026 (src/app/word-mode.ts), as
+      // the tests written until then assume; false for a test of staying on the word. A first visit has the app's own
+      // default, which stays.
       // sortFirst: a round of common words may be offered (src/app/common-words-offer.ts); otherwise it is taken as offered in
       // every language, as the tests written before it (2026-12-05) assume.
       // beginnerSlip: "Lots of underlined words?" after the first word looked up (src/app/beginner-slip.ts); it holds back the
@@ -322,7 +332,7 @@ async function main() {
       // written before it (2026-12-07) assume. It comes with sortFirst unless set apart.
       // motion: the page moves as most phones do (motion-on.e2e.mjs); otherwise it starts with reduced motion, so that
       // a test reads every position once it is set.
-      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = true, gestures = newReaderDefaults ? null : 'ring', moveOn = newReaderDefaults, sortFirst = false, titlePage = sortFirst, beginnerSlip = firstVisit, clickMarks = !firstVisit, motion = false } = {}) {
+      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = true, gestures = newReaderDefaults ? null : 'ring', moveOn = firstVisit ? null : newReaderDefaults, sortFirst = false, titlePage = sortFirst, beginnerSlip = firstVisit, clickMarks = !firstVisit, motion = false } = {}) {
         // A tab opened while another of the test's tabs is open shares its context (two tabs of one reader); once they
         // are all closed, the next tab starts a new one, as a test that opens tab after tab in a loop met the same
         // late write between its own tabs (word-panel-on-a-phone, full run of 16 Dec 2026, "What's new" over the bottom bar).
@@ -337,6 +347,7 @@ async function main() {
         const page = new Page(connection, { targetId, sessionId, browserContextId, mobile, width, height, origin: server.origin, fixtures, formTables, motion });
         pages.push(page);
         await page.init();
+        if (USED_CODE) await noteUsedCode(page, usedCode, placeOf);
         if (SLOW > 1) await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOW });
         // The tab's first page of the app starts with empty localStorage, as clearStorage below leaves it. A closed tab
         // of the test before can still flush a write after that clear (the reading place, on pagehide); the next test
@@ -370,9 +381,9 @@ async function main() {
             source: `try { if (localStorage.getItem('hilight-title-page') === null) localStorage.setItem('hilight-title-page', 'off'); } catch {}`,
           });
         }
-        if (!moveOn) {
+        if (moveOn !== null) {
           await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
-            source: `try { for (const key of ['hilight-word-mode-move-on']) if (localStorage.getItem(key) === null) localStorage.setItem(key, 'off'); } catch {}`,
+            source: `try { if (localStorage.getItem('hilight-word-mode-move-on') === null) localStorage.setItem('hilight-word-mode-move-on', '${moveOn ? 'on' : 'off'}'); } catch {}`,
           });
         }
         if (gestures) {
@@ -430,6 +441,7 @@ async function main() {
       writeFileSync(`${stem}.log`, log);
     }
     for (const page of pages) await page.close();
+    if (USED_CODE) writeFileSync(join(USED_CODE, `${test.id.replace(':', '.')}.json`), JSON.stringify({ id: test.id, seconds: Math.round(ms / 1000), functions: [...usedCode] }));
     if (browserContextId) await connection.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
     // A test that stopped the server (offline) leaves it to be started again for the next.
     if (!server.running) await server.start();
@@ -522,14 +534,15 @@ async function runSideBySide(tests, runStarted) {
   cleanups.push(async () => rmSync(resultsFolder, { recursive: true, force: true }));
   const startRun = ({ files: shareFiles, again = null }, i) => {
     const resultsFile = join(resultsFolder, `${i + 1}.json`);
-    const dir = join(ARTIFACTS, `build-${i + 1}`);
+    // Named after the build, so that two runs with builds of their own do not remove each other's copies.
+    const dir = `${BUILD}-${i + 1}`;
     rmSync(dir, { recursive: true, force: true });
     // Files a test or the run writes (sw.js, index.html, e2e-forms/) get copies of their own, so a write does not reach
     // the other copies. A hard link is the same file: safe-start's broken index.html stopped the app starting in the
     // other runs' tests while it was in place (full run of 16 Dec 2026: two quick-mark tests never saw the start screen).
     linkTree(BUILD, dir, (path) => /^(sw\.js|index\.html|e2e-forms)$/.test(relative(BUILD, path).split(sep)[0]));
     cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
-    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--reuse', '--part', `--results=${resultsFile}`, `--files=${shareFiles.join(',')}`, ...(again ? [`--again=${again.join(',')}`] : []), `--slow=${SLOW}`, `--times=${again ? 1 : TIMES}`, ...filters], {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--reuse', '--part', `--results=${resultsFile}`, `--files=${shareFiles.join(',')}`, ...(again ? [`--again=${again.join(',')}`] : []), `--slow=${SLOW}`, `--times=${again ? 1 : TIMES}`, ...(USED_CODE ? [`--used-code=${USED_CODE}`] : []), ...filters], {
       cwd: ROOT,
       env: { ...process.env, HILIGHT_BUILD_DIR: dir },
       stdio: ['ignore', 'pipe', 'pipe'],

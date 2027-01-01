@@ -11,6 +11,7 @@
  *   the Chinese text with front pages, so that both open at their chapter with the line "Opened at …".
  * - japanese.epub: vertical-rl in its stylesheet, spine rtl, ruby.
  * - japaneseChapters.epub: the same in two short chapters, for the end of a vertical chapter.
+ * - japaneseShort.epub: two chapters of one paragraph, whose end begins on their first page.
  * - large.epub: a short first section, then one of about 30,000 words.
  * - chapters.epub: six chapters, long and shorter than a screen in turn,
  *   for pressing the chapter buttons again and again.
@@ -183,6 +184,7 @@ function spanishRevised() {
 export const NAMES_TEXT = [
   'Marta vivía en una casa pequeña junto al río Tajo. Su vecina, doña Rosa, tenía un jardín con flores de color rosa. Su hermano Tomás Ruiz hablaba poco.',
   'Pasaba las tardes en el taller de la calle San Martín, donde arreglaba relojes antiguos para los vecinos de Villanueva del Río. Una amiga de Buenos Aires le escribía cada mes.',
+  'Rosa levantó la mirada. Casa por casa buscaban a su gata.',
 ];
 
 function names() {
@@ -352,19 +354,19 @@ function japanese() {
   });
 }
 
-/** The Japanese book in two chapters: a vertical chapter end before the book's end. */
-function japaneseChapters() {
-  const chapter = (n, title) => `<h2>${title}</h2>\n${paragraphs(Array.from({ length: n }, () => JAPANESE).flat())}`;
+/** A vertical Japanese book in two chapters of `paragraphsEach` paragraphs: a chapter end before the book's end. */
+function japaneseInTwoChapters(id, paragraphsEach) {
+  const chapter = (title) => `<h2>${title}</h2>\n${paragraphs(paragraphsEach)}`;
   return epub({
-    id: 'e2e-ja-0002',
+    id,
     title: '駅の地図　二章',
     author: 'テスト',
     lang: 'ja',
     spineDir: 'rtl',
     css: 'html { writing-mode: vertical-rl; -epub-writing-mode: vertical-rl; }\nbody { margin: 0; }\n',
     sections: [
-      { file: 'c1.xhtml', title: '第一章', body: chapter(2, '第一章　朝の駅') },
-      { file: 'c2.xhtml', title: '第二章', body: chapter(2, '第二章　地図') },
+      { file: 'c1.xhtml', title: '第一章', body: chapter('第一章　朝の駅') },
+      { file: 'c2.xhtml', title: '第二章', body: chapter('第二章　地図') },
     ],
     toc: [
       { label: '第一章　朝の駅', href: 'c1.xhtml' },
@@ -595,6 +597,27 @@ function oneChapterBook(lang, title, text, layout = {}) {
   });
 }
 
+/** A chapter tall enough to scroll, with one paragraph for each kind of card (lib/card-kinds.mjs names the words). */
+function cardKinds() {
+  const between = 'El viejo reloj del pasillo sonaba despacio mientras afuera caía una lluvia fina, y nadie en la calle parecía tener prisa por volver.';
+  const kinds = [
+    'Aquella noche la mujer del sombrero verde hablaba con su vecino junto a la ventana, y los dos reían como si se conocieran desde niños.',
+    'Harry miraba el jardín a través del cristal empañado de la cocina, donde su prima cortaba el pan para la cena de todos los invitados.',
+    'El chico seguía tratando de pasar la llave por debajo de la puerta cerrada, aunque sus manos temblaban de frío y de cansancio.',
+    'Abuelita, he vuelto a perder mi sapo en el tren, dijo el niño con la voz muy baja, y todos los pasajeros miraron bajo los asientos.',
+    'Entonces habló Rubeus Hagrid con una sonrisa enorme, y los perros del corral dejaron de ladrar durante un momento muy largo.',
+    'Sobre la mesa grande había tres platos azules, una jarra de agua fresca y un ramo de flores que alguien había dejado allí.',
+  ];
+  return epub({
+    id: 'e2e-card-kinds-0001',
+    title: 'Las tarjetas',
+    author: 'Test E2E',
+    lang: 'es',
+    sections: [{ file: 'c1.xhtml', title: 'Capítulo uno', body: `<h2 id="k1">Capítulo uno</h2>\n${paragraphs([between, between, between, ...kinds.flatMap((text) => [text, between, between]), between, between, between, between])}` }],
+    toc: [{ label: 'Capítulo uno', href: 'c1.xhtml' }],
+  });
+}
+
 export function writeBooks(dir) {
   mkdirSync(dir, { recursive: true });
   const books = {
@@ -605,7 +628,8 @@ export function writeBooks(dir) {
     arabicPlain: arabicPlain(),
     arabicVowelled: arabicVowelled(),
     japanese: japanese(),
-    japaneseChapters: japaneseChapters(),
+    japaneseChapters: japaneseInTwoChapters('e2e-ja-0002', [...JAPANESE, ...JAPANESE]),
+    japaneseShort: japaneseInTwoChapters('e2e-ja-0003', JAPANESE.slice(0, 1)),
     chinese: chinese(),
     chineseVertical: chineseVertical(),
     chineseFront: chineseFront(),
@@ -620,7 +644,20 @@ export function writeBooks(dir) {
     germanLongWord: oneChapterBook('de', 'Geschwindigkeitsbegrenzung', 'Geschwindigkeitsbegrenzung gilt hier nicht. Der Mann fährt schnell nach Hause.'),
     // A word wider than the list of Vocabulary on a laptop.
     germanLongestWord: oneChapterBook('de', 'Kapitel eins', 'Der Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen glänzt. Der Mann fährt schnell nach Hause.'),
+    // Two forms of one verb, "is" and "are".
+    englishIsAndAre: oneChapterBook('en', 'Chapter one', 'The old house is empty. The tall trees are green. Nobody is there.'),
+    // The same two after sixty other words: past the twelve that are looked up ahead each time the page is still.
+    englishIsAndAreLate: oneChapterBook('en', 'Chapter one', 'When spring came early that year, every farmer near our little village went out before sunrise with new tools. Some carried seeds, others brought wooden fences, ropes, buckets, ladders or heavy stones. Children helped until lunch, then ran home through muddy fields while their dogs barked at birds, rabbits, passing carts and strangers. Later someone baked bread, cooked soup, washed plates, told stories and sang songs about rivers. The old house is empty. The tall trees are green.'),
     russian: oneChapterBook('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
+    // A form of птах "bird" that is a rarer noun of its own too, also "bird" (Ane, 28 Dec 2026).
+    ukrainianBird: oneChapterBook('uk', 'Розділ перший', 'Вони вирішили зліпити птаха з воску. Хлопчики винесли того птаха на гору. На світанку птах злетів у небо.'),
+    // Ane, 30 Dec: свої, a form of свій with a definition of HiLight's own.
+    ukrainianOwn: oneChapterBook('uk', 'Розділ перший', 'Люди калічили свої босі ноги об уламки скла. Вони мили свої руки.'),
+    // Forms of one pronoun, я "I".
+    germanMe: oneChapterBook('de', 'Erstes Kapitel', 'Ich warte im Garten. Mein Bruder sieht mich nicht. Er hört mich auch nicht.'),
+    russianMe: oneChapterBook('ru', 'Глава первая', 'Мама любит меня. Она дала мне книгу. Папа видит меня.'),
+    // A verb the table of forms lists under its partner, zaśpiewać, which its own page does not name.
+    polishSinging: oneChapterBook('pl', 'Rozdział pierwszy', 'Anna lubi śpiewać. Jej brat nie chce śpiewać w domu.'),
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
     spanishGoes: oneChapterBook('es', 'Capítulo uno', 'Los niños van a la escuela. La niña iba con ellos. Vino tarde a casa y bebió un vaso de vino. Quería pegar la foto. El papel quedó pegado al libro. Tío Vernon rió entre dientes.'),
     spanishIdiom: oneChapterBook('es', 'Capítulo uno', 'Marta bajó la cabeza y salió del cuarto. El caballo tiene una cabeza muy grande.'),
@@ -638,6 +675,8 @@ export function writeBooks(dir) {
     spanishRocas: oneChapterBook('es', 'Capítulo uno', '¿Por qué el mar chocaría con tanta fuerza contra las rocas? Nadie lo sabía.'),
     // A plural noun that is also a verb's participle (Ane, 10 Dec: "los pedidos" practised as pedir).
     spanishPedidos: oneChapterBook('es', 'Capítulo uno', 'No pensó más que en los pedidos de taladros. Luego se fue a casa.'),
+    // Every kind of card a word or a phrase can open, each in a paragraph of its own with text above and below (card-rules.e2e.mjs).
+    cardKinds: cardKinds(),
     // A name the book left without a full stop after it (Ane, 13 Dec: ignoring Ginny ignored "Ahora" too).
     spanishGinny: oneChapterBook('es', 'Capítulo uno', '—No tienes edad suficiente, Ginny Ahora estáte quieta. Muy bien, Percy, tú primero.'),
     // A common noun with a capital inside a title (Ane, 10 Dec: "Terrenos de Hogwarts" showed only "a name?").
@@ -672,6 +711,8 @@ export function writeBooks(dir) {
     japanesePatternVertical: oneChapterBook('ja', '第一章', '明日は早く行かなければならない。今日も勉強しなければなりませんでした。', { spineDir: 'rtl', css: 'html { writing-mode: vertical-rl; -epub-writing-mode: vertical-rl; }' }),
     // A pattern in a compound tense, picked by hand, and one met by its other verb (Ane, 13 Dec, Harry Potter).
     spanishVolverA: oneChapterBook('es', 'Capítulo uno', 'Abuelita, he vuelto a perder mi sapo. Luego comenzó a pasar la tarde aquí.'),
+    // A pattern met three times, to be marked and opened again (Ane, 26 Dec), low enough on a laptop's page for its card to grow upwards.
+    spanishVolvioA: oneChapterBook('es', 'Capítulo uno', 'La casa era grande y el jardín estaba lleno de flores. '.repeat(24) + 'Marta volvió a leer la carta. Nadie volvió a hablar del viaje. Al final su hermana volvió a cantar en la cocina.'),
     spanishBajoPasar: oneChapterBook('es', 'Capítulo uno', 'Bajo la mesa duerme el gato. Quiero pasar la tarde aquí.'),
     spanishDecir: oneChapterBook('es', 'Capítulo uno', 'No sé qué decir. Es un decir.'),
     // A word at a sentence's end, for its gap and full stop (Ane, 10 Dec: the stop went alone onto the next line).
@@ -687,7 +728,7 @@ export function writeBooks(dir) {
     norwegianOlder: oneChapterBook('nb', 'Første Kapitel', 'Han gik efter hende ned ad Gaden. Hvad vilde hun? Hun kjøbte Brød og saa paa ham et Øieblik.'),
     // A Nynorsk passage (12 Dec): gjekk (gå), kjem (komme), ikkje, eg.
     norwegianNynorsk: oneChapterBook('nb', 'Kapittel ein', 'Eg gjekk heim i går. Ho kjem ikkje før i morgon, og eg veit ikkje korleis det gjekk med henne.'),
-    norwegianCompound: oneChapterBook('nb', 'Voksbarna', 'Det var en gang en lykkelig familie. Voksbarna hjalp foreldrene sine hjemme.'),
+    norwegianCompound: oneChapterBook('nb', 'Voksbarnet', 'Det var en gang en lykkelig familie. Voksbarnet hjalp foreldrene sine hjemme.'),
     // Compounds joined by a linking s whose head could also start with s (12 Dec): landsveien is land + vei, not land + svei.
     // Norwegian forms and an expression for Practice (12 Dec, story N6): a past tense, a definite plural, a comparative, a compound.
     norwegianPractice: oneChapterBook('nb', 'Kapittel 1', 'Han gikk hjem etter skolen. Husene i gata var gamle. Huset vårt var større enn de andre. Barna lekte ute hele dagen. Vi kjørte langs landsveien. De gikk seg vill i skogen.'),

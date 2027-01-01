@@ -14,11 +14,12 @@
  *
  * File lines: `word<TAB>Word class<TAB>definition`; a word's lines in order of use; `#` starts a comment.
  */
+import { otherSpellings } from '../languages/words';
+import { shortVowelsLeftOut } from '../languages/writing';
 import type { Definition, DictionaryEntry } from '../types';
 import { wordLists } from '../text/word-lists';
 import { shortSpelling, withFinalYa } from '../forms/arabic-hamza';
-import { tableForm } from '../forms/registry';
-import { primaryLanguage } from '../text/word-key';
+import { formTable, tableForm } from '../forms/registry';
 
 /** A file's words, each to its senses in the order a reader meets them. */
 export function parseGrammarSenses(text: string): ReadonlyMap<string, Definition[]> {
@@ -34,11 +35,29 @@ export function parseGrammarSenses(text: string): ReadonlyMap<string, Definition
   return found;
 }
 
-/** Thai, Turkish, Vietnamese and Chinese have a second file, of common words that are not grammar words: th.txt also says how Thai is split (thai-words.ts). */
+/** Every language but English has a second file, of common words that are not grammar words: th.txt also says how Thai is split (thai-words.ts). */
 const files = wordLists(import.meta.glob('./grammar-senses/*.txt', { query: '?raw', import: 'default' }), parseGrammarSenses, {
+  ar: ['ar', 'words-ar'],
+  da: ['da', 'words-da'],
+  de: ['de', 'words-de'],
+  es: ['es', 'words-es'],
+  fi: ['fi', 'words-fi'],
+  fr: ['fr', 'words-fr'],
+  hi: ['hi', 'words-hi'],
+  id: ['id', 'words-id'],
+  it: ['it', 'words-it'],
+  ja: ['ja', 'words-ja'],
+  ko: ['ko', 'words-ko'],
+  nb: ['nb', 'words-nb'],
+  nl: ['nl', 'words-nl'],
   th: ['th', 'words-th'],
+  pl: ['pl', 'words-pl'],
+  ru: ['ru', 'words-ru'],
+  pt: ['pt', 'words-pt'],
+  sv: ['sv', 'words-sv'],
   tr: ['tr', 'words-tr'],
   vi: ['vi', 'words-vi'],
+  uk: ['uk', 'words-uk'],
   zh: ['zh', 'words-zh'],
 });
 
@@ -56,7 +75,7 @@ export function grammarSensesOf(language: string, word: string): readonly Defini
   const senses = files.now(language);
   if (!senses) return null;
   const own = senses.get(word.toLocaleLowerCase(language));
-  if (own || primaryLanguage(language) !== 'ar') return own ?? null;
+  if (own || otherSpellings(language) !== 'without hamza') return own ?? null;
   // Arabic news text writes some grammar words without hamza (ان for أن, فى for في): the dictionary's spelling's senses.
   const spelled = shortSpelling(word) ?? withFinalYa(word) ?? undefined;
   return (spelled !== undefined ? senses.get(spelled) : undefined) ?? (tableForm(language, word) === null ? joinedSenses(senses, word) : null);
@@ -64,6 +83,9 @@ export function grammarSensesOf(language: string, word: string): readonly Defini
 
 /** What و "and" or ف "so" joined before a word says, before the grammar word after it. */
 const JOINED_WORDS: Readonly<Record<string, string>> = { و: 'and', ف: 'so' };
+
+/** Whether the sense gives a verb by its dictionary form ("to achieve"), which nothing can be said before: not "and to achieve". */
+const isDictionaryForm = (sense: Definition): boolean => sense.partOfSpeech === 'Verb' && sense.text.startsWith('to ');
 
 /**
  * The senses of a grammar word with و "and" or ف "so" joined before it, each said with that word first: ومن is "and
@@ -75,7 +97,7 @@ function joinedSenses(senses: ReadonlyMap<string, readonly Definition[]>, word: 
   const joined = JOINED_WORDS[word.charAt(0)];
   const rest = word.slice(1);
   const after = joined !== undefined && [...rest].length >= 2 ? (senses.get(rest) ?? senses.get(shortSpelling(rest) ?? '')) : undefined;
-  return after ? after.map((sense) => ({ ...sense, text: `${joined} ${sense.text}` })) : null;
+  return after ? after.map((sense) => (isDictionaryForm(sense) ? sense : { ...sense, text: `${joined} ${sense.text}` })) : null;
 }
 
 /**
@@ -84,7 +106,7 @@ function joinedSenses(senses: ReadonlyMap<string, readonly Definition[]>, word: 
  * "from, of" (Arabic story check, 18 Dec 2026). Printed without vowels, the entry has every class and keeps them all.
  */
 function inEntrysClasses(language: string, senses: readonly Definition[] | null, entry: DictionaryEntry): readonly Definition[] | null {
-  if (!senses || primaryLanguage(language) !== 'ar') return senses;
+  if (!senses || !shortVowelsLeftOut(language)) return senses;
   const classes = new Set(entry.definitions.map((definition) => definition.partOfSpeech.toLowerCase()));
   const kept = senses.filter((sense) => classes.has(sense.partOfSpeech.toLowerCase()));
   return kept.length > 0 ? kept : senses;
@@ -106,17 +128,27 @@ export function withGrammarSenses(language: string, word: string, entry: Diction
 }
 
 /**
- * The word's own senses as an entry of their own, for a word the dictionary has no page for (Turkish "mu", the question
- * particle), or null. A verb form's senses are left out: only the page says which verb it is a form of, and without it
- * the form would be saved as a word of its own ("tenía" instead of tener), so the lookup goes on to the table of forms.
+ * The word's own senses as an entry of their own, for a word that was found in no way (Turkish "mu", the question
+ * particle), or null. A verb form's senses name the verb the table of forms gives it, so that it keeps following that
+ * verb and is not saved as a word of its own ("tenía" is tener). Only the table can say so: while none is in use, a
+ * verb form's senses are left out.
  */
 export function ownEntryWithoutPage(language: string, word: string): DictionaryEntry | null {
-  const senses = grammarSensesOf(language, word)?.filter((sense) => !INFLECTED_CLASSES.has(sense.partOfSpeech.toLowerCase()));
-  return senses && senses.length > 0 ? { word, phonetic: '', definitions: senses.map((sense) => ({ ...sense })) } : null;
+  const tableInUse = formTable(language) !== null;
+  const senses = grammarSensesOf(language, word)?.filter((sense) => tableInUse || !isInflected(sense)) ?? [];
+  if (senses.length === 0) return null;
+  const inTable = tableForm(language, word);
+  const verb = inTable !== null && inTable !== word ? inTable : undefined;
+  const definitions = senses.map((sense) => ({ ...sense, ...(verb && isInflected(sense) && { of: verb }) }));
+  const lemma = definitions[0]?.of;
+  return { word, phonetic: '', definitions, ...(lemma !== undefined && { lemma }) };
 }
 
+/** A verb that adds to the verb before it (Hindi सो गया, hindi-second-verb.ts): the dictionary lists it as a verb. */
+const SECOND_VERB = 'helping verb';
 /** Word classes whose inflected forms a reader learns as forms of their dictionary form: a verb's. */
-const INFLECTED_CLASSES = new Set(['verb', 'auxiliary']);
+const INFLECTED_CLASSES = new Set(['verb', 'auxiliary', SECOND_VERB]);
+const isInflected = (sense: Definition): boolean => INFLECTED_CLASSES.has(sense.partOfSpeech.toLowerCase());
 
 /**
  * The verb the entry makes the word a form of ("era": a form of ser), or undefined. An own sense of such a form is a
@@ -126,7 +158,8 @@ const INFLECTED_CLASSES = new Set(['verb', 'auxiliary']);
  */
 function dictionaryFormIn(entry: DictionaryEntry, partOfSpeech: string): string | undefined {
   if (!INFLECTED_CLASSES.has(partOfSpeech.toLowerCase())) return undefined;
-  const sameClass = (definition: Definition) => definition.partOfSpeech.toLowerCase() === partOfSpeech.toLowerCase();
+  const listedAs = partOfSpeech.toLowerCase() === SECOND_VERB ? 'verb' : partOfSpeech.toLowerCase();
+  const sameClass = (definition: Definition) => definition.partOfSpeech.toLowerCase() === listedAs;
   const formLine = entry.definitions.find((definition) => definition.formOf && sameClass(definition));
   const form = formLine?.lemma ?? (formLine ? entry.lemma : undefined);
   return form !== undefined && form.toLowerCase() !== entry.word.toLowerCase() ? form : undefined;

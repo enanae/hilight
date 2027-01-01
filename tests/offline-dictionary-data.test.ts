@@ -4,7 +4,8 @@
  */
 import { gunzipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { lookupWord } from '../src/dictionary/lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { resetNetworkState } from '../src/dictionary/network';
 import { downloadDictionary, offlineSections, useDictionaryStorage, type DictionaryIndex } from '../src/dictionary/offline-dictionary';
@@ -96,6 +97,22 @@ describe('the Chinese dictionary', () => {
     expect((await offlineSections('zh', '问题'))?.flatMap((s) => s.definitions).join(' ')).toMatch(/question|problem/u);
     const result = await lookupWord('zh', '电话');
     expect(result.ok && result.entry.definitions.map((d) => d.text).join(' ')).toMatch(/telephone/u);
+  });
+});
+
+describe('the Japanese dictionary', () => {
+  // Wiktionary's page for 飲む only points to のむ, and キリン to 麒麟: 43,000 such words were left out, and a book's
+  // commonest verbs said that no definition was found (first pages of the free books, 27 Dec 2026).
+  it('has the words whose page only points to another spelling, each with its own meanings', async () => {
+    expect(await downloadDictionary('ja')).toBe('done');
+    const first = async (word: string) => (await offlineSections('ja', word))?.[0]?.definitions[0];
+    expect(await first('飲む')).toMatch(/^to drink/u);
+    expect(await first('分かる')).toMatch(/understand/u);
+    // 麒麟 is a creature of legend first; only its line for キリン is the animal.
+    expect(await first('キリン')).toMatch(/^a giraffe/u);
+    // A kana word that stands for several says which one each meaning is of.
+    const living = (await offlineSections('ja', 'すむ'))?.flatMap((section) => section.definitions).join('\n');
+    for (const meaning of ['【住む】 to live', '【済む】 to finish', '【澄む】 to become clear']) expect(living).toContain(meaning);
   });
 });
 

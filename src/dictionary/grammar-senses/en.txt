@@ -22,7 +22,7 @@ on	Preposition	about, concerning
 on	Adverb	onward, continuing
 at	Preposition	(a place or point, as in at home)
 at	Preposition	(a time, as in at noon)
-for	Preposition	meant for, on behalf of
+for	Preposition	meant for, on behalf of; in order to go to or to get
 for	Preposition	during (a stretch of time)
 with	Preposition	together with, using
 from	Preposition	starting at, out of
@@ -37,7 +37,7 @@ as	Conjunction	while, at the time when
 as	Adverb	equally (as in as big as)
 as	Conjunction	because, since
 into	Preposition	to the inside of
-over	Preposition	above, across
+over	Preposition	above, across; during (as in over the months)
 over	Adverb	finished, ended
 over	Preposition	more than
 out	Adverb	away from the inside, outside
@@ -66,7 +66,7 @@ along	Preposition	following the length of
 among	Preposition	in the middle of (many)
 across	Preposition	from one side to the other
 around	Preposition	surrounding, near
-around	Adverb	about, roughly
+around	Adverb	about, roughly; in all directions, on every side
 near	Preposition	close to
 behind	Preposition	at the back of
 toward	Preposition	in the direction of
@@ -100,7 +100,7 @@ unless	Conjunction	except if
 so	Adverb	very, to such a degree
 so	Conjunction	therefore, for that reason
 nor	Conjunction	and not
-either	Conjunction	(one or the other, as in either ... or)
+either	Conjunction	one or the other (as in either this or that); also (after not, as in not happy either)
 either	Determiner	one or the other of two
 neither	Determiner	not one and not the other
 neither	Conjunction	(as in neither ... nor: not either)
@@ -117,7 +117,7 @@ no	Interjection	(the opposite of yes)
 never	Adverb	not ever, at no time
 always	Adverb	at all times, every time
 again	Adverb	once more
-just	Adverb	only, simply
+just	Adverb	only, simply; exactly
 just	Adverb	a moment ago
 also	Adverb	too, as well
 too	Adverb	also, as well
@@ -191,6 +191,14 @@ many	Determiner	a large number of
 much	Determiner	a large amount of
 more	Determiner	a greater amount of
 most	Determiner	nearly all, the greatest amount
+better	Adjective	of higher quality, more pleasant or more useful
+better	Adverb	in a more skilful or more pleasant way
+best	Adjective	of the highest quality, the most pleasant or the most useful
+best	Adverb	in the most skilful or most pleasant way
+worse	Adjective	less good, more unpleasant or more serious
+worse	Adverb	less well, more badly
+worst	Adjective	the least good, the most unpleasant or the most serious
+worst	Adverb	the least well, the most badly
 few	Determiner	not many
 several	Determiner	more than two, some
 own	Adjective	belonging to oneself
@@ -225,12 +233,12 @@ be	Verb	exist, happen
 been	Verb	form of be after have (it has been long; we have been friends)
 been	Verb	existed, been there
 being	Verb	existing (as in is being)
-have	Verb	own, hold, possess
+have	Verb	to own, to hold; must (as in have to go)
 have	Auxiliary	(helps form the past, as in have gone)
-has	Verb	owns, holds (for he, she, it)
+has	Verb	he, she or it owns, holds; must (as in has to go)
 has	Auxiliary	(helps form the past, as in has gone)
 had	Auxiliary	(helps form the past, as in had gone)
-had	Verb	owned, held
+had	Verb	owned, held; had to (as in had to go)
 do	Auxiliary	(helps make questions and negatives)
 do	Verb	make, carry out, perform
 does	Auxiliary	(helps make questions and negatives)
@@ -247,3 +255,93 @@ might	Auxiliary	perhaps will, may
 must	Auxiliary	has to, needs to
 shall	Auxiliary	will (the future, or a duty)
 lit	Verb	set fire to, made burn (they lit a fire); gave light to
+later	Adverb	after this time; after some time
+later	Adjective	coming after; happening after some time
+goods	Noun	things that are made to be sold
+glasses	Noun	two pieces of glass or plastic in a frame, worn to see better; or containers to drink from
+chose	Verb	picked, decided on
+mr	Noun	the title before a man's name
+burns	Verb	burns, is on fire; also: injuries caused by fire
+cooks	Verb	cooks, prepares food by heating it; also: people who cook
+leaves	Noun	the flat green parts of a plant or tree; also: goes away
+rose	Verb	went up (past of rise); also: a flower with a sweet smell
+strikes	Verb	hits; also: times when people refuse to work
+rabbit	Noun	a small furry animal with long ears
+once	Adverb	one time; at some time in the past
+once	Conjunction	as soon as, after
+far	Adverb	a long way away; also: much (far better)
+kept	Verb	went on doing something (kept crying); held on to something
+pow	Interjection	the sound of a hit or a bang
+# Shortened forms, 27 Dec 2026: they showed the first word alone (it's: "used to refer to an object", isn't: "am, are, is").
+don't	Contraction	do not
+doesn't	Contraction	does not
+didn't	Contraction	did not
+isn't	Contraction	is not
+aren't	Contraction	are not
+wasn't	Contraction	was not
+weren't	Contraction	were not
+won't	Contraction	will not
+wouldn't	Contraction	would not
+can't	Contraction	cannot
+couldn't	Contraction	could not
+shouldn't	Contraction	should not
+haven't	Contraction	have not
+hasn't	Contraction	has not
+hadn't	Contraction	had not
+mustn't	Contraction	must not
+needn't	Contraction	need not, do not have to
+mightn't	Contraction	might not
+ain't	Contraction	is not, are not, am not; has not, have not (in informal speech)
+i'm	Contraction	I am
+i've	Contraction	I have
+i'll	Contraction	I will
+i'd	Contraction	I would (I'd like: I would like); I had
+you're	Contraction	you are
+you've	Contraction	you have
+you'll	Contraction	you will
+you'd	Contraction	you would; you had
+he's	Contraction	he is; he has
+he'll	Contraction	he will
+he'd	Contraction	he would; he had
+she's	Contraction	she is; she has
+she'll	Contraction	she will
+she'd	Contraction	she would; she had
+it's	Contraction	it is; it has
+it'll	Contraction	it will
+it'd	Contraction	it would; it had
+we're	Contraction	we are
+we've	Contraction	we have
+we'll	Contraction	we will
+we'd	Contraction	we would; we had
+they're	Contraction	they are
+they've	Contraction	they have
+they'll	Contraction	they will
+they'd	Contraction	they would; they had
+that's	Contraction	that is; that has
+that'll	Contraction	that will
+that'd	Contraction	that would; that had
+there's	Contraction	there is; there has
+there're	Contraction	there are
+there'll	Contraction	there will
+here's	Contraction	here is
+who's	Contraction	who is; who has
+who'd	Contraction	who would; who had
+who'll	Contraction	who will
+what's	Contraction	what is; what has
+what're	Contraction	what are
+what'll	Contraction	what will
+where's	Contraction	where is; where has
+when's	Contraction	when is
+how's	Contraction	how is; how has
+why's	Contraction	why is
+let's	Contraction	let us; used to suggest doing something together (let's go: we should go)
+could've	Contraction	could have
+should've	Contraction	should have
+would've	Contraction	would have
+might've	Contraction	might have
+must've	Contraction	must have
+y'all	Contraction	you, all of you (to more than one person, mostly in the southern United States)
+tingi	Proper noun	Tingi (a first name)
+zama	Proper noun	Zama (a first name)
+winny	Proper noun	Winny (a first name)
+rukia	Proper noun	Rukia (a first name)

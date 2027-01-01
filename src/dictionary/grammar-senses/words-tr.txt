@@ -8,12 +8,8 @@ konusunda	Postposition	about, on the subject of
 yılında	Postposition	in the year (2019 yılında: in 2019)
 ayında	Postposition	in the month of (eylül ayında: in September)
 geri	Adverb	back
-gelecek	Adjective	next, future
-gelecek	Noun	future
 gelecekte	Adverb	in the future
-geçen	Adjective	last (geçen yıl: last year)
 geçtiğimiz	Adjective	last, past (geçtiğimiz hafta: last week)
-geçmiş	Noun	past
 geçmişte	Adverb	in the past
 ortaya	Adverb	into the open, out (ortaya çıkmak: to appear)
 meydana	Adverb	into being (meydana gelmek: to happen)
@@ -30,6 +26,7 @@ dahil	Postposition	including
 dahil	Adjective	included
 ara	Noun	break, pause; space between
 ara	Adjective	middle, in between
+ara	Verb	to call; to look for
 ana	Adjective	main
 ana	Noun	mother
 karşıya	Adverb	face to face (karşı karşıya: face to face); across
@@ -236,7 +233,7 @@ evdeki	Adjective	in the house, at home
 üzereyken	Postposition	while about to, just as
 etrafındaki	Adjective	around
 işte	Interjection	here it is, there you are; you see
-yalnız	Adverb	only; but
+yalnız	Adverb	alone; only; but
 yalnız	Adjective	alone, lonely
 tabii	Adverb	of course
 tabii	Adjective	natural
@@ -246,13 +243,10 @@ hani	Adverb	you know, remember (used to remind someone of something); where
 aman	Interjection	oh dear!, for goodness' sake!
 falan	Adverb	and so on, or something like that
 filan	Adverb	and so on, or something like that
-tabi	Adjective	subject (to), dependent (on)
-tabi	Adverb	of course
 peşinde	Adverb	after, in pursuit of
 yıldır	Postposition	for (so many) years (iki yıldır: for two years)
 yukarı	Adverb	up
 hocam	Noun	sir or madam, my teacher (a polite way to speak to someone)
-ta	Adverb	all the way, as far as
 canım	Noun	my dear, darling
 canım	Adverb	come on!, oh please!
 tıpkı	Adverb	just, exactly (tıpkı onun gibi: just like him or her)
@@ -290,8 +284,6 @@ yağı	Noun	oil, fat
 neyin	Pronoun	of what
 değişime	Noun	change
 gönder	Verb	send (said when telling someone to send something)
-sakinleri	Noun	residents
-sakinler	Noun	residents
 ayındaki	Adjective	in the month of (temmuz ayındaki: in July)
 oydu	Verb	it was him, her or it
 sonraki	Adjective	next, later
@@ -311,3 +303,287 @@ ederek	Adverb	by doing, doing (yardım ederek: by helping)
 odunumsu	Adjective	woody, like wood
 müvezzilik	Noun	work of a postman or newspaper seller
 partili	Noun	member of a political party
+# Added 26 Dec 2026: spellings that were read as another word (onlarda as "ten", yediler as "seven"); most definitions
+# are the dictionary's own of the right word, shortened.
+onlarda	Pronoun	in them, on them; they have (onlarda var: they have it)
+içini	Noun	inside, interior part of something
+içinin	Noun	inside, interior part of something
+fesi	Noun	fez, a felt headdress with a flat top and a tassel
+yediler	Verb	to eat
+bildiğini	Verb	to know, to be aware of
+kızarmış	Adjective	fried, roasted; red in the face
+kuralım	Verb	to set up, to establish
+idim	Verb	I was
+vardı	Verb	there was, there were; had; to arrive
+tanı	Noun	diagnosis
+tanı	Verb	to know, to recognise
+haftasonunu	Noun	weekend
+yağmaya	Verb	to rain, to fall
+yüzüne	Noun	face
+ocağa	Noun	stove, cooker, fireplace
+madeni	Adjective	metal
+madeni	Noun	mine
+çaktım	Verb	to hammer in, to nail; to flash
+rehine	Noun	hostage
+yarasını	Noun	wound
+taktı	Verb	to put on, to attach
+derimi	Noun	skin; leather
+kızardı	Verb	to turn red, to blush
+yaz	Noun	summer
+cıvata	Noun	bolt
+dizini	Noun	knee
+dizini	Noun	index
+tura	Noun	heads (of a coin); tour
+alışılmadık	Adjective	unusual
+haldeydi	Noun	state, condition
+halim	Noun	state, condition
+halim	Adjective	gentle, mild (character)
+yemek	Verb	to eat
+yemek	Noun	food, meal
+ayına	Noun	month
+ayından	Noun	month
+değişimin	Noun	change
+değişime	Noun	change
+adımda	Noun	step
+yemeği	Noun	food, meal
+yemeğe	Noun	food, meal
+yemeğin	Noun	food, meal
+yemeğini	Noun	food, meal
+yemeğine	Noun	food, meal
+yemeğinde	Noun	food, meal
+yemeğinden	Noun	food, meal
+yemeğinin	Noun	food, meal
+yemeğiyle	Noun	food, meal
+yemeğim	Noun	food, meal
+yemeğimi	Noun	food, meal
+yemeğimiz	Noun	food, meal
+yemeğimizi	Noun	food, meal
+yemekler	Noun	meals, dishes
+yemekleri	Noun	meals, dishes
+yemeklerin	Noun	meals, dishes
+yemeklerini	Noun	meals, dishes
+yemeklere	Noun	meals, dishes
+yemeklerde	Noun	meals, dishes
+yemeklerden	Noun	meals, dishes
+yemeklerinin	Noun	meals, dishes
+yemeklerine	Noun	meals, dishes
+yemeklerimiz	Noun	meals, dishes
+doğrudan	Adverb	directly
+verin	Verb	to give
+ye	Verb	to eat
+bırak	Verb	to leave; to let go; to stop
+bırak	Conjunction	let alone
+karım	Noun	my wife
+elim	Noun	my hand
+dizim	Noun	my knee
+adım	Noun	step; my name
+bende	Pronoun	with me, on me
+sende	Pronoun	with you, on you
+açım	Adjective	I am hungry
+özetle	Verb	to summarise
+özetle	Adverb	in short
+işaretle	Verb	to mark
+işaretle	Noun	with a sign
+ayırt	Noun	telling apart (ayırt etmek: to tell apart)
+ayırt	Verb	to book, to reserve
+dokun	Verb	to touch, to tap
+dokun	Noun	tissue (of the body)
+yüzde	Adverb	per cent (yüzde on: ten per cent)
+demle	Verb	to brew (tea, coffee)
+bitimi	Noun	the end of
+bitiminde	Noun	at the end of
+sıfırla	Verb	to reset
+yinelenen	Adjective	repeated, recurring
+çıkar	Verb	goes out, comes out; to take out, to remove
+boyunu	Noun	its length; his height, her height
+sonrakini	Pronoun	the next one
+şarkısı	Noun	song; his song, her song
+şarkıları	Noun	songs; his songs, her songs
+girdi	Verb	went in, came in
+radyomu	Noun	my radio
+neyim	Pronoun	what am I; neyim var: what is wrong with me
+neyle	Pronoun	with what
+dahakine	Pronoun	the next one; bir dahakine: next time
+arası	Noun	between, the space between
+kurulu	Noun	set up, installed; yönetim kurulu: board of directors
+yetiştiriciliği	Noun	growing, breeding
+bire	Numeral	to one
+birde	Numeral	at one, in one; also (often written for bir de)
+görüntüle	Verb	to display, to view
+sıradaki	Adjective	next, the next one in line
+yenecek	Adjective	to be eaten; will beat, will win
+dini	Adjective	religious; his religion, her religion
+uydu	Noun	satellite; fitted, suited, obeyed
+azı	Pronoun	few of them, little of it; molar (a tooth)
+çarpımı	Noun	the product (in maths)
+çarpım	Noun	product (in maths)
+dilinin	Noun	of his, her or its language; of your language
+ekler	Noun	additions, suffixes; he, she or it adds
+kötüye	Adjective	to the bad (kötüye kullanmak: to abuse)
+hakimdir	Verb	is dominant, prevails
+uyarınca	Postposition	in accordance with, under
+kombine	Adjective	combined
+forma	Noun	sports shirt; to the form
+yaya	Noun	pedestrian; on foot
+sakinler	Noun	residents
+sakinleri	Noun	the residents, the people living there
+sakinlerin	Noun	of the residents
+sakinlerinin	Noun	of the residents, of the people living there
+sakini	Noun	a resident, a person living there
+günümüz	Noun	the present day, our time
+günümüzde	Adverb	nowadays, today
+tabi	Adjective	subject to; of course (a common spelling of tabii)
+tabidir	Verb	is subject to
+in	Noun	of (after a name: İkbal'in: of Ikbal); den, lair
+as	Noun	ace; hang, hang up (said to one person)
+dahi	Adverb	even, also
+nedenin	Noun	of the reason, of the cause
+nedeni	Noun	the reason, the cause
+nedenleri	Noun	the reasons, the causes
+nedenlerle	Noun	for reasons
+işleyen	Verb	working, running (of a machine)
+lake	Adjective	lacquered
+akın	Noun	rush, influx (akın etmek: to rush, to flock)
+seçmenin	Noun	of the voter
+seçmenler	Noun	voters
+teki	Postposition	that is in, that is at (after a number or a name: Paris'teki: in Paris)
+ta	Postposition	in, at (written after a number or a name); all the way
+ayının	Noun	of the month; of the bear
+sözde	Adverb	supposedly, so-called
+varmış	Verb	there was, there were (in stories); arrived
+yandığı	Verb	that burned, that was burning
+ardından	Adverb	after that, afterwards; after
+bilerek	Adverb	on purpose, knowingly
+yak	Verb	burn! (a command); also: a yak (an animal)
+çırpıyorum	Verb	I am clapping, I am flapping (el çırpmak: to clap your hands)
+üstünü	Noun	the top of it, the surface of it; para üstünü: the change (money given back)
+anansi	Proper noun	Anansi (the spider in West African stories)
+anita	Proper noun	Anita (a first name)
+kanyada	Proper noun	Kanyada (a name)
+koyi	Proper noun	Koyi (a surname)
+teli	Noun	a strand (of hair); a wire, a string
+tel	Noun	wire, string; strand (of hair)
+ot	Noun	grass, plant
+otlar	Noun	grass, plants
+otlara	Noun	to the grass, to the plants
+dikkatle	Adverb	carefully, with attention
+atılan	Adjective	thrown, thrown away
+açacaklar	Verb	they will open; they will dig (a well)
+dayanamamış	Verb	he, she or it could not resist, could not bear it
+dayanamayıp	Verb	unable to resist, unable to bear it
+terbiyesiz	Adjective	rude, bad-mannered
+dilinde	Noun	in his or her language, in your language; on his or her tongue
+onlardan	Pronoun	from them; of them
+gelenin	Noun	of the one who comes, of what comes (elinden gelenin en iyisi: the best that you can)
+karaltı	Noun	a dark shape, a shadowy figure
+karaltıya	Noun	to the dark shape, to the shadowy figure
+çifte	Adjective	double; a kick with both hind legs (çifte atmak: to kick)
+olabildiğince	Adverb	as much as possible
+dokunacağı	Verb	that he, she or it will touch; how it will be woven
+güvenle	Adverb	safely; with confidence
+güvende	Adverb	safe, in safety
+dolmuş	Verb	it filled up, it was full; a shared minibus
+dolmuştu	Verb	it had filled up, it was full
+kestirip	Verb	having something cut, having a ticket punched
+naylon	Adjective	nylon, plastic
+çerezler	Noun	snacks, nuts; cookies (on a website)
+ayrılığında	Noun	when leaving, at the parting
+ektiğim	Verb	that I planted, that I sowed
+rezil	Adjective	disgraced, shamed; disgraceful
+etrafa	Adverb	around, all around
+benimle	Pronoun	with me
+seninle	Pronoun	with you
+olanca	Adjective	all, with all of (olanca hızıyla: at full speed)
+sağa	Adverb	to the right
+büyükler	Noun	adults, older people
+yandığında	Verb	when it burns, when it burned
+kovanlarından	Noun	from their hives, from the beehives
+inmeye	Verb	to go down, to get off
+yarıyor	Verb	it is useful, it helps (ne işe yarıyor: what is it for)
+kalıp	Verb	staying (kalıp beklemek: to stay and wait); a mould, a pattern
+görünürde	Adverb	in sight, to be seen
+çalamayacağımı	Verb	that I will not be able to steal; that I will not be able to play
+kimseden	Pronoun	from anyone; from no one
+vahşi	Adjective	wild, savage
+yenmesini	Verb	that it is eaten, how it is eaten; that he or she beats someone
+akşamları	Adverb	in the evenings
+buruk	Adjective	bitter, sad; sharp (of a taste)
+duymasını	Verb	that he or she hears; that he or she feels
+ufaklık	Noun	little one, child; small change
+hatalıydım	Verb	I was wrong, I was at fault
+çatılı	Adjective	with a roof
+bilgelik	Noun	wisdom
+yukarıda	Adverb	above, up there
+yanımda	Adverb	beside me, with me
+akşam	Noun	evening; in the evening
+rahim	Noun	Rahim (a first name); womb, uterus
+rahim'e	Proper noun	to Rahim (a first name)
+rahim'in	Proper noun	of Rahim (a first name)
+tüyleri	Noun	his, her or its hair, fur or feathers; hairs, feathers
+tüylerini	Noun	his, her or its hair, fur or feathers
+tüylerimin	Noun	of my hair, of my fur, of my feathers
+oturduğu	Verb	where he, she or it lives or sits; that he or she sat on
+dalarken	Verb	while falling (asleep); while diving
+sokup	Verb	putting in; stinging
+yakmışlar	Verb	they burned, they lit; they hurt (canını yakmak: to hurt someone)
+fark	Noun	difference (fark etmek: to notice)
+yüzüyorlar	Verb	they are swimming
+gelecek	Noun	future
+gelecek	Adjective	next, future
+gelecek	Verb	he, she or it will come
+geçmiş	Noun	past
+geçmiş	Verb	he, she or it passed; it was late
+şeker	Noun	sugar; sweet, candy
+dolu	Adjective	full (bir dolu: a lot of)
+uzundu	Adjective	he, she or it was long or tall
+kovanın	Noun	of the beehive
+koyulmuş	Verb	he, she or it set about, began (doing something)
+küldür	Adverb	with a crash (paldır küldür: head over heels)
+peşine	Noun	after him, her or it (peşine düşmek: to chase)
+içindi	Postposition	it was for, it was in order to
+bak	Verb	look! (said to one person)
+vericiymiş	Adjective	it was giving (heyecan verici: exciting)
+yetişeceği	Verb	that he, she or it will grow; that he, she or it will be in time for
+okudu	Verb	he, she or it read; he or she studied (at a university)
+açtı	Verb	he, she or it opened; he, she or it was hungry
+dökülen	Verb	that falls out, that is shed, that is spilled
+kalkma	Noun	departure; getting up
+üstü	Noun	the top of it, the top (para üstü: change, money given back)
+bozulmaya	Verb	to be upset, to be offended; to break down
+çekti	Verb	he, she or it pulled; he or she took (a photo, a shot)
+çalımladı	Verb	he or she dribbled past, tricked (a player)
+kırmıyor	Verb	he, she or it does not break; he or she does not hurt or refuse (someone)
+yetiştirdim	Verb	I raised, I grew; I got (something) there in time
+geçen	Adjective	last (geçen yıl: last year)
+geçen	Verb	that passes, that went by
+cevizli	Adjective	with walnuts (hindistan cevizli: with coconut)
+direk	Adverb	directly, straight
+direk	Noun	pole, post
+oymuş	Pronoun	it was him, it was her, it was that one
+yada	Conjunction	or (more often written ya da)
+geçinmek	Verb	to get by, to make a living; to get along
+ha	Interjection	eh?, right?
+ker	Proper noun	Ker (a surname)
+asara	Proper noun	Asara (a surname)
+nantale	Proper noun	Nantale (a surname)
+bakmış	Verb	he, she or it looked
+karşılığında	Postposition	in return for, in exchange for
+örneğin	Adverb	for example
+olgun	Adjective	ripe; mature
+gerek	Adjective	necessary, needed (yapmam gerek: I need to do it)
+üzgünüm	Adjective	I am sorry; I am sad
+gerçeği	Noun	the truth; reality
+kendimi	Pronoun	myself
+kendim	Pronoun	myself
+kendin	Pronoun	yourself
+elinden	Noun	from the hand (elinden geleni yapmak: to do your best)
+elimden	Noun	from my hand (elimden geleni yaptım: I did my best)
+ikimiz	Pronoun	both of us, the two of us
+varsa	Verb	if there is, if there are; if you have
+sence	Adverb	in your opinion, do you think
+anlama	Noun	understanding
+biridir	Pronoun	is one of
+hepiniz	Pronoun	all of you
+dair	Postposition	about, concerning
+yerine	Postposition	instead of; to the place
+ziyade	Adverb	rather, more (bundan ziyade: rather than this)

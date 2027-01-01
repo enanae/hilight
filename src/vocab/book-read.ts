@@ -5,8 +5,8 @@
  * here (SectionRead.blocksHolding), and only those are looked at closely.
  *
  * Kept small, as it stays in memory while the book is open: each different word is kept once, by number (Lexicon), and
- * the running words are lists of those numbers. A book of a million characters takes 4 to 8 MB; with an object
- * for every sentence and a string for every running word it took 20 to 45 MB (22 Dec 2026).
+ * the running words are lists of those numbers. A book of a million characters takes 4 to 8 MB; with an object for
+ * every sentence and a string for every running word it took 20 to 45 MB.
  */
 import { opensSentenceAt } from '../dictionary/casing';
 import { capitalised, countWord, emptyCapitals, type CapitalCounts } from '../text/book-names';
@@ -33,6 +33,11 @@ class Lexicon {
     }
     return number;
   }
+
+  /** The word's number, or undefined when the book does not have it. */
+  find(word: string): number | undefined {
+    return this.numbers.get(word);
+  }
 }
 
 /** Some of a book's words, chosen by BookRead.wordsWhere: a mark at each chosen word's number. */
@@ -53,6 +58,8 @@ export interface WordPlace {
 /** A paragraph that holds chosen words, with each place they stand, in reading order. */
 export interface BlockHolding {
   block: number;
+  /** Where the paragraph's text starts in the section's. */
+  textStart: number;
   places: WordPlace[];
 }
 
@@ -126,7 +133,7 @@ export class SectionRead {
         const end = this.lists.ends[i]! - this.lists.textStarts[block]!;
         places.push({ word: this.lexicon.words[number]!, nth, start: end - this.lists.lengths[i]!, end, isName: (this.lists.marks[i]! & NAME) !== 0 });
       }
-      if (places.length > 0) found.push({ block, places });
+      if (places.length > 0) found.push({ block, textStart: this.lists.textStarts[block]!, places });
     }
     return found;
   }
@@ -243,6 +250,16 @@ export class BookRead {
     for (let i = 0; i < words.length; i++) {
       if (matches(words[i]!)) chosen[i] = 1;
       if (i % WORDS_ASKED_AT_ONCE === 0) await pause();
+    }
+    return chosen;
+  }
+
+  /** These words of the book, by key, for blocksHolding: at once, as none of the others is asked about. */
+  chosen(words: Iterable<string>): ChosenWords {
+    const chosen = new Uint8Array(this.lexicon.words.length);
+    for (const word of words) {
+      const number = this.lexicon.find(word);
+      if (number !== undefined) chosen[number] = 1;
     }
     return chosen;
   }

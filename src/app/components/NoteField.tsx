@@ -13,31 +13,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { NOTE_MAX } from '../../notes/store';
 import { PHONE_MAX_WIDTH } from '../../screen-size';
-
-/** The note under a definition or a translation; `onEdit`, when given, offers "Edit note", or "Add a note" when there is none. */
-export function NoteShown({ text, onEdit }: { text: string | null; onEdit?: () => void }) {
-  if (text) {
-    return (
-      <div class="hl-note">
-        <div class="hl-popup-phonetic hl-note-label">Note</div>
-        <p class="hl-note-text" dir="auto">
-          {text}
-        </p>
-        {onEdit && (
-          <button type="button" class="btn btn-secondary btn-small hl-note-edit" onClick={onEdit}>
-            Edit note
-          </button>
-        )}
-      </div>
-    );
-  }
-  if (!onEdit) return null;
-  return (
-    <button type="button" class="btn btn-secondary btn-small hl-note-add" onClick={onEdit}>
-      Add a note
-    </button>
-  );
-}
+import { OWN_WORDS } from '../typing-help';
+import { visibleHeight } from '../visible-area';
 
 /** Whether Enter starts a new line: on a phone or another touch screen, where Save is the button. */
 function enterIsNewLine(): boolean {
@@ -51,7 +28,7 @@ const AROUND_FIELD = 190;
 
 /** The field's greatest height: what the visible area leaves beside the rest of the view, at least four lines. */
 function fieldLimit(least: number): number {
-  const visible = window.visualViewport?.height ?? window.innerHeight;
+  const visible = visibleHeight();
   return Math.max(least, Math.min(visible - AROUND_FIELD, 0.6 * visible));
 }
 
@@ -138,7 +115,7 @@ export function NoteEditor({
         class="hl-note-input"
         rows={FIRST_LINES}
         maxLength={NOTE_MAX}
-        dir="auto"
+        {...OWN_WORDS}
         enterkeyhint={enterIsNewLine() ? 'enter' : 'done'}
         placeholder="Write a note…"
         value={draft}

@@ -1,6 +1,8 @@
+import { effect } from '@preact/signals';
 import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { lastInput } from '../../input-modality';
+import { phrase } from '../../phrase-selection';
 import { definition } from '../../state';
 
 /** The element with focus, looked for inside shadow roots too (the book's text is in one); null for the page itself. */
@@ -11,21 +13,31 @@ export function focusedElement(): HTMLElement | null {
 }
 
 /**
- * Focus for the word panel: it takes focus when opened from the keyboard (or when it had focus and moved to another
- * word), and gives it back to what had it when it closes. Returns whether focus was last inside the panel; that stays
- * set when the focused control is removed, so that the panel can take focus back.
+ * Focus for the word panel, a word's or a phrase's: it takes focus when opened from the keyboard (or when it had focus
+ * and moved to another word or phrase), and gives it back to what had it when it closes. Returns whether focus was last
+ * inside the panel; that stays set when the focused control is removed, so that the panel can take focus back.
  */
 export function usePopupFocus(element: RefObject<HTMLElement | null>, anchor: DOMRect | undefined): RefObject<boolean> {
   /** What had focus when the popup opened. */
   const opener = useRef<HTMLElement | null>(null);
-  /** Set when the popup opens from the keyboard, until it has taken focus. */
-  const takeFocus = useRef(false);
+  /** Whether the panel had focus as its word or phrase changed, or went; null when nothing changed since it was drawn. */
+  const hadFocus = useRef<boolean | null>(null);
   const focusInside = useRef(false);
 
+  // Once the change is drawn. Between a word and the phrase around it neither is open for a moment, which is no closing.
   useLayoutEffect(() => {
-    if (!takeFocus.current || !element.current) return;
-    takeFocus.current = false;
-    element.current.focus({ preventScroll: true });
+    const had = hadFocus.current;
+    hadFocus.current = null;
+    if (had === null) return;
+    if (anchor) {
+      // The popup takes focus only when opened from the keyboard.
+      if (had || lastInput() === 'keyboard') element.current?.focus({ preventScroll: true });
+      return;
+    }
+    // Not from what took focus meanwhile (Vocabulary, opened from the panel).
+    if (had && focusedElement() === null && opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+    opener.current = null;
+    focusInside.current = false;
   }, [anchor]);
 
   useEffect(() => {
@@ -35,21 +47,14 @@ export function usePopupFocus(element: RefObject<HTMLElement | null>, anchor: DO
     window.addEventListener('focusin', onFocusIn, true);
     // Runs as soon as the popup opens, moves or closes, before it is drawn or removed.
     let shown: DOMRect | null = null;
-    const stop = definition.subscribe((next) => {
-      const nextAnchor = next?.anchor ?? null;
-      if (nextAnchor === shown) return;
+    const stop = effect(() => {
+      const next = definition.value?.anchor ?? phrase.value?.anchorRect ?? null;
+      if (next === shown) return;
       const active = focusedElement();
-      const hadFocus = active !== null && element.current !== null && element.current.contains(active);
-      if (!nextAnchor) {
-        if (hadFocus && opener.current?.isConnected) opener.current.focus({ preventScroll: true });
-        opener.current = null;
-        focusInside.current = false;
-      } else {
-        if (!hadFocus) opener.current = active;
-        // The popup takes focus only when opened from the keyboard.
-        takeFocus.current = hadFocus || lastInput() === 'keyboard';
-      }
-      shown = nextAnchor;
+      const inside = active !== null && element.current !== null && element.current.contains(active);
+      if (!inside && shown === null && hadFocus.current === null) opener.current = active;
+      hadFocus.current ||= inside;
+      shown = next;
     });
     return () => {
       stop();

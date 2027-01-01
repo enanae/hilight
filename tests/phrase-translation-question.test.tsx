@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/pr
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PhraseTranslation } from '../src/app/components/PhraseTranslation';
 import { language } from '../src/app/state';
+import { downloadUnasked } from '../src/app/translation-invite';
 
 const route = vi.hoisted(() => ({
   translationSupport: vi.fn(async (): Promise<unknown> => ({ kind: 'ask', downloadMb: 42.1, memoryMb: 196 })),
@@ -37,7 +38,7 @@ describe('PhraseTranslation before an on-device download', () => {
 
   it('starts the download at once when the reader already pressed Download (A-009)', async () => {
     language.value = 'es';
-    render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} startDownload />);
+    render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} needsDownload="start" />);
     await screen.findByText('The cat sleeps.');
     expect(screen.queryByText('Download and translate')).toBeNull();
     expect(route.translate).toHaveBeenCalledWith('El gato duerme.', 'es', 'en', expect.any(Function));
@@ -48,13 +49,29 @@ describe('PhraseTranslation before an on-device download', () => {
     render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
     fireEvent.click(await screen.findByText('No thanks'));
     await waitFor(() => expect(screen.getByText('Open the sentence in Google Translate')).toBeTruthy());
+    expect(screen.queryByText(/cannot translate/)).toBeNull();
     expect(route.translate).not.toHaveBeenCalled();
+  });
+
+  it('is not offered again by a card that translates unasked, after a no', async () => {
+    localStorage.clear();
+    language.value = 'nb';
+    const card = () => render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} needsDownload={downloadUnasked('nb')} />);
+    card();
+    fireEvent.click(await screen.findByText('No thanks'));
+    cleanup();
+    const { container } = card();
+    await waitFor(() => expect(container.textContent).toBe(''));
+    route.translationSupport.mockResolvedValueOnce('ready');
+    cleanup();
+    card();
+    await screen.findByText('The cat sleeps.');
   });
 });
 
 describe('PhraseTranslation when it cannot translate here', () => {
   it('says why a download failed, and Try again tries again', async () => {
-    language.value = 'es';
+    language.value = 'nb';
     route.translationSupport.mockResolvedValueOnce('download');
     route.translate.mockRejectedValueOnce(new route.TranslationDownloadError('The download stopped.'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -195,7 +212,7 @@ describe('PhraseTranslation while files are fetched', () => {
     }
   });
 
-  it('under a word, says it in one short line with Try again and Google Translate, the reason kept whole', async () => {
+  it('under a word, says why and what to do, with Try again and Google Translate', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       language.value = 'es';
@@ -203,8 +220,7 @@ describe('PhraseTranslation while files are fetched', () => {
       route.translate.mockImplementationOnce(() => new Promise<string>(() => {}));
       render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} compact />);
       await vi.advanceTimersByTimeAsync(6_500);
-      const line = await screen.findByText('HiLight could not translate this.');
-      expect(line.getAttribute('title')).toMatch(/Could not reach the server/);
+      expect(await screen.findByText(/^Could not reach the server .* Check your connection and try again\.$/)).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
       expect(screen.getByText('Google Translate')).toBeTruthy();
     } finally {

@@ -11,20 +11,23 @@ import type { Clash } from '../../vocab/newer-wins';
 import { levelOrder } from '../../vocab/vocabulary';
 import { PickOne } from './PickOne';
 import { backupNotes } from '../backup-settings';
-import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
+import { changesSinceBackup, copySavedVersion, lastCopySaved, savedChanges } from '../backup-tally';
+import { aboutBackups, riskClues, sinceLastBackup, whereWordsAre } from '../backup-risk';
 import { COPY_MESSAGE, copyQuestion, openCopyFile } from '../copies';
 import { deviceHere, sendsCopies, withArticle } from '../../device-kind';
 import { formatCount, joinAnd } from '../format';
 import { pressWord } from '../input-modality';
-import { languageName, levels, modal, vocabularyVersion } from '../state';
+import { languageName, levels, modal, openSettingsAt, vocabularyVersion } from '../state';
 import { Modal } from './Modal';
+import { FrameSlot } from './frame/FrameSlot';
 import { PlacedMessage } from './PlacedMessage';
 import { knownName, levelName, RecentChanges } from './copies/RecentChanges';
 import { MoveSteps, moveButtonName } from './copies/MoveSteps';
-import { namesOf } from '../../vocab/word-count';
+import { ignoredIn } from '../../vocab/ignored-words';
 import { UpdateCopiesSection } from './copies/UpdateCopies';
 import { dayAndTime, shortDay } from '../day-text';
 import { BookSection } from './settings/parts';
+import { PLACE_NAMES } from '../place-names';
 
 export function CopiesPlace(): JSX.Element {
   const question = copyQuestion.value;
@@ -34,12 +37,12 @@ export function CopiesPlace(): JSX.Element {
   };
   return (
     <Modal
-      title={question ? `Restore this ${copyNoun(question.preview)}?` : 'Backups'}
+      title={question ? `Restore this ${copyNoun(question.preview)}?` : PLACE_NAMES.copies}
       class="copies-place"
       place="copies"
       onClose={close}
       // Looking at a copy is one step in: "‹ Backups" goes back and opens nothing.
-      back={question ? { label: 'Backups', onBack: () => question.answer(null) } : null}
+      back={question ? { label: PLACE_NAMES.copies, onBack: () => question.answer(null) } : null}
     >
       {question ? <CopyQuestion preview={question.preview} answer={question.answer} replaceFirst={question.replaceFirst} /> : <CopiesMain />}
     </Modal>
@@ -60,12 +63,15 @@ function CopiesMain(): JSX.Element {
   const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
     <div class="book-page-body copies">
-      <BookSection title="Backups">
+      <BookSection title={PLACE_NAMES.copies}>
         <p class="copies-last">{lastCopyLine()}</p>
+        <p class="ink-note">{aboutBackups(riskClues(), lastCopySaved() !== undefined && changesSinceBackup() === 0)}</p>
         <div class="copies-actions">
-          <button type="button" class="btn btn-primary" onClick={save}>
-            Back up now
-          </button>
+          <FrameSlot name="last-start">
+            <button type="button" class="btn btn-primary" onClick={save}>
+              Back up now
+            </button>
+          </FrameSlot>
           <button type="button" class="btn btn-secondary" onClick={() => input.current?.click()}>
             Restore from backup
           </button>
@@ -81,6 +87,12 @@ function CopiesMain(): JSX.Element {
         </div>
         <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="data-row-message" />
         <p class="ink-note">{`A backup holds ${holdsText()}, with your place in each book. You save the file yourself, and HiLight never uploads it.`}</p>
+        {/* The reminder, and what a backup holds: looked for here first by 3 of 3 readers (25 Dec 2026). */}
+        <div class="copies-actions">
+          <button type="button" class="btn btn-secondary" onClick={() => openSettingsAt({ page: 'backup-options' }, 'copies')}>
+            Backup options
+          </button>
+        </div>
       </BookSection>
       <BookSection title="Move to another device">
         {/* On a computer, Back up now above saves it; on a phone this one goes on to Send. */}
@@ -110,10 +122,8 @@ function holdsText(): string {
 /** "Your last backup was on Thu 27 Nov, 21:40. Since then, 46 words have changed." */
 function lastCopyLine(): string {
   const saved = lastCopySaved();
-  if (saved === undefined) return `You have no backup yet, so your words are only on ${deviceHere()}.`;
-  const changed = changesSinceBackup();
-  const since = changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`;
-  return `Your last backup was on ${dayAndTime(saved)}. ${since}`;
+  if (saved === undefined) return `You have no backup yet. ${whereWordsAre(riskClues())}`;
+  return `Your last backup was on ${dayAndTime(saved)}. ${sinceLastBackup(savedChanges())}`;
 }
 
 // ─── Opening a copy (story KW3) ───────────────────────────────────────
@@ -225,7 +235,7 @@ export function withLanguagePicks(lang: LanguagePreview, picks: ReadonlyMap<stri
   if (!picks || picks.size === 0) return lang;
   const known = levels.value.at(-1)!.id;
   let { newer, keptHere, knownAfter } = lang;
-  const names = namesOf(lang.language);
+  const ignored = ignoredIn(lang.language);
   for (const clash of lang.clashes) {
     const side = picks.get(clash.word);
     if (side === undefined || side === clash.kept) continue;
@@ -238,8 +248,8 @@ export function withLanguagePicks(lang: LanguagePreview, picks: ReadonlyMap<stri
       newer++;
       keptHere--;
     }
-    // Known is counted in words, names left out, as previewCopy counts it (rule 8): a clash is one word, under its key.
-    if (names?.has(clash.word)) continue;
+    // Known is counted in words, ignored words left out, as previewCopy counts it (rule 8): a clash is one word, under its key.
+    if (ignored(clash.word)) continue;
     if (from === known && to !== known) knownAfter--;
     else if (from !== known && to === known) knownAfter++;
   }

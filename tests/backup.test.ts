@@ -144,7 +144,9 @@ describe('a backup', () => {
     const after = await makeBackup();
     const { levels: restoredLevels, ...restSettings } = after.settings;
     expect((restoredLevels as { style: string }[])[0]!.style).toBe('none');
-    expect({ ...after, settings: restSettings, created: '' }).toEqual({ ...before, created: '' });
+    // The words also say that they came from a backup.
+    const words = (before.words as object[]).map((word) => ({ ...word, how: 'copy' }));
+    expect({ ...after, settings: restSettings, created: '' }).toEqual({ ...before, words, created: '' });
   });
 
   it('restores a backup made before the Unknown level could be "No mark" to the same look', async () => {
@@ -631,6 +633,21 @@ describe('restoring a file can be undone', () => {
     expect(await saved('es')).toEqual({ casa: 1, perro: 2 });
   });
 
+  it('writes each word once, marked as the backup gave it (a book opened just after waited for a second write of them all)', async () => {
+    await vocabulary.load('es');
+    const written: unknown[] = [];
+    const put = IDBObjectStore.prototype.put;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, ...row) {
+      if (this.name === 'words') written.push(row[0]);
+      return put.apply(this, row);
+    });
+    await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 3, changed: Date.now() + 1000 }, { language: 'es', word: 'gato', level: 2 }]));
+    vi.restoreAllMocks();
+    expect(written).toMatchObject([{ word: 'casa', level: 3, how: 'copy' }, { word: 'gato', level: 2, how: 'copy' }]);
+    expect(vocabulary.how!('es', 'gato')).toBe('copy');
+    expect(vocabulary.how!('es', 'perro')).toBeUndefined();
+  });
+
   it('changes no word when the restore stops halfway', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(phraseStore, 'importRows').mockRejectedValueOnce(new Error('the disk is full'));
@@ -758,8 +775,8 @@ describe('after a restore, places and reading are named apart from settings (D-0
 
   it('names both bottom bar settings, each once', async () => {
     localStorage.setItem('hilight-bottom-bar', 'pages-left');
-    localStorage.setItem('hilight-bottom-bar-known', 'hide');
-    const summary = await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { bottomBar: 'chapter-of', bottomBarKnown: 'show' } });
+    localStorage.setItem('hilight-top-strip', 'show');
+    const summary = await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { bottomBar: 'chapter-of', topStrip: 'hide' } });
     expect(summary.settingNames).toEqual(['the bottom bar', 'how much of the book you know in the bottom bar']);
   });
 

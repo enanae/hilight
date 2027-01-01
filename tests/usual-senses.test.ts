@@ -82,6 +82,21 @@ describe('usual senses', () => {
     expect(texts(withUsualSenses('de', 'Aufnahme', given))).toEqual(['admission', 'plural of Aufnahm', 'recording (of sound)', 'reception']);
   });
 
+  it('leaves an own short definition in its place where the usual sense says the same (Danish bo: "to live", not "nest")', () => {
+    useUsualSenses('da', 'bo\tVerb\tto live');
+    const bo: DictionaryEntry = {
+      word: 'bo',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Verb', text: 'to live', ownSense: true },
+        { partOfSpeech: 'Noun', text: 'nest', ownSense: true },
+        { partOfSpeech: 'Verb', text: 'to dwell' },
+      ],
+    };
+    const shown = withUsualSenses('da', 'bo', bo).definitions;
+    expect(shown.map((d) => [d.text, d.ownSense])).toEqual([['to live', true], ['nest', true], ['to dwell', undefined]]);
+  });
+
   it('reorders the dictionary form\'s senses by its own line', () => {
     const given = entry('blieb', [], { lemma: 'bleiben', lemmaDefinitions: [{ text: 'to remain', partOfSpeech: 'Verb' }, { text: 'to stay', partOfSpeech: 'Verb' }] });
     expect(withUsualSenses('de', 'blieb', given).lemmaDefinitions?.map((d) => d.text)).toEqual(['to stay', 'to remain']);
@@ -156,8 +171,11 @@ describe('usual senses of Arabic words checked against modern news (18 Dec 2026)
 
   it('puts the usual sense first', () => {
     useUsualSenses('ar', text);
-    const shape = entry('شكل', ['to be ambiguous', 'to form, to shape', 'shape, form, figure']);
+    const verb = entry('شكل', ['to be ambiguous', 'to form, to shape']);
+    const shape = { ...verb, definitions: [...verb.definitions, { partOfSpeech: 'Noun', text: 'shape, form, figure' }] };
     expect(texts(withUsualSenses('ar', 'شكل', shape))[0]).toBe('shape, form; way');
+    // Printed as شَكَّلَ, the entry has the verb's lines only.
+    expect(texts(withUsualSenses('ar', 'شكل', verb))[0]).toBe('to form, to make up');
     const clap = entry('صفق', ['to slap, to smack', 'to set into motion', 'to flap, to clap']);
     expect(texts(withUsualSenses('ar', 'صفق', clap))[0]).toBe('to flap, to clap');
   });
@@ -215,5 +233,16 @@ describe('a spelling that is a word of its own and a form of another (25 Dec 202
       lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to fly', of: 'fly' }],
     };
     expect(withUsualSenses('xx', 'floy', entry).lemmaDefinitions!.map((d) => d.text)).toEqual(['to fly']);
+  });
+});
+
+describe('an Indonesian verb made from a noun (26 Dec 2026)', () => {
+  const pile: DictionaryEntry = { word: 'tumpuk', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'pile' }, { partOfSpeech: 'Verb', text: 'to stack' }] };
+
+  it('has the verb first: menumpuk and ditumpuk are "to stack", tumpuk "pile"', () => {
+    useUsualSenses('id', 'x\ty');
+    expect(texts(withUsualSenses('id', 'menumpuk', pile))).toEqual(['to stack', 'pile']);
+    expect(texts(withUsualSenses('id', 'ditumpuk', pile))).toEqual(['to stack', 'pile']);
+    expect(texts(withUsualSenses('id', 'tumpuk', pile))).toEqual(['pile', 'to stack']);
   });
 });

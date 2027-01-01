@@ -1,7 +1,6 @@
 # Usual senses of ar words where Wiktionary lists another first (tools/build-usual-senses.py).
 آب	Noun	August
 آثار	effect
-آخذ	Adjective	(في) becoming more and more
 آخر	another
 آلة	machine
 آمن	safe
@@ -135,7 +134,6 @@
 إضراب	Noun	strike (refusing to work)
 إطفاء	Noun	putting out (a fire)
 إطلاق	Noun	launch, release; firing; (على الإطلاق) at all, ever
-إظهار	show
 إعلام	media
 إعلان	announcement
 إغراء	temptation
@@ -146,7 +144,6 @@
 إمام	imam
 إمكان	Noun	possibility; (بإمكانه) he can
 إنجاب	Noun	having children
-إنجليزي	english
 إنجليزية	english
 إنفاذ	Noun	(إنفاذ القانون) enforcement
 إنفاق	spending
@@ -283,7 +280,6 @@
 الصحيحة	correct
 الصغيرات	young
 الصف	grade
-الصندوق	fund
 الضمانات	guarantee
 الطبق	dish
 الطبقة	class
@@ -308,7 +304,6 @@
 المجالات	area
 المجتمع	society
 المحرر	editor
-المحيطة	surroundings
 المخرج	director
 المدنيين	civilian
 المرور	traffic
@@ -436,7 +431,6 @@
 تحرك	move
 تحقق	Noun	(التحقق من) checking, verifying
 تحقق	Verb	to come true; (من) to check, to verify
-تحقيق	investigation
 تحكم	control
 تحليل	analysis
 تحميل	uploading
@@ -518,7 +512,6 @@
 تفسير	explanation
 تفش	Noun	spread, outbreak
 تفصيل	detail
-تفضل	prefer
 تفعيل	Noun	activation, putting into effect
 تفكر	thinking
 تفكيك	Noun	dismantling, taking apart
@@ -532,7 +525,6 @@
 تقلب	Noun	change, fluctuation
 تقليد	tradition
 تقليدي	traditional
-تقنيات	technique
 تقوى	piety
 تكامل	integration
 تكشف	uncovered
@@ -577,7 +569,6 @@
 توضيح	Noun	explanation, making clear
 توطين	Noun	settling, resettlement
 توغل	incursion
-توفر	provided
 توفير	Noun	providing, making available; saving
 توليد	Noun	generating, producing
 توليدي	Adjective	generative (AI)
@@ -586,8 +577,8 @@
 ثقل	weight
 ثنائي	Adjective	double, two-way, bilateral
 جائر	Adjective	unjust, unfair
-جار	Adjective	ongoing, current
 جار	Noun	neighbour
+جار	Adjective	ongoing, current
 جاز	Verb	(يجوز) to be allowed, to be possible
 جالية	Noun	community (of foreigners in a country)
 جامعي	Adjective	university, of a university
@@ -605,7 +596,7 @@
 جذع	trunk
 جراء	Preposition	as a result of, because of
 جرار	tractor
-جرب	mange
+جرب	Verb	to try, to test
 جرد	inventory
 جرس	bell
 جرم	criminalize
@@ -636,7 +627,6 @@
 جوهر	essence
 جوهرة	gem
 جيران	Noun	neighbours
-حادث	event
 حادثة	incident
 حاسب	computer
 حاشدة	massing
@@ -692,7 +682,6 @@
 حقبة	era
 حقد	hatred
 حقوقي	Adjective	of rights, legal
-حقيقة	fact
 حكام	ruler
 حكم	Noun	rule, government; judgement, sentence
 حكم	Verb	to rule, to govern; to judge, to sentence
@@ -739,7 +728,7 @@
 خلاص	salvation
 خلافة	caliphate
 خمر	brew
-خيار	choice
+خيار	Noun	choice, option; cucumber
 خيالي	Adjective	imaginary, fictional
 خيانة	treason
 خيبة	Noun	(خيبة الأمل) disappointment
@@ -754,7 +743,6 @@
 دراية	Noun	knowledge; (على دراية بـ) familiar with
 درج	drawer
 درجة	degree
-درس	study
 دعاية	propaganda
 دعم	Noun	support
 دعم	Verb	to support
@@ -805,7 +793,7 @@
 رتب	arrange
 رتبة	rank
 رجح	likely
-رجع	Verb	(إلى) to return; to be due to
+رجع	Verb	to return, to go back
 رجل	man
 رحب	welcome
 رحل	Verb	to leave, to go away
@@ -860,7 +848,7 @@
 ستار	Noun	curtain; cover
 سجل	record
 سجن	prison
-سحب	withdraw
+سحب	Verb	to pull; to withdraw
 سحر	magic
 سخرية	Noun	mockery, irony
 سد	dam
@@ -877,6 +865,7 @@
 سفينة	Noun	ship
 سقف	roof
 سكن	Noun	housing, place to live
+سكن	Verb	to live, to reside
 سل	tuberculosis
 سلالة	dynasty
 سلامة	safety
@@ -930,7 +919,6 @@
 شعب	people
 شعبي	popular
 شعر	feel
-شعرها	hair
 شعور	Noun	feeling
 شغف	passion
 شفهي	Adjective	oral, spoken
@@ -976,8 +964,6 @@
 صمم	design
 صناعة	industry
 صنع	Noun	making, manufacture
-صوت	voice
-صوتت	vote
 صور	Noun	pictures, photos, images
 صور	Verb	to photograph, to film; to portray
 صورة	Noun	picture, photo, image
@@ -1017,7 +1003,6 @@
 طرفة	anecdote
 طريقة	Noun	way, method
 طعم	taste
-طقوس	ritual
 طلب	request
 طلبت	ask
 طن	ton
@@ -1227,15 +1212,12 @@
 قطار	train
 قطر	qatar
 قفل	lock
-قل	Verb	to be less, to be few
-قلة	lack
 قلق	worried
 قمر	moon
 قمع	Noun	repression, suppression
 قمعي	Adjective	repressive
 قمعية	Adjective	repressive
 قوس	bow
-قوض	undermine
 قوم	people
 قومي	Adjective	national; nationalist
 قياس	measuring
@@ -1313,7 +1295,7 @@
 لمؤسسة	foundation
 لمطالب	demand
 لنشر	publishing
-لوحة	Noun	painting; board, sign, panel
+لوحة	Noun	painting; board, sign (لوحة المفاتيح: keyboard)
 لياقة	fitness
 ليرة	lira
 مؤثر	influencer
@@ -1345,7 +1327,6 @@
 متوسط	average
 متوفر	available
 مثابة	Noun	(بمثابة) serving as, like
-مثال	example
 مثالي	ideal
 مثل	represent
 مثلث	triangle
@@ -1479,7 +1460,6 @@
 مفضل	Adjective	favourite, preferred
 مفقود	missing
 مقاطعة	province
-مقال	article
 مقام	maqam
 مقترح	proposition
 مقتل	Noun	killing, death
@@ -1499,6 +1479,7 @@
 ملازم	lieutenant
 ملاوي	Noun	Malawi
 ملبس	clothing
+ملح	Noun	salt
 ملح	Adjective	urgent, pressing
 ملحد	atheist
 ملحق	supplement
@@ -1522,7 +1503,6 @@
 منذ	since
 منسق	coordinator
 منشور	Noun	post (online); leaflet
-منطقة	range district
 منظر	view
 منظور	perspective
 منع	prevent
@@ -1543,7 +1523,6 @@
 موحد	Adjective	unified, united; uniform
 موضح	explained
 موطن	Noun	home, homeland
-موعد	date
 موقعه	website
 موقف	position
 موكب	parade
@@ -1569,7 +1548,6 @@
 نبيذ	wine
 نتج	result
 نجدة	help
-نجم	stars
 نجوم	star
 نحل	bees
 نحو	such
@@ -1577,7 +1555,6 @@
 ندم	Noun	regret
 نزع	Noun	removal, taking away
 نزف	bleeding
-نزل	inn
 نزيه	fair
 نسب	attribute
 نسبة	percentage
@@ -1673,7 +1650,7 @@
 وجه	Noun	face; side, aspect
 وجه	Verb	to direct, to send, to address
 وحشي	Adjective	brutal; wild
-وحيد	only
+وحيد	Adjective	only; alone, lonely
 وخيم	Adjective	serious, dire (of consequences)
 وراء	Preposition	behind
 ورد	Verb	to come, to arrive; to be mentioned
@@ -1718,7 +1695,7 @@
 يثير	raise
 يجمع	combine
 يحد	limit
-يد	hand
+يد	Noun	hand
 يرجى	Verb	(before a noun) please
 يشار	refer
 يطلب	ask
@@ -1814,8 +1791,7 @@
 أمر	Noun	matter, thing
 أمر	Verb	to order, to command
 أمر	Noun	order, command
-اليوم	Adverb	today
-اليوم	Noun	the day
+اليوم	today; the day
 مالية	Adjective	financial
 مالية	Noun	finance, finances
 اتحادية	Adjective	federal
@@ -1825,7 +1801,7 @@
 شائعة	Adjective	common, widespread
 شائعة	Noun	rumour
 شبه	Verb	to resemble, to look like
-شبه	Noun	likeness, resemblance; semi-, almost
+شبه	Noun	semi-, almost (شبه رسمي: semi-official); likeness
 شبه	Verb	to compare, to liken
 علنا	Adverb	publicly, openly
 امتنان	Noun	gratitude
@@ -2158,3 +2134,368 @@
 هولت	Proper noun	Holt (a family name)
 تحديا	Noun	challenge
 تقدم	Noun	progress, lead
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+أصلح	Verb	to repair, to mend; to put right
+أهلك	Verb	to destroy, to kill
+جيب	Noun	pocket
+كتف	Noun	shoulder
+كذب	Verb	to lie, to not tell the truth
+لاح	Verb	to appear, to become visible, to begin to shine
+نقش	Verb	to emboss
+ولى	Verb	to turn away (from)
+صوت	Noun	voice, sound; vote
+صباح	Noun	morning
+ملعب	Noun	stadium, playing field
+فوضى	Noun	chaos, disorder
+نجم	Noun	star
+منطقة	Noun	area, region
+إنجليزي	Adjective	English
+مثال	Noun	example; model
+أمثلة	Noun	examples
+نشاط	Noun	activity; energy
+نشاطا	Noun	activity; energy
+الحرم	Noun	campus; sacred place
+أولية	Adjective	primary, first
+الأولية	Adjective	primary, first
+شراكة	Noun	partnership
+بشراكة	Noun	partnership
+الشراكة	Noun	partnership
+شراكات	Noun	partnership
+الشراكات	Noun	partnership
+سكة	Noun	railway; road
+المصورة	Adjective	illustrated; photographed
+العقاقير	Noun	drugs, medicines
+عقاقير	Noun	drugs, medicines
+المستخدمة	Adjective	used
+مستخدمة	Adjective	used
+تحضير	Noun	preparation
+هندسي	Adjective	engineering; geometric
+تحمل	Verb	to carry; to put up with
+أسنان	Noun	teeth
+الأسنان	Noun	teeth
+أعراض	Noun	symptoms
+والأعراض	Noun	symptoms
+فنيين	Noun	technicians
+فنيي	Noun	technicians
+تحوي	Verb	to contain
+يحوي	Verb	to contain
+سكانية	Adjective	of the population
+السكانية	Adjective	of the population
+السكاني	Adjective	of the population
+مطير	Adjective	rainy
+المطيرة	Adjective	rainy
+أثري	Adjective	archaeological, ancient
+الأثري	Adjective	archaeological, ancient
+أثرية	Adjective	archaeological, ancient
+الأثرية	Adjective	archaeological, ancient
+مؤهلات	Noun	qualifications
+المؤهلات	Noun	qualifications
+نجل	Noun	son
+لصالحها	Preposition	in favour of, for
+لصالحه	Preposition	in favour of, for
+لصالحهم	Preposition	in favour of, for
+صوتت	Verb	to vote
+يصوتوا	Verb	to vote
+القاعدة	Noun	base; rule
+استيطان	Noun	settlement
+الاستيطان	Noun	settlement
+بروسيا	Proper noun	Prussia
+براءات	Noun	patents
+توفر	Verb	to provide; to be available
+للعروض	Noun	offers; shows
+شارة	Noun	badge, sign
+المحرز	Adjective	achieved, gained
+الصندوق	Noun	box; fund
+صندوق	Noun	box; fund
+محق	Adjective	right (about something)
+تجب	Verb	must, to be necessary
+مسرحيات	Noun	plays (in a theatre)
+المسرحيات	Noun	plays (in a theatre)
+هواة	Noun	amateurs
+الهواة	Noun	amateurs
+للهواة	Noun	amateurs
+المعني	Adjective	concerned, in question
+سافر	Verb	to travel
+بالقلق	Noun	worry, anxiety
+مطلية	Adjective	painted, coated
+الأوزون	Noun	ozone
+أوزون	Noun	ozone
+الإهداءات	Noun	dedications
+المطورين	Noun	developers
+والمطورين	Noun	developers
+مطورين	Noun	developers
+المطورون	Noun	developers
+القطع	Noun	pieces; cutting
+والقطع	Noun	pieces; cutting
+الانتفاضة	Noun	uprising
+ثلثي	Noun	two thirds
+ثلثا	Noun	two thirds
+تشييد	Noun	construction, building
+التشييد	Noun	construction, building
+والتشييد	Noun	construction, building
+رحلاته	Noun	trips, journeys
+رحلات	Noun	trips, journeys
+الرحلات	Noun	trips, journeys
+فصيل	Noun	faction; platoon
+وأدت	Verb	and led to; and performed
+وأدى	Verb	and led to; and performed
+كربونات	Noun	carbonate
+سامة	Adjective	poisonous, toxic
+السامة	Adjective	poisonous, toxic
+التخصصات	Noun	specialities
+تخصصات	Noun	specialities
+السودان	Proper noun	Sudan
+للسودان	Proper noun	Sudan
+وابن	Noun	and the son of
+شعائر	Noun	rites, religious ceremonies
+الشعائر	Noun	rites, religious ceremonies
+للشعائر	Noun	rites, religious ceremonies
+ثماني	Numeral	eight
+بغية	Preposition	in order to
+جيرانهم	Noun	neighbours
+شاملة	Adjective	comprehensive, complete
+الشاملة	Adjective	comprehensive, complete
+المسماة	Adjective	called, named
+المؤيدون	Noun	supporters
+مؤيدين	Noun	supporters
+مؤيدي	Noun	supporters
+يخصها	Verb	to concern, to belong to
+يخص	Verb	to concern, to belong to
+تخص	Verb	to concern, to belong to
+يخصه	Verb	to concern, to belong to
+براءة	Noun	innocence
+جارية	Adjective	ongoing, current
+الجارية	Adjective	ongoing, current
+كانا	Verb	the two of them were
+فكان	Verb	so he was, so it was
+فيهما	Preposition	in both of them
+الزخرفي	Adjective	decorative
+زخرفي	Adjective	decorative
+زخرفية	Adjective	decorative
+الزخرفية	Adjective	decorative
+وجدا	Verb	the two of them found
+نزل	Verb	to go down; to stay (at a hotel)
+قابلة	Adjective	able to be, open to
+تساهم	Verb	to contribute
+وتساهم	Verb	to contribute
+يساهم	Verb	to contribute
+تسلا	Proper noun	Tesla
+فكتوريا	Proper noun	Victoria
+فيكتوريا	Proper noun	Victoria
+لوثر	Proper noun	Luther
+وراثي	Adjective	hereditary, genetic
+الوراثي	Adjective	hereditary, genetic
+وراثية	Adjective	hereditary, genetic
+الوراثية	Adjective	hereditary, genetic
+مشابها	Adjective	similar
+مشابه	Adjective	similar
+مشابهة	Adjective	similar
+العصرية	Adjective	modern
+عصرية	Adjective	modern
+التأهيل	Noun	qualification, training
+تأهيل	Noun	qualification, training
+يتسم	Verb	to be marked by, to have
+تتسم	Verb	to be marked by, to have
+الزرقاء	Adjective	blue
+زرقاء	Adjective	blue
+المهربة	Adjective	smuggled
+متصلة	Adjective	connected
+المتصلة	Adjective	connected
+شيوعا	Noun	common (أكثر شيوعا: more common)
+أصداف	Noun	shells
+مهمة	Noun	mission, task
+مهمة	Adjective	important
+الأتباع	Noun	followers
+تآكل	Noun	erosion, wearing away
+المستندة	Adjective	based on
+المدارية	Adjective	tropical
+الحيوانية	Adjective	of animals, animal
+نورماني	Adjective	Norman
+النورماني	Adjective	Norman
+الموسوعي	Adjective	encyclopaedic
+بالمرافعة	Noun	pleading (in court)
+سيحلق	Verb	to fly, to soar
+دي	Particle	de (in names from other languages)
+دو	Particle	de, du (in names from other languages)
+راح	Verb	to go, to leave
+شاف	Verb	to see
+قابل	Verb	to meet; to interview
+وقف	Verb	to stand; to stop
+شغل	Noun	work, job
+شغل	Verb	to switch on, to operate; to occupy
+مسح	Verb	to wipe, to wipe off; to delete
+سهم	Noun	arrow; share (in a company)
+كتم	Verb	to hide, to keep secret; to mute (a sound)
+حجز	Verb	to book, to reserve; to hold back
+ساعة	Noun	hour; clock, watch
+ظهر	Noun	back; الظهر: noon
+تردد	Verb	to hesitate; to be heard again (of an echo)
+مجسم	Adjective	three-dimensional
+محيط	Adjective	surrounding
+محروم	Adjective	deprived (of something)
+نسخ	Noun	copies; copying
+سلم	Verb	to hand over; to greet
+سلم	Noun	peace; ladder, stairs
+مخرج	Noun	exit; director (of a film)
+طبيعة	Noun	nature; character
+خالد	Proper noun	Khalid (a first name)
+زيد	Proper noun	Zaid (a first name)
+سعد	Proper noun	Saad (a first name)
+فيصل	Proper noun	Faisal (a first name)
+كاظم	Proper noun	Kazim (a first name)
+فهد	Proper noun	Fahd (a first name)
+ناصر	Proper noun	Nasser (a first name)
+وليد	Proper noun	Walid (a first name)
+مهند	Proper noun	Muhannad (a first name)
+نور	Noun	light
+كمل	Verb	to complete, to finish
+خضار	Noun	vegetables
+جنب	Noun	side
+خبز	Noun	bread
+كرم	Noun	generosity
+يومي	Adjective	daily
+ود	Verb	to like, to wish
+أهم	Adjective	more important; most important
+ممثل	Noun	actor; representative
+تاريخ	Noun	history; date
+أجمل	Adjective	more beautiful; most beautiful
+تواصل	Verb	to keep in touch, to communicate; to go on, to continue
+سامح	to forgive
+دكان	shop
+متعب	tired
+قوي	strong, powerful
+ممطر	rainy
+رعد	Noun	thunder
+برق	Noun	lightning
+قلم	Noun	pen
+ألم	Noun	pain
+نوم	Noun	sleep
+عطش	Noun	thirst
+تعب	Noun	tiredness
+فرح	Noun	happiness, joy
+وسخ	Adjective	dirty
+قذر	Adjective	dirty
+صعب	Adjective	hard, difficult
+غالي	Adjective	expensive
+فلوس	Noun	money
+مبروك	Interjection	congratulations
+اتصل	Verb	to call, to phone; to get in touch
+فات	Verb	to pass, to be over (فاتني القطار: I missed the train)
+شوكة	Noun	fork; thorn
+نظف	Verb	to clean; to be clean
+حب	Noun	love
+الجو	Noun	weather, air, atmosphere
+قل	Verb	to be less, to be few
+جاري	Adjective	ongoing, current
+جاري	Noun	my neighbour
+تفضل	prefer
+خيار	choice
+سحب	withdraw
+شعرها	hair
+وحيد	only
+وصفة	Noun	recipe; prescription
+مكنسة	Noun	broom; vacuum cleaner
+خلفية	Noun	background; back
+مدونة	Noun	blog
+تحقيق	investigation
+أخلاق	Noun	morals, ethics
+واردات	Noun	imports; income
+محجب	Adjective	wearing a headscarf, veiled
+مرافق	Noun	facilities; companion
+بكاء	Noun	crying, weeping
+سكان	Noun	inhabitants, population
+دول	Noun	states, countries
+معدلات	Noun	rates
+كتابات	Noun	writings
+شريك	Noun	partner
+دوي	Noun	loud noise, boom
+قوض	Verb	to undermine, to weaken
+أكمام	Noun	sleeves
+عبيد	Noun	slaves
+مشع	Adjective	radioactive; radiant
+نقابي	Adjective	of a trade union
+تسلل	Noun	infiltration, sneaking in; offside (in football)
+مستورد	Adjective	imported
+أولياء	Noun	guardians; (أولياء الأمور) parents
+نشط	Adjective	active
+مكبات	Noun	rubbish dumps
+سرقات	Noun	thefts
+منتدى	Noun	forum
+متكافئ	Adjective	equal, evenly matched
+ديمومة	Noun	permanence, lasting nature
+ممارسات	Noun	practices
+صبر	Noun	patience
+عواطف	Noun	emotions, feelings
+محرمات	Noun	taboos, forbidden things
+ذكوري	Adjective	male, of men; male-dominated
+صافرة	Noun	whistle; siren
+مغترب	Noun	expatriate, person living abroad
+مرير	Adjective	bitter
+ورود	Noun	roses, flowers; arrival
+مبني	Adjective	built; based (on)
+طقوس	Noun	rituals, ceremonies
+مساهم	Noun	contributor; shareholder
+متطور	Adjective	advanced, highly developed
+تحولات	Noun	changes, transformations
+أسر	Noun	families; captivity
+تفضيل	Noun	preference
+سوائل	Noun	liquids
+هروب	Noun	escape, flight
+تكبير	Noun	enlarging, making bigger
+ربو	Noun	asthma
+تقدير	Noun	appreciation, respect; estimate
+متابعة	Noun	following, keeping up with; follow-up
+إفصاح	Noun	disclosure, revealing
+إتقان	Noun	mastery, great skill
+روحاني	Adjective	spiritual
+بطء	Noun	slowness
+جاذبية	Noun	attractiveness, appeal; gravity
+تقنيات	Noun	technologies, techniques
+رسمة	Noun	drawing
+إيماءة	Noun	gesture
+بحث	Noun	research; search
+إظهار	Noun	showing, making visible
+قلة	Noun	small number, few; lack
+مهاجمة	Noun	attacking
+مدر	Adjective	producing, generating
+تدوينة	Noun	blog post
+نظم	Noun	systems; verse
+قادة	Noun	leaders
+مصاريف	Noun	expenses, costs
+توثيق	Noun	documenting, recording
+متابع	Noun	follower
+رصاص	Noun	bullets; lead (the metal)
+فاعل	Noun	doer, the one who did it; subject (in grammar)
+سلط	Verb	to shine, to direct (سلط الضوء على: to shed light on); to give power
+مقال	Noun	article, essay
+أشرف	Verb	to supervise, to oversee (أشرف على)
+شدد	Verb	to stress, to emphasise (شدد على); to tighten
+أثنى	Verb	to praise (أثنى على)
+جيني	Adjective	genetic
+ساحق	Adjective	crushing, overwhelming
+رف	Noun	shelf
+لحظ	Verb	to notice
+أسرع	Adjective	faster, fastest
+أسرع	Verb	to hurry, to speed up
+تدهور	Noun	decline, worsening
+تدهور	Verb	to get worse, to decline
+صمت	Noun	silence
+صمت	Verb	to be silent, to fall silent
+مهما	Pronoun	whatever, no matter what
+حقا	Adverb	really, truly
+جمال	Noun	beauty
+حقيقة	Noun	truth, fact
+التلفاز	Noun	television, TV
+جامعة	Noun	university
+رسالة	Noun	letter, message
+علاقة	Noun	relationship, connection
+استمر	Verb	to continue, to go on, to keep on
+دعا	Verb	to invite; to call
+موعد	Noun	appointment, date
+صداقة	Noun	friendship
+موجود	Adjective	present, existing (هو موجود: he is here)
+موقع	Noun	site, website; place
+درس	study
+حادث	Noun	accident; incident
+قيادة	Noun	driving; leadership
+ضجة	Noun	noise, fuss

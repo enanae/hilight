@@ -1,6 +1,5 @@
 /**
- * Word families for the family tree in a word's entry (stories V5 and V6),
- * from the files tools/build-families.mjs builds out of Wiktionary
+ * Word families for the family tree in a word's entry, from the files tools/build-families.mjs builds out of Wiktionary
  * (public/families/<language>.json.gz). Two kinds:
  *
  * - roots (Spanish, Norwegian): the words built from one dictionary word ("hacer":
@@ -10,19 +9,18 @@
  *   with one Hanja character (학 學: 학교, 대학, 학생…); a native Korean word,
  *   which has no Hanja, has a family of the words built from it, as a root
  *   (구름: 먹구름, 비구름…);
- * - letters (Arabic, stories WF4-WF5): the words of one root, the three or
- *   four letters a family of words is built on (ك ت ب: كِتَاب book, كَاتِب
- *   writer, مَكْتَبَة library…), each word with its vowels written in;
- * - characters (Chinese, Japanese, story WF6): the words written with one
- *   character (学: 学校, 大学, 学生…), each with its reading, built by
- *   tools/build-character-families.mjs.
+ * - letters (Arabic): the words of one root, the three or four letters a family of words is built on (ك ت ب: كِتَاب
+ *   book, كَاتِب writer, مَكْتَبَة library…), each word with its vowels written in;
+ * - characters (Chinese, Japanese): the words written with one character (学: 学校, 大学, 学生…), each with its reading, built
+ *   by tools/build-character-families.mjs.
  *
  * A file is fetched the first time an entry in its language opens, and kept
  * for the session (and by the browser's cache). A language without a file, or
  * a word the file says nothing about, has no family: nothing is made up.
  */
+import { descriptionOf } from '../languages/all';
 import { makeWayForPresses } from '../reader-pause';
-import { gunzipText } from '../forms/download';
+import { siteLists, type FetchFile } from '../downloads/site-lists';
 import { chineseScript } from '../text/chinese-script';
 import { syllablesText } from '../text/chinese-reading-style';
 import { primaryLanguage } from '../text/word-key';
@@ -126,14 +124,14 @@ export interface Family {
   key: string;
 }
 
-/** The fetched files, by language: a promise, so that two entries opening at once fetch once. */
-const loaded = new Map<string, Promise<FamilyData | null>>();
-
-/** The folder of the family files, ending in "/". */
-function base(): string {
-  const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-  return new URL(`${root}families/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
-}
+const families = siteLists(
+  (language) => `families/${language}.json.gz`,
+  async (text) => {
+    // Read when the browser is idle: a place opening (Vocabulary, the word page) comes in first.
+    await whenIdle(1000, 0);
+    return parseFamiliesInSlices(text);
+  },
+);
 
 /** Whether the language has a family file. */
 export function hasFamilies(language: string): boolean {
@@ -141,33 +139,19 @@ export function hasFamilies(language: string): boolean {
 }
 
 /** The language's family file, or null when it has none or it cannot be fetched (offline before it was ever fetched). */
-export function loadFamilies(language: string, fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<FamilyData | null> {
-  if (!hasFamilies(language)) return Promise.resolve(null);
-  const code = primaryLanguage(language);
-  let data = loaded.get(code);
-  if (!data) {
-    data = fetchFile(`${base()}${code}.json.gz`)
-      .then(async (response) => {
-        if (!response.ok) return null;
-        const text = await gunzipText(new Uint8Array(await response.arrayBuffer()));
-        // Read when the browser is idle: a place opening (Vocabulary, the word page) comes in first.
-        await whenIdle(1000, 0);
-        return parseFamiliesInSlices(text);
-      })
-      .catch(() => null);
-    // A failed fetch is tried again by the next entry.
-    void data.then((result) => result === null && loaded.delete(code));
-    loaded.set(code, data);
-  }
-  return data;
+export function loadFamilies(language: string, fetchFile?: FetchFile): Promise<FamilyData | null> {
+  return hasFamilies(language) ? families.load(primaryLanguage(language), fetchFile) : Promise.resolve(null);
 }
+
+/** The language's family file if it has been fetched already, else null. */
+export const loadedFamilies = (language: string): FamilyData | null => families.held(primaryLanguage(language));
 
 /**
  * A family file's data. Its tables are read as maps with no inherited keys: a plain object would answer the Spanish
- * word "constructor" (or "toString", "valueOf") with JavaScript's own function, and the Family tab broke on it.
- * Only the tables are looked up by a word: the file itself, its tables, and the tables inside those (Korean's native
- * words) and their entries. Parsed without a reviver, which called a function for every value: 270 ms for the
- * Spanish file on a laptop, against 80 ms now, while Vocabulary was coming in (laptop feel check, 9 Dec).
+ * word "constructor" (or "toString", "valueOf") with JavaScript's own function, and the Family tab broke on it. Only
+ * the tables are looked up by a word: the file itself, its tables, and the tables inside those (Korean's native words)
+ * and their entries. Parsed without a reviver, which calls a function for every value: 270 ms for the Spanish file on a
+ * laptop, against 80 ms.
  */
 export function parseFamilies(text: string): FamilyData {
   const data = JSON.parse(text) as unknown;
@@ -178,12 +162,12 @@ export function parseFamilies(text: string): FamilyData {
 /**
  * parseFamilies, with the browser let in between the parse and the tables, and every few thousand entries of them: in
  * one go, the Spanish file held the page for 110 ms on a laptop (440 ms at the speed budget's 4x slower), and the word
- * panel's Next word, while the file came in, went over its budget (16 Dec 2026).
+ * panel's Next word, while the file came in, went over its budget.
  */
 export async function parseFamiliesInSlices(text: string, pieceChars = PIECE_CHARS): Promise<FamilyData> {
-  // Table by table: the whole Spanish file in one JSON.parse was the longest task left (80 ms on a laptop), its words
-  // table alone is less than half of it. A large table is read a piece at a time too: the Spanish words table in one
-  // parse held the page 0.4 s on a phone 4x slower, as Vocabulary first opened (red-team walk, 22 Dec 2026).
+  // Table by table: the whole Spanish file in one JSON.parse takes 80 ms on a laptop, its words table alone less than
+  // half of it. A large table is read a piece at a time too: the Spanish words table in one parse held the page 0.4 s
+  // on a phone 4x slower, as Vocabulary first opened.
   const data: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
   for (const [key, raw] of await topLevelValues(text)) {
     data[key] = raw.length > pieceChars && raw.trimStart().startsWith('{') ? await parseObjectInPieces(raw, pieceChars) : (JSON.parse(raw) as unknown);
@@ -291,7 +275,7 @@ function withoutInheritedKeys(value: unknown, depth: number): void {
 
 /** Forget the fetched files (tests). */
 export function forgetFamilies(): void {
-  loaded.clear();
+  FAMILY_LANGUAGES.forEach(families.forget);
 }
 
 /**
@@ -349,9 +333,9 @@ function affixFamily(data: RootsData, asked: string, affix: string): Family | nu
 }
 
 /**
- * A Chinese or Japanese word's family (WF6): the words written with one of its characters, `character` or else the
- * first of its characters that has a family. A Chinese family shows the words in the script the reader saves words
- * in (学校, or 學校 as written in Taiwan).
+ * A Chinese or Japanese word's family: the words written with one of its characters, `character` or else the first of
+ * its characters that has a family. A Chinese family shows the words in the script the reader saves words in (学校, or 學校
+ * as written in Taiwan).
  */
 function characterFamily(data: CharactersData, word: string, character?: string): Family | null {
   for (const key of character ? [character] : charactersOf(data, word)) {
@@ -389,18 +373,21 @@ export interface CharacterFacts {
   known: boolean;
 }
 
+/** Whether readings stand over whole words, syllable by syllable: pinyin, not furigana. */
+const readingOverWords = (data: CharactersData): boolean => descriptionOf(data.language)?.writing?.readingAboveCharacters === 'words';
+
 /**
  * A reading from a Chinese or Japanese family file as the reader sees readings: Chinese pinyin in Zhuyin for a reader
  * who chose Zhuyin (Settings), Japanese kana as they are. `syllables` are one character's reading each.
  */
 export function shownReading(data: CharactersData, syllables: readonly string[]): string {
-  return data.language === 'zh' ? syllablesText(syllables) : syllables.join('');
+  return readingOverWords(data) ? syllablesText(syllables) : syllables.join('');
 }
 
 /** A word's whole reading as the reader sees readings, or undefined where the file has none. */
 export function wordReading(data: CharactersData, word: string): string | undefined {
   const facts = data.words[word];
-  if (facts?.c && data.language === 'zh') return shownReading(data, facts.c);
+  if (facts?.c && readingOverWords(data)) return shownReading(data, facts.c);
   return facts?.r;
 }
 
@@ -449,7 +436,7 @@ function relative(data: FamilyData, word: string): Relative {
 
 /**
  * How the file writes the word: as asked, else with a capital first letter. The app keys words in lower case, but
- * Wiktionary writes German nouns with their capital (Haus), and those are the keys of the German file (WF1).
+ * Wiktionary writes German nouns with their capital (Haus), and those are the keys of the German file.
  */
 function spellingIn(data: RootsData, word: string): string {
   if (data.words[word] || data.families[word] || data.roots[word]) return word;

@@ -45,8 +45,8 @@
 
 /* === Vocabulary, stories VT1 to VT16 (locked 6 Dec 2026): bars on the desk tone, the list on paper ===
    Two surfaces only (VT16): the parts that stay put (the title row, the top bar, the bottom bar with the level row and
-   Close) sit on --desk; the list, which alone scrolls, is --paper. Where a bar meets the paper there is one hard 1 px
-   edge in the control border colour, and no shadow. Sizes are the mockup's (vocab-tab/studies/combined2.py, study D). */
+   Close) sit on --desk; the list, which alone scrolls, is --paper. Where a bar meets the paper there is one thin soft
+   line (--edge), and no shadow. Sizes are the mockup's (vocab-tab/studies/combined2.py, study D). */
 .vocab-panel.frame {
   background: var(--desk);
 }
@@ -57,14 +57,6 @@
 /* The bar over the list lies on the list's paper. */
 .vocab-panel .vt-top {
   background: var(--paper);
-}
-.vocab-panel > .vocab-header.frame-head {
-  min-height: 0;
-  padding: var(--space-1) var(--space-6) 8px;
-  border-bottom: 0;
-}
-.vocab-panel > .vocab-header .frame-title {
-  font: 600 var(--text-xl) / 1.25 var(--font-book);
 }
 /* Words / Phrases: the tab look, sideways, in the title row (place-tabs.css .place-tabs-sideways). */
 .vt-kind-label {
@@ -77,8 +69,13 @@
   visibility: hidden;
   font-weight: 600;
 }
+/* A pixel up under the title row, so that no line of the page shows between them where the row ends between two pixels. */
 .vt-top {
-  padding: 0 var(--space-6) 8px;
+  margin-top: -1px;
+  padding: calc(var(--space-6) + 1px) var(--space-6) 8px;
+}
+.vt-top > :first-child {
+  margin-top: 0;
 }
 .vt-top[hidden] {
   display: none;
@@ -88,24 +85,9 @@
   gap: var(--gap-buttons);
   align-items: center;
 }
-.vt-search-row > .vocab-search-field {
+.vt-search-row > .search-field {
   flex: 1;
   min-width: 0;
-}
-.vt-search-row .vocab-search {
-  min-height: var(--target-min);
-  border-radius: var(--radius);
-}
-.vt-share-waiting {
-  position: relative;
-}
-.vt-share-ghost {
-  visibility: hidden;
-}
-.vt-share-waiting > .vocab-scan-status {
-  position: absolute;
-  inset: 0 0 auto;
-  margin: 0;
 }
 .vt-share-line {
   display: flex;
@@ -169,16 +151,13 @@
   translate: 50% 0;
 }
 .vt-share-began-label[data-edge='start'] {
-  translate: -1px 0;
+  translate: none;
 }
 .vt-share-began-label[data-edge='end'] {
-  translate: calc(-100% + 1px) 0;
-}
-[dir='rtl'] .vt-share-began-label[data-edge='start'] {
-  translate: 1px 0;
+  translate: -100% 0;
 }
 [dir='rtl'] .vt-share-began-label[data-edge='end'] {
-  translate: calc(100% - 1px) 0;
+  translate: 100% 0;
 }
 .vt-share-key {
   display: flex;
@@ -194,7 +173,6 @@
   gap: var(--gap-rows);
 }
 .vt-share-aa {
-  padding: 0 4px;
   font: 500 var(--text-base) var(--font-book);
 }
 .vt-orders {
@@ -209,6 +187,64 @@
 .vt-level-row > button[aria-pressed='true'] {
   font-weight: 600;
 }
+/* "Practise 7 words" over the list (PractiseRow.tsx): a button as wide as the list, on one line, so that a phone still
+   shows words under it. Where the screen is tall there is room for the words on a line of their own. */
+.vt-practise {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-groups);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--control-h);
+  margin: var(--gap-rows) 0 0;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--layer-card);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+}
+.vt-practise > svg {
+  flex: none;
+}
+.vt-practise:is(:active, .under-finger) {
+  background: var(--fill);
+}
+.vt-practise-text {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 0 var(--gap-groups);
+  min-width: 0;
+}
+.vt-practise-label {
+  flex: none;
+  font: 600 var(--text-base) / 1.4 var(--font-ui);
+}
+/* One line of whole words: one that does not fit goes to a second line, which is cut off. */
+.vt-practise-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-groups);
+  overflow: hidden;
+  min-width: 0;
+  /* Room for the highlight, which stands out beyond its word at both ends. */
+  margin-inline: calc(-1 * var(--gap-parts));
+  padding-inline: var(--gap-parts);
+  height: 1.5em;
+  font: 400 var(--text-base) / 1.5 var(--font-book);
+}
+@media (min-height: 760px) {
+  .vt-practise-text {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  /* With no word left to show, the label stands in the middle of the two lines, and the button keeps its height. */
+  .vt-practise:disabled .vt-practise-label:not(:last-child) {
+    transform: translateY(0.75em);
+  }
+}
 /* "Showing only Almost · 48 words" with Show all, while a level is picked (VT2). */
 .vt-showing {
   display: flex;
@@ -216,7 +252,7 @@
   justify-content: space-between;
   gap: var(--gap-buttons);
   margin: var(--gap-rows) 0 0;
-  padding: 6px 8px;
+  padding: 8px 16px;
   border-radius: var(--radius-lg);
   background: var(--layer-card);
   font-size: var(--text-base);
@@ -228,13 +264,10 @@
 }
 /* What the list shows when it is not plain: found in sentences (VT5), or what Most frequent means (VT3). */
 .vt-info {
-  margin: 8px var(--gap-parts) 0;
+  margin: 8px 0 0;
   font-size: var(--text-base);
   line-height: 1.4;
   color: var(--text-muted);
-}
-.vt-info.vocab-scan-status {
-  margin-inline-start: var(--gap-parts);
 }
 
 /* The paper: only the list scrolls. */

@@ -1,25 +1,29 @@
 /** The language read and the language being learned, kept in localStorage. */
-import { effect, signal } from '@preact/signals';
+import { signal } from '@preact/signals';
+import { keptSetting } from '../kept-setting';
 import { readStored, writeStored } from '../storage';
 import { guessLearningLanguage } from './languages';
 
 const LEARNING_ASKED_KEY = 'hilight-learning-asked';
 
+/** Each tab has its own book open, so its own language: another tab's never changes it. */
+const OF_THIS_TAB = { write: (code: string) => code, followsTabs: false };
+
 /** The language of the open book; vocabulary and lookups are per language. Change it with changeLanguage(). A new reader's is guessed. */
-export const language = signal(readStored('hilight-lang') ?? guessLearningLanguage(browserLanguages()));
+export const language = keptSetting<string>('hilight-lang', { ...OF_THIS_TAB, read: (stored) => stored ?? guessLearningLanguage(browserLanguages()) });
 /**
  * The language the reader is learning: "I am learning" on the start page. Kept apart from the open book's language,
  * so that opening a book in another language does not change it (R16 T6, R17 F4). Set only with no book open
  * (changeLanguage); the start page goes back to it when the book is closed.
  */
-export const learningLanguage = signal(readStored('hilight-learning') ?? language.peek());
+export const learningLanguage = keptSetting<string>('hilight-learning', { ...OF_THIS_TAB, read: (stored) => stored ?? language.peek() });
 
 /**
  * The language a book is read as when it doesn't say its language and its
  * script doesn't tell: the reader's choice under Fix, or (null) the language in use.
  */
 export const DEFAULT_BOOK_LANGUAGE_KEY = 'hilight-default-lang';
-export const defaultBookLanguage = signal<string | null>(readStored(DEFAULT_BOOK_LANGUAGE_KEY));
+export const defaultBookLanguage = keptSetting<string | null>(DEFAULT_BOOK_LANGUAGE_KEY, { read: (stored) => stored, write: (code) => code });
 
 /**
  * Whether the reader has told the start screen which language they are
@@ -51,6 +55,3 @@ function browserLanguages(): readonly string[] {
   }
 }
 
-effect(() => void writeStored('hilight-lang', language.value));
-effect(() => void writeStored('hilight-learning', learningLanguage.value));
-effect(() => void (defaultBookLanguage.value !== null && writeStored(DEFAULT_BOOK_LANGUAGE_KEY, defaultBookLanguage.value)));

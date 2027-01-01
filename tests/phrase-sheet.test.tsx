@@ -9,7 +9,8 @@ import { coverLearning, definition, language, toasts } from '../src/app/state';
 import { clearPopupUndo } from '../src/app/popup-undo';
 import { headerNote } from '../src/app/panel-state';
 import { sentenceAround } from '../src/app/sentence';
-import { closePopup, MAX_PHRASE_WORDS, openPhrase, openSentence, phrase, phraseRange, phraseText } from '../src/app/phrase-selection';
+import { closePopup, MAX_PHRASE_WORDS, openPhrase, openSentence, phrase, phraseRange, phraseText, shownPhrase } from '../src/app/phrase-selection';
+import { moveAfterMark } from '../src/app/word-mode';
 import { phraseStore } from '../src/phrases/store';
 import { forgetPhraseLookups } from '../src/phrases/dictionary';
 import { highlightWords } from '../src/reader/highlighter';
@@ -23,6 +24,8 @@ const route = vi.hoisted(() => ({
   translationLink: () => 'https://translate.example/',
   targetLanguage: () => 'en',
   knownTranslation: () => null,
+  TranslationDownloadError: class extends Error {},
+  stopTranslationDownload: async () => {},
 }));
 vi.mock('../src/translate/translator', () => route);
 
@@ -65,7 +68,7 @@ function book(...paragraphs: string[]): HTMLElement[] {
   root = document.createElement('div');
   root.innerHTML = paragraphs.map((p) => `<p>${p}</p>`).join('');
   document.body.append(root);
-  highlightWords(root, 'es', () => 0);
+  highlightWords(root, language.value!, () => 0);
   return [...root.querySelectorAll<HTMLElement>('.hl-word')];
 }
 
@@ -167,6 +170,29 @@ describe('the phrase sheet', () => {
     await screen.findByText('Google Translate');
   });
 
+  it('says that no definition was found where the translator answers in the language of the book (沾了: 澾, Ane, 29 Dec 2026)', async () => {
+    language.value = 'zh';
+    route.translationSupport.mockImplementation(async () => 'ready');
+    route.translate.mockImplementationOnce(async () => '澾');
+    open(0, 1, '也跟着沾了光。');
+    await screen.findByText('No definition found');
+    expect(screen.getByText('Google Translate')).toBeTruthy();
+    expect(screen.queryByText('澾')).toBeNull();
+  });
+
+  it('says so too when the translation has just been downloaded, and keeps the other ways to a definition', async () => {
+    language.value = 'zh';
+    route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    route.translate.mockImplementation(async () => '澾');
+    onTestFinished(() => void route.translate.mockImplementation(async (text: string) => `[${text}]`));
+    open(0, 1, '也跟着沾了光。');
+    fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
+    await screen.findByText('No definition found');
+    expect(screen.getByText('Google Translate')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
+  });
+
   it('says so to a screen reader when the phrase was cut at 12 words or at the end of the paragraph', async () => {
     const many = Array.from({ length: 14 }, (_, i) => `w${i}`).join(' ');
     open(0, 13, many);
@@ -203,11 +229,12 @@ describe('a whole sentence in the phrase sheet', () => {
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     // No message after a level (Ane, 9 Dec).
     expect(headerNote.value).toBeNull();
+    // The card is left at once, and the phrase gets its translation all the same.
+    await waitFor(() => expect(phraseStore.list('es')[0]!.translation).toBe(`[${text}]`));
     const saved = phraseStore.list('es');
     expect(saved).toHaveLength(1);
     expect(saved[0]!.words).toHaveLength(15);
     expect(saved[0]!.text).toBe(text);
-    expect(saved[0]!.translation).toBe(`[${text}]`);
     expect(document.querySelector('.panel-message-line')).toBeNull();
     expect(toasts.value).toEqual([]);
     // No Undo after a level (Ane, 9 Dec): another level or Forget changes it.
@@ -273,6 +300,9 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
   });
 
   it('saves with a level, shows no message (Ane, 9 Dec), and raises no toast when the panel closes', async () => {
+    // "Go to the next word" turned off (Settings, Reading): the card stays on the phrase after a level.
+    moveAfterMark.value = false;
+    onTestFinished(() => void (moveAfterMark.value = true));
     open(0, 2, 'El gato duerme mucho.');
     expect(screen.queryByRole('button', { name: 'Save phrase' })).toBeNull();
     const status = await screen.findByRole('group', { name: 'Phrase level' });
@@ -304,6 +334,9 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
   });
 
   it('takes the number keys for the levels, with their chips on the buttons', async () => {
+    // "Go to the next word" turned off (Settings, Reading): the card stays on the phrase after a level.
+    moveAfterMark.value = false;
+    onTestFinished(() => void (moveAfterMark.value = true));
     open(0, 2, 'El gato duerme mucho.');
     const status = await screen.findByRole('group', { name: 'Phrase level' });
     expect([...status.querySelectorAll('.key-chip')].map((chip) => chip.textContent)).toEqual(['1', '2', '3', 'I']);
@@ -311,6 +344,16 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     await waitFor(() => expect(phraseStore.list('es')[0]?.level).toBe(2));
     act(() => handleKeydown(new KeyboardEvent('keydown', { key: '2', code: 'Digit2' })));
     await waitFor(() => expect(phraseStore.list('es')[0]?.level).toBe(1));
+  });
+
+  it('goes on after a level as a word does, at once, and the phrase gets the translation that had not come yet', async () => {
+    let arrive = (_: string): void => {};
+    route.translate.mockImplementationOnce(() => new Promise<string>((resolve) => (arrive = resolve)));
+    open(0, 2, 'El gato duerme mucho.');
+    fireEvent.click(within(await screen.findByRole('group', { name: 'Phrase level' })).getByRole('button', { name: /Learning/ }));
+    expect(shownPhrase()).toBeNull();
+    await waitFor(() => expect(phraseStore.list('es')[0]?.translation).toBe('[El gato duerme]'));
+    arrive('late');
   });
 
   it('has Previous and Next under the levels, as a word\'s popup has', async () => {
@@ -359,9 +402,8 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
     // The device translates too, kept with the phrase.
     await waitFor(() => expect(route.translate).toHaveBeenCalled());
     await pick(/Learning/);
-    await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
+    await waitFor(() => expect(phraseStore.list('es')[0]?.definition).toEqual({ text: 'to miss (someone or something)', from: 'dictionary', head: 'echar de menos' }));
     const row = phraseStore.list('es')[0]!;
-    expect(row.definition).toEqual({ text: 'to miss (someone or something)', from: 'dictionary', head: 'echar de menos' });
     expect(row.translation).toBe('[Echo de menos]');
   });
 
@@ -414,7 +456,7 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
   it('says a download is needed, with Download and Add a definition, and downloads nothing until asked', async () => {
     route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
     open(0, 1, 'El gato duerme mucho.');
-    await screen.findByLabelText('There is no definition yet, because offline translation for Spanish needs a download (42 MB).');
+    await screen.findByLabelText('There is no definition yet. To get one, download offline translation for Spanish (42 MB).');
     expect(screen.getByRole('button', { name: 'Download' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
     expect(route.translate).not.toHaveBeenCalled();

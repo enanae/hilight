@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { restoreLastBook } from '../src/app/open-book';
 import '../src/app/actions';
-import { language, rememberPosition } from '../src/app/state';
+import { keptPlace } from '../src/app/kept-place';
+import { language, rememberedPosition, rememberPosition } from '../src/app/state';
 import { openEpub } from '../src/epub/epub';
 import type { Book } from '../src/types';
 import { loadBook } from '../src/vocab/db';
@@ -20,11 +21,14 @@ vi.mock('../src/reader/reader', async () => {
     createReader: () => ({
       book,
       busy: signal(false),
+      progress: signal(null),
+      sectionLengths: signal(null),
       open: vi.fn(async (opened: Book, _language: string, at?: unknown) => {
         book.value = opened;
         openedAt.value = at;
       }),
       position: () => ({ sectionIndex: 0, scrollFraction: 0 }),
+      headedFor: () => null,
       close: () => void (book.value = null),
       setLanguage: vi.fn(),
       // A reader with no words yet is asked "Before you start" again after the book is restored (offerSetupAgain).
@@ -60,6 +64,18 @@ describe('reopening the last book after a reload', () => {
     rememberPosition('Cuentos\nSomeone', { sectionIndex: 1, scrollFraction: 0.64 });
     await restoreLastBook();
     expect(openedAt.value).toEqual({ sectionIndex: 1, scrollFraction: 0.64 });
+  });
+
+  it('keeps the place left by a jump as the reader’s place, and opens without one that is damaged', async () => {
+    const left = { place: { sectionIndex: 0, scrollFraction: 0.2 }, label: 'Uno', path: [0], done: 0.2, progress: 0.1 };
+    vi.mocked(openEpub).mockResolvedValue(book('Cuentos'));
+    rememberPosition('Cuentos\nSomeone', { sectionIndex: 2, scrollFraction: 0, left });
+    await restoreLastBook();
+    expect(openedAt.value).toEqual({ sectionIndex: 2, scrollFraction: 0, left });
+    expect(keptPlace.value).toEqual(left);
+    localStorage.setItem('hilight-book-positions', JSON.stringify([{ book: 'Cuentos\nSomeone', sectionIndex: 2, scrollFraction: 0, left: { place: { sectionIndex: -1 } } }]));
+    expect(rememberedPosition('Cuentos\nSomeone')).toEqual({ sectionIndex: 2, scrollFraction: 0 });
+    keptPlace.value = null;
   });
 
   it("goes to the stored record's place when no place is kept for the book", async () => {

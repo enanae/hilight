@@ -1,7 +1,7 @@
 # ru: HiLight's own expressions, written 15 Dec 2026 (tools/build-expressions.mjs): common set phrases that
 # English Wiktionary lacks, missed in held-out text by the phrase and grammar check.
 хотя бы	at least; if only
-своими силами	on one's own, without outside help
+своими силами	on your own, without outside help
 так или иначе	one way or another
 во всяком случае	in any case, at any rate
 с другой стороны	on the other hand
@@ -17,11 +17,7 @@
 всё же	still, all the same, nevertheless
 так что	so, so that
 в ходе	during, in the course of
-за счет	at the expense of; thanks to, by means of
-за счёт	at the expense of; thanks to, by means of
 все равно	all the same, anyway; it makes no difference
-со стороны	on the part of, from
-в отличие от	unlike, as opposed to
 как бы	as if, as though; sort of
 не только	not only
 вплоть до	right up to, until
@@ -46,11 +42,9 @@
 а именно	namely
 будто бы	as if; supposedly
 в особенности	especially, in particular
-само собой	of course, it goes without saying
 пока что	for now, for the time being
 менее чем	less than
 в общей сложности	in total, all told
-или же	or (else)
 лишь бы	if only; as long as
 не столько	not so much
 мало того	what's more, moreover
@@ -78,7 +72,7 @@
 заключаться в	to consist in, to lie in
 опять же	then again, besides
 с лишним	odd, a little over (of a number)
-на смену	to replace, to take the place of; for (one's) shift
+на смену	to replace, to take the place of; for (your) shift
 хорошо бы	it would be good to, if only
 речь о том	the point is that, it is about
 речь идёт о	it is about, the matter in question is
@@ -92,3 +86,312 @@
 речь пойдёт об	it is about, the matter in question is
 речь пойдет об	it is about, the matter in question is
 речь может идти о	it is about, the matter in question is
+в натуре	really, for real; in kind; in real life
+забор покрасьте	a rude joke in reply to "hello", because it rhymes
+медведь на ухо наступил	tone-deaf, with no ear for music
+по кочану	just because (a joke in reply to "why?")
+семь пятниц на неделе	always changing your mind
+в честь	in honour of, after
+с помощью	with the help of, by means of, using
+в рамках	within, as part of
+со стороны	from, on the part of; from the side, from outside
+в настоящее время	at present, currently
+в свою очередь	in turn
+по сравнению с	compared with
+в силу	because of, by virtue of
+вступить в силу	to come into force, to take effect
+вступать в силу	to come into force, to take effect
+то есть	that is, in other words
+в отличие от	unlike, in contrast to
+иметь дело с	to deal with
+иметь значение	to matter
+иметь право	to have the right
+иметь смысл	to make sense
+иметь место	to take place, to happen
+иметь отношение к	to have to do with
+иметь возможность	to be able to, to have the chance to
+обращать внимание	to pay attention
+обратить внимание	to pay attention, to notice
+обращать внимание на	to pay attention to
+обратить внимание на	to pay attention to, to notice
+принимать участие	to take part
+принять участие	to take part
+принимать решение	to make a decision
+принять решение	to make a decision
+принимать во внимание	to take into account
+принять во внимание	to take into account
+принимать меры	to take action
+принять меры	to take action
+играть роль	to play a part
+сыграть роль	to play a part
+выйти замуж	to get married (of a woman)
+выйти замуж за	to marry (of a woman)
+выходить замуж	to get married (of a woman)
+прийти к выводу	to come to the conclusion
+терять время	to waste time
+потерять сознание	to faint
+терять сознание	to faint
+проводить время	to spend time
+провести время	to spend time
+просить прощения	to apologise
+попросить прощения	to apologise
+задать вопрос	to ask a question
+задавать вопросы	to ask questions
+задавать вопрос	to ask a question
+делать вид	to pretend
+сделать вид	to pretend
+дать знать	to let someone know
+давать понять	to let someone understand
+дать понять	to let someone understand
+оказать влияние	to influence
+оказывать влияние	to influence
+оказать помощь	to help
+оказывать помощь	to help
+производить впечатление	to make an impression
+произвести впечатление	to make an impression
+брать с собой	to take with you
+взять с собой	to take with you
+держать себя в руках	to stay calm, to control yourself
+зависеть от	to depend on
+состоять из	to consist of
+заботиться о	to take care of
+заниматься спортом	to do sport
+думать о	to think about
+мечтать о	to dream of
+смотреть на	to look at
+привыкнуть к	to get used to
+влюбиться в	to fall in love with
+верить в	to believe in
+отличаться от	to be different from
+отказаться от	to refuse, to give up
+отказываться от	to refuse, to give up
+избавиться от	to get rid of
+жаловаться на	to complain about
+надеяться на	to hope for; to rely on
+приводить к	to lead to
+привести к	to lead to
+стоить того	to be worth it
+подвести итог	to sum up
+подводить итоги	to sum up
+поставить под сомнение	to question, to doubt
+пожать плечами	to shrug
+пожимать плечами	to shrug
+покачать головой	to shake your head
+кивнуть головой	to nod
+остаться в живых	to survive
+чувствовать себя	to feel
+у меня есть	I have
+до тех пор	until then
+за границей	abroad
+за границу	abroad (going there)
+из-за того что	because
+как всегда	as always
+как обычно	as usual
+как известно	as everyone knows
+к тому же	besides, moreover
+к тому времени	by that time
+кто угодно	anyone
+что угодно	anything
+где угодно	anywhere
+когда угодно	at any time
+между собой	with each other
+на протяжении	during, throughout
+на основании	on the basis of
+на фоне	against the background of
+на этот раз	this time
+на следующий день	the next day
+на ходу	while walking, on the move
+на всю жизнь	for your whole life
+наряду с	along with
+не менее	at least, no less than
+не более	at most, no more than
+не так давно	not long ago
+не говоря о	not to mention
+ничего страшного	it does not matter
+ничего себе	wow
+от имени	on behalf of
+перед тем как	before
+по мере	as (something grows or happens)
+по причине	because of
+по пути	on the way
+по утрам	in the mornings
+по вечерам	in the evenings
+по ночам	at night
+по случаю	on the occasion of
+по данным	according to (figures, reports)
+под влиянием	under the influence of
+под руководством	led by
+после того как	after
+при этом	at the same time, and also
+при виде	at the sight of
+рядом с	next to
+с точки зрения	from the point of view of
+с учётом	taking into account
+с этой точки зрения	from this point of view
+сам по себе	by itself; on your own
+само собой разумеется	it goes without saying
+со временем	with time
+согласно с	in agreement with
+так же как	just as
+тем самым	and so, by this
+то же самое	the same thing
+точно так же	in just the same way
+через некоторое время	after some time
+чуть было не	almost
+всё больше	more and more
+всё чаще	more and more often
+в последний раз	for the last time
+в первый раз	for the first time
+в связи с этим	because of this
+в общем-то	actually, on the whole
+в принципе	in principle, basically
+в то время	at that time
+в том случае если	in case, if
+в этом случае	in this case
+в таком случае	in that case
+в области	in the field of
+в присутствии	in the presence of
+в ответ на	in reply to
+во многом	in many ways, to a large degree
+во главе	at the head of, leading
+вместе с	together with
+вместе с тем	at the same time, but also
+всего лишь	only, just
+друг за другом	one after another
+другими словами	in other words
+более того	what is more
+больше не	no longer, not any more; never again
+без сомнения	without doubt
+ввиду того что	because
+дело в том что	the thing is that
+именно поэтому	that is exactly why
+в пользу	in favour of; for the good of
+при условии	on condition that
+всё ещё	still, yet, as yet
+до того как	before, till
+между тем	in the meantime, meanwhile
+ни за что	never, not for any reason; for nothing
+относиться к	to belong to, to relate to; to treat, to regard
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+глаз замыливается	you have looked at it so long that you no longer notice mistakes
+дуб дубом	a very stupid person
+и то правда	and that is true
+как об стенку горох	like talking to a wall: nobody listens
+не суть	it does not matter, that is not the point
+с ног на голову	upside down, the wrong way round
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+в падлу	can't be bothered, too much trouble (rude)
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+с трудом	with difficulty
+или же	or, or else
+в лицо	in the face; by sight
+знать в лицо	to know by sight
+в ответ	in reply, in return
+само собой	by itself; of course
+за счет	by means of, thanks to; at the expense of
+за счёт	by means of, thanks to; at the expense of
+то и дело	every now and then, again and again
+мало ли	who knows, you never know; there is no lack of
+под стать	like, a match for
+не за что	^ you're welcome
+в смысле	in the sense of, as regards; what do you mean?
+на память	as a keepsake; by heart
+нашей эры	AD, of our era
+по сути	in essence, essentially
+без оглядки	headlong, without looking back
+с целью	with the aim of, in order to
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+так же	in the same way, just as; as (так же хорошо, как: as well as)
+тот же	the same
+тот же самый	the very same
+тут же	at once; right there
+сейчас же	at once
+друг к другу	to each other
+друг от друга	from each other
+друг на друга	at each other, on each other
+друг против друга	against each other; opposite each other
+друг у друга	from each other
+больше всего	most of all
+более всего	most of all
+после этого	after that
+там же	in the same place
+так и не	never (он так и не пришёл: he never came)
+ещё не	not yet
+если бы	if (for something that is not so)
+к слову	by the way
+должно быть	must be; probably
+что ли	or something, perhaps
+так себе	so-so, not very good
+сверх того	moreover, on top of that
+про себя	to yourself, silently; about yourself
+просто так	just like that, for no reason
+тот самый	that very, the same
+тот или иной	one or another
+снова и снова	again and again
+тут и там	here and there
+тут как тут	there in no time, there at once
+не так ли	isn't it?, isn't that so?
+на улице	outside; in the street
+на улицу	outside; into the street
+железная дорога	railway
+двоюродный брат	cousin (a man or boy)
+двоюродная сестра	cousin (a woman or girl)
+сельское хозяйство	farming, agriculture
+сумасшедший дом	madhouse
+день рождения	birthday
+детский сад	nursery school, kindergarten
+медовый месяц	honeymoon
+точка с запятой	semicolon
+божья коровка	ladybird
+земной шар	the globe, the Earth
+внешний вид	appearance, looks
+уголовное дело	criminal case
+порочный круг	vicious circle
+здравый смысл	common sense
+головной убор	hat, something worn on the head
+игра слов	play on words
+молодой человек	young man; boyfriend
+высшее учебное заведение	university, college
+программное обеспечение	software
+блошиный рынок	flea market
+заглавная буква	capital letter
+боже мой	my God
+настоящее время	the present; present tense
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+будьте здоровы	^ bless you (after a sneeze); take care, goodbye
+едва ли	hardly, scarcely
+не правда ли	^ isn't it so?
+придираться к словам	to pick on every word that somebody says
+против ветра	against the wind
+седьмая вода на киселе	a very distant relative
+скатертью дорога	^ good riddance
+чёрт возьми	^ damn it (rude)
+чёрт побери	^ damn it (rude)
+чёрт подери	^ damn it (rude)
+шутки в сторону	joking aside
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+во время	during
+несмотря на	in spite of, despite
+в конце концов	in the end, after all
+до сих пор	still, until now
+в итоге	in the end, as a result
+на самом деле	in fact, actually
+что касается	as for
+всё время	all the time
+одно и то же	the same thing
+с удовольствием	with pleasure
+по одному	one at a time
+а капелла	a cappella, without instruments
+к счастью	fortunately, luckily
+чувствовать себя как дома	to make yourself at home
+иметь в виду	to mean; to bear in mind
+в порядке	all right, in order
+судя по всему	it seems, by all accounts
+в общем	in general, on the whole
+вряд ли	hardly, probably not
+своего рода	a kind of
+по всей видимости	apparently, most likely
+с ограниченными возможностями	disabled (of people)
+перевести взгляд	to turn your eyes to
+принести присягу	to take an oath
+о том	about the fact (о том, что: about the fact that)

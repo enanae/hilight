@@ -1,19 +1,22 @@
 /** Pieces the practice cards share: the sentence with the word marked or blanked, the definitions, the placeholder. */
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
-import { missingSentence, type MissingSentence } from '../../card-sentence';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { formIn, missingSentence, type MissingSentence } from '../../card-sentence';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
+import { bookText } from '../../../text/script';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import type { Definition, DictionaryEntry, Level } from '../../../types';
 import { standsFor } from '../../../vocab/stands-for';
 import { LevelMark } from '../LevelMark';
-import { patternPiecesIn, type PatternPiece } from '../../../phrases/also-seen';
-import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
+import { patternPiecesIn } from '../../../phrases/also-seen';
+import type { SentencePiece } from '../../../translate/marked';
+import { phraseGapsIn, phrasePlacesIn } from '../../../practice/phrase-in-sentence';
 import { isSavedPattern } from '../../../phrases/chunks';
 import { forms } from '../../../phrases/forms';
 import { loadPatterns } from '../../../phrases/grammar-patterns';
 import type { SavedPhrase } from '../../../phrases/store';
 import { reader } from '../../book-reader';
+import { wordSplitting } from '../../state';
 import { usePhrasePlaces } from '../use-phrase-places';
 import { PanelWord } from '../vocab/PanelWord';
 import { hintText, type FormHintParts } from '../word-panel/FormCard';
@@ -22,10 +25,20 @@ import { hintText, type FormHintParts } from '../word-panel/FormCard';
 /** A card's sentence for the word; `warmUpTo`, for a warm-up: the section of the pages it is for (card-sentence.ts). */
 export type FindSentence = (word: string, lang: string, signal: AbortSignal, warmUpTo?: number) => string | null | Promise<string | null>;
 
-/** The card's sentence and whether the search for it is over (so that a card with none can say why). */
-export function useCardSentenceSearch(word: string, lang: string, find: FindSentence): { text: string | null; searched: boolean } {
+/** A card's sentence, as far as it is known. */
+interface CardSentenceFound {
+  text: string | null;
+  /** The search for it is over (so that a card with none can say why). */
+  searched: boolean;
+  /** The word was found in it, so it can be marked there or left out as a gap. */
+  wordFound: boolean;
+}
+
+/** The sentence for a word's card. */
+export function useCardSentenceSearch(word: string, lang: string, find: FindSentence): CardSentenceFound {
   const [found, setFound] = useState<{ word: string; text: string | null } | null>(null);
-  useEffect(() => {
+  // Before the card is drawn: a sentence found at once came one picture after its word, which then jumped up to make room.
+  useLayoutEffect(() => {
     const controller = new AbortController();
     const show = (text: string | null) => controller.signal.aborted || setFound({ word, text });
     const result = find(word, lang, controller.signal);
@@ -33,7 +46,10 @@ export function useCardSentenceSearch(word: string, lang: string, find: FindSent
     else show(result);
     return () => controller.abort();
   }, [word, lang, find]);
-  return found?.word === word ? { text: found.text, searched: true } : { text: null, searched: false };
+  // The words are cut again once the language pack is in use: only then is 寝る found in "妹は寝ている".
+  void wordSplitting.value;
+  if (found?.word !== word) return { text: null, searched: false, wordFound: false };
+  return { text: found.text, searched: true, wordFound: found.text !== null && formIn(found.text, word, lang) !== null };
 }
 
 /**
@@ -109,7 +125,7 @@ export function CardSentence({ text, word, lang, level, blank, printed, hint }: 
     ),
   );
   return (
-    <p class="practice-sentence" lang={lang} dir="auto">
+    <p class="practice-sentence" {...bookText(lang)}>
       {withPunctuationKept(pieces)}
     </p>
   );
@@ -168,7 +184,7 @@ export function withPunctuationKept(given: readonly ComponentChildren[]): Compon
 
 /** The sentence a phrase came from, with each place of the phrase under one mark, or blanked out while it is the answer. */
 export function PhraseSentence({ text, phrase, lang, level, blank }: { text: string; phrase: string; lang: string; level: Level; blank: boolean }) {
-  const places = phrasePlacesIn(text, phrase);
+  const places = blank ? phraseGapsIn(text, phrase, lang) : phrasePlacesIn(text, phrase);
   const pieces: ComponentChildren[] = [];
   let at = 0;
   for (const [i, place] of places.entries()) {
@@ -188,7 +204,7 @@ export function PhraseSentence({ text, phrase, lang, level, blank }: { text: str
   }
   pieces.push(text.slice(at));
   return (
-    <p class="practice-sentence" lang={lang} dir="auto">
+    <p class="practice-sentence" {...bookText(lang)}>
       {places.length === 0 ? text : withPunctuationKept(pieces)}
     </p>
   );
@@ -221,13 +237,13 @@ export function withHidden(text: string, hide: readonly string[]): JSX.Element |
   );
 }
 
-/** The room of a typical card's definitions, as grey bars (definition-popup.css, .hl-ph-line); a screen reader hears "Looking up". */
-export function CardPlaceholder() {
+/** The room of a typical card's definitions, as grey bars (definition-popup.css, .hl-ph-line); a screen reader hears "Looking up". `lines`: fewer, where the definitions have less room. */
+export function CardPlaceholder({ lines = 3 }: { lines?: number }) {
   return (
     <div class="practice-defs hl-placeholder">
       <span class="visually-hidden">Looking up…</span>
       <ul class="hl-popup-defs hl-ph-list" aria-hidden="true">
-        {['90%', '75%', '55%'].map((width) => (
+        {['90%', '75%', '55%'].slice(0, lines).map((width) => (
           <li key={width}>
             <span class="hl-ph-line" style={{ width }} />
           </li>
@@ -311,10 +327,10 @@ export function CardDefinitions({ lang, entry, hide, heading }: { lang: string; 
  * A sentence holding a grammar pattern, its own words in the level's mark, or each run of them blanked (pattern
  * leftovers round, 17 Dec 2026): the reader's own verb stays, so the card asks about the pattern, not one sentence.
  */
-export function PatternSentence({ pieces, lang, level, blank }: { pieces: readonly PatternPiece[]; lang: string; level: Level; blank: boolean }) {
+export function PatternSentence({ pieces, lang, level, blank }: { pieces: readonly SentencePiece[]; lang: string; level: Level; blank: boolean }) {
   return (
-    <p class="practice-sentence" lang={lang} dir="auto">
-      {pieces.map((piece, i) =>
+    <p class="practice-sentence" {...bookText(lang)}>
+      {withPunctuationKept(pieces.map((piece, i) =>
         !piece.own ? (
           piece.text
         ) : blank ? (
@@ -326,7 +342,7 @@ export function PatternSentence({ pieces, lang, level, blank }: { pieces: readon
             <LevelMark level={level}>{piece.text}</LevelMark>
           </mark>
         ),
-      )}
+      ))}
     </p>
   );
 }
@@ -336,7 +352,7 @@ export function PatternSentence({ pieces, lang, level, blank }: { pieces: readon
  * that is not the sentence it was saved from (17 readers: "a new sentence each time"); else that sentence. Null for a
  * phrase that is not a pattern, or a pattern in neither.
  */
-export function usePatternSentence(row: SavedPhrase | null): PatternPiece[] | null {
+export function usePatternSentence(row: SavedPhrase | null): SentencePiece[] | null {
   const pattern = row !== null && Array.isArray(row.words) && isSavedPattern(row);
   const book = pattern ? reader.book.value : null;
   const places = usePhrasePlaces(book, row?.language ?? '', pattern ? row : null);

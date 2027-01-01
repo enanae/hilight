@@ -1,11 +1,13 @@
 import { translationKeepsName } from '../src/dictionary/sense-fit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { countWord, emptyCapitals, isBookName, namesOfBook, printedOnlyAsName, setBookNames } from '../src/text/book-names';
+import { countWord, emptyCapitals, isBookName, isMostlyName, mostlyNames, namesOfBook, printedOnlyAsName, setBookNames } from '../src/text/book-names';
 import { readOf } from './read-of';
 import { lookupCasing, opensSentence, opensSentenceAt } from '../src/dictionary/casing';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
+import { withLayers } from '../src/dictionary/definition-layers';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 
 vi.mock('../src/vocab/db', () => ({
@@ -53,6 +55,17 @@ describe("a book's names", () => {
     expect(printedOnlyAsName(readOf([['Das ist ein Haus.']], 'de').capitals, 'de', 'haus')).toBe(false);
   });
 
+  it('takes a word for a name where a sentence starts, when it has a capital inside sentences as often as not', () => {
+    const { capitals } = readOf([['La señora Rosa vio una rosa.', 'Rosa levantó la mirada.', 'El perro vio El Escorial y el mar, y el sol.', 'Marta vio la casa.']], 'es');
+    expect([...mostlyNames(capitals, 'es', never)].sort()).toEqual(['escorial', 'rosa']);
+    expect(mostlyNames(capitals, 'es', (key) => key === 'rosa').has('rosa')).toBe(false);
+  });
+
+  it('tells nothing by capitals in German, where every noun has one, or in a script without them', () => {
+    expect(mostlyNames(readOf([['Er sah das Haus und Rosa.']], 'de').capitals, 'de', never).size).toBe(0);
+    expect(mostlyNames(readOf([['सीता ने घर देखा।']], 'hi').capitals, 'hi', never).size).toBe(0);
+  });
+
   it('leaves out words the language calls ordinary (I, Monsieur)', () => {
     const book = countsOf('en', [['I', false], ['I', false], ['Monsieur', false], ['Monsieur', true], ['Anna', false], ['Anna', true]]);
     expect([...namesOfBook(book, (key) => key === 'monsieur')]).toEqual(['anna']);
@@ -81,6 +94,15 @@ describe('looking up one of the book names', () => {
   const fetchMock = vi.fn<typeof fetch>();
   const PAGES: Record<string, unknown> = {
     baba: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'drool' }] }] },
+    zelda: { es: [{ partOfSpeech: 'Verb', language: 'Spanish', definitions: [{ definition: 'to know' }] }] },
+    Zelda: {
+      en: [
+        { partOfSpeech: 'Proper noun', language: 'English', definitions: [{ definition: 'A male given name' }] },
+        { partOfSpeech: 'Noun', language: 'English', definitions: [{ definition: 'a doll' }] },
+      ],
+    },
+    франций: { ru: [{ partOfSpeech: 'Noun', language: 'Russian', definitions: [{ definition: 'francium' }] }] },
+    Франция: { ru: [{ partOfSpeech: 'Proper noun', language: 'Russian', definitions: [{ definition: 'France' }] }] },
     Dios: { es: [{ partOfSpeech: 'Proper noun', language: 'Spanish', definitions: [{ definition: 'God' }] }] },
   };
   beforeEach(() => {
@@ -96,7 +118,7 @@ describe('looking up one of the book names', () => {
     forgetMisses();
     forgetCompounds();
     forgetRemembered();
-    setBookNames('es', new Set(['baba', 'dios']));
+    setBookNames('es', { names: new Set(['baba', 'dios', 'zelda']), mostly: new Set(['rosa']) });
   });
   afterEach(() => setBookNames(null, null));
 
@@ -104,6 +126,7 @@ describe('looking up one of the book names', () => {
     expect(isBookName('es', 'Baba')).toBe(true);
     expect(isBookName('es', 'baba')).toBe(false);
     expect(isBookName('fr', 'Baba')).toBe(false);
+    expect([isMostlyName('es', 'Rosa'), isMostlyName('es', 'rosa'), isMostlyName('es', 'ROSA'), isBookName('es', 'Rosa')]).toEqual([true, false, false, false]);
     expect(lookupCasing('es', 'baba', 'Baba', true)).toEqual({ casing: 'capital', capital: 'Baba' });
     expect(lookupCasing('es', 'baba', 'baba', false)).toBeNull();
   });
@@ -116,6 +139,22 @@ describe('looking up one of the book names', () => {
   it('shows the name\'s own page when it has one', async () => {
     const result = await lookupWord('es', 'dios', { printed: 'Dios', opening: true });
     expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['God']);
+  });
+
+  it('gives a name without a page in its language the name\'s lines of the English part', async () => {
+    const result = await lookupWord('es', 'zelda', { printed: 'Zelda', opening: true });
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['A male given name']);
+  });
+
+  it('asks for the dictionary form of a name in another case before the ordinary word: "of France" is no "francium"', async () => {
+    const result = await lookupWord('ru', 'франции', { printed: 'Франции', opening: false });
+    expect(result.ok && result.entry.word).toBe('Франция');
+  });
+
+  it('puts HiLight\'s own definition of the name before the word its letters spell', () => {
+    useGrammarSenses('es', 'dios\tNoun\ta god\ndios\tProper noun\tGod (the one)');
+    const entry = { word: 'Dios', phonetic: '', definitions: [{ partOfSpeech: 'Proper noun', text: 'God' }] };
+    expect(withLayers('es', 'dios', entry, false).definitions.map((d) => d.text)).toEqual(['God (the one)', 'a god', 'God']);
   });
 
   it('leaves the same word in lower case an ordinary word', async () => {

@@ -8,6 +8,7 @@ import { language, levels, modal } from '../src/app/state';
 import { nextChapter, type PagesAhead } from '../src/app/warm-up';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 import type { Book } from '../src/types';
+import { loadPractice } from '../src/practice/store';
 import { vocabulary } from '../src/vocab/vocabulary';
 
 const ahead = vi.hoisted(() => ({ current: null as PagesAhead | null }));
@@ -29,7 +30,7 @@ vi.mock('../src/app/book-language', () => ({ changeLanguage: vi.fn(async () => {
 vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
 vi.mock('../src/app/pressed-word', () => ({
   pressedWordRect: () => null,
-  pressedSentenceRect: () => null,
+  sentenceRect: () => null,
   pressedWordSpan: () => null,
   pressedWordScroller: () => null,
 }));
@@ -51,6 +52,7 @@ function book(text: string): Book {
 }
 
 beforeEach(async () => {
+  await loadPractice();
   language.value = 'es';
   levels.value = DEFAULT_LEVELS;
 });
@@ -75,7 +77,7 @@ describe('a warm-up with nothing to practise (GP1)', () => {
     ahead.current = await nextChapter(book('Otro sombrero.'), 'es', 0);
     await openPractice();
     expect(screen.queryByRole('button', { name: /^Warm up for the next pages/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /^New words to practise/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^Words not practised yet/ }).getAttribute('aria-pressed')).toBe('true');
     expect((screen.getByRole('button', { name: /^Start with/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -94,6 +96,6 @@ describe('a warm-up with nothing to practise (GP1)', () => {
     ahead.current = await nextChapter(book('El rabo y el regalo.'), 'es', 0);
     await openPractice();
     expect(screen.getByRole('button', { name: /^Warm up for the next pages/ }).getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByRole('button', { name: /^New words to practise/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^Words not practised yet/ }).getAttribute('aria-pressed')).toBe('true');
   });
 });

@@ -1,0 +1,77 @@
+# Dutch spellings whose word gives another word or a rarer sense first (rijke "empire", troepen "mess"), 26 Dec 2026.
+rijke	Adjective	rich, wealthy
+troepen	Noun	troops
+besloten	Verb	to decide
+voorstelt	Verb	to propose; to represent
+voornaamste	Adjective	main, most important
+besloten	Adjective	private, only for some people
+brusselse	Adjective	of or from Brussels
+goed	Adjective	good
+goed	Adverb	well
+weer	Adverb	again; weather
+email	Noun	email
+emails	Noun	emails
+emailadres	Noun	email address
+mailadres	Noun	email address
+broertje	Noun	little brother
+zusje	Noun	little sister
+nieuwste	Adjective	newest, latest
+grootste	Adjective	biggest, largest
+teleurgesteld	Adjective	disappointed
+vriendje	Noun	boyfriend; little friend
+vriendjes	Noun	boyfriends; little friends
+aanstaande	Adjective	coming, next
+geld	Noun	money
+boodschappen	Noun	shopping, groceries; messages, errands
+verzending	Noun	sending, delivery
+instellingen	Noun	settings; institutions
+beroemdheden	Noun	celebrities, famous people
+beroemdheid	Noun	celebrity; fame
+inkomende	Adjective	incoming
+erger	Adjective	worse
+druk	Noun	pressure; busy, crowded
+ouders	Noun	parents
+sterk	Adjective	strong; strongly, a lot
+laat	Verb	lets, leaves; also: late
+slopen	Verb	crept, sneaked; also: to demolish
+straf	Noun	punishment; also: strong, harsh
+klappen	Verb	to clap; also: blows, slaps
+toeslaan	Verb	to strike, to attack; to slam shut
+morgenlicht	Noun	morning light
+s	Particle	part of ’s nachts (at night), ’s avonds (in the evening), ’s morgens (in the morning)
+impala’s	Noun	impalas, African antelopes
+snel	Adverb	quickly, soon
+snel	Adjective	fast, quick
+verder	Adverb	further, on; besides
+vind	Verb	I think (ik vind dat: I think that); I find
+schat	Noun	treasure; darling; also: I estimate (ik schat), he, she or it estimates (hij schat)
+was	Noun	wax; the washing
+hele	Adjective	whole, entire; very (een hele lange man: a very tall man)
+esther	Proper noun	Esther (a first name)
+kort	Adjective	short
+kort	Adverb	briefly, for a short time
+water	Noun	water
+brand	Noun	fire
+brand	Verb	burn, burns (brandt)
+fiets	Noun	bicycle
+fiets	Verb	I ride a bicycle
+schoffelsteel	Noun	handle of a hoe
+overweg	Noun	level crossing (over a railway); met iets overweg kunnen: to be able to use something well
+best	Adjective	best (mijn best doen: to do my best); quite, rather
+rose	Proper noun	Rose (a first name)
+rose	Adjective	pink
+zwaait	Verb	he, she or it waves; you wave
+verlangen	Noun	longing, desire
+verlangen	Verb	to long for, to desire
+wegsmelten	Verb	to melt away
+dichtknopen	Verb	to button up
+schijnen	Verb	to shine; to seem
+hoi	Interjection	hi, hello
+liever	Adverb	rather (ik blijf liever: I prefer to stay)
+langer	Adjective	longer; taller
+voorstellen	Verb	to introduce; to suggest; to imagine (zich voorstellen: to imagine)
+regent	Verb	rains (het regent: it is raining)
+oudere	Adjective	older; elderly
+rijk	Adjective	rich, wealthy
+rijk	Noun	empire, kingdom; the state (het Rijk: the state)
+wees	Verb	be (wees stil: be quiet)

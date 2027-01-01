@@ -43,7 +43,8 @@
  */
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
-import { withSuffixSenses } from './japanese-suffixes';
+import { withDrawnDashes } from './japanese-dashes';
+import { withSensesInPlace } from './japanese-suffixes';
 import { japaneseWordClass } from './japanese-word-class';
 import { hasKanji } from '../furigana';
 
@@ -75,6 +76,34 @@ export function stringIndices(text: string): (byte: number) => number {
   }
   byIndex[byte] = text.length;
   return (at) => byIndex[at] ?? -1;
+}
+
+/** One of Sudachi's morphemes as Sudachi gives it (it gives more, which is not read), its place counted in UTF-8 bytes. */
+export interface SudachiAnswer {
+  surface: string;
+  poses: string[];
+  dictionary_form: string;
+  reading_form: string;
+  oov: boolean;
+  begin: number;
+  end: number;
+}
+
+/**
+ * Only what the page reads of each morpheme, so that the worker's reply stays small. When this changes,
+ * SUDACHI_SPLITS_VERSION goes up (src/stored-versions.ts), so that books are split afresh.
+ */
+export function sudachiPieces(tokenize: (text: string) => SudachiAnswer[], text: string): SudachiPiece[] {
+  const indexOf = stringIndices(text);
+  return tokenize(withDrawnDashes(text)).map((m) => ({
+    surface: m.surface,
+    pos: m.poses,
+    base: m.dictionary_form,
+    reading: m.reading_form,
+    isUnknown: m.oov,
+    start: indexOf(m.begin),
+    end: indexOf(m.end),
+  }));
 }
 
 /** What the adapter needs of an analyser: the text's pieces. */
@@ -336,7 +365,7 @@ export function sudachiTokens(text: string, allPieces: readonly SudachiPiece[]):
   }
   flushRun();
   if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
-  return withSuffixSenses(tokens);
+  return withSensesInPlace(tokens);
 }
 
 /** A synchronous analyser over Sudachi in the same thread (for tests; the app runs Sudachi in a worker). */

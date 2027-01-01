@@ -2,7 +2,8 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatCount } from '../../format';
 import { removeName } from '../../corrections';
-import { notForMe, notForMeVersion, setNotForMe } from '../../../vocab/not-for-me';
+import { stopIgnoringForms } from '../../../vocab/ignored-words';
+import { notForMe, notForMeVersion } from '../../../vocab/not-for-me';
 import { scrollerOf } from '../../keep-under-finger';
 
 /** How many words are ignored: kept as names, or ignored in a sort. */
@@ -28,8 +29,8 @@ export function useIgnoredList(drawEnd: () => void): { open: boolean; asked: num
 
 /**
  * Every ignored word in one list (one Ignore, Ane 6 Dec): those ignored from the reading panel, kept as names with
- * their capitals, and those ignored in a sort (story SP11). "3 words ignored", or "Ignored words" in ⋯, opens the
- * list; Stop ignoring takes a word back to the levels as unknown.
+ * their capitals, and the words ignored in every form (src/vocab/ignored-words.ts). "3 words ignored", or "Ignored words" in ⋯, opens the
+ * list; Stop ignoring gives a word back the level it had.
  */
 export function IgnoredRow({ lang, names, open, asked, onToggle }: { lang: string; names: readonly string[]; open: boolean; asked: number; onToggle(): void }): JSX.Element | null {
   void notForMeVersion.value;
@@ -40,7 +41,7 @@ export function IgnoredRow({ lang, names, open, asked, onToggle }: { lang: strin
   }, [open, asked]);
   const words: { text: string; stop(): void }[] = [
     ...names.map((name) => ({ text: name, stop: () => removeName(lang, name, name) })),
-    ...[...notForMe(lang)].map((word) => ({ text: word, stop: () => setNotForMe(lang, [word], false) })),
+    ...[...notForMe(lang)].map((word) => ({ text: word, stop: () => stopIgnoringForms(lang, [word]) })),
   ].sort((a, b) => a.text.localeCompare(b.text, lang));
   if (words.length === 0) return null;
   return (

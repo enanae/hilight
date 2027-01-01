@@ -17,7 +17,7 @@ import { holdsStop } from '../src/text/sentence-stops';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
 const bytes = (path: string) => new Uint8Array(readFileSync(path));
-const MANIFEST = JSON.parse(strFromU8(bytes('public/forms/index.json'))) as { languages: Record<string, { files: { path: string }[] }> };
+const MANIFEST = JSON.parse(strFromU8(bytes('public/forms/tables.json'))) as { languages: Record<string, { files: { path: string }[] }> };
 
 const PARAGRAPHS = 120;
 /** Headings and one-line pages hold hardly any pattern. */

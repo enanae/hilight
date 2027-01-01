@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { languageParadigms, type ParadigmTable } from '../src/forms/paradigms';
-import { formOptions, GENDERLESS, INFINITIVE_NOUNS, kindOfClass, unchangingOptions, type FormTables } from '../src/practice/choose';
+import { formOptions, infinitivesAreNouns, kindOfClass, nounsHaveGender, unchangingOptions, type FormTables } from '../src/practice/choose';
 import { formOptions as formOptionsBefore } from './choose-before';
 import { bookWords } from './book-words';
 import { classKey } from '../src/practice/word-class';
@@ -53,7 +53,7 @@ async function measure(language: string) {
     const lemmas = table.lemmasOf(printed);
     return lemmas.length === 1 ? lemmas[0]! : printed;
   };
-  const tables: FormTables = { of: (w) => table.of(w), formOf, gendered: !GENDERLESS.has(language), infinitiveNouns: INFINITIVE_NOUNS.has(language) };
+  const tables: FormTables = { of: (w) => table.of(w), formOf, gendered: nounsHaveGender(language), infinitiveNouns: infinitivesAreNouns(language) };
   const savedClass = (w: string) => (answerOf.has(w) ? (classOf.get(w) ?? null) : null);
   // Whether an option is another kind of word than the answer, by the dictionary's main class of each.
   // An option's class is its dictionary word's, where the option is a form of one word only (era is ser's and a noun).
@@ -71,10 +71,11 @@ async function measure(language: string) {
     const oldKind = kindOfClass(label);
     const before = formOptionsBefore(answer, lemma, tables, { own, book, definitionOf: () => null }, lemma, oldKind === 'other' || oldKind === null ? undefined : oldKind);
     const sources = { own, book, definitionOf: () => null, classOf: savedClass };
-    const after =
+    const chosen =
       oldKind === 'other'
         ? unchangingOptions(answer, language, sources, lemma, (w) => (w === answer ? label : savedClass(w)))
         : formOptions(answer, lemma, tables, sources, lemma, oldKind ?? undefined);
+    const after = chosen && chosen.map((option) => option.word);
     if (before && mixed(lemma, before) && result.pairs.length < 8) result.pairs.push(`${answer} (${label}): ${before.join(', ')} → ${after ? after.join(', ') : 'no Choose step'}`);
     for (const [options, tally] of [[before, result.before], [after, result.after]] as const) {
       if (!options) continue;

@@ -15,9 +15,8 @@ por	Preposition	through, along, around
 con	Preposition	with
 para	Preposition	for
 para	Preposition	to, in order to
-entre	Preposition	between, among
-sobre	Preposition	on, on top of
-sobre	Preposition	about
+entre	Preposition	between, among (que entre: that goes in, that comes in)
+sobre	Preposition	about; on, over
 desde	Preposition	from, since
 sin	Preposition	without
 hasta	Preposition	until, up to
@@ -64,6 +63,7 @@ qué	Determiner	what, which
 quien	Pronoun	who, whom
 quién	Pronoun	who
 cual	Pronoun	which
+cuales	Pronoun	which
 cuál	Pronoun	which, what
 donde	Adverb	where
 dónde	Adverb	where
@@ -204,11 +204,12 @@ es	Verb	is
 son	Verb	are
 era	Verb	was
 eran	Verb	were
-fue	Verb	was
+fue	Auxiliary	was
 fue	Verb	went
-fueron	Verb	were
+fueron	Auxiliary	were
 fueron	Verb	went
 ser	Verb	to be
+ser	Noun	being
 sea	Verb	is, be
 soy	Verb	am
 eres	Verb	are
@@ -248,5 +249,5 @@ va	Verb	goes, is going
 van	Verb	go, are going
 voy	Verb	am going
 iba	Verb	was going
-hace	Verb	does, makes
-hace	Verb	ago (hace dos años)
+hace	Verb	does, makes; ago (hace un año: a year ago)
+como	Verb	to eat

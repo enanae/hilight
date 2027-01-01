@@ -18,8 +18,7 @@
 กระแส	flow
 กรุง	city
 กรุงเทพมหานคร	bangkok
-กรุณา	please
-กลอน	bolt
+กรุณา	Verb	please; to be kind
 กลางวัน	day
 กลาย	become
 กล้อง	camera
@@ -46,7 +45,6 @@
 ขอ	ask
 ขอโทษ	sorry
 ขัด	against
-ขาด	lack
 ขำ	laugh
 ขี้เมา	drunkard
 ขี้แย	crybaby
@@ -54,7 +52,6 @@
 ขโมย	steal
 ข่มขืน	rape
 ข้าง	beside
-คณะ	faculty
 คนทรง	shaman
 คม	sharp
 ครอบครอง	possession
@@ -90,16 +87,14 @@
 จังหวะ	rhythm
 จังหวัด	province
 จัด	arrange
-จันทร์	monday
+จันทร์	Proper noun	Monday; moon
 จับ	catch
-จำ	mind
 จำนำ	pledge
 จิงโจ้	kangaroo
 จืด	bland
-จุด	point
 จุดหมาย	destination
 จ่า	sergeant
-จ่าย	pay
+จ่าย	Verb	to pay
 จ้าง	hire
 ฉาว	scandalous
 ฉี่	pee
@@ -132,7 +127,6 @@
 ตะวันตก	west
 ตัน	ton
 ตั้งใจ	intend
-ตา	eyes
 ตำนาน	legend
 ตำบล	subdistrict
 ตำรวจ	police
@@ -181,7 +175,7 @@
 บรรยาย	describe
 บริสุทธิ์	pure
 บริโภค	consume
-บวก	plus
+บวก	Verb	to add; plus; positive
 บังคับ	force
 บัญญัติ	commandment
 บัณฑิต	graduate
@@ -217,7 +211,6 @@
 ปริญญา	degree
 ปลอม	fake
 ปศุสัตว์	livestock
-ปืน	gun
 ปูน	mortar
 ป้องกัน	prevent
 ผับ	pub
@@ -227,11 +220,8 @@
 ผู้ช่วย	assistant
 ผู้ร้าย	villain
 ผู้เยาว์	minor
-ผู้ใหญ่	mature
 ฝักบัว	shower
 ฝาด	astringent
-พนักงาน	staff
-พบ	find
 พยาน	witness
 พยาบาล	nurse
 พรม	carpet
@@ -239,14 +229,13 @@
 พรหมจรรย์	virginity
 พระ	priest
 พระราชบัญญัติ	act
-พระเจ้า	god
+พระเจ้า	Noun	God, a god; title of a king
 พรุน	prune
-พฤหัสบดี	thursday
+พฤหัสบดี	Proper noun	Thursday; Jupiter
 พวงกุญแจ	keychain
 พวงมาลัย	steering
 พัฒนา	develop
 พัด	blow
-พัน	thousand
 พัสดุ	parcel
 พาย	pie
 พายุ	storm
@@ -258,7 +247,6 @@
 พ่อครัว	chef
 ฟอง	bubble
 ฟ้อง	sue
-ฟ้า	blue
 ภาพ	image
 ภาระ	load
 ภู	mountain
@@ -276,7 +264,6 @@
 มีค่า	valuable
 มือถือ	mobile
 มือสอง	secondhand
-มื้อ	meal
 มเหสี	empress
 ม่วง	purple
 ยก	lift
@@ -318,9 +305,7 @@
 รูป	image
 ร่อน	hover
 ร้องเรียน	complain
-ร้าน	shop
 ลงโทษ	punish
-ลบ	negative
 ลวด	wire
 ละเมิด	violate
 ลับ	secret
@@ -337,7 +322,7 @@
 ล่าสุด	latest
 ล้อ	wheel
 ล้าน	million
-วง	band
+วง	Noun	circle, ring; music group
 วงจร	circuit
 วลี	phrase
 วอน	won
@@ -349,14 +334,14 @@
 วินัย	discipline
 ศักดิ์	dignity
 ศาสดา	prophet
-ศุกร์	friday
+ศุกร์	Proper noun	Friday; Venus
 ศูนย์	center
 สงกรานต์	songkran
 สงสาร	pity
 สงเคราะห์	assistance
 สติ	consciousness
 สถาน	place
-สถานี	station
+สถานี	Noun	station
 สนาม	field
 สบู่	soap
 สมบัติ	fortune
@@ -388,7 +373,6 @@
 สามสิบเอ็ด	thirty-one
 สามสิบแปด	thirty-eight
 สารคดี	documentary
-สำคัญ	important
 สำนัก	bureau
 สิงโต	lion
 สิบ	ten
@@ -423,13 +407,10 @@
 หงุดหงิด	frustrated
 หน	time
 หนวด	antenna
-หนัง	movie
-หนังสือ	books
 หนี้	debt
-หนู	rat
 หน้าที่	duty
 หมด	all
-หมอ	doctor
+หมอ	Noun	doctor
 หมัด	punch
 หมากรุก	chess
 หม้อน้ำ	radiator
@@ -461,9 +442,8 @@
 อย่าง	like
 อสุจิ	sperm
 อสุรกาย	monster
-ออก	go out
 อักษร	letter
-อังคาร	tuesday
+อังคาร	Proper noun	Tuesday; Mars
 อัศวิน	knight
 อาการ	symptom
 อาชีพ	profession
@@ -482,7 +462,6 @@
 อเมริกา	america
 อ่อน	soft
 อ้อ	oh
-เกณฑ์	criterion
 เกม	game
 เกรียน	troll
 เกษตร	agriculture
@@ -490,7 +469,6 @@
 เกสร	pollen
 เก็บ	keep
 เก้า	nine
-เขต	district
 เข้าถึง	access
 เครื่อง	machine
 เครื่องเล่น	player
@@ -504,19 +482,17 @@
 เจ็ด	seven
 เจ็บ	pain
 เจ้านาย	boss
-เฉลี่ย	average
+เฉลี่ย	Verb	to average; average
 เชื่อม	connect
 เช็ค	check
 เช่น	like
 เดี๋ยว	soon
 เดือด	boiling
 เดือน	month
-เต้น	dance
 เทพนิยาย	fairy
 เทศกาล	festival
 เทียบ	compare
 เทียม	artificial
-เท้า	foot
 เนื้อ	meat
 เนื้อหา	content
 เบา	light
@@ -527,9 +503,7 @@
 เพราะ	because
 เพลา	shaft
 เพิ่ม	increase
-เพื่อน	friend
 เมีย	wife
-เมือง	city
 เมื่อ	when
 เยือกเย็น	cool
 เย็ด	fuck
@@ -538,22 +512,18 @@
 เลน	lane
 เลี้ยง	raise
 เลือกตั้ง	election
-เวที	stage
 เสมอ	always
-เสาร์	saturday
+เสาร์	Proper noun	Saturday; Saturn
 เสี่ยง	risk
 เหนียว	sticky
 เหมือน	like
 เหยื่อ	victim
-เหล็ก	steel
 เหล็กเส้น	rebar
 เหี่ยว	withered
 เอกราช	independence
-แก่	old
 แก้	solve
 แก้ตัว	excuses
 แก้ไข	fix
-แจ้ง	inform
 แชร์	share
 แต่	but
 แถลง	announce
@@ -570,11 +540,10 @@
 แฟ้ม	file
 แมงดา	pimp
 แสดง	show
-แห่	flock
+แห่	Verb	to move in a crowd; to parade
 แอบ	secretly
 โกหก	lie
 โค้ก	coke
-โค้ง	curve
 โฆษก	spokesperson
 โฆษณา	advertisement
 โชคดี	fortunate
@@ -583,20 +552,255 @@
 โทรศัพท์	telephone
 โบ	bowed
 โบสถ์	church
-โปรด	please
 โลก	world
 โสม	ginseng
-ใช่	yes
-ไก่	chicken
-ไข่	eggs
+ไก่	Noun	chicken
 ไข้	fever
 ไต่	climb
-ไทย	thai
+ไทย	Proper noun	Thai; Thailand
 ไฟฟ้า	electricity
-ไม้	wood
 ไร่	rai
 ไวไฟ	wi-fi
 ไว้	keep
 ไหม	silk
 ไอ	cough
 จิตวิญญาณ	soul
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+กองทัพ	Noun	army
+ทรัสต์	Noun	trust
+บัลลังก์	Noun	throne
+พระพุทธเจ้า	Noun	Buddha
+พลเรือเอก	Noun	admiral
+มืด	Adjective	dark
+ราชญี	Noun	queen
+ราชัน	Noun	king
+ราชินี	Noun	queen
+ล็อก	Verb	to lock
+สตางค์	Noun	satang
+สลัก	Noun	bolt
+หุ่น	Noun	model
+เคลื่อน	Verb	to move
+เซอร์	Noun	Sir
+แพ	Noun	raft
+โล้น	Adjective	bald
+ไดโนเสาร์	Noun	dinosaur
+ไถ่	Verb	to redeem; to ransom
+เขต	Noun	area, zone; district
+ตา	Noun	eye; grandfather (mother's father)
+ประธาน	Noun	president, chairperson; head
+เมือง	Noun	city, town
+คณะ	Noun	group, team; faculty (of a university)
+ยุโรป	Proper noun	Europe
+อินโดนีเซีย	Proper noun	Indonesia
+ฤดู	Noun	season
+หนังสือ	Noun	book; written document
+ร้าน	Noun	shop, restaurant
+แจ้ง	Verb	to inform, to report
+นิ้ว	Noun	finger, toe; inch
+อภัย	Verb	to forgive, to pardon
+ทำเนียบ	Noun	official residence, government house; list
+ค่อน	Adverb	rather, quite (in ค่อนข้าง)
+ไข่	Noun	egg
+ไข่	Verb	to lay an egg
+บาร์	Noun	bar, pub
+ภาพพจน์	Noun	image, reputation; figure of speech
+ปืน	Noun	gun
+ตั๋ว	Noun	ticket
+เวที	Noun	stage; forum
+ไม้	Noun	wood; tree; stick
+เหย้า	Noun	home (in เจ้าเหย้า: the home team); house
+ตีน	Noun	foot (rude)
+ล่าช้า	Adjective	delayed, slow
+ชู้	Noun	lover (outside a marriage)
+เตียน	Adjective	cleared, bare; flat
+เช้า	Noun	morning
+พนักงาน	Noun	employee, member of staff
+ทหาร	Noun	soldier; the military
+เพื่อน	Noun	friend
+ทนาย	Noun	lawyer
+หมาย	Verb	to mean; to intend
+จุด	Noun	point, dot, spot
+จุด	Verb	to light (a fire)
+เกี่ยว	Verb	to concern, to be about; to hook
+หมวก	Noun	hat, cap
+ลบ	Verb	to delete, to erase; to subtract
+ลบ	Adjective	negative; below zero
+เยี่ยม	Verb	to visit
+เยี่ยม	Adjective	excellent, great
+บุคลิก	Noun	personality
+นิติบัญญัติ	Adjective	legislative
+ประชุม	Verb	to meet, to hold a meeting
+รายงาน	Verb	to report
+รายงาน	Noun	report
+ตน	Pronoun	self (myself, yourself, himself …)
+ต้องหา	Verb	to be accused of a crime
+เหรียญ	Noun	coin; medal; dollar
+จาม	sneeze
+แก้ว	Noun	glass
+แฟน	Noun	boyfriend or girlfriend; fan (of a star or a team)
+ดินสอ	Noun	pencil
+การ์ด	Noun	card; guard
+ไฟ	Noun	fire; light; electricity
+สูด	Verb	to breathe in, to sniff
+เลิก	Verb	to stop, to give up; to break up
+เกณฑ์	Noun	standard, rule
+เกณฑ์	Verb	to conscript, to call up
+สมาน	Verb	to heal, to join together
+เต้น	Verb	to dance; to beat (of the heart)
+คิว	Noun	queue, turn
+คอม	Noun	computer
+ใบ้	Verb	to give a hint; to use gestures
+ใบ้	Adjective	unable to speak
+ร่ม	Noun	umbrella; shade
+เย็น	Adjective	cold, cool
+เย็น	Noun	evening, late afternoon
+ถังแตก	broke
+แพลง	Verb	to sprain
+สระ	Noun	pond, pool; vowel
+สระ	Verb	to wash (your hair)
+ลา	Verb	to say goodbye; to take leave
+ลา	Noun	donkey
+ผู้จัดการ	manager director
+ไฟไหม้	Verb	to be on fire, to burn down
+คาน	beam
+เหนือ	Preposition	above, over
+เหนือ	Noun	north
+โล่ง	clear unobstructed
+มอบตัว	Verb	to give yourself up (to the police)
+พัน	Numeral	thousand
+พัน	Verb	to wrap, to wind round
+ฉลาม	any shark
+เที่ยง	Noun	noon, midday
+จ้วง	stab
+จั่ว	Verb	to draw (a card)
+จั่ว	Noun	gable (of a roof)
+กายกรรม	acrobatics
+โคน	Noun	base, foot (of a tree); cone
+วัด	Noun	temple
+วัด	Verb	to measure
+ผ้าขนหนู	towel
+กลอน	Noun	bolt, latch; poem
+พลุ	firework
+ฟ้า	Noun	sky
+ฟ้า	Adjective	light blue
+มอด	Verb	to die out, to go out (of a fire)
+มอด	Noun	moth, weevil
+สั่งสอน	Verb	to teach (someone how to behave)
+สบถ	profane
+คราบ	stain
+เสียบ	Verb	to plug in, to insert; to stab
+โห่	Verb	to boo; to cheer, to shout
+โหม	Verb	to rage, to blow hard; to push yourself hard
+โค่น	Verb	to fall (of a tree); to cut down, to overthrow
+คุ้ย	Verb	to dig through, to rummage
+ซัด	Verb	to hit, to wash against (of waves); to throw
+คลุ้ง	Verb	to fill the air (of a smell or smoke)
+ติ	Verb	to criticise, to find fault with
+คว่ำ	Verb	to turn upside down, to overturn
+ขาด	Verb	to lack, to be missing; to be torn
+หนู	rat
+แก่	old
+มือ	Noun	hand
+หู	Noun	ear
+เท้า	Noun	foot
+รถไฟ	Noun	train
+อุ่น	Adjective	warm
+อุ่น	Verb	to warm up
+อากาศ	Noun	weather; air
+จบ	Verb	to end, to finish
+จบ	Noun	end
+ใช่	Interjection	yes, that is right
+ใช่	Verb	to be (ไม่ใช่: it is not, no)
+เปิด	Verb	to open; to turn on
+ปิด	Verb	to close; to turn off
+หิว	Verb	to be hungry
+เรือ	Noun	boat, ship
+พบ	Verb	to find; to meet
+เรียก	Verb	to call
+ออก	Verb	to go out, to leave
+กรุงเทพ	Proper noun	Bangkok
+เงียบ	Adjective	quiet, silent
+ผู้หญิง	Noun	woman
+เล่น	Verb	to play
+ห้องน้ำ	Noun	bathroom, toilet
+สามี	Noun	husband
+ภรรยา	Noun	wife
+บริษัท	Noun	company
+เดิน	Verb	to walk
+ม้า	Noun	horse
+ล้าง	Verb	to wash
+กลับบ้าน	Verb	to go home
+การแข่งขัน	Noun	competition, contest
+การประชุม	Noun	meeting, conference
+การกระทำ	Noun	action, act
+ความสูง	Noun	height
+ความสว่าง	Noun	brightness
+ความอ้วน	Noun	being overweight
+ความปลอดภัย	Noun	safety, security
+คำสั่ง	Noun	order, command
+สร้าง	Verb	to build, to create
+ช่อง	Noun	opening, gap; TV channel
+เด็ก	Noun	child
+บัญชี	Noun	account; list
+อัจฉริยะ	Adjective	brilliant, very clever; smart, as in a smart device
+ค้าง	Verb	to stay overnight; to be stuck; to be unpaid
+สุ่ม	Verb	to pick at random
+ยำ	Noun	spicy Thai salad; to mix
+ทุ่ม	Noun	o'clock in the evening, counted from 7 pm; หนึ่งทุ่ม: 7 pm
+ช่าง	Noun	skilled worker, repairer; so, really
+งานเลี้ยง	Noun	party
+คะ	Particle	polite ending for questions and requests, said by a woman
+ทำแท้ง	Verb	to have an abortion
+ดารา	Noun	film star, TV star; star in the sky
+ศึกษา	Verb	to study
+สิ	Particle	makes a suggestion or an order stronger
+เลื่อน	Verb	to move, to slide; to put off
+ค่าตัว	Noun	fee paid to an actor or a player
+นางพญา	Noun	queen; queen bee
+แลกเปลี่ยน	Verb	to exchange
+ขยาย	Verb	to enlarge, to expand
+ล่ะ	Particle	makes a question or a statement stronger; what about
+ซะ	Particle	makes an order or an action stronger
+เท่าไหร่	Adverb	how much, how many
+อีสาน	Proper noun	Isan, the northeast of Thailand
+โรง	Noun	building, hall; used in names of buildings
+เกิด	Verb	to be born; to happen
+โคตร	Noun	very, extremely (rude); family line, ancestors
+เยือน	Verb	to visit
+สถานะ	Noun	status, state
+เครดิต	Noun	credit
+สมควร	Verb	to deserve, to be suitable; should, ought to
+ประเทศไทย	Proper noun	Thailand
+จ้า	Adjective	a friendly word at the end of a sentence; bright, glaring
+หนัง	Noun	film, movie; skin, leather
+เปลี่ยน	Verb	to change
+แหวกว่าย	Verb	to swim
+เศษ	Noun	scrap, leftover piece
+รุก	Verb	to invade, to attack
+มื้อ	Noun	meal
+สะกิด	Verb	to poke, to nudge
+กับดัก	Noun	trap
+อินทรี	Noun	eagle
+มหัศจรรย์	Adjective	wonderful, amazing
+ทะลุ	Verb	to go through, to pierce
+รูปร่าง	Noun	shape, figure
+ผจญภัย	Verb	to have an adventure
+ผู้ใหญ่	Noun	adult
+โค้ง	Adjective	curved
+วัว	Noun	cow
+เก๋า	Noun	experienced, seasoned; grouper (a fish)
+เสมือน	Adjective	like, as if
+สำคัญ	Adjective	important
+โปรด	Verb	favourite; please
+เหล็ก	Noun	iron, steel
+กึกก้อง	Adverb	loudly, so that it echoes
+มากมาย	Adjective	many, a lot of
+ยิ่งนัก	Adverb	very, extremely
+จิก	Verb	to peck
+กระตือรือร้น	Adjective	eager, enthusiastic
+ยาน	Noun	vehicle, craft
+จำ	Verb	to remember
+เหนื่อย	Adjective	tired
+วิธีการ	Noun	method, way
+หยิบ	Verb	to pick up, to take
+หน้าจอ	Noun	screen

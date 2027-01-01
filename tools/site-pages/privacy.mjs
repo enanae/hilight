@@ -5,7 +5,7 @@ export function privacyPage({ icon, contactFoot }) {
     [icon('open-book', 20), 'Your books'],
     ['<span class="book" style="font-weight:600">Aa</span>', 'Your words and their levels'],
     [icon('note', 20), 'Your notes'],
-    [icon('text', 20), 'Sentence translations'],
+    [icon('translate-sentence', 20), 'Sentence translations'],
   ];
   const service = (name, what, line, onlyIfAsked = false) =>
     `<div class="service${onlyIfAsked ? ' maybe' : ''}"><h3>${name} <span>· ${what}</span></h3><p>${line}</p></div>`;
@@ -26,8 +26,8 @@ export function privacyPage({ icon, contactFoot }) {
 <h2>Services HiLight connects to</h2>
 <div class="services">
   ${service('Wiktionary', 'dictionary', 'HiLight sends words from your book to Wiktionary to look up definitions: each word you look up, and, if “Download definitions ahead” is on in Settings, a few of the new words on your page. You can choose a different dictionary in Settings.')}
-  ${service('GoatCounter', 'visitor count', 'Once a day, HiLight tells GoatCounter that it was opened, so I can see how many people use it. No personal details are sent. You can turn this off in Settings, and nothing is sent if your browser is set to “Do Not Track”.')}
-  ${service('GitHub', 'website hosting', 'The app is hosted on GitHub. Your browser downloads HiLight from there, like any website, together with the language packs, translation files and voices for reading aloud.')}
+  ${service('GoatCounter', 'visitor count', 'Once a day, GoatCounter is told that HiLight was opened, so I can see how many people use it. No personal details are sent. You can turn this off in Settings, and nothing is sent if your browser is set to Do Not Track.')}
+  ${service('GitHub', 'website hosting', 'The app is hosted on GitHub. HiLight is downloaded from there, like any website, together with the language packs, translation files and voices for reading aloud.')}
   ${service('Google Translate', 'only if you ask', 'Only when you use a Google Translate link. HiLight then opens the sentence or phrase on Google’s website.', true)}
   ${service('Online voices', 'only if you ask', 'HiLight uses a voice on your device whenever there is one. If your browser has none for the language, as in Chrome on some computers, pressing Listen sends the word to the company that runs the online voice.', true)}
   ${service('An app you choose', 'only if you ask', 'Only when you send a backup from a phone or tablet, or share a phrase or sentence with another app. You then pick an app, and only that app gets the file or the sentence.', true)}

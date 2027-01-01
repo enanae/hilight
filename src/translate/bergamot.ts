@@ -14,7 +14,9 @@
  */
 import type { WorkerReply, WorkerRequest } from './bergamot.worker';
 import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../big-workers';
-import { fetchFiles, pruneStored, removeStored, storedOf, type DownloadProgress, type ExpectedFile } from './files';
+import type { ExpectedFile } from '../downloads/fetch-checked';
+import type { DownloadProgress } from '../downloads/file-store';
+import { fetchFiles, pruneStored, removeStored, storedOf } from './files';
 import { allModelKeys, modelFiles, modelMemoryMb, modelSteps } from './models';
 import { asEngineReadsIt } from './model-text';
 
@@ -82,6 +84,9 @@ let sleepTimer: ReturnType<typeof setTimeout> | null = null;
 const turn: BigWorker & { what?: BigWorkerKind } = {
   sleepNow() {
     if (engine && engine.asking === 0) stopEngine();
+  },
+  putAway() {
+    turn.sleepNow();
   },
 };
 
@@ -187,10 +192,11 @@ export async function translateOnDevice(text: string, from: string, to: string, 
       if (engine === current) stopEngine();
       throw error;
     }
+    const asRead = await asEngineReadsIt(text, from);
     if (engine !== current) throw new Error('The translation engine was stopped');
     const id = nextId++;
     const result = new Promise<string>((resolve, reject) => current.waiting.set(id, { resolve, reject }));
-    const request: WorkerRequest = { type: 'translate', id, text: asEngineReadsIt(text, from), ...(html && { html }) };
+    const request: WorkerRequest = { type: 'translate', id, text: asRead, ...(html && { html }) };
     current.worker.postMessage(request);
     return await result;
   } finally {

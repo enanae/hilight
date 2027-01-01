@@ -1,14 +1,15 @@
 /** Finding a word or a phrase of the page in Vocabulary, and coming back to its card. */
 import type { SavedPhrase } from '../phrases/db';
-import { WORD_PANEL, goesAtOnce } from '../motion';
+import { WORD_PANEL, staysUnderTheNext } from '../leaving';
 import { SIDE_BY_SIDE } from './use-media';
 import { effect, untracked } from '@preact/signals';
-import { closePhrase, closePopup } from './phrase-selection';
+import { closePhrase, closePopup, showPhraseAgain, shownPhrase, type Phrase } from './phrase-selection';
 import { chunkWordsAround } from '../phrases/chunks';
-import { definition, lastLooked, vocabularySeek, language, panel, openVocabularyAt } from './state';
+import { definition, lastLooked, vocabularySeek, language, panel, openVocabularyAt, modal } from './state';
 import { wideScreen } from './components/frame/frame-place';
 import { markPressed, pressedWordSpan, wordPieces } from './pressed-word';
 import { defineWord } from './open-word';
+import { placeOf, spanAt } from './word-place';
 
 /**
  * With Vocabulary open beside the page, a right-click on a word opens no card: the list finds the word (its
@@ -35,17 +36,42 @@ export function findInVocabulary(span: HTMLElement, { marking = false } = {}): b
   return true;
 }
 
-/** The word whose card opened its Vocabulary word page on a computer (WP12): its card opens again when Vocabulary closes. */
-let openedFromCard: HTMLElement | null = null;
+/** The card that opened its word's or phrase's page in Vocabulary (WP12): it opens again when Vocabulary closes. */
+let openedFromCard: { first(): HTMLElement | null; openAgain(first: HTMLElement): void } | null = null;
+
+/** Finds a word again where it stands: a chapter's words are split anew a few seconds after it is opened, once its language's rules are read. */
+function wordAgain(span: HTMLElement): () => HTMLElement | null {
+  const place = placeOf(span);
+  return () => (span.isConnected ? span : place && spanAt(place));
+}
+
+/** Shows a phrase again, with its words as they are on the page now; not once one of them is gone. */
+function phraseAgain(shown: Phrase): () => void {
+  const words = shown.words.map(wordAgain);
+  return () => {
+    const now = words.map((again) => again()).filter((word) => word !== null);
+    if (now.length < words.length) return;
+    const isNow = (word: HTMLElement) => now[shown.words.indexOf(word)] ?? word;
+    showPhraseAgain({ ...shown, words: now, anchor: isNow(shown.anchor), focus: isNow(shown.focus), ...(shown.pressed && { pressed: isNow(shown.pressed) }) });
+  };
+}
+
+/** The reader goes to another place in the book from the page: the card that opened it stays closed. */
+export function leaveCard(): void {
+  openedFromCard = null;
+}
 
 /**
  * Open in Vocabulary on a phrase's low panel: the panel goes and Vocabulary opens on the phrase's page. A phrase not
  * saved yet (`unsaved`, the row it would be saved as) opens on its page too, still unsaved: it is saved only when a
- * level is picked (Ane, 4 Dec and 10 Dec).
+ * level is picked (Ane, 4 Dec and 10 Dec). Closing Vocabulary comes back to the same phrase, its card open, as for a word.
  */
 export function openPhraseInVocabulary(text: string, id: string, unsaved?: SavedPhrase): void {
-  goesAtOnce(WORD_PANEL);
+  staysUnderTheNext(WORD_PANEL);
+  const shown = shownPhrase();
   closePhrase();
+  const first = shown?.words[0];
+  openedFromCard = shown && first ? { first: wordAgain(first), openAgain: phraseAgain(shown) } : null;
   panel.value = 'vocab';
   vocabularySeek.value = { language: language.value, word: text, phraseId: id, page: true, ...(unsaved && { phraseRow: unsaved }) };
 }
@@ -58,29 +84,34 @@ export function openCardInVocabulary(): void {
   const span = pressedWordSpan();
   const word = definition.value?.word;
   if (!word) return;
-  // Vocabulary comes up over the word panel: the panel goes at once, under it, rather than sink away as it rises.
-  goesAtOnce(WORD_PANEL);
+  staysUnderTheNext(WORD_PANEL);
   closePopup();
-  openedFromCard = span;
+  openedFromCard = span && { first: wordAgain(span), openAgain: defineWord };
   openVocabularyAt(word, true);
 }
 
 effect(() => {
   if (panel.value !== null) return;
-  const span = openedFromCard;
+  const card = openedFromCard;
   openedFromCard = null;
-  if (!span?.isConnected) return;
+  const span = card?.first();
+  // Nor over a place the reader has opened meanwhile (Escape, then S for Sort; G for the reading log).
+  const isCovered = () => untracked(() => definition.value) !== null || panel.peek() !== null || modal.peek() !== null;
+  if (!card || !span || isCovered()) return;
+  const openAgain = () => card.openAgain(span);
+  // On a phone the page has stood still under Vocabulary, so the panel is there again as Vocabulary goes down off it.
+  if (!wideScreen()) return untracked(openAgain);
   // The book widens again as Vocabulary closes: the card opens once the word has stopped moving, so that it opens at it.
   let last = '';
   let frames = 0;
   const settle = () => {
-    if (!span.isConnected || untracked(() => definition.value) || panel.peek() !== null) return;
+    if (!span.isConnected || isCovered()) return;
     const box = span.getBoundingClientRect();
     const now = `${Math.round(box.left)},${Math.round(box.top)},${Math.round(box.width)}`;
-    if (now === last || ++frames > 60) return defineWord(span);
+    if (now === last || ++frames > 60) return openAgain();
     last = now;
     requestAnimationFrame(() => requestAnimationFrame(settle));
   };
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(settle);
-  else defineWord(span);
+  else openAgain();
 });

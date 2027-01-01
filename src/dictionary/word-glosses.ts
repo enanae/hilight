@@ -7,8 +7,8 @@
  * English ones (stråle "ray, beam", kampagne; 18 Dec 2026). A word without a page of its own is found here by its dictionary
  * form in the table of forms (avgifter: avgift) before Wiktionary is asked for a shorter word (lookup.ts). Kept with the app, so they are there offline too.
  */
+import { missingFromTable } from '../languages/words';
 import type { Definition, DictionaryEntry } from '../types';
-import { primaryLanguage } from '../text/word-key';
 import { wordLists } from '../text/word-lists';
 import { turkishStems } from './turkish-endings';
 
@@ -39,10 +39,11 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
  *   (24 Dec 2026).
  * - Indonesian: about 1,500 common words Wiktionary lacks, most of them verbs built with me-, ber- and -kan
  *   (menentukan "to decide"), in our own words (24 Dec 2026).
- * - Ukrainian: about 300 common words Wiktionary lacks (поєдинок "match", завантаження "download"), in our own words, with
+ * - Ukrainian: about 1,600 common words and names Wiktionary lacks (поєдинок "match", завантаження "download"), in our own words, with
  *   their forms in tools/own-forms-uk.txt (24 Dec 2026).
- * - Hindi: about 480 common words Wiktionary lacks, many of them taken from English (संचालन "management", कॉलेज "college"),
- *   in our own words (25 Dec 2026).
+ * - Russian: the opening of a fairy tale (жила-была "once upon a time there lived"), in our own words (27 Dec 2026).
+ * - Hindi: about 1,800 common words and names Wiktionary lacks, many of them taken from English (संचालन "management",
+ *   कॉलेज "college"), in our own words (25 and 29 Dec 2026).
  * - Turkish: about 150 common words Wiktionary lacks, many of them borrowed (forvet "forward", yaklaşım "approach"), in
  *   our own words (25 Dec 2026).
  * - Vietnamese: abbreviations and borrowed words of news (km, TP HCM, virus), in our own words (25 Dec 2026).
@@ -66,7 +67,7 @@ export async function glossEntry(language: string, word: string, dictionaryForms
   const glosses = await files.load(language);
   if (!glosses) return null;
   // No table of forms has the words of these files: a Turkish one is found by what it is built on (forvetler: forvet).
-  const stems = primaryLanguage(language) === 'tr' ? turkishStems(word) : [];
+  const stems = missingFromTable(language) === 'words with several endings' ? turkishStems(word) : [];
   for (const form of [word, ...dictionaryForms, ...stems]) {
     const definitions = glosses.get(form.toLowerCase());
     if (definitions) return { word: form, phonetic: '', definitions: definitions.map((d) => ({ ...d })) };

@@ -39,11 +39,17 @@
   border: none;
   background: none;
   color: var(--text-muted);
-  font-size: var(--text-lg);
-  letter-spacing: -0.2em;
   cursor: grab;
   /* Only the handle drags; anywhere else on a card a finger scrolls the page. */
   touch-action: none;
+}
+/* Two columns of three dots, drawn: as characters they were spread as widely as each device's font had them, up to the
+   word beside them. */
+button.level-handle::before {
+  content: '';
+  width: 10px;
+  height: 18px;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 0 / 5px 6px;
 }
 .level-handle-fixed {
   cursor: default;
@@ -93,10 +99,6 @@
   gap: var(--gap-rows);
   padding: var(--space-5) var(--space-6) var(--space-6);
   border-top: 1px solid var(--border);
-}
-/* The name field is a target for a finger like every other control here. */
-.level-editor .level-name {
-  min-height: var(--target-min);
 }
 .level-remove > p {
   margin: 0;

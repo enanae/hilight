@@ -1,11 +1,11 @@
-import { meaningParts } from '../src/app/components/word-panel/senses';
+import { meaningParts } from '../src/dictionary/explanation';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineWord, retryDefinition } from '../src/app/open-word';
 import { openBookFile } from '../src/app/open-book';
 import { reader } from '../src/app/book-reader';
 import '../src/app/actions';
-import { dropWordListQuestion, reloadForAnalyser, setAnalyserEnabled } from '../src/app/analysers';
+import { dropWordListQuestion, packForPractice, reloadForAnalyser, setAnalyserEnabled } from '../src/app/analysers';
 import { AnalyserQuestion } from '../src/app/components/AnalyserQuestion';
 import { WordListQuestion } from '../src/app/components/WordListQuestion';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
@@ -37,6 +37,8 @@ vi.mock('../src/reader/reader', async () => {
       busy: signal(false),
       open: vi.fn(async (book: Book) => void (openBook.value = book)),
       position: () => ({ sectionIndex: 0, scrollFraction: 0 }),
+      sectionIndex: signal(0),
+      headedFor: () => null,
       progress: signal(null),
       partLabel: signal(null),
       partFragment: signal<string | null | undefined>(undefined),
@@ -52,6 +54,7 @@ vi.mock('../src/text/analysers/index', () => ({
       : null,
   ),
   isAnalyserDownloaded: vi.fn(),
+  analyserBytesStored: vi.fn(async () => 0),
   analyserTimings: vi.fn(),
   analyserWasStarted: vi.fn(),
   removeAnalyserData: vi.fn(),
@@ -212,9 +215,10 @@ describe('asking whether to download the word list (story O3)', () => {
     expect(answers()).toEqual({ ja: 'yes' });
     await act(() => opened);
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
-    await waitFor(() => expect(reader.setLanguage).toHaveBeenCalledWith('ja'));
+    // Ready once the saved words are in the pack's forms, and the page is highlighted again with it then.
+    await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
+    expect(reader.setLanguage).toHaveBeenLastCalledWith('ja');
     expect(screen.queryByRole('region')).toBeNull();
-    expect(analyserStates.value.ja).toEqual({ kind: 'on' });
   });
 
   it('on Start without it stores no and does not load; the next Japanese book is not asked', async () => {
@@ -269,7 +273,7 @@ describe('asking whether to download the word list (story O3)', () => {
     expect(toasts.value).toHaveLength(1);
     // Once, when the book was opened in Japanese; not again after the failure.
     expect(reader.setLanguage).toHaveBeenCalledOnce();
-    expect(analyserStates.value.ja).toEqual({ kind: 'failed' });
+    expect(analyserStates.value.ja).toEqual({ kind: 'failed', reason: null });
 
     // Try again on the message line loads it again (launch checklist 2.6); still offline, it says so again, once.
     const first = toasts.value[0];
@@ -344,10 +348,10 @@ describe('word data on the Storage page', () => {
     language.value = 'ja';
     render(<StoragePage onGo={() => {}} />);
     act(() => void (analyserStates.value = { ja: { kind: 'loading', progress: 0.42 } }));
-    expect(row().textContent).toContain('Downloading 42%');
+    expect(row().textContent).toContain('Downloading: 42%');
 
-    act(() => void (analyserStates.value = { ja: { kind: 'failed' } }));
-    expect(row().textContent).toContain('Could not load it. Press Download to try again.');
+    act(() => void (analyserStates.value = { ja: { kind: 'failed', reason: null } }));
+    expect(row().textContent).toContain('Could not load the Japanese language pack. Press Download to try again.');
     fireEvent.click(within(row()).getByRole('button', { name: 'Download Japanese language pack' }));
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
   });
@@ -431,7 +435,7 @@ describe('the definition popup with an analyser', () => {
     language.value = 'es';
     const host = page('<span class="hl-word" data-word="casa">Casa</span>');
     defineWord(host.querySelector<HTMLElement>('.hl-word')!);
-    expect(definition.value).toEqual({ word: 'casa', anchor: expect.anything(), context: expect.anything(), result: null });
+    expect(definition.value).toEqual({ word: 'casa', anchor: expect.anything(), openedBy: 'reader', context: expect.anything(), result: null });
     host.remove();
   });
 });
@@ -526,6 +530,29 @@ describe('Chinese words in the script the reader chose', () => {
     await waitFor(() => expect(vocabulary.saved('zh')).toEqual([{ word: '電話', level: 1 }]));
     // Either spelling shows the level (src/vocab/both-scripts.ts).
     expect(vocabulary.level('zh', '电话')).toBe(1);
+  });
+});
+
+describe('Practice opened with no book shown', () => {
+  beforeEach(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes' })));
+
+  it('starts a pack that is on the device', async () => {
+    vi.mocked(isAnalyserDownloaded).mockResolvedValue(true);
+    await act(() => packForPractice('ja'));
+    expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
+  });
+
+  it('downloads nothing', async () => {
+    vi.mocked(isAnalyserDownloaded).mockResolvedValue(false);
+    await act(() => packForPractice('ja'));
+    expect(loadAnalyser).not.toHaveBeenCalled();
+  });
+
+  it('leaves a pack the reader turned off alone', async () => {
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' }));
+    vi.mocked(isAnalyserDownloaded).mockResolvedValue(true);
+    await act(() => packForPractice('ja'));
+    expect(loadAnalyser).not.toHaveBeenCalled();
   });
 });
 

@@ -18,15 +18,21 @@
   --frame-last-h: calc(var(--gap-to-edge) + var(--control-h) + var(--frame-last-foot) + env(safe-area-inset-bottom, 0px));
   /* A place's column on a computer: Contents, Vocabulary and Practice as today; Settings and Help wider (CF11). */
   --frame-w: var(--phone-width);
-  /* The handle's height; a page with no handle keeps its room above the title. */
   --frame-handle-h: 18px;
+  /* Every title: one size, which grows with the reader's letters, and on a phone the middle of its line at one height
+     from the top, with or without a grey line under it (Ane, 29 Dec). */
+  --title-size: 1.5rem;
+  --title-row-h: 56px;
+}
+@media (max-width: 600px) {
+  :root {
+    --title-size: min(1.75rem, 9vw);
+    --title-row-h: 70px;
+    --title-middle: 28px;
+  }
 }
 :root:has(.reader-area.open) {
-  --frame-top: calc(var(--top-blur, 0px) + 2rem);
-}
-/* The book's progress strip under the name makes the head taller (running-head.css). */
-:root:has(.reader-area.open > .running-head.with-strip) {
-  --frame-top: calc(var(--top-blur, 0px) + 2rem + var(--hl-strip-room));
+  --frame-top: calc(var(--app-top) + 2rem);
 }
 
 /* --- The parts --- */
@@ -58,14 +64,18 @@
   align-items: center;
   gap: var(--gap-rows);
   box-sizing: border-box;
-  min-height: 56px;
+  min-height: var(--title-row-h);
   flex-shrink: 0;
   margin: 0;
-  padding: 0 var(--space-5) 0 var(--space-6);
+  padding: 0 var(--space-6);
   color: var(--text);
   touch-action: none;
 }
-/* The title row (style guide part 7): the title in Literata 20, an optional grey line under it naming the book or
+/* Beside a long step back a title takes two lines: the row grows with them, and neither touches its edges. */
+:is(.frame, .frame-sheet) > .frame-head:has(> .frame-head-back) {
+  padding-block: var(--space-2);
+}
+/* The title row (style guide part 7): the title in Literata, an optional grey line under it naming the book or
    saying "For all books". */
 .frame-titles {
   display: flex;
@@ -78,7 +88,7 @@
 .frame-sheet .frame-title {
   min-width: 0;
   margin: 0;
-  font: 600 20px / 1.2 var(--font-book);
+  font: 600 var(--title-size) / 1.2 var(--font-book);
   color: var(--text);
 }
 .frame-subtitle {
@@ -94,19 +104,17 @@
   outline: none;
 }
 
-/* The last row: one full-width Close, and one step inside a place "‹ <place>" in a row of its own just above it, 16 px
-   apart as the word panel's ‹ Next word and Close are (Ane, 18 Dec: Back pressed must never leave Close under the finger;
-   it was CF3's "‹ <place> | Close" split). */
+/* The last row: Close, and one step inside a place "‹ <place>" before it, as wide as its text (Ane, 29 Dec, number 22).
+   Close is a group of its own (style guide part 4): 16 px from what it shares the row with. */
 .frame-last {
   display: flex;
-  flex-wrap: wrap;
   flex: none;
   align-items: center;
-  gap: var(--gap-buttons);
+  gap: var(--gap-groups);
   box-sizing: border-box;
   min-height: var(--frame-last-h);
   margin: 0;
-  padding: var(--gap-to-edge) var(--space-5) calc(var(--frame-last-foot) + env(safe-area-inset-bottom, 0px));
+  padding: var(--gap-to-edge) var(--space-6) calc(var(--frame-last-foot) + env(safe-area-inset-bottom, 0px));
   background: var(--surface);
 }
 .frame-last > .btn {
@@ -119,17 +127,72 @@
   background-color: var(--fill);
   color: var(--text);
 }
-.frame-close {
-  flex: 3 1 0;
+.frame-last > .frame-close {
+  position: relative;
+  flex: 1 1 0;
   min-width: max-content;
 }
+/* A thumb that lands under Close, at the very foot of the screen, presses it too. */
+.frame-last > .frame-close::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 calc(-1 * (var(--frame-last-foot) + env(safe-area-inset-bottom, 0px)));
+}
 .frame-last > .frame-back {
-  flex: 1 1 100%;
-  justify-content: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline: var(--space-5) var(--space-6);
+}
+/* The place's own button before Close (FrameSlot.tsx): as wide as its text, and left out while there is a step back. */
+.frame-last > .frame-back ~ .frame-slot {
+  display: none;
+}
+.frame-last > .frame-slot > * {
+  flex: none;
+}
+.frame-last > .frame-slot > .btn {
+  min-height: var(--control-h);
+  padding: 0 var(--space-6);
+}
+.frame-last > .frame-slot > .btn-secondary {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+.frame-last > .frame-slot > :is(.search-field, .joined-row) {
+  flex: 0 1 min(11.5rem, 50vw);
   min-width: 0;
 }
-.frame-last-split {
-  row-gap: var(--gap-groups);
+.frame-last > .frame-slot > .joined-row {
+  min-width: min-content;
+}
+/* With the largest letters the two do not fit beside each other: Close then stands under it. */
+.frame-last:not(:has(> .frame-back)) {
+  flex-wrap: wrap;
+}
+/* A field there is typed in just over a phone's keyboard (use-out-of-sight.ts). `dialog`: before the page's own top. */
+dialog.modal.frame-modal.frame-page.above-keyboard {
+  box-sizing: border-box;
+  padding-block: var(--above-screen) var(--behind-keyboard);
+}
+/* On a phone on its side the 60 to 105 px that are left are for the field and what it finds, as in Vocabulary. */
+@media (max-height: 500px) {
+  .modal.above-keyboard > .frame-head {
+    display: none;
+  }
+  .modal.above-keyboard > .frame-last {
+    padding-block: var(--space-3);
+  }
+  dialog.modal.above-keyboard > .frame-body {
+    padding-block: 0;
+  }
+}
+/* Settings and Help keep Back in a row of its own above Close (Ane, 29 Dec). */
+:is(.settings-book, .help-content:not(.diary-content)) > .frame-last {
+  flex-wrap: wrap;
+}
+:is(.settings-book, .help-content:not(.diary-content)) > .frame-last > .frame-back {
+  flex-basis: 100%;
+  justify-content: center;
 }
 .frame-back {
   gap: var(--gap-parts);
@@ -159,7 +222,7 @@
   padding: 0;
   border: solid var(--border);
   border-width: 1px 0 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--surface);
   box-shadow: var(--shadow-up);
 }
@@ -194,7 +257,6 @@
   flex-direction: column;
 }
 .modal.frame-column > .frame-body {
-  --practice-pad: var(--space-6);
   position: relative;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -264,7 +326,7 @@
     z-index: calc(var(--z-menu) + 1);
     border: solid var(--border);
     border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
     box-shadow: var(--shadow-up);
     transform: translateY(calc(100% + 24px));
     visibility: hidden;
@@ -315,7 +377,7 @@
     max-height: min(var(--low-sheet-max), calc(100% - var(--hl-head-h)));
     border: solid var(--border);
     border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
     box-shadow: var(--shadow-up);
   }
 }
@@ -323,7 +385,7 @@
 /* On a computer the ⋯ menu and Text are cards above the footline's end, which closes them: no handle, no Close row.
    The book's title sheet and the Home Screen how-to are not opened from ⋯: they keep their Close row. */
 @media (min-width: 600.02px) and (min-height: 500.02px) {
-  .frame-sheet > .frame-handle,
+  :is(.frame-sheet, .changed-list) > .frame-handle,
   .frame-footline-closes.text-sheet > .frame-last {
     display: none;
   }
@@ -439,8 +501,8 @@
   transition: none;
 }
 
-/* === Layer look A: two tones, no rule (guidelines round GB2, Ane 8 Dec) ===
-   Every page is a stack of layers, with no plain line under a header or above a bottom band. The parts at the top
+/* === Layer look A: two tones (guidelines round GB2, Ane 8 Dec) ===
+   Every page is a stack of layers, with one thin soft line (--edge) where one lies on another (Ane, 29 Dec). The parts at the top
    that stay put (handle, title row) sit on the desk tone. Below them, one paper sheet with a rounded top holds what
    scrolls and the bands under it (tabs, ‹ ›, Close), so the paper runs on down to the foot. Groups of rows on the
    paper take the card layer (--layer-card), one tone off the paper. On a phone a page still covers the whole screen,
@@ -448,7 +510,6 @@
    own layers in vocab-layout.css. */
 .frame-page:not(.vocab-panel),
 .frame-sheet {
-  --layer-radius: 20px;
   background: var(--desk);
 }
 .frame-page:not(.vocab-panel) > .frame-head,
@@ -461,48 +522,46 @@
   border-top: 0;
   background: var(--paper);
 }
-/* The paper's rounded top: two desk-toned corners hung under the title row, over the paper's first 20 px. Drawn on
-   the title row rather than as the scrolling part's own radius, which Chrome paints black behind a pinned (sticky)
-   child such as Text's book card. */
-.frame-page:not(.vocab-panel) > .frame-head,
+/* The paper's rounded top, with the thin soft line round it: corners and line are one shape, hung under the title row
+   over the paper's first 20 px. Drawn on the title row rather than as the scrolling part's own radius, which Chrome
+   paints black behind a pinned (sticky) child such as Text's book card. The book's name and Vocabulary's heads draw it
+   the same way. */
+.frame-page > .frame-head,
 .frame-sheet > .frame-head {
   position: relative;
   z-index: 3;
 }
-.frame-page:not(.vocab-panel) > .frame-head::before,
-.frame-page:not(.vocab-panel) > .frame-head::after,
+.frame-page > .frame-head::before,
 .frame-sheet > .frame-head::before,
-.frame-sheet > .frame-head::after {
+.running-head::before,
+.vt-word-top::before {
   content: '';
   position: absolute;
-  top: 100%;
-  width: var(--layer-radius);
+  top: calc(100% + var(--corners-down, 0px));
+  left: 0;
+  right: 0;
   height: var(--layer-radius);
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  /* The line, and the desk tone outside the corners. A title row is seldom a whole number of pixels high, so the tone
+     begins 1 px up in the row and ends where the corners do: cut at the shape's own edges it left two faint lines. */
+  box-shadow: inset 0 1px 0 var(--edge), 0 calc(-1 * var(--layer-radius)) 0 var(--layer-radius) var(--desk);
+  clip-path: inset(-1px 0 0);
   pointer-events: none;
 }
-.frame-page:not(.vocab-panel) > .frame-head::before,
-.frame-sheet > .frame-head::before {
-  left: 0;
-  background: radial-gradient(circle at 100% 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
-}
-.frame-page:not(.vocab-panel) > .frame-head::after,
-.frame-sheet > .frame-head::after {
-  right: 0;
-  background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
-}
 /* The foot of a page: the bands under the paper's scrolling part (Close, the settings book's tabs, a diary sitting's
-   ‹ and ›, Vocabulary's search and level row) are one darker card lying on the paper, as the reading screen's bottom
-   bar is (footline.css .footline): rounded at its top, with the short shadow of a card on a card, and the paper
+   ‹ and ›, the buttons of Paste a text, Vocabulary's search and level row) are one darker card lying on the paper, as the reading screen's bottom
+   bar is (footline.css .footline): rounded at its top, with the thin soft line (--line-up), and the paper
    going on under it (Ane, 15 Dec: where the list met the bar in the same colour, the edge did not show).
    The first band draws the card under its contents (::before), on a box of the paper's colour, so the paper shows
-   round the card's corners; the bands under it are the card's tone. */
-.frame-page:not(.vocab-panel) > :is(.frame-last, .place-tabs, .diary-nav),
+   round the card's corners; the bands under it are the card's tone. The bands are named, never "any element that comes
+   next": with that, the look of the whole chapter was worked out again at every tap on a word (30 Dec 2026). */
+.frame-page:not(.vocab-panel) > :is(.frame-body, .toc-list) ~ :is(.frame-last, .place-tabs, .diary-nav, .paste-actions, .diary-again-definition),
 .frame-sheet > .frame-last,
 .vocab-panel.frame > :is(.vt-bottom, .frame-last) {
   border-top: 0;
   background: var(--desk);
 }
-.frame-page:not(.vocab-panel) > .frame-body:not(:has(.practice-actions, .sort-band)) + :is(.frame-last, .place-tabs, .diary-nav),
+.frame-page:not(.vocab-panel) > :is(.frame-body:not(:has(.practice-actions, .sort-band)), .toc-list) + :is(.frame-last, .place-tabs, .diary-nav, .paste-actions, .diary-again-definition),
 .frame-sheet > .frame-body:not(:has(.practice-actions, .sort-band)) + .frame-last,
 .vocab-panel.frame > .vt-bottom {
   position: relative;
@@ -510,7 +569,7 @@
   isolation: isolate;
   background: var(--paper);
 }
-.frame-page:not(.vocab-panel) > .frame-body:not(:has(.practice-actions, .sort-band)) + :is(.frame-last, .place-tabs, .diary-nav)::before,
+.frame-page:not(.vocab-panel) > :is(.frame-body:not(:has(.practice-actions, .sort-band)), .toc-list) + :is(.frame-last, .place-tabs, .diary-nav, .paste-actions, .diary-again-definition)::before,
 .frame-sheet > .frame-body:not(:has(.practice-actions, .sort-band)) + .frame-last::before,
 .vocab-panel.frame > .vt-bottom::before {
   content: '';
@@ -519,9 +578,7 @@
   z-index: -1;
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--desk);
-  box-shadow: var(--shadow-up);
-  /* The shadow falls on the paper above and beside the card, not on the rest of the card below (a faint line over Close). */
-  clip-path: inset(-40px -40px 0);
+  box-shadow: var(--line-up);
   pointer-events: none;
 }
 /* The tabs' space to the bar's edges is the bar's own padding, not a margin the desk tone shows through (a seam above
@@ -559,15 +616,16 @@
   .modal.frame-modal.frame-page:not(.frame-low) > .frame-handle {
     display: none;
   }
-  /* The title keeps the room the handle had above it, so nothing on the page moved and the title does not crowd the
-     top of the screen. */
-  .modal.frame-modal.frame-page:not(.frame-low) > .frame-head {
-    min-height: calc(52px + var(--frame-handle-h));
-    padding-top: var(--frame-handle-h);
+}
+/* The title's own line decides where it stands, and what is under it does not lift it. */
+@media (max-width: 600px) {
+  .frame-page > .frame-head .frame-titles,
+  .vocab-panel .vocab-header .frame-title {
+    align-self: flex-start;
+    padding-top: max(var(--space-3), calc(var(--title-middle) - 0.6 * var(--title-size)));
   }
-  .frame-page:not(.vocab-panel) > .frame-head {
-    min-height: 52px;
-    padding-top: 0;
+  .frame-page > .frame-head .frame-subtitle {
+    margin-top: var(--gap-parts);
   }
 }
 /* R19: a closed column (Contents, Vocabulary) parked past the screen's right edge casts no shadow onto the page. */
@@ -580,7 +638,8 @@
 /* --- Low sheets over the page (guidelines round, GR1 and GR2): things opened while reading that hold a few rows ---
    On a phone, Contents and Sort rise from the bottom only as high as what they hold, with a handle, and the page
    stays in view above them (BEFORE/DURING/AFTER, Ane 8 Dec). A sheet is never taller than --low-sheet-max: what does
-   not fit scrolls inside it, and the page keeps a clear part of the screen above it. Pulled up, it becomes a page
+   not fit scrolls inside it, and the page keeps a clear part of the screen above it. Sort's cards have a height of their
+   own, --low-sheet-h (sort.css). Pulled up, it becomes a page
    (below). Grown to just under the book's name, a long Contents was neither a low sheet nor a page, a sliver of the
    page showing above its handle (Ane, 15 Dec: "how come it's not either a low card or a full page?"). On a computer
    they stay the column beside the book. */
@@ -601,12 +660,12 @@
   .toc-panel.frame.frame-low,
   .modal.frame-modal.frame-page.frame-low {
     inset: auto 0 0 0;
-    height: auto;
+    height: var(--low-sheet-h, auto);
     max-height: var(--low-sheet-max);
     padding-top: 0;
     border: solid var(--border);
     border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
     box-shadow: var(--shadow-up);
   }
   .frame-page.frame-low > .frame-handle {
@@ -614,9 +673,11 @@
     background: var(--desk);
   }
   /* The title on the desk tone, set apart by space alone: no rule under it (GR3, lines option A). */
-  .frame-page.frame-low:not(.vocab-panel) > .frame-head {
+  .frame-page.frame-low:not(.vocab-panel) > .frame-head,
+  .frame-sheet > .frame-head {
+    /* Under the handle, which takes some of the height. */
+    --title-middle: 21px;
     min-height: var(--target-min);
-    padding-top: 0;
     border-bottom: 0;
   }
   /* The list takes what it needs, up to the room there is, and scrolls inside. */
@@ -646,6 +707,7 @@
   .modal.frame-modal.frame-page.frame-low.pulled-up {
     position: fixed;
     inset: 0;
+    height: auto;
     max-height: none;
     padding-top: var(--top-blur, 0px);
     border: 0;
@@ -655,12 +717,20 @@
   .frame-page.frame-low.pulled-up > .frame-handle {
     display: none;
   }
-  /* Without the handle, the title row keeps the height a page's title row has. */
+  /* Without the handle, the title row is a page's. */
   .frame-page.frame-low.pulled-up:not(.vocab-panel) > .frame-head {
-    min-height: 52px;
+    --title-middle: 28px;
+    min-height: var(--title-row-h);
   }
-  .toc-panel.frame-low.pulled-up > .toc-list,
-  .modal.frame-low.pulled-up > .frame-body {
+  /* On its way between its own height and the page's, the height is the finger's (pull-up.ts). */
+  .toc-panel.frame.frame-low.between-heights,
+  .reader-area.open ~ .toc-panel.frame.frame-low.between-heights,
+  .reader-area.open ~ .toc-panel.frame.frame-low.between-heights[dir='rtl'],
+  .modal.frame-modal.frame-page.frame-low.between-heights {
+    max-height: none;
+  }
+  .toc-panel.frame-low:is(.pulled-up, .between-heights) > .toc-list,
+  .modal.frame-low:is(.pulled-up, .between-heights) > .frame-body {
     flex: 1 1 auto;
   }
 }
@@ -668,9 +738,6 @@
 @media (pointer: coarse), (max-width: 600px) {
   :root {
     --frame-last-foot: 4px;
-  }
-  .frame-last {
-    padding-inline: var(--space-6);
   }
 }
 

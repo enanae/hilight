@@ -1,0 +1,328 @@
+# German spellings whose own page, or the word they are a form of, gives another definition first (nächste "near", spätere
+# "late"), 26 Dec 2026.
+weitere	Adjective	further, more
+weiteren	Adjective	further, more
+weiterer	Adjective	further, more
+weiteres	Adjective	further, more
+weiterem	Adjective	further, more
+nächste	Adjective	next; nearest
+nächsten	Adjective	next; nearest
+nächster	Adjective	next; nearest
+nächstes	Adjective	next; nearest
+nächstem	Adjective	next; nearest
+spätere	Adjective	later
+späteren	Adjective	later
+späterer	Adjective	later
+späteres	Adjective	later
+späterem	Adjective	later
+größte	Adjective	largest, greatest
+größten	Adjective	largest, greatest
+größter	Adjective	largest, greatest
+größtes	Adjective	largest, greatest
+größtem	Adjective	largest, greatest
+größere	Adjective	larger, greater
+größeren	Adjective	larger, greater
+größerer	Adjective	larger, greater
+größeres	Adjective	larger, greater
+größerem	Adjective	larger, greater
+höchste	Adjective	highest
+höchsten	Adjective	highest
+höchster	Adjective	highest
+höchstes	Adjective	highest
+höchstem	Adjective	highest
+höhere	Adjective	higher
+höheren	Adjective	higher
+höherer	Adjective	higher
+höheres	Adjective	higher
+höherem	Adjective	higher
+linke	Adjective	left
+linken	Adjective	left
+linker	Adjective	left
+linkes	Adjective	left
+linkem	Adjective	left
+ältere	Adjective	older
+älteren	Adjective	older
+älterer	Adjective	older
+älteres	Adjective	older
+älterem	Adjective	older
+älteste	Adjective	oldest, eldest
+ältesten	Adjective	oldest, eldest
+ältester	Adjective	oldest
+ältestes	Adjective	oldest
+ältestem	Adjective	oldest
+kleinere	Adjective	smaller
+kleineren	Adjective	smaller
+kleinerer	Adjective	smaller
+kleineres	Adjective	smaller
+kleinerem	Adjective	smaller
+wichtigste	Adjective	most important
+wichtigsten	Adjective	most important
+wichtigster	Adjective	most important
+wichtigstes	Adjective	most important
+wichtigstem	Adjective	most important
+frühere	Adjective	earlier; former
+früheren	Adjective	earlier; former
+früherer	Adjective	earlier; former
+früheres	Adjective	earlier; former
+früherem	Adjective	earlier; former
+beste	Adjective	best
+besten	Adjective	best
+bester	Adjective	best
+bestes	Adjective	best
+bestem	Adjective	best
+bestimmte	Adjective	certain, particular
+bestimmten	Adjective	certain, particular
+bestimmtes	Adjective	certain, particular
+bestimmtem	Adjective	certain, particular
+jährige	Adjective	years old
+jährigen	Adjective	years old
+jähriger	Adjective	years old
+jähriges	Adjective	years old
+jährigem	Adjective	years old
+liegende	Adjective	lying; situated
+liegenden	Adjective	lying; situated
+liegender	Adjective	lying; situated
+liegendes	Adjective	lying; situated
+liegendem	Adjective	lying; situated
+weiter	Adverb	further; on
+größer	Adjective	larger, greater
+höher	Adjective	higher
+älter	Adjective	older
+länger	Adjective	longer
+laufe	Noun	course; run
+laufe	Verb	to run; to walk
+beschäftigten	Noun	employees
+beschäftigten	Verb	to employ; to occupy
+beschäftigte	Verb	to employ; to occupy
+beschäftigte	Noun	employee
+eintritt	Noun	entry, admission
+beteiligte	Noun	person involved
+beteiligten	Noun	people involved
+beteiligte	Verb	to take part
+beteiligten	Verb	to take part
+betrieb	Noun	business, company; operation
+betriebe	Noun	businesses, companies
+betrieb	Verb	to run, to operate
+warte	Verb	to wait
+warte	Noun	lookout
+lauf	Verb	to run; to walk
+lauf	Noun	run, course
+reich	Adjective	rich
+reich	Verb	to pass, to hand
+passiert	Verb	to happen
+bist	Verb	are
+bist	Auxiliary	have (as in bist gegangen: have gone)
+reich	Noun	empire, realm
+gestellt	Verb	put, placed
+besser	Adjective	better
+bessere	Adjective	better
+besserer	Adjective	better
+besseren	Adjective	better
+besseres	Adjective	better
+besserem	Adjective	better
+jüngste	Adjective	youngest; latest, most recent
+jüngsten	Adjective	youngest; latest, most recent
+neueste	Adjective	newest, latest
+neuesten	Adjective	newest, latest
+neuestes	Adjective	newest, latest
+neuester	Adjective	newest, latest
+neusten	Adjective	newest, latest
+email	Noun	email
+emails	Noun	emails
+gekochte	Adjective	cooked, boiled
+gekochten	Adjective	cooked, boiled
+gekochter	Adjective	cooked, boiled
+gekochtes	Adjective	cooked, boiled
+wieviele	Pronoun	how many
+könnte	Verb	could, might
+könnten	Verb	could, might
+könntest	Verb	you could, you might
+könntet	Verb	you could, you might
+könne	Verb	can, could
+kannst	Verb	you can
+wäre	Verb	would be, were
+wären	Verb	would be, were
+wärst	Verb	you would be, you were
+seien	Verb	are, be
+würden	Verb	would
+würdest	Verb	you would
+würdet	Verb	you would
+wirst	Verb	you will; you become
+hast	Verb	you have
+habt	Verb	you have
+da	Adverb	there; then; because
+plan	Noun	plan
+schaffen	Verb	to manage to do; to create
+fangen	Verb	to catch
+gerecht	Adjective	fair, just
+rande	Noun	edge
+bekannt	Adjective	known, well-known
+bekannte	Adjective	known, well-known
+bekannten	Adjective	known, well-known
+bekannter	Adjective	known, well-known
+bekanntes	Adjective	known, well-known
+bedeutend	Adjective	important; considerable
+presse	Noun	the press (newspapers and news programmes)
+jungs	Noun	boys, guys
+anstieg	Noun	rise, increase
+oberste	Adjective	highest, top
+obersten	Adjective	highest, top
+unterlagen	Noun	documents, papers
+ganze	Adjective	whole, entire
+ganzen	Adjective	whole, entire
+ganzer	Adjective	whole, entire
+ganzes	Adjective	whole, entire
+ganzem	Adjective	whole, entire
+vergib	Verb	forgive! (a command)
+spendet	Verb	gives, provides; donates
+heißen	Verb	to be called; to mean; also: hot
+drauf	Adverb	on it, on top
+fing	Verb	caught; began (fing an: began)
+wachskinder	Noun	wax children
+los	Adverb	come on!, let's go!; loose, off; started (schrie los: started shouting)
+zack	Interjection	bang!, wham!; quick as a flash
+wusch	Interjection	whoosh, the sound of something moving fast; also: washed
+wütend	Adjective	angry, furious; angrily
+güter	Noun	goods; estates
+gute	Adjective	good
+deutsche	Adjective	German; also a noun: German (a person from Germany)
+richterposten	Noun	post as a judge, posts as a judge
+algenblüte	Noun	algal bloom (algae growing very fast in water)
+blütebedingungen	Noun	conditions for blooming
+herzog	Noun	duke; also a verb: he or she spoke ill of somebody (from herziehen)
+eselskind	Noun	young donkey, foal
+maathai	Proper noun	Maathai (a surname)
+wachsklumpen	Noun	lump of wax
+verdient	Verb	earned; deserved
+herumlagen	Verb	lay around
+wildblumen	Noun	wild flowers
+ma	Noun	mum
+überlebenstricks	Noun	tricks for staying alive
+eisenwerkzeuge	Noun	iron tools
+tontopf	Noun	clay pot
+allein	Adjective	alone, on your own
+allein	Adverb	only, solely
+eben	Adverb	just now; just, simply
+eben	Adjective	even, flat
+zerbrach	Verb	broke, broke into pieces
+zerbrochen	Verb	broken, broken into pieces
+liebste	Adjective	favourite; dearest
+liebster	Adjective	favourite; dearest
+liebstes	Adjective	favourite; dearest
+liebsten	Adjective	favourite (am liebsten: best of all); dearest
+je	Adverb	ever; each (je mehr, desto besser: the more, the better)
+davonfliegen	Verb	to fly away
+ablagen	Noun	shelves, racks
+straßenverkäufer	Noun	street seller, street sellers
+straßenverkäufern	Noun	street sellers
+auszutragen	Verb	to hold (a contest); to deliver (newspapers)
+kehre	Verb	I sweep, I turn; sweep!, turn! (said to one person)
+wiegte	Verb	rocked, swayed
+geschafft	Verb	managed (to do something); created
+reiche	Adjective	rich
+reiche	Verb	I pass, I hand
+reichen	Adjective	rich
+reichen	Verb	to be enough; to pass, to hand
+jungen	Adjective	young
+jungen	Noun	boy, boys
+namens	Preposition	called, by the name of
+holzstab	Noun	wooden stick
+summen	Verb	to hum, to buzz; humming, buzzing
+schwärmten	Verb	swarmed, flew in a swarm; were full of enthusiasm
+löschte	Verb	put out (a fire); deleted
+laut	Adjective	loud; loudly
+laut	Preposition	according to
+schirmakazie	Noun	umbrella acacia (a tree)
+böse	Adjective	angry; bad, evil
+verfehlte	Verb	missed (a target)
+zauberkorb	Noun	magic basket
+zauberblätter	Noun	magic leaves
+zauberplatz	Noun	magic place
+zauberplatzes	Noun	of the magic place
+botengang	Noun	errand
+bergen	Noun	mountains
+bergen	Verb	to rescue; to recover
+kokosreis	Noun	coconut rice
+bratfisch	Noun	fried fish
+eingenommene	Adjective	taken in, earned (of money)
+lieblingsdecke	Noun	favourite blanket
+geschichte	Noun	story; history
+geschichten	Noun	stories
+erwiderte	Verb	replied, answered
+westpfahl	Proper noun	Westpfahl (a surname)
+rose	Noun	rose
+rose	Proper noun	Rose (a first name)
+espen	Proper noun	Espen (a first name)
+johannessen	Proper noun	Johannessen (a surname)
+ker	Proper noun	Ker (a surname)
+thomas	Proper noun	Thomas (a first name)
+michael	Proper noun	Michael (a first name)
+traf	Verb	met; hit (a target)
+trägt	Verb	he, she or it carries; he, she or it wears
+hinfuhren	Verb	went there, drove there
+zerbrachen	Verb	broke, broke into pieces
+großer	Adjective	big, large; tall
+großer	Adjective	great, important
+freie	Adjective	free; open (of land)
+diejenige	Pronoun	the one (diejenige, die: the one who)
+passend	Adjective	suitable, matching; exact (of money)
+dahin	Adverb	there, to that place; away, gone
+kommen	Verb	to come; to arrive
+machte	Verb	made; did (machte einen Spaziergang: went for a walk)
+machten	Verb	made; did (machten einen Ausflug: went on a trip)
+fingen	Verb	caught (fingen an: began)
+hielt	Verb	held; stopped (hielt inne: paused)
+ausgefallenen	Adjective	fallen out (of hair or feathers); unusual
+spielen	Verb	to play; also: playing, games
+singen	Verb	to sing; also: singing
+schicken	Verb	to send; also: smart, stylish
+stock	Noun	stick; floor, storey (of a building)
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+abgeordnete	Noun	member of parliament
+angehörige	Noun	relative, member
+angeklagte	Noun	defendant
+beamte	Noun	official, civil servant
+freundin	Noun	friend (a woman or girl), girlfriend
+freundinnen	Noun	friend (a woman or girl), girlfriend
+studierende	Noun	student
+vorgesetzte	Noun	boss
+darüber	Adverb	about it, about that; above it, over it
+dazu	Adverb	to it, for it; in addition
+dabei	Adverb	in doing so, at the same time; with it
+darum	Adverb	that's why, therefore; around it; about it
+euer	Determiner	your (speaking to several people)
+beschäftigt	Adjective	busy; employed
+anderes	Adjective	other, different; else
+stimmt	Verb	is right, is true (das stimmt: that's right)
+könnt	Verb	can (ihr könnt: you can)
+seid	Verb	are (ihr seid: you are)
+seid	Auxiliary	have (ihr seid gegangen: you have gone)
+warst	Verb	were (du warst: you were)
+warst	Auxiliary	had (du warst gegangen: you had gone)
+wart	Verb	were (ihr wart: you were)
+wart	Auxiliary	had (ihr wart gegangen: you had gone)
+jedes	Determiner	each, every
+bestimmt	Adverb	certainly, surely; certain
+gleiche	Adjective	same; equal
+gleichen	Adjective	same; equal
+gleicher	Adjective	same; equal
+gleiches	Adjective	same; equal
+gleichem	Adjective	same; equal
+entfernt	Adverb	away, far away; distant
+derjenige	Pronoun	the one (who)
+kleider	Noun	clothes; dresses
+behauptet	Verb	claims; claimed
+deine	Determiner	your
+deinen	Determiner	your
+deinem	Determiner	your
+deiner	Determiner	your
+deines	Determiner	your
+geschickt	Verb	sent
+geschickt	Adjective	skilful, clever
+gelassen	Verb	let, left
+gelassen	Adjective	calm
+gehört	Verb	belongs to; heard
+malsachen	Noun	things for drawing and painting
+achseln	Noun	shoulders (mit den Achseln zucken: to shrug your shoulders); armpits
+zugange	Adverb	busy with something (zugange sein: to be busy)
+batterie	Noun	battery

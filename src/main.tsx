@@ -14,12 +14,14 @@ import { render } from 'preact';
 import { App } from './app/App';
 import { readingPartWhenItComes } from './app/reading-part-loader';
 import { dropExpectedBook, expectLastBook, lastTitle } from './app/opening';
-import { skipLastBook, startCrashGuard, tellUnexpectedClose } from './app/crash-guard';
+import { skipLastBook, startCrashGuard, unexpectedClose } from './app/crash-guard';
 import { PartGuard } from './app/components/PartGuard';
 import { vocabulary } from './vocab/vocabulary';
 import { settleLevelNames } from './app/level-names';
 import { loadPractice } from './practice/store';
 import { language, vocabularyVersion } from './app/state';
+import { backupLeftUnderWay, backupOnceKept } from './app/backup-under-way';
+import { changeLanguage } from './app/later-actions';
 import { refreshShelf } from './app/shelf';
 // The arrow keys in every pick-one row.
 import './app/pick-one-keys';
@@ -27,6 +29,7 @@ import './app/pick-one-keys';
 import './app/corrections';
 // A note follows a dictionary form given by hand.
 import './app/note-corrections';
+import { storeNoteLeft } from './app/store-note-left';
 import { keepStoredData, tellIfDataNotKept } from './app/persist';
 import { prepareAhead } from './app/prepare-ahead';
 import { registerServiceWorker, reportStarted } from './app/service-worker';
@@ -37,7 +40,6 @@ import { startMarkStrength } from './app/mark-strength';
 import { countVisit } from './app/visit-count';
 import { readRemoteSwitches } from './dictionary/remote-switches';
 import { startLevelMarks } from './app/word-levels';
-import { startSoundFeedback } from './app/sound-feedback';
 import { startPressFeedback } from './app/press-feedback';
 import { titleTapGoesToTop } from './app/title-to-top';
 import { keepPressedButtonsInPlace } from './app/keep-under-finger';
@@ -45,7 +47,6 @@ import { guardPressesOnNewControls } from './app/press-guard';
 import { startBookFonts } from './app/start-book-fonts';
 import { afterFrame } from './browser-turns';
 
-startTheme();
 startPressFeedback();
 titleTapGoesToTop();
 keepPressedButtonsInPlace();
@@ -53,7 +54,6 @@ guardPressesOnNewControls();
 startMarkStrength();
 startLevelMarks();
 startBookFonts();
-startSoundFeedback();
 registerServiceWorker();
 keepShelfOffline();
 void countVisit();
@@ -64,14 +64,24 @@ window.addEventListener('unhandledrejection', (event) => {
   reportFailure(event.reason);
 });
 
+/** Short of the time after which index.html says that HiLight could not start (safe-start). */
+const LONGEST_BEFORE_FIRST_SCREEN_MS = 15_000;
+
+/** A big backup on a slow phone goes on being added behind the first screen. */
+async function finishBackupLeftUnderWay(): Promise<void> {
+  const finished = import('./app/backup').then((m) => m.finishBackup(changeLanguage));
+  await Promise.race([finished, new Promise((resolve) => setTimeout(resolve, LONGEST_BEFORE_FIRST_SCREEN_MS))]).catch(reportFailure);
+}
+
 async function start(): Promise<void> {
   const root = document.querySelector('#app');
   if (!root) throw new Error('index.html has no #app element');
   void readRemoteSwitches();
+  // Closed while a backup was being added: the rest first, before the reader can change anything.
+  const backupLeft = backupLeftUnderWay();
+  if (backupLeft) await finishBackupLeftUnderWay();
   // With a book stored from the last visit, the reading screen comes first, not the start screen, and the reader's
   // code is fetched at once. Otherwise the start page is drawn first and the reader comes right after it (felt speed).
-  // The first screen takes over from the page index.html drew, with no fade of its own (motion.css 4; App.tsx ends it).
-  document.documentElement.setAttribute('data-first-screen', '');
   // After iOS closed the page while it was read: a light visit, or the start page after two closes in a row. Asked
   // without waiting, so that the first screen is drawn at once; decided before the last book is opened.
   const guarded = startCrashGuard();
@@ -84,6 +94,9 @@ async function start(): Promise<void> {
     </PartGuard>,
     root,
   );
+  // index.html has set the colours for the first frame. Followed only once the app knows which screen it shows: before
+  // that, a book's desk tone behind the status bar gave way to the page's colour for a moment (Ane, 29 Dec 2026).
+  startTheme();
   // The first screen is drawn: index.html's safe start screen is not needed (docs/keeping-words-safe.md, threat 1).
   window.__hilightStarted?.();
   refreshShelf();
@@ -102,8 +115,14 @@ async function start(): Promise<void> {
   else await part.restoreLastBook();
   await vocabularyLoaded;
   void settleLevelNames();
-  tellUnexpectedClose(lastTitle(), { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.resumeAnalyser(language.value)) });
+  void storeNoteLeft();
+  if (unexpectedClose.peek()) {
+    const actions = { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.resumeAnalyser(language.value)) };
+    void import('./app/crash-message').then((m) => m.tellUnexpectedClose(lastTitle(), actions));
+  }
   reportStarted();
+  // The browser was closed before it wrote down that a backup was being added: only the database knows.
+  if (!backupLeft && (await backupOnceKept())) void finishBackupLeftUnderWay();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
   // Definitions the reader picked stay picked where HiLight has changed their text.
   void import('./app/reworded-picks').then((m) => m.followRewordedPicks());

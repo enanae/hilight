@@ -1,0 +1,212 @@
+# Russian spellings whose own page, or the word they are a form of, gives another definition first (лучше "good", ученые
+# "learned"), 26 Dec 2026.
+права	Noun	rights; driving licence (spoken)
+стоит	Verb	to cost, to be worth; to stand
+связан	Adjective	connected
+связана	Adjective	connected
+связано	Adjective	connected
+связаны	Adjective	connected
+позднее	Adverb	later
+лучше	Adverb	better; rather
+главное	Noun	the main thing; main, chief
+хуже	Adverb	worse
+дешевле	Adverb	cheaper
+дороже	Adverb	more expensive
+ближе	Adverb	closer
+чаще	Adverb	more often
+выше	Adverb	higher; above
+меньше	Adverb	less, fewer; smaller
+больше	Adverb	more; bigger; больше не: no longer
+выходные	Noun	weekend; days off
+отношения	Noun	relations, relationship; attitude
+друзья	Noun	friends
+первого	Adjective	first
+первом	Adjective	first
+первое	Adjective	first
+главного	Adjective	main, chief
+главная	Adjective	main, chief
+мирового	Adjective	world; global
+золотые	Adjective	gold, golden
+старшего	Adjective	older, elder; senior
+учёные	Noun	scientists, scholars
+ученые	Noun	scientists, scholars
+учёных	Noun	scientists, scholars
+ученых	Noun	scientists, scholars
+учёными	Noun	scientists, scholars
+учеными	Noun	scientists, scholars
+посвященный	Adjective	devoted to, dedicated to
+посвященная	Adjective	devoted to, dedicated to
+посвященное	Adjective	devoted to, dedicated to
+посвященные	Adjective	devoted to, dedicated to
+посвященного	Adjective	devoted to, dedicated to
+посвященной	Adjective	devoted to, dedicated to
+посвященных	Adjective	devoted to, dedicated to
+посвященным	Adjective	devoted to, dedicated to
+посвященную	Adjective	devoted to, dedicated to
+посвященными	Adjective	devoted to, dedicated to
+посвященном	Adjective	devoted to, dedicated to
+посвящённый	Adjective	devoted to, dedicated to
+посвящённая	Adjective	devoted to, dedicated to
+посвящённое	Adjective	devoted to, dedicated to
+посвящённые	Adjective	devoted to, dedicated to
+посвящённого	Adjective	devoted to, dedicated to
+посвящённой	Adjective	devoted to, dedicated to
+посвящённых	Adjective	devoted to, dedicated to
+посвящённым	Adjective	devoted to, dedicated to
+посвящённую	Adjective	devoted to, dedicated to
+посвящёнными	Adjective	devoted to, dedicated to
+посвящённом	Adjective	devoted to, dedicated to
+болит	Verb	to hurt, to ache
+болят	Verb	to hurt, to ache
+болела	Verb	to hurt, to ache; to be ill
+болело	Verb	to hurt, to ache
+давай	Verb	come on, let's; to give
+давайте	Verb	come on, let's; to give
+пора	Noun	it is time (пора идти: it is time to go); time, season
+мной	Pronoun	me (after с: with me)
+тобой	Pronoun	you (after с: with you)
+вечером	Adverb	in the evening; evening
+утром	Adverb	in the morning; morning
+днём	Adverb	in the daytime, in the afternoon; day
+днем	Adverb	in the daytime, in the afternoon; day
+ночью	Adverb	at night; night
+летом	Adverb	in summer; summer
+зимой	Adverb	in winter; winter
+весной	Adverb	in spring; spring
+осенью	Adverb	in autumn; autumn
+мировые	Adjective	world, global
+мировых	Adjective	world, global
+мировым	Adjective	world, global
+мировыми	Adjective	world, global
+динамиках	Noun	loudspeakers
+динамики	Noun	dynamics; loudspeakers
+рабочем	Adjective	working, for work
+голубой	Adjective	light blue
+голубым	Adjective	light blue
+голубые	Adjective	light blue
+голубых	Adjective	light blue
+голубое	Adjective	light blue
+голубую	Adjective	light blue
+голубого	Adjective	light blue
+голубом	Adjective	light blue
+красный	Adjective	red
+часовом	Adjective	hourly, lasting an hour; часовой пояс: time zone; sentry, guard
+установлен	Verb	set up, installed; established
+рок	Noun	fate; rock music
+шашки	Noun	draughts, a board game; sabres
+этому	Pronoun	to this
+побольше	Adverb	a bit more; a bit bigger
+пять	Numeral	five
+любимую	Adjective	favourite; beloved
+любимая	Adjective	favourite; beloved
+любимый	Adjective	favourite; beloved
+любимые	Adjective	favourite; beloved
+кружке	Noun	mug; hobby group, club
+девяностых	Noun	the nineties
+восьмидесятых	Noun	the eighties
+верно	Adverb	that is right; correctly; faithfully
+буду	Verb	I will be
+будем	Verb	we will be
+будешь	Verb	you will be
+будете	Verb	you will be (to more than one person, or polite)
+будут	Verb	they will be
+исходящее	Adjective	outgoing
+исходящие	Adjective	outgoing
+входящие	Adjective	incoming
+входящих	Adjective	incoming
+б	Particle	would
+чётки	Noun	prayer beads
+суши	Noun	sushi; dry land
+размести	Verb	to place, to post
+чистый	Adjective	clean, pure
+почитать	Verb	to read for a while; to respect, to honour
+дедушка	Noun	grandfather, grandpa; also: old man
+может	Verb	he, she or it can, may; also: maybe
+смотри	Verb	look! (a command); see
+растопленный	Adjective	melted; lit (of a fire or stove)
+наступил	Verb	came, began; stepped on (наступил на)
+считаем	Verb	we count; we think, we consider
+очков	Noun	of points; of glasses, of spectacles
+тинги	Proper noun	Tingi (a first name)
+зама	Proper noun	Zama (a first name)
+тома	Noun	volumes, of a volume (a book); of Tom, Tom (a first name)
+сот	Noun	of the honeycomb; of hundreds
+стирать	Verb	to wash (clothes); to rub out, to erase
+стирала	Verb	she washed (clothes); she rubbed out
+хлопаю	Verb	I clap; I slam
+слепили	Verb	they moulded, they shaped; they blinded
+ящик	Noun	box, crate; drawer
+джума	Proper noun	Juma (a first name)
+застигнуть	Verb	to catch, to take by surprise; also a misspelling of застегнуть, to button up
+машинам	Noun	to the cars, to the machines
+сдачу	Noun	change (money given back)
+отдать	Verb	to give, to hand over; to give back
+стал	Verb	he or it became; he or it began to
+всем	Pronoun	everyone, to all; everything (обо всём: about everything)
+ха	Interjection	ha! (laughter)
+проведя	Verb	having led, having spent (time)
+подтянулся	Verb	he pulled himself up
+подвернул	Verb	he twisted, he sprained (an ankle); he tucked in
+похоже	Adverb	it seems, apparently
+похоже	Adjective	similar, alike
+присмотрите	Verb	you will look after; look after (to more than one person, or said politely)
+доносящуюся	Verb	that can be heard, coming from (of a sound)
+дерева	Noun	of a tree; of wood
+содержание	Noun	contents (of a book); content
+сидел	Verb	he sat, he was sitting
+легче	Adjective	easier; lighter
+дома	Adverb	at home
+дома	Noun	houses, of a house
+рассматривает	Verb	he, she or it looks closely at, examines
+бросали	Verb	they threw; they gave up, they quit (бросали школу: they dropped out of school)
+зашёл	Verb	he or it came in, dropped in; went down (of the sun)
+достал	Verb	he took out, he pulled out; he got, he obtained
+проделал	Verb	he did, he carried out
+развёл	Verb	he lit (a fire); he bred (animals), he laid out (a garden)
+взволнован	Adjective	excited, upset
+уроки	Noun	lessons; homework (делать уроки: to do homework)
+несчастлива	Adjective	unhappy
+праздник	Noun	celebration, feast; holiday
+ею	Pronoun	her, it (after some verbs); by her, by it
+должен	Adjective	he must, he has to; he owes (money)
+стрит	Noun	street (in names); straight (in poker)
+твой	Determiner	your, yours
+твоя	Determiner	your, yours
+твоё	Determiner	your, yours
+твои	Determiner	your, yours
+твоей	Determiner	your, yours
+твою	Determiner	your, yours
+твоего	Determiner	your, yours
+твоём	Determiner	your, yours
+твоим	Determiner	your, yours
+твоему	Determiner	your, yours
+твоих	Determiner	your, yours
+зовут	Verb	call (меня зовут: my name is)
+смог	Verb	could, was able to
+смог	Noun	smog
+пришлось	Verb	had to (мне пришлось: I had to)
+придётся	Verb	will have to (мне придётся: I will have to)
+знаком	Adjective	acquainted, familiar (я с ним знаком: I know him)
+знаком	Noun	a sign, a mark
+хватает	Verb	is enough (не хватает: there is not enough); grabs
+осталось	Verb	was left, remained
+нём	Pronoun	him, it (after a preposition)
+нему	Pronoun	him, it (after a preposition)
+той	Determiner	that
+та	Determiner	that
+ту	Determiner	that
+прости	Interjection	sorry, forgive me
+простите	Interjection	sorry, forgive me
+согласен	Adjective	in agreement (я согласен: I agree)
+согласна	Adjective	in agreement (я согласна: I agree)
+согласны	Adjective	in agreement (мы согласны: we agree)
+следующем	Adjective	next, following
+похож	Adjective	similar (похож на: looks like)
+похожа	Adjective	similar (она похожа на: she looks like)
+похожи	Adjective	similar (они похожи: they look alike)
+сильнее	Adverb	stronger, more strongly
+повезло	Verb	was lucky (мне повезло: I was lucky)
+томом	Noun	Tom (с Томом: with Tom); volume (of a book)
+томе	Proper noun	Tom (о Томе: about Tom)
+томе	Noun	volume (a book)
+все-таки	Adverb	still, all the same

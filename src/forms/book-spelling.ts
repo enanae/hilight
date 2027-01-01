@@ -1,6 +1,6 @@
 import type { Book } from '../types';
-import { inOlderSpelling } from './older-spellings';
-import { hasOlderSpellings, setOlderSpelling } from './registry';
+import { hasOlderSpellings, inOlderSpelling } from './older-spellings';
+import { setOlderSpelling } from './registry';
 import { primaryLanguage } from '../text/word-key';
 
 /** Words read to tell a book's spelling: enough for the hallmarks to show, few enough to read at once. */

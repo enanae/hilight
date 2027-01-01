@@ -5,22 +5,22 @@
  * million characters (e2e/fixtures/long-books.mjs) is restored from its backup at phone size; then the tool steps
  * through words, scrolls and opens Vocabulary, and prints the memory of WebKit's page process after each step.
  *
- *   node tools/webkit-memory.mjs --app http://127.0.0.1:4173/hilight/ --language ko --words 100000 --steps 120 --budget 300
+ *   node tools/webkit-memory.mjs --app http://127.0.0.1:4173/hilight/ --language ko --words 100000 --steps 120 --most 2100
  *
  * --voice reads each word aloud with the Piper voice of the language (Settings > Reading, "Voice for reading aloud"),
  * fetched from the voices' site; --translate presses "Translate the sentence" at the first word, which fetches the
- * translation models, and then every 10 words. Both need --online; with either, reading on is measured from the most
- * WebKit held once the voice or engine was loaded. --backup-budget fails the run when WebKit, while
- * the backup is added, holds more than that many MB above the start page (20 Dec 2026: about 300 MB for 30,000 words
- * in the iPhone simulator).
- * --online lets the page reach Wiktionary, as on a phone; without it, outside requests fail. --budget fails the run
- * (exit 1) when the most WebKit's processes hold while the reader reads on passes the most they held while the book
- * was opened by more than that many MB, or the page crashes. Peak against peak: WebKit collects garbage late, so its
- * memory rises and falls by hundreds of MB while stepping (20 Dec run: 1,480-1,990 MB over 160 words, levelling off
- * below the opening's 2,140), and a low point after opening is no fair start. Either limit is on the most WebKit holds,
- * so the run stops at the step that goes over it (memory-limit.mjs). Linux only (`ps`). Run on every pull request that changes the app by .github/workflows/speed-budget.yml.
+ * translation models, and then every 10 words. Both need --online, which lets the page reach Wiktionary too, as on a
+ * phone; without it, outside requests fail.
+ *
+ * --most fails the run (exit 1) once WebKit's processes together hold more than that many MB, from opening the book to
+ * the end. An iPhone closes a page for what it holds in all. Until 26 Dec 2026 the limit was on how much more reading on
+ * held than opening the book, and that changed with the opening: over 25 runs of nearly the same app the Korean pack
+ * rose 47 to 301 MB, while the most in all stayed between 1,745 and 1,957 MB. --backup-budget fails the run when WebKit,
+ * while the backup is added, holds more than that many MB above the start page (20 Dec 2026: about 300 MB for 30,000
+ * words in the iPhone simulator). Either limit is on the most WebKit holds, so the run stops at the step that goes over
+ * it (memory-limit.mjs). A crash of the page fails the run too. Linux only (`ps`). Run on every pull request that
+ * changes the app by .github/workflows/speed-budget.yml.
  */
-import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -28,22 +28,23 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { longBookReader } from '../e2e/fixtures/long-books.mjs';
 import { memoryLimit, OverMemoryLimit } from './memory-limit.mjs';
+import { webkitMb } from './webkit-mb.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 /** The MB given with a limit's option, or null when the run has no such limit. */
 const limitMb = (name) => (args.includes(name) ? Number(value(name)) : null);
 
-/** The memory of WebKit's largest page process and of all its processes, in MB. */
-function webkitMb() {
-  const lines = execFileSync('ps', ['-eo', 'rss=,args='], { encoding: 'utf8' }).split('\n').filter((line) => /WebKit|webkit/.test(line));
-  const mb = (line) => Number(line.trim().split(/\s+/)[0]) / 1024;
-  const pages = lines.filter((line) => /WebProcess/.test(line)).map(mb);
-  return { page: Math.round(Math.max(0, ...pages)), all: Math.round(lines.reduce((sum, line) => sum + mb(line), 0)) };
-}
+/** In the page: whether the first word is still waited for, and the steps the Piper voice has marked. */
+const voiceProgress = () => ({
+  busy: document.querySelector('.word-panel-low-listen[aria-busy="true"]') !== null,
+  steps: performance.getEntriesByType('mark').map(({ name }) => name).filter((name) => name.startsWith('hilight-voice')).at(-1) ?? 'no step yet',
+});
 
 async function main() {
   const require = createRequire(import.meta.url);
+  // What the browser itself writes goes into the log: when WebKit crashed (27 and 28 Dec 2026), nothing there said why.
+  process.env.DEBUG ??= 'pw:browser';
   const playwright = require('playwright');
   const app = value('--app', 'http://127.0.0.1:4173/hilight/');
   const language = value('--language', 'es');
@@ -55,19 +56,26 @@ async function main() {
   writeFileSync(path, JSON.stringify(backup));
 
   const browser = await playwright.webkit.launch();
-  const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, deviceScaleFactor: 3 });
+  // An iPhone uses the Piper voice in languages that Supertonic reads elsewhere (src/voice/voice-table.ts).
+  const phone = voice ? { userAgent: playwright.devices['iPhone 15'].userAgent } : {};
+  const context = await browser.newContext({ ...phone, viewport: { width: 393, height: 852 }, hasTouch: true, deviceScaleFactor: 3 });
   if (!args.includes('--online')) await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
   if (translate) {
-    // What the translation engine reports of its own memory (bergamot.worker.ts: started, translated, failed).
+    // What the translation engine reports of its own memory (bergamot.worker.ts: started, translated, failed). Its
+    // first two answers are written in the console too: a page that crashes takes __engine with it.
     await context.addInitScript(() => {
       const engine = [];
+      let answers = 0;
       Object.defineProperty(window, '__engine', { value: engine });
       const Base = window.Worker;
       window.Worker = class extends Base {
         constructor(...args) {
           super(...args);
           this.addEventListener('message', ({ data }) => {
-            if (data && (typeof data.memoryBytes === 'number' || data.type === 'failed')) engine.push(data.type === 'failed' ? `failed: ${String(data.error).slice(0, 80)}` : `${data.type} ${Math.round(data.memoryBytes / 1048576)} MB`);
+            if (!data || (typeof data.memoryBytes !== 'number' && data.type !== 'failed')) return;
+            const said = data.type === 'failed' ? `failed: ${String(data.error).slice(0, 80)}` : `${data.type} ${Math.round(data.memoryBytes / 1048576)} MB`;
+            if (++answers <= 2) console.info(`translation engine: ${said}`);
+            engine.push(said);
           });
         }
       };
@@ -75,14 +83,20 @@ async function main() {
   }
   const page = await context.newPage();
   page.on('pageerror', (e) => console.log('page error:', e.message));
+  let engineAnswered = false;
+  page.on('console', (message) => {
+    if (!message.text().startsWith('translation engine: ')) return;
+    engineAnswered ||= message.text().includes(' translated ');
+    console.log(message.text());
+  });
   let crashed = false;
   page.on('crash', () => {
     crashed = true;
     console.log('PAGE CRASHED');
   });
   let most = 0;
-  /** Stops the run once WebKit holds too much; there is no limit until the start it is measured from is known. */
-  let stopOver = () => {};
+  /** Stops the run once WebKit holds too much. */
+  const stopOver = memoryLimit({ allowed: limitMb('--most'), setting: '--most' });
   const report = (label) => {
     const now = webkitMb();
     most = Math.max(most, now.all);
@@ -138,11 +152,6 @@ async function main() {
   }
   let opening = most;
   most = 0;
-  /** From here on WebKit may hold only so much more than while the book was opened. */
-  const limitReadingOn = () => {
-    stopOver = memoryLimit({ from: opening, allowed: limitMb('--budget'), above: 'the most held while the book was opened', setting: '--budget' });
-  };
-  if (!voice && !translate) limitReadingOn();
 
   const centre = (b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
   const word = await page.evaluate(() => {
@@ -162,6 +171,9 @@ async function main() {
     if (!pressed) return false;
     for (let i = 0; i < 600; i++) {
       await sleep(500);
+      // The first translation takes about 5 s. Once WebKit crashed 27 s after the press (28 Dec 2026), and the log said
+      // nothing of the time between.
+      if (i > 0 && i % 10 === 0) report(`translating ${i / 2} s`);
       // Where the download is asked about first, its Download button is pressed.
       const state = await page.evaluate(() => {
         const popup = document.querySelector('.hl-popup');
@@ -177,13 +189,23 @@ async function main() {
     // A reader who chose the Piper voice is offered its download at the first word read aloud: Download, then wait
     // until the first word has been said.
     const offered = await page.waitForFunction(() => [...document.querySelectorAll('button')].find((b) => /^Download/u.test(b.textContent?.trim() ?? '') && b.getBoundingClientRect().width > 0) ?? null, null, { timeout: 30_000 }).catch(() => null);
+    console.log(offered ? 'voice: download offered' : 'voice: no download offered');
     if (offered) await offered.asElement().evaluate((b) => b.click());
-    await page.waitForFunction(() => document.querySelector('.word-panel-low-listen[aria-busy="true"]') === null, null, { timeout: 600_000, polling: 1000 }).catch(() => null);
-    console.log(`voice: ${offered ? 'downloaded' : 'no download offered'}`);
+    // Said each second, with the memory held: once WebKit crashed here, 36 s after the word was tapped (27 Dec 2026), and
+    // the log did not say how far the voice had come.
+    let reached = '';
+    for (let second = 0; second < 600 && !crashed; second++) {
+      const { busy, steps } = await page.evaluate(voiceProgress).catch(() => ({ busy: false, steps: 'the page does not answer' }));
+      if (steps !== reached) report(steps);
+      reached = steps;
+      if (!busy) break;
+      await sleep(1000);
+    }
     report('voice ready');
   }
   if (translate) {
     console.log(`translation at the first word: ${(await pressTranslate()) ? 'done' : 'not offered or not done in 5 min'}`);
+    console.log(`  the panel says: ${await page.evaluate(() => document.querySelector('.hl-popup')?.innerText.replace(/\s+/gu, ' ') ?? 'nothing')}`);
     report('translated');
   }
   for (let i = 1; i <= steps; i++) {
@@ -203,9 +225,13 @@ async function main() {
     if ((voice || translate) && i === 1) {
       opening = Math.max(opening, most);
       most = 0;
-      limitReadingOn();
     }
     if (translate) console.log(`  engine: ${(await page.evaluate(() => window.__engine.splice(0))).join(', ') || 'nothing'}`);
+  }
+  if (translate && !engineAnswered) {
+    // On 28 Dec 2026 the engine never started, and the check passed though it had measured no translation.
+    const panel = await page.evaluate(() => document.querySelector('.hl-popup')?.innerText.replace(/\s+/gu, ' ') ?? 'no panel');
+    throw new Error(`Nothing was translated on the device, so this run measured nothing of it. The panel says: ${panel}`);
   }
   if (voice) {
     // The voice marks its steps (hilight-voice-…): proof that the Piper voice was loaded and spoke, not the device's.

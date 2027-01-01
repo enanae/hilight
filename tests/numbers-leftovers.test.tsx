@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import 'fake-indexeddb/auto';
 
 const { warmUpCount } = await import('../src/app/chapter-end');
-const { phraseItem, scopeOf } = await import('../src/app/warm-up');
+const { phraseItem } = await import('../src/practice/items');
+const { scopeOf } = await import('../src/app/warm-up');
 const { startLabel } = await import('../src/app/format');
 const { fewerThan } = await import('../src/app/components/practice/StartChoice');
 const { KEEP_CHANGES_DAYS, KEEP_CHANGES_MS } = await import('../src/vocab/changes');

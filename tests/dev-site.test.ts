@@ -33,7 +33,7 @@ describe('the dev site', () => {
   it('has its own name in the tab and on the Home Screen', () => {
     expect(devPage).toContain('<title>HiLight dev</title>');
     expect(devPage).toContain('<meta name="apple-mobile-web-app-title" content="HiLight dev" />');
-    expect(JSON.parse(markManifest(read('public/manifest.webmanifest')))).toMatchObject({ name: 'HiLight dev', short_name: 'HiLight dev', start_url: './' });
+    expect(JSON.parse(markManifest(read('public/manifest.webmanifest')))).toMatchObject({ name: 'HiLight dev', short_name: 'HiLight dev', start_url: './?icon=3' });
   });
 
   it('is left out of search engines on every page', () => {
@@ -54,6 +54,34 @@ describe('the dev site', () => {
   it('leaves the first page out after that, and for a browser driven by a program', () => {
     expect(firstPage(visit((window) => window.localStorage.setItem('dev-site-opened', 'yes')))).toBeNull();
     expect(firstPage(visit((window) => Object.defineProperty(window.navigator, 'webdriver', { value: true })))).toBeNull();
+  });
+});
+
+describe('the Home Screen test', () => {
+  const page = read('tools/dev-site/home-screen-test.html');
+  const open = (standalone: boolean, cookies: string[] = []) => {
+    const { window } = new JSDOM(page, {
+      url: 'https://dev.example/hilight/home-screen-test/',
+      runScripts: 'dangerously',
+      beforeParse: (view: Window & typeof globalThis) => {
+        Object.assign(view, { matchMedia: () => ({ matches: standalone }) });
+        for (const cookie of cookies) view.document.cookie = cookie;
+      },
+    });
+    return window.document;
+  };
+  const result = (document: Document) => document.getElementById('result')?.textContent;
+
+  it('finds the made-up words that were copied, and says so when none were', () => {
+    const cookies = open(false).cookie.split('; ');
+    expect(result(open(true, cookies))).toContain('3,000 words: all are here');
+    expect(result(open(true, cookies.slice(0, -1)))).toContain('3,000 words: not here');
+    expect(result(open(true))).toContain('90 words: not here');
+  });
+
+  it('is left out of search engines and stores nothing beside its cookies', () => {
+    expect(page).toContain('<meta name="robots" content="noindex, nofollow" />');
+    expect(page).not.toMatch(/localStorage|indexedDB/);
   });
 });
 

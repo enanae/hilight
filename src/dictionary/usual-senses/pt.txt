@@ -1,12 +1,11 @@
 # Usual senses of pt words where Wiktionary lists another first (tools/build-usual-senses.py).
 abater	slaughter
 aborrecimento	tedium
-acabar	end
+acabar	Verb	to finish, to end; to end up
 aceder	access
 acionista	shareholder
 acontecimento	happening
 acrescentar	add
-adorar	adore
 agrário	agrarian
 aguentar	hold
 ajoelhar	Verb	to kneel
@@ -43,7 +42,6 @@ babado	frill
 balança	scales
 baliza	goal
 barroco	baroque
-bastante	quite
 bicho	bug
 boa	good
 brincadeira	joke
@@ -152,7 +150,7 @@ feitiço	spell
 filial	branch
 folha	sheet
 fracasso	failure
-gala	jizz
+gala	Noun	gala, formal party
 gelado	ice
 gesso	plaster
 gola	collar
@@ -175,7 +173,6 @@ instante	instant
 integrar	integrate
 judeu	jew
 juntar	gather
-justamente	justly
 justo	fair
 ladeira	slope
 lance	bid
@@ -195,7 +192,6 @@ luxo	luxury
 mago	magician
 magoar	hurt
 maia	maya
-mal	barely
 mamão	papaya
 mano	bro
 manso	meek
@@ -262,7 +258,6 @@ publicidade	advertising
 puta	whore
 pálido	pale
 quadra	court
-quadro	frame
 quanto	how
 quarentena	quarantine
 questão	issue
@@ -277,7 +272,7 @@ remo	rowing
 renascença	renaissance
 renovação	renewal
 reparar	repair
-repor	reset
+repor	Verb	to put back, to replace; to reset
 requerimento	request
 resfriado	cold
 resolução	resolution
@@ -353,3 +348,240 @@ zumbi	zombie
 ângulo	angle
 êxito	success
 útil	useful
+plano	plan
+rede	network
+terreno	land
+recurso	resources
+pedido	request
+médico	Noun	doctor
+fundo	bottom
+dado	data
+balanço	balance
+consumidor	consumer
+coordenador	coordinator
+montante	quantity
+estação	station
+computador	computer
+visitante	visitor
+atentado	attack
+autarquia	municipality
+disputar	compete
+quadro	painting
+apurar	gather facts
+indicador	indicator
+tomada	Noun	taking, capture; socket (for a plug)
+fonte	source
+risco	risk
+aliança	alliance
+atacante	attacker
+língua	language
+realizar	Verb	to carry out
+rádio	radio
+fato	Noun	fact
+sede	headquarters
+tela	screen
+preciso	necessary
+tabaco	Noun	tobacco
+anterior	previous
+apresentar	present
+negócio	business
+encontrar	find
+tornar	become
+negar	assert not true
+prefeito	mayor
+orçamento	budget
+eventual	Adjective	possible
+quarto	room
+apoiar	support
+compromisso	Noun	commitment; appointment
+cidadão	Noun	citizen
+tratado	treaty
+ambiente	environment
+demasiado	too much
+justamente	exactly
+aspecto	aspect
+sequer	even
+procura	search
+mal	badly
+meio	middle
+acima	Adverb	above
+economia	economy
+passageiro	passenger
+sustentar	support
+chance	chance
+referir	refer
+adesão	membership
+obra	work
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+análise	Noun	analysis
+armado	Adjective	armed
+atmosfera	Noun	atmosphere
+barganha	Noun	bargain
+beta	Noun	beta
+bolo	Noun	cake
+bom	Adjective	good
+brigadeiro	Noun	brigadier; a chocolate sweet (Brazil)
+brilhante	Adjective	brilliant
+básico	Adjective	basic
+cadência	Noun	cadence
+caráter	Noun	character
+casa	Noun	house
+cela	Noun	cell (small room or compartment)
+cesta	Noun	basket
+chinês	Adjective	Chinese
+clipe	Noun	clip
+coagulação	Noun	coagulation
+comer	Verb	to eat
+conceitual	Adjective	conceptual
+conquistar	Verb	to conquer
+cultura	Noun	culture
+câmbio	Noun	exchange
+dar	Verb	to give
+dia	Noun	day
+dilatação	Noun	dilation, dilatation
+dizer	Verb	to say
+doação	Noun	donation
+engraçado	Adjective	funny
+espaço	Noun	space
+esquema	Noun	scheme
+extração	Noun	extraction
+faixa preta	Noun	black belt
+fatal	Adjective	fatal
+faz favor	Interjection	please, do me a favour
+fazer	Verb	to do, to make
+filtro	Noun	filter
+frio	Adjective	cold
+fruto proibido	Noun	forbidden fruit
+gente	Noun	people
+génio	Noun	genius
+hidráulico	Adjective	hydraulic
+império	Noun	empire
+isenção	Noun	exemption
+japonês	Adjective	Japanese
+lenda	Noun	legend
+listagem	Noun	listing
+magia	Noun	magic
+magro	Adjective	thin, lean
+mapa	Noun	map
+metrópole	Noun	metropolis
+mito	Noun	myth
+monstro	Noun	monster
+máquina	Noun	machine
+nicho	Noun	niche
+novo	Adjective	new
+pagar	Verb	to pay
+palavra	Noun	word
+parada	Noun	stop
+paridade	Noun	parity
+pegar	Verb	to catch
+peão	Noun	peon
+pirâmide	Noun	pyramid
+ponteiro	Noun	pointer
+prato	Noun	plate
+quarteto	Noun	quartet
+queimar	Verb	to burn
+recesso	Noun	recess
+reencarnação	Noun	reincarnation
+república	Noun	republic
+sacrificar	Verb	to sacrifice
+salgado	Adjective	salty
+santo	Adjective	holy, sacred
+seta	Noun	arrow
+sexo	Noun	sex
+sofrer	Verb	to suffer
+sombra	Noun	shadow
+suporte	Noun	support
+textura	Noun	texture
+tijolo	Noun	brick
+transferir	Verb	to transfer
+tribo	Noun	tribe
+título	Noun	title
+uva	Noun	grape
+vida	Noun	life
+zen	Noun	Zen
+álgebra	Noun	algebra
+ópio	Noun	opium
+privado	Adjective	private
+tarde	Noun	afternoon; late
+conseguir	Verb	to manage to, to be able to; to get
+ficar	Verb	to stay; to become; to be
+ligar	Verb	to turn on; to call, to phone; to connect
+achar	Verb	to think; to find
+história	Noun	history; story
+cachorro	Noun	dog
+pássaro	Noun	bird
+escada	Noun	stairs; ladder
+fogão	Noun	stove, cooker
+sujo	Adjective	dirty
+tocar	Verb	to touch; to play (an instrument); to ring
+chão	Noun	floor, ground
+grama	Noun	grass; gram
+frango	Noun	chicken
+carne	Noun	meat; flesh
+despachar	Verb	to send off, to dispatch; despachar-se: to hurry
+sentar	Verb	to sit, to sit down; to seat
+próximo	Adjective	next; near, close
+jogo	Noun	game, match
+taxa	Noun	rate; fee
+agendar	Verb	to schedule, to arrange (a date)
+reprodução	Noun	playback, playing; reproduction
+reproduzir	Verb	to play (a song, a video); to reproduce
+desligar	Verb	to turn off; to hang up (the phone)
+eliminar	Verb	to remove, to delete; to eliminate
+apagar	Verb	to erase, to delete; to turn off; to put out
+feira	Noun	fair, market (sexta-feira: Friday)
+aspirador	Noun	vacuum cleaner
+trem	Noun	train
+ter	Verb	to have
+manobrista	Noun	valet (someone who parks cars)
+grosseiro	Adjective	rude; coarse
+morador	Noun	resident
+aniversário	Noun	birthday; anniversary
+graça	Noun	grace, charm; fun
+atendimento	Noun	service (the way customers are looked after)
+interessante	Adjective	interesting
+alto	Adjective	high, tall; loud
+filho	Noun	son; child (filhos: children)
+libra	Noun	pound (money or weight)
+ananás	Noun	pineapple
+mandar	Verb	to send; to order, to command
+peru	Noun	turkey (the bird)
+conduzir	Verb	to drive; to lead
+rebentar	Verb	to burst, to break
+programa	Noun	programme; program (for a computer)
+ensaio	Noun	rehearsal; essay; test
+apanhar	Verb	to catch; to pick up, to collect
+leal	Adjective	loyal, faithful
+aula	Noun	class, lesson; classroom
+pasta	Noun	folder; briefcase; paste
+deletar	Verb	to delete
+calcular	Verb	to calculate
+desapontar	Verb	to disappoint
+namorar	Verb	to go out with, to date
+claro	Adjective	clear; light, bright; of course
+câmara	Noun	chamber; camera
+consulta	Noun	appointment (with a doctor); consultation
+partida	Noun	departure; match, game
+prestar	Verb	to provide, to give (help, a service); to be good, to be useful
+arranjar	Verb	to get; to repair; to arrange
+maduro	Adjective	ripe; mature
+quem	Pronoun	who, whom
+esperar	Verb	to hope; to wait (for); to expect
+bastante	Adverb	quite, rather; enough
+perguntar	Verb	to ask; to wonder (perguntar-se: to wonder)
+passar	Verb	to pass; to spend (time)
+único	Adjective	only; unique
+falta	Noun	lack; absence; fault
+adorar	Verb	to love, to adore
+usar	Verb	to use; to wear
+desculpar	Verb	to excuse, to forgive; to apologise (desculpar-se: to apologise)
+frase	Noun	sentence; phrase
+conhecer	Verb	to know; to meet
+próprio	Adjective	own; himself, itself
+confiar	Verb	to trust
+frequência	Noun	frequency (com que frequência: how often)
+motivo	Noun	reason, motive
+descobrir	Verb	to find out, to discover
+ensino	Noun	teaching, education
+foto	Noun	photo, picture
+encerrar	Verb	to close, to end; to contain

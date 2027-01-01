@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { expressionAt, expressionInSentence, parseExpressions } from '../src/phrases/expressions';
 
-const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
+const { readdirSync, readFileSync } = await vi.importActual<{ readdirSync(path: string): string[]; readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
 
 const spanish = parseExpressions('a través de\tacross\nsin embargo\thowever\nde repente\tsuddenly\na través\tthrough\n');
 
@@ -179,7 +179,7 @@ describe('German expressions written with the verb last (14 Dec)', () => {
     const formOf = (word: string) => ({ setzte: ['setzen'], schon: ['schonen'], freuen: ['freuen'], beschäftigte: ['beschäftigen'] })[word] ?? [word];
     expect(expressionAt(['Sie', 'setzte', 'sich', 'auf', 'den', 'Bettrand'], 1, 'de', de, formOf)).toBeNull();
     expect(expressionAt(['das', 'sich', 'schon', 'oft', 'wiederholt', 'hatte'], 2, 'de', de, formOf)).toBeNull();
-    expect(expressionAt(['sich', 'zu', 'freuen', 'und', 'beschäftigte', 'sich'], 2, 'de', de, formOf)).toBeNull();
+    expect(expressionAt(['sich', 'zu', 'freuen', 'und', 'beschäftigte', 'sich'], 2, 'de', de, formOf)?.printed).toBe('sich zu freuen');
     // The reflexive belongs to a preposition before it, or to the infinitive after it at the clause end.
     const more = parseExpressions('sich sprechen\tto talk to oneself\nsich fühlen\tto feel\n');
     const forms = (word: string) => ({ sprach: ['sprechen'], fühlte: ['fühlen'] })[word] ?? [word];
@@ -269,6 +269,46 @@ describe('a reflexive verb in an expression', () => {
     expect(expressionAt(['hadde', 'det', 'vært'], 0, 'nb', nb, formOf)).toBeNull();
   });
 
+  // Counted in reviews and messages, 28 Dec 2026: "jeg" is often left out there.
+  it.each([
+    ['nb', 'glede seg til\tto look forward to\ngi seg\tto give up\n', { gleder: 'glede', gledet: 'glede', gir: 'gi' },
+      ['gleder meg til helgen', 'og har gledet meg til helgen'], ['gir meg boken', 'gi meg boken', 'det gleder meg']],
+    ['da', 'glæde sig til\tto look forward to\nvise sig\tto turn out\n', { glæder: 'glæde', vis: 'vise' },
+      ['glæder mig til weekenden'], ['vis mig vejen']],
+    ['sv', 'förvänta sig\tto expect\nge sig\tto give up\n', { förväntade: 'förvänta', förväntat: 'förvänta', gav: 'ge' },
+      ['förväntade mig mer', 'hade förväntat mig mer'], ['gav mig boken']],
+    ['de', 'sich fühlen\tto feel\nsich erinnern\tto remember\n', { fühle: 'fühlen', erinnere: 'erinnern', erinnert: 'erinnern' },
+      ['fühle mich wohl', 'und fühle mich wohl'], ['erinnere mich morgen', 'erinnert mich daran']],
+    ['nl', 'zich voelen\tto feel\nzich herinneren\tto remember\n', { voel: 'voelen', herinner: 'herinneren' },
+      ['voel me goed'], ['herinner me eraan']],
+  ])('is found in %s where a message leaves its subject out, not where somebody else does it', async (language, list, forms, found, not) => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists(language);
+    const expressions = parseExpressions(list);
+    const form = (word: string) => (forms as Record<string, string>)[word] ?? word;
+    const anyIn = (sentence: string) => sentence.split(' ').some((_, at, words) => expressionAt(words, at, language, expressions, form));
+    expect(found.filter((sentence) => !anyIn(sentence))).toEqual([]);
+    expect(not.filter(anyIn)).toEqual([]);
+  });
+
+  // Until 28 Dec 2026 a phrase listed with "sich" was looked for at "sich" alone, and "Ich habe mich gefreut" was missed.
+  it.each([
+    ['de', 'sich freuen\tto be glad\nsich finden\tto be found\nsich schonen\tto rest\nsich gleichen\tto be alike\n', { gefreut: 'freuen', gefunden: 'finden', schon: 'schonen', gleiche: 'gleichen' },
+      ['ich habe mich gefreut', 'weil wir uns gefreut haben', 'ich kann mich nicht freuen', 'er hat sich gestern sehr gefreut'],
+      ['er hat mich gefunden', 'ich habe es für mich gefunden', 'ich habe mir schon ein buch gekauft', 'ich habe mir die gleiche Tasse gekauft', 'er hat sich schon ein buch gekauft']],
+    ['nl', 'zich vergissen\tto be mistaken\nzich houden\tto keep to\n', { vergist: 'vergissen', houdt: 'houden' },
+      ['ik heb me vergist', 'als je je vergist'],
+      ['hij heeft me vergist', 'je houdt van boeken', 'je collectie als je houdt van boeken']],
+  ])('is found in %s with its pronoun before the verb, in any person', async (language, list, forms, found, not) => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists(language);
+    const expressions = parseExpressions(list);
+    const form = (word: string) => (forms as Record<string, string>)[word] ?? word;
+    const anyIn = (sentence: string) => sentence.split(' ').some((_, at, words) => expressionAt(words, at, language, expressions, form));
+    expect(found.filter((sentence) => !anyIn(sentence))).toEqual([]);
+    expect(not.filter(anyIn)).toEqual([]);
+  });
+
   it('is not read where a noun stands', () => {
     expect(expressionAt(['en', 'liten', 'trap', 'ned', 'til', 'vannet'], 2, 'nb', nb, formOf)).toBeNull();
     expect(expressionAt(['vi', 'trap', 'ned'], 1, 'nb', nb, formOf)?.text).toBe('trappe ned');
@@ -341,6 +381,13 @@ describe('a French expression on the page', () => {
     expect(expressionAt(['il', "s'est", 'rendu', 'compte'], 2, 'fr', fr, formOf)).toMatchObject({ text: 'se rendre compte', printed: "s'est rendu compte" });
     expect(expressionAt(['il', 'rend', 'compte'], 1, 'fr', fr, formOf)).toBeNull();
   });
+
+  it('takes "s\'" before "il" for "if" (29 Dec: Practice asked "s\'il pouvait" as "se pouvoir", to be possible)', () => {
+    const possible = parseExpressions('se pouvoir\tto be possible\n');
+    const infinitive = (word: string) => ({ pouvait: 'pouvoir', peut: 'pouvoir' })[word] ?? word;
+    expect(expressionAt(['demandait', "s'il", 'pouvait'], 2, 'fr', possible, infinitive)).toBeNull();
+    expect(expressionAt(['il', 'se', 'peut'], 2, 'fr', possible, infinitive)?.text).toBe('se pouvoir');
+  });
 });
 
 describe('Norwegian readings in Ane\'s modern books (14 Dec)', () => {
@@ -370,6 +417,8 @@ describe('Norwegian readings in Ane\'s modern books (14 Dec)', () => {
       expect(expressionAt(['vi', 'må', 'gå', 'før', 'dere', 'kommer'], 3, 'nb', nb, formOf)).toBeNull();
       expect(expressionAt(['Jeg', 'har', 'sett', 'deg'], 2, 'nb', nb, formOf)).toBeNull();
       expect(expressionAt(['Sett', 'deg'], 0, 'nb', nb, formOf)?.text).toBe('sette seg');
+      // In a command, "me" and "us" are never the reflexive: only the person spoken to is (28 Dec 2026).
+      expect(expressionAt(['Sett', 'meg'], 0, 'nb', nb, formOf)).toBeNull();
     } finally {
       setWordTypes('nb', new Map());
     }
@@ -481,7 +530,7 @@ describe('expressions in Hindi, Vietnamese, Arabic and Thai (14 Dec)', () => {
     expect((await loadExpressions('vi')).get('có thể')).toMatch(/^can/);
     // Arabic connectives Wiktionary lacks, written for HiLight (tools/expressions-own-ar.txt).
     expect((await loadExpressions('ar')).get('من خلال')).toBe('through; by means of');
-    expect((await loadExpressions('ar')).get('من قبل')).toMatch(/^by/);
+    expect((await loadExpressions('ar')).get('من قبل')).toMatch(/^before, earlier; by/);
   });
 
   it('finds a Hindi postposition of two words, and an Arabic one in a fully vowelled book', () => {
@@ -529,7 +578,7 @@ describe('expressions in English (14 Dec)', () => {
     expect(english.get('the same')).toBe('identical; not different');
     expect(english.get('pass by')).toMatch(/^\^ /);
     expect(english.get('like to')).toMatch(/^\^ /);
-    expect(english.get('burn the midnight oil')).toMatch(/^To work/);
+    expect(english.get('burn the midnight oil')).toMatch(/^to work/);
   });
 });
 
@@ -629,6 +678,50 @@ describe('a verb before "by" and a verb mood that change what a phrase means (15
     expect(expressionAt(['han', 'ble', 'fascinert', 'av', 'henne'], 2, 'nb', list('nb'), nb)?.text).toBe('fascinere av');
   });
 
+  it('reads Portuguese "e se" as "what if" only where a clause starts', () => {
+    expect(expressionAt(['E', 'se', 'chover'], 0, 'pt', list('pt'))?.text).toBe('e se');
+    expect(expressionAt(['Kipling', 'conheceu', 'e', 'se', 'apaixonou'], 2, 'pt', list('pt'))?.text).not.toBe('e se');
+  });
+
+  it('leaves an Italian phrase whose last word belongs to the words after it', () => {
+    const at = (sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), 'it', list('it'))?.text;
+    expect(at('spende cento euro in tutto', 'tutto')).toBe('in tutto');
+    expect(at('i boliviani in tutto il paese', 'tutto')).toBeUndefined();
+    expect(at('prima che facesse lo stesso nel novembre', 'stesso')).toBe('lo stesso');
+    expect(at('un concerto lo stesso anno', 'stesso')).toBeUndefined();
+    expect(at('poi ci siamo innamorati', 'siamo')).toBeUndefined();
+  });
+
+  it('takes a German noun for no verb spelt the same, and "ein Paar" for no "ein paar"', () => {
+    const de = formsOf({ kam: 'kommen' });
+    const at = (sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), 'de', list('de'), de)?.text;
+    expect(at('das Abkommen von Paris gilt', 'Abkommen')).toBeUndefined();
+    expect(at('das kulturelle Leben wird von Vereinen geprägt', 'Leben')).toBeUndefined();
+    expect(at('sie leben von der Rente', 'leben')).toBe('von leben');
+    expect(at('dort stand ein Paar', 'Paar')).toBeUndefined();
+    expect(at('dort standen ein paar Leute', 'paar')).toBe('ein paar');
+  });
+
+  it('finds a German reflexive phrase with words between its pronoun and the rest', () => {
+    const de = formsOf({ macht: 'machen', machte: 'machen' });
+    const at = (sentence: string) => expressionAt(sentence.split(' '), 1, 'de', list('de'), de)?.text;
+    expect(at('er macht sich über sie lustig')).toBe('sich lustig machen');
+    expect(at('sie machte sich große Sorgen')).toBe('sich sorgen machen');
+  });
+
+  it('finds a Spanish phrase of more than six words when joined ones are read as two', () => {
+    expect(expressionAt('Al fin y al cabo es suyo'.split(' '), 1, 'es', list('es'))?.text).toBe('al fin y al cabo');
+  });
+
+  it('leaves a Spanish or Danish phrase that means something else before the next word', () => {
+    const at = (language: string, sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), language, list(language))?.text;
+    expect(at('es', 'votaron antes del día de las elecciones', 'antes')).not.toBe('antes del día');
+    expect(at('es', 'salieron antes del día', 'antes')).toBe('antes del día');
+    expect(at('es', 'una sucesión de malas inversiones', 'malas')).toBeUndefined();
+    expect(at('da', 'han vil tale ud', 'tale')).toBe('tale ud');
+    expect(at('da', 'han vil tale ud på torsdag', 'tale')).toBeUndefined();
+  });
+
   it('reads Portuguese "como se" as "as if" only before the past subjunctive', () => {
     expect(expressionAt(['como', 'se', 'chamam'], 0, 'pt', list('pt'))).toBeNull();
     expect(expressionAt(['como', 'se', 'fosse', 'rei'], 0, 'pt', list('pt'))?.text).toBe('como se');
@@ -712,4 +805,221 @@ describe('verbs of expressions in any form, English and Ukrainian (25 Dec)', () 
     expect(expressionAt(['він', 'брав', 'участь'], 2, 'uk', ukrainian, formOf)?.text).toBe('брати участь');
     expect(expressionAt(['від', 'кінця'], 1, 'uk', ukrainian, formOf)).toBeNull();
   });
+});
+
+describe('the lists of phrases (26 Dec)', () => {
+  const lists = readdirSync('src/phrases/expressions').map((file) => ({ file, phrases: parseExpressions(readFileSync(`src/phrases/expressions/${file}`, 'utf8')) }));
+
+  it('say what a phrase means, never only that it is another phrase', () => {
+    for (const { file, phrases } of lists) {
+      const namesAnother = [...phrases].filter(([, definition]) => /^(\^ |~ )*(synonym|eggcorn) of /iu.test(definition)).map(([phrase]) => phrase);
+      expect(namesAnother, file).toEqual([]);
+    }
+  });
+
+  it('take no verb for a reflexive one because of its last letters', () => {
+    const italian = parseExpressions('mettersi a\tto start\nmettere a punto\tto perfect\n');
+    const formOf = (word: string) => ({ messi: ['mettere'], mise: ['mettere'], messosi: ['mettere'] })[word] ?? [word];
+    const at = (sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), 'it', italian, formOf);
+    expect(at('gli strumenti messi a punto oggi', 'messi')?.text).toBe('mettere a punto');
+    expect(at('poi si mise a ridere', 'mise')?.printed).toBe('si mise a');
+    expect(at('messosi a ridere', 'messosi')?.text).toBe('mettersi a');
+  });
+
+  it('take only "się" for a Polish "się", which is the same for every person', () => {
+    const polish = parseExpressions('dać się\tto be possible\n');
+    const formOf = (word: string) => ({ dajcie: ['dać'], da: ['dać'] })[word] ?? [word];
+    const at = (sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), 'pl', polish, formOf);
+    expect(at('to da się zrobić', 'da')?.text).toBe('dać się');
+    expect(at('dajcie mi wody', 'dajcie')).toBeNull();
+  });
+
+  it('hold the everyday English phrases in all their forms', () => {
+    const english = parseExpressions(readFileSync('src/phrases/expressions/expressions-en.txt', 'utf8'));
+    const formOf = (word: string) => ({ took: ['take'], looks: ['look'] })[word] ?? [word];
+    const at = (sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), 'en', english, formOf);
+    expect(at('she took over the firm', 'over')?.text).toBe('take over');
+    expect(at('he looks after his mother', 'after')?.definition).toBe('to take care of');
+    expect(at('this is by far the best', 'far')?.text).toBe('by far');
+    expect(at('how long does it take to train', 'take')).toBeNull();
+  });
+});
+
+describe('words that look like a phrase and are not, by the words around them (27 Dec 2026)', () => {
+  const at = async (language: string, clause: string, word: number) => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    await loadGrammarLists(language);
+    return expressionAt(clause.split(' '), word, language, await loadExpressions(language))?.text ?? null;
+  };
+
+  it('is another phrase right after some words: "ha ammesso che" is admitted that, not supposing that', async () => {
+    expect(await at('it', 'ha ammesso che si trovava', 1)).toBeNull();
+    expect(await at('it', 'ammesso che sia vero', 0)).toBe('ammesso che');
+    expect(await at('pt', 'foi assim que aconteceu', 1)).toBeNull();
+    expect(await at('pt', 'assim que chegou', 0)).toBe('assim que');
+    expect(await at('fr', 'un plus grand nombre de pays', 3)).toBeNull();
+    expect(await at('fr', 'nombre de pays', 0)).toBe('nombre de');
+    expect(await at('pl', 'w tym samym wieku', 1)).not.toBe('tym samym');
+    expect(await at('pl', 'W związku z tym zawetowała przyłącze', 0)).toBe('w związku z tym');
+    expect(await at('pl', 'broń w związku z tym incydentem', 1)).toBe('w związku z');
+    expect(await at('nl', 'na het bekijken van video', 2)).toBeNull();
+    expect(await at('tr', 'en az birinin daha iddiaları', 2)).not.toBe('bir daha');
+    expect(await at('tr', 'gazının yerini almak', 1)).toBe('yerini almak');
+    expect(await at('en', 'he is being held on a charge', 3)).not.toBe('hold on');
+    expect(await at('en', 'the decrease in confidence', 2)).not.toBe('in confidence');
+    expect(await at('en', 'he told me in confidence', 3)).toBe('in confidence');
+    expect(await at('en', 'my hair in a way I could do', 2)).not.toBe('in a way');
+    expect(await at('en', 'in a way', 0)).toBe('in a way');
+    expect(await at('en', 'he was not one of them', 2)).not.toBe('not one');
+    expect(await at('en', 'most of its own residents', 1)).not.toBe('of its own');
+    expect(await at('nb', 'jeg er glad for at du kom', 3)).not.toBe('for at');
+    expect(await at('nb', 'han gikk for at du skulle komme', 2)).toBe('for at');
+    expect(await at('nb', 'av frykt for å bli stemplet', 2)).not.toBe('for å');
+    expect(await at('nb', 'noe annet land', 0)).not.toBe('noe annet');
+    expect(await at('da', 'katten bliver glad for at se dig', 3)).not.toBe('for at');
+    expect(await at('da', 'han rejste for at se dig', 2)).toBe('for at');
+    expect(await at('es', 'hasta la próxima semana', 0)).not.toBe('hasta la próxima');
+    expect(await at('es', 'hasta la próxima', 0)).toBe('hasta la próxima');
+    expect(await at('es', 'algo que no es nada fácil', 2)).not.toBe('no es nada');
+    expect(await at('sv', 'risken för att falla', 1)).not.toBe('för att');
+    expect(await at('hi', 'वे कहते हैं कि', 1)).not.toBe('कहते हैं');
+  });
+
+  it('is "than" only with a comparison earlier in its clause: Portuguese "do que"', async () => {
+    expect(await at('pt', 'se vão esquecer do que aconteceu', 3)).toBeNull();
+    expect(await at('pt', 'as coisas mais úteis do que os olhos', 4)).toBe('do que');
+  });
+
+  it('is found where a small word is longer before a vowel: Italian "in seguito ad un attacco"', async () => {
+    expect(await at('it', 'in seguito ad un attacco', 2)).toBe('in seguito a');
+    expect(await at('it', 'in seguito alla ferita', 1)).toBe('in seguito a');
+  });
+});
+
+describe('phrases of a language whose verb stands last, with their verb in any form (27 Dec 2026)', () => {
+  const FORMS: Record<string, string[]> = { ederken: ['etmek'], çıkardı: ['çıkmak', 'çıkarmak'], olduğunu: ['olmak'], nedenlerin: ['neden'], देते: ['देना'], की: ['करना'] };
+  const at = async (language: string, clause: string, word: number) => {
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    return expressionAt(clause.split(' '), word, language, await loadExpressions(language), (printed) => FORMS[printed] ?? [printed])?.text ?? null;
+  };
+
+  it.each([
+    ['tr', 'toplantılar devam ederken', 1, 'devam etmek'],
+    ['tr', 'zaman akışını ortaya çıkardı', 2, 'ortaya çıkarmak'],
+    ['hi', 'सवालों का जवाब देते हैं', 2, 'जवाब देना'],
+    ['hi', 'उसने मेरी मदद की', 2, 'मदद करना'],
+  ])('finds a phrase in %s: "%s"', async (language, clause, word, phrase) => expect(await at(language, clause, word)).toBe(phrase));
+
+  it('leaves a noun in another form alone, and Hindi "की" (of) before a noun', async () => {
+    expect(await at('tr', 'ekonomik nedenlerin olduğunu', 1)).toBeNull();
+    expect(await at('hi', 'इस काम की देखरेख', 1)).toBeNull();
+  });
+});
+
+describe('phrases read wrongly in news, encyclopedias and novels (28 Dec 2026)', () => {
+  const at = async (language: string, clause: string, word: number) => {
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    return expressionAt(clause.split(' '), word, language, await loadExpressions(language), (printed) => [printed]);
+  };
+
+  it.each([
+    ['es', 'un golpe de estado', 1, 'golpe de estado'],
+    ['es', 'había una vez un cocodrilo', 1, 'había una vez'],
+    ['fr', 'aux heures de pointe', 1, 'heures de pointe'],
+    ['fr', 'un dîner en tête à tête', 2, 'en tête à tête'],
+    ['it', 'un punto di forza', 1, 'punto di forza'],
+    ['de', 'Apple steht zur Zeit unter Druck', 3, 'zur zeit'],
+    ['de', 'der zur Zeit des Krieges', 2, 'zur zeit des'],
+    ['nb', 'med spor av kanel', 1, 'spor av'],
+    ['id', 'dalam mata uang rupiah', 1, 'mata uang'],
+    ['es', 'en una rueda de prensa', 2, 'rueda de prensa'],
+    ['fr', 'dans une bande dessinée', 2, 'bande dessinée'],
+    ['it', 'interessi di primo piano', 1, 'di primo piano'],
+    ['pt', 'os fins de semana', 1, 'fins de semana'],
+    ['tr', 'bir ev kadını', 1, 'ev kadını'],
+    ['pl', 'mimo wszystko uważam', 1, 'mimo wszystko'],
+    ['ru', 'и тут же вышел', 1, 'тут же'],
+    ['uk', 'цього не можна робити', 1, 'не можна'],
+    ['hi', 'दिल्ली हवाई अड्डे पर', 1, 'हवाई अड्डे'],
+    ['nl', 'hij wist niet eens waar', 2, 'niet eens'],
+    ['da', 'svært at trække vejret', 2, 'trække vejret'],
+    ['sv', 'det före detta klostret', 1, 'före detta'],
+    ['id', 'di rumah sakit jiwa', 1, 'rumah sakit jiwa'],
+    ['nb', 'gjør alt for å vinne', 2, 'alt for å'],
+    ['da', 'gøre alt for at vinde', 2, 'alt for at'],
+    ['ru', 'знал его в лицо', 3, 'в лицо'],
+    ['uk', 'у минулому році для', 1, 'у минулому році'],
+    ['hi', 'किसी तरह की क्षति', 1, 'किसी तरह की'],
+  ])('finds the longer phrase in %s: "%s"', async (language, clause, word, phrase) => expect((await at(language, clause, word))?.text).toBe(phrase));
+
+  it.each([
+    ['es', 'las mesitas de noche', 3],
+    ['es', 'inferiores al punto de congelación', 2],
+    ['fr', 'la deuxième histoire de la série', 2],
+    ['fr', 'la ligne de front', 3],
+    ['fr', 'au plus haut niveau', 1],
+    ['it', 'problemi di cuore', 2],
+    ['it', 'un ribasso di mezzo punto', 3],
+    ['pt', 'de princípio a fim', 3],
+    ['nl', 'in het vervolg hiervan', 2],
+    ['sv', 'skåpet stod till vänster', 2],
+    ['pl', 'doszło do rzeczy niesłychanej', 2],
+    ['nb', 'Hun er nok en av dem', 2],
+    ['da', 'et hold af efterforskere', 1],
+    ['da', 'han blev fundet på togskinnerne', 2],
+    ['da', 'med mindre end en meter', 1],
+    ['da', 'for resten af sæsonen', 1],
+    ['da', 'manden blev ved ulykken kvæstet', 1],
+    ['vi', 'Hai năm nữa là dứt điểm', 2],
+  ])('leaves the words alone in %s: "%s"', async (language, clause, word) => {
+    const found = await at(language, clause, word);
+    expect(['till vänster', undefined]).toContain(found?.text);
+  });
+
+  it('gives the commonest meaning first', async () => {
+    expect((await at('de', 'das ist zur Zeit nicht möglich', 3))?.definition).toBe('at the moment, at present');
+    expect((await at('tr', 'her an gelebilir', 1))?.definition).toMatch(/^at any moment/u);
+  });
+
+  it("finds a French phrase before a shortened de or que, and leaves the word after it alone", async () => {
+    expect((await at('fr', "en train d'écrire", 1))?.text).toBe('en train');
+    expect(await at('fr', "en train d'écrire", 2)).toBeNull();
+    expect((await at('fr', "à cause d'une erreur", 1))?.definition).toMatch(/^because of/u);
+    expect((await at('fr', 'à cause de moi', 1))?.text).toBe('à cause de');
+    expect(await at('fr', 'malgré le long travail', 2)).toBeNull();
+    expect(await at('fr', 'au lieu dit Le Temple', 1)).toBeNull();
+  });
+});
+
+describe('phrases that everyday sentences do not mean (29 Dec 2026)', () => {
+  const FORMS: Record<string, string[]> = { satt: ['sätta', 'sette', 'sitta', 'sitte'], hört: ['hören'], hou: ['houden'], 'j\'ai': ['avoir'] };
+  const at = async (language: string, clause: string, word: number) => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    await loadGrammarLists(language);
+    return expressionAt(clause.split(' '), word, language, await loadExpressions(language), (printed) => FORMS[printed.toLowerCase()] ?? [printed])?.text ?? null;
+  };
+
+  it.each([
+    ['sv', 'han satt på mattan', 1, 'sätta på'],
+    ['nb', 'de satt i sofaen', 1, 'sette i'],
+    ['de', 'sie hört auf zu lachen', 1, 'auf hören'],
+    ['nl', 'wat ben je aan het doen', 5, 'het doen'],
+    ['nl', 'hou je van sport', 0, 'zich houden'],
+    ['da', 'jeg ved at du kommer', 1, 'ved at'],
+    ['pt', 'ainda bem que veio', 1, 'bem que'],
+    ['pt', 'uma dor de cabeça', 2, 'de cabeça'],
+    ['fr', 'il chante aussi bien que lui', 3, 'bien que'],
+    ['nb', 'helse betyr alt for meg', 2, 'alt for'],
+    ['fi', 'siirtyä asiasta toiseen', 1, 'asiasta toiseen'],
+  ])('%s: "%s" is not the phrase', async (language, clause, word, phrase) => expect(await at(language, clause, word)).not.toBe(phrase));
+
+  it.each([
+    ['sv', 'han har satt på radion', 2, 'sätta på'],
+    ['de', 'sie hört auf ihn', 1, 'auf hören'],
+    ['da', 'han lærte det ved at læse', 3, 'ved at'],
+    ['fr', 'bien que tu sois là', 0, 'bien que'],
+    ['fi', 'asiasta toiseen', 0, 'asiasta toiseen'],
+  ])('%s: "%s" is the phrase', async (language, clause, word, phrase) => expect(await at(language, clause, word)).toBe(phrase));
 });

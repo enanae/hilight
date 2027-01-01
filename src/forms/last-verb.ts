@@ -5,21 +5,16 @@
  * verb row is used, and it is at least two letters (지다, こむ), so a word that only ends in the same letter never
  * finds one.
  */
+import { descriptionOf } from '../languages/all';
 import type { Paradigm, ParadigmTable } from './paradigms';
 
-/** The words that may be such a verb: Korean ones end in 다; Japanese ones are written in kanji and hiragana. */
-const VERB_LIKE: Record<string, RegExp> = {
-  ko: /^\p{Script=Hangul}{3,}$/u,
-  ja: /^[\p{Script=Han}\p{Script=Hiragana}]{3,}$/u,
-};
-
 export function withLastVerbs(language: string, table: ParadigmTable): ParadigmTable {
-  const verbLike = VERB_LIKE[language];
-  if (!verbLike) return table;
+  const verbLike = descriptionOf(language)?.dictionaryForm?.lastVerb;
+  if (!(verbLike instanceof RegExp)) return table;
   return {
     of(word) {
       const own = table.of(word);
-      if (own.length > 0 || !verbLike.test(word) || (language === 'ko' && !word.endsWith('다'))) return own;
+      if (own.length > 0 || !verbLike.test(word)) return own;
       const letters = [...word];
       for (let start = 1; start <= letters.length - 2; start++) {
         const head = letters.slice(start).join('');

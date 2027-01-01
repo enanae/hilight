@@ -46,12 +46,14 @@ async function waitUntilLeftOut(page, atLeast = 100) {
 
 /**
  * Keep the page as it lies in the last frame before anything is left out, as window.__whole: the word in the middle of the
- * screen, where its top is, and the chapter's length. The length changes until then: each paragraph gets its real height a
- * slice at a time, and the chapter's end is drawn last. That takes moments on a fast machine and seconds on a busy one, so
- * a look at a fixed time came too late on the one and too soon on the other (25 Dec 2026).
+ * screen, where its top is, and how long the chapter's text is. The length changes until then, as each paragraph gets its
+ * real height a slice at a time. That takes moments on a fast machine and seconds on a busy one, so a look at a fixed time
+ * came too late on the one and too soon on the other (25 Dec 2026). Without the chapter's end, which has a height of its
+ * own and changed it while the test looked, on a busy machine (30 Dec 2026).
  */
 const keepThePageAsItIsWhole = (page) =>
   page.evaluate(() => {
+    window.__textLength = () => window.__e2e.scroller().scrollHeight - (window.__e2e.root().querySelector('.hl-chapter-end-row')?.getBoundingClientRect().height ?? 0);
     const look = () => {
       const root = window.__e2e.root();
       if (root.querySelector('[data-hl-far]')) return;
@@ -59,7 +61,7 @@ const keepThePageAsItIsWhole = (page) =>
       const box = scroller.getBoundingClientRect();
       const hit = root.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
       const word = hit?.closest('.hl-word') ?? hit;
-      window.__whole = { word, top: word?.getBoundingClientRect().top, height: scroller.scrollHeight };
+      window.__whole = { word, top: word?.getBoundingClientRect().top, height: window.__textLength() };
       requestAnimationFrame(look);
     };
     look();
@@ -72,11 +74,11 @@ async function leavingOutMovesNothing(ctx, safari) {
   await page.settled({ atLeast: 300 });
   const { before, after } = await page.evaluate(() => {
     const { word, top, height } = window.__whole ?? {};
-    return { before: word && { top, height }, after: word && { top: word.getBoundingClientRect().top, height: window.__e2e.scroller().scrollHeight } };
+    return { before: word && { top, height }, after: word && { top: word.getBoundingClientRect().top, height: window.__textLength() } };
   });
   assert.ok(before, 'a word in the middle of the screen was seen before anything was left out');
   assert.ok(Math.abs(after.top - before.top) <= MOST_PX, `the text on screen moved ${Math.round(after.top - before.top)} px as far paragraphs were left out`);
-  assert.ok(Math.abs(after.height - before.height) <= MOST_PX, `the chapter was ${before.height} px long and is ${after.height} px with far paragraphs left out`);
+  assert.ok(Math.abs(after.height - before.height) <= MOST_PX, `the chapter's text was ${before.height} px long and is ${after.height} px with far paragraphs left out`);
   await page.close();
 }
 
@@ -153,10 +155,7 @@ const firstWord = (page) =>
   page.evaluate(() => {
     const words = window.__e2e.words();
     const box = window.__e2e.scroller().getBoundingClientRect();
-    const index = words.findIndex((s) => {
-      const r = s.getBoundingClientRect();
-      return r.height > 0 && r.top + r.height / 2 > box.top && r.top < box.bottom;
-    });
+    const index = words.findIndex(window.__e2e.isUncut);
     const word = words[index];
     const line = parseFloat(getComputedStyle(word).lineHeight) || word.getBoundingClientRect().height;
     return { index, text: word.textContent, lines: (word.getBoundingClientRect().top - box.top) / line };
@@ -199,10 +198,10 @@ export async function textSizeKeepsTheFirstWordWithFarParagraphsLeftOutInSafari(
 }
 
 /**
- * A reopened book has the reader's place mark in its text, placed on its own (position: absolute). Taken for a block
- * of the text, it sized the empty block before it wrongly: the chapter shrank by 3,900 px, every paragraph was brought
- * back, measured again and left out again, over and over, each time costing a press its whole layout (speed budget,
- * 22 Dec 2026). Once left out, far paragraphs stay left out while the reader taps and reads.
+ * Something placed on its own (position: absolute) in a reopened book's text was once taken for a block of the text. It
+ * sized the empty block before it wrongly: the chapter shrank by 3,900 px, every paragraph was brought back, measured
+ * again and left out again, over and over, each time costing a press its whole layout (speed budget, 22 Dec 2026).
+ * Once left out, far paragraphs stay left out while the reader taps and reads.
  */
 export async function aReopenedBookKeepsItsFarParagraphsLeftOut(ctx) {
   const page = await openFullReader(ctx, PHONE);
@@ -409,4 +408,31 @@ export async function textSizeInLongVerticalTextKeepsThePageAndEveryWord(ctx) {
     at = previous;
   }
   await page.close();
+}
+
+/** A real book with its notes in the same file as its one story: Contents has a place in the middle of the long section. */
+const STORY_AND_NOTES = new URL('../tests/fixtures/raton-perez.epub', import.meta.url).pathname;
+
+/** The pages the bottom bar says are left in the chapter. */
+const pagesLeft = (page) => page.evaluate(() => Number(/(\d+) pages? left/.exec(document.querySelector('#footline .footline-how')?.textContent ?? '')?.[1] ?? NaN));
+
+/**
+ * The pages left in a chapter fall by about one a page. Where the next chapter begins among far paragraphs, the count
+ * went to the start of the empty block in their place: 36, then 12, then 6 page after page (27 Dec 2026).
+ */
+export async function pagesLeftFallAsTheChapterIsRead(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.openBook(STORY_AND_NOTES);
+  await page.settled({ atLeast: 300 });
+  const counts = [await pagesLeft(page)];
+  for (let i = 0; i < 12; i++) {
+    await page.evaluate(() => window.__e2e.scroller().scrollBy(0, window.__e2e.scroller().clientHeight));
+    await page.settled({ atLeast: 200 });
+    counts.push(await pagesLeft(page));
+  }
+  assert.ok((await leftOut(page)) > 0, 'far paragraphs are left out');
+  const falls = counts.slice(1).map((count, i) => counts[i] - count);
+  assert.ok(falls.every((fall) => fall >= 0 && fall <= 2), `the pages left fall by about one a page: ${counts.join(', ')}`);
+  assert.ok(Math.abs(counts[0] - counts.at(-1) - 12) <= 2, `12 pages read take 12 off the pages left: ${counts.join(', ')}`);
 }

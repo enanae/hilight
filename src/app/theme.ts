@@ -6,21 +6,19 @@
  * resolveTheme() so the two cannot drift apart.
  */
 import { effect, signal } from '@preact/signals';
-import { panel, readingScreen, theme, type Theme } from './state';
-import { PHONE_UPRIGHT } from './use-media';
+import { theme, type Theme } from './state';
 
 export type Scheme = Exclude<Theme, 'system'>;
 
 /**
- * Each scheme's --bg and --text, for the status bar (which sits above the bars,
- * and they are on the page's colour) and the swatches in Settings, which show
- * schemes other than the current one. Copies of theme-tokens.css;
+ * Each scheme's --desk, for the browser's bar, and its --bg and --text, for the
+ * swatches in Settings, which show schemes other than the current one. Copies of theme-tokens.css;
  * theme.test.ts compares them with it.
  */
-export const SCHEME_COLOURS: Record<Scheme, { bg: string; text: string }> = {
-  light: { bg: '#fbfaf7', text: '#1f1d1a' },
-  sepia: { bg: '#f4ecd8', text: '#3b3126' },
-  dark: { bg: '#141416', text: '#e2dbcf' },
+export const SCHEME_COLOURS: Record<Scheme, { bg: string; desk: string; text: string }> = {
+  light: { bg: '#fbfaf7', desk: '#f0e7d4', text: '#1f1d1a' },
+  sepia: { bg: '#f4ecd8', desk: '#e7dcc1', text: '#3b3126' },
+  dark: { bg: '#141416', desk: '#221e19', text: '#e2dbcf' },
 };
 
 const LIGHT_QUERY = '(prefers-color-scheme: light)';
@@ -47,15 +45,9 @@ export function startTheme(): () => void {
     // Written only when it changes: a write of the same value still restyled the whole page, book included (4,986
     // elements as Vocabulary opened, which runs this again: 21 Dec 2026).
     if (root.theme !== scheme) root.theme = scheme;
-    // The reading screen starts with the book's name on the desk tone, and Vocabulary on a phone held upright fills the
-    // screen on it: the band behind the status bar (the Home Screen app's --top-blur) and the browser's bar take that
-    // colour too, so no strip of the page's colour shows above the book's name (Ane, 8 Dec: "weird color change edge").
-    const vocabFills = panel.value === 'vocab' && typeof window.matchMedia === 'function' && window.matchMedia(PHONE_UPRIGHT).matches;
-    const onDesk = readingScreen.value || vocabFills;
-    if (onDesk && root.top !== 'desk') root.top = 'desk';
-    else if (!onDesk && root.top !== undefined) delete root.top;
-    const desk = onDesk ? getComputedStyle(document.documentElement).getPropertyValue('--desk').trim() : '';
-    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', desk || SCHEME_COLOURS[scheme].bg);
+    // Every page starts on the desk tone, so the bar over it is that too (Ane, 8 Dec: "weird color change edge"). What
+    // the iPhone itself reads its bars' colour from is in base.css (.bar-colour).
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', SCHEME_COLOURS[scheme].desk);
   });
   return () => {
     stop();

@@ -39,6 +39,13 @@ describe('the slip after a first opening', () => {
 
   it('is not shown when nothing differs', () => {
     expect(assumedSlip(read({}), 1500)).toBeNull();
+    // A pasted text in the language being learned is no news, however the language was found; another language is.
+    expect(assumedSlip(read({ source: 'current', pastedWhileLearning: 'es' }), 1500)).toBeNull();
+    expect(assumedSlip(read({ source: 'words', pastedWhileLearning: 'nb' }), 1500)).toEqual({ message: 'The text was opened in Spanish, because it looks like Spanish.', detail: '' });
+    expect(assumedSlip(read({ language: 'ja', source: 'unlike', pastedWhileLearning: 'ja' }), 1500)).toEqual({
+      message: 'This text does not look like Japanese, so you cannot look up the words in it.',
+      detail: expect.stringMatching(/^To choose the language of the text, (tap|click) Change\.$/),
+    });
     expect(assumedSlip(read({ source: 'remembered' }), 1500)).toBeNull();
   });
 });

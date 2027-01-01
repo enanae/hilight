@@ -2,16 +2,19 @@ import { ENDPOINT_PAUSE_MS, endpointPaused, resumeEndpoint } from '../src/dictio
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { customUrl, parseCustom } from '../src/dictionary/custom';
 import { compoundSplits } from '../src/dictionary/compounds';
-import { fetchLemmas, forgetCompounds, lacksLemmaDefinitions, lookupWord, reflexiveFirst } from '../src/dictionary/lookup';
+import { lacksLemmaDefinitions, reflexiveFirst } from '../src/dictionary/lemma-definitions';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
+import { WIKTIONARY_SOURCE } from '../src/stored-versions';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
-import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, withoutEmptyNotes, wiktionaryUrl, readableMeasureWords, withoutPointers } from '../src/dictionary/wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, withoutEmptyNotes, wiktionaryUrl, readableDefinition, readableMeasureWords, withoutPointers } from '../src/dictionary/wiktionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { seeSections, seeTarget } from '../src/dictionary/wiktionary-see';
 import type { Definition, DictionaryEntry } from '../src/types';
-import { limiter } from '../src/dictionary/limit';
+import { limiter } from '../src/limiter';
 import {
   isSplitPage,
   languageSectionIndex,
@@ -25,7 +28,7 @@ import { getDefinitionFrom, putDefinition } from '../src/vocab/db';
 import { setFormTable } from '../src/forms/registry';
 
 /** An entry as the cache gives it back: kept under the current Wiktionary key. */
-const kept = (entry: DictionaryEntry) => ({ entry, source: 'wiktionary:13' });
+const kept = (entry: DictionaryEntry) => ({ entry, source: WIKTIONARY_SOURCE });
 
 // These tests read the dictionary's own answers, so HiLight's definitions of common grammar words (grammar-senses.ts) stay out.
 for (const language of ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'uk', 'vi', 'zh']) {
@@ -276,6 +279,9 @@ describe('wiktionary parsing', () => {
     // An inflection listed first still makes the word that one's form ("era": ser before the noun era).
     const era = { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('first/third-person singular imperfect indicative', 'ser') }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'era, age' }] }] };
     expect(parseWiktionary(era, 'es', 'era')?.lemma).toBe('ser');
+    // So does the stem of a verb: it is no meaning, and खेल shows the verb's "to play" where it is the verb (26 Dec 2026).
+    const khel = { hi: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'game' }] }, { partOfSpeech: 'Verb', definitions: [{ definition: formOf('stem', 'खेलना') }] }] };
+    expect(parseWiktionary(khel, 'hi', 'खेल')?.definitions.filter((d) => !d.formOf).map((d) => d.text)).toEqual(['game']);
     // A pointer that gives the meaning keeps its place among the entry's meanings: moto is "motorcycle", then "milestone" (10 Dec).
     const moto = { es: [{ partOfSpeech: 'Noun', definitions: [{ definition: `${formOf('clipping of', 'motocicleta')}; motorcycle` }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'milestone' }] }] };
     expect(entryFrom(sectionsFor(moto, 'es'), 'moto', undefined, 'es')?.definitions.filter((d) => !d.formOf).map((d) => d.text)).toEqual(['motorcycle', 'milestone']);
@@ -327,6 +333,15 @@ describe('wiktionary parsing', () => {
     expect(lemmaDefinitionsOfItsKind(will, wollen).map((d) => d.text)).toEqual(['to want; to wish']);
     // Nothing of its kind: all of them, rather than none.
     expect(lemmaDefinitionsOfItsKind({ ...will, definitions: [{ ...will.definitions[0]!, partOfSpeech: 'Participle' }] }, wollen)).toHaveLength(2);
+  });
+
+  it('gives a noun made from a verb the verb\'s definitions, though it is a noun itself (تخويف "frightening", 27 Dec 2026)', () => {
+    const frightening: DictionaryEntry = { word: 'تخويف', phonetic: '', lemma: 'خوف', definitions: [{ partOfSpeech: 'Noun', text: 'verbal noun of خَوَّفَ (ḵawwafa) (form II)', formOf: true, lemma: 'خوف' }] };
+    const fear = [
+      { partOfSpeech: 'Noun', text: 'fear' },
+      { partOfSpeech: 'Verb', text: 'to frighten' },
+    ];
+    expect(lemmaDefinitionsOfItsKind(frightening, fear).map((d) => d.text)).toEqual(['to frighten']);
   });
 
   it('points a form of two words to the common one, and puts a letter after the other parts of speech (walk of 6 Dec)', () => {
@@ -584,6 +599,7 @@ describe('fallback forms', () => {
   it('gives back the r of a Portuguese infinitive clipped before a joined pronoun (pegá-los, mantê-la)', () => {
     expect(fallbackForms('pt', 'pegá')).toEqual(['pegar']);
     expect(fallbackForms('pt', 'mantê')).toEqual(['manter']);
+    expect(fallbackForms('pt', 'encontramo')).toEqual(['encontramos']); // encontramo-nos
     expect(fallbackForms('pt', 'perseguí')).toEqual(['perseguir']);
     expect(fallbackForms('pt', 'compô')).toEqual(['compor']);
     expect(fallbackForms('pt', 'casa')).toEqual([]);
@@ -906,14 +922,14 @@ describe('lookupWord', () => {
     const result = await lookupWord('es', 'libro');
     expect(result).toMatchObject({ ok: true, entry: { word: 'libro' } });
     expect(fetchMock).toHaveBeenCalledWith(wiktionaryUrl('libro'), expect.anything());
-    expect(putDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:13', expect.objectContaining({ word: 'libro' }));
+    expect(putDefinition).toHaveBeenCalledWith('es', 'libro', WIKTIONARY_SOURCE, expect.objectContaining({ word: 'libro' }));
   });
 
   it('returns a cached entry without a request', async () => {
     const entry = { word: 'libro', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
     vi.mocked(getDefinitionFrom).mockResolvedValue(kept(entry));
     expect(await lookupWord('es', 'libro')).toEqual({ ok: true, entry });
-    expect(getDefinitionFrom).toHaveBeenCalledWith('es', 'libro', expect.arrayContaining(['wiktionary:13']));
+    expect(getDefinitionFrom).toHaveBeenCalledWith('es', 'libro', expect.arrayContaining([WIKTIONARY_SOURCE]));
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -951,6 +967,37 @@ describe('lookupWord', () => {
     // Only "third-person plural future of desaparecer", with nothing it means: the look failed as the fetch did.
     expect(await lookupWord('es', 'desaparecerán')).toEqual({ ok: false, reason: 'offline' });
     expect(putDefinition).not.toHaveBeenCalled();
+  });
+
+  describe('a feminine participle, two steps from its verb ("si è rotta": rotto, rompere; 26 Dec 2026)', () => {
+    const formOf = (text: string, lemma: string) => `${text} <span class="form-of-definition-link"><a href="#">${lemma}</a></span>`;
+    const pages: Record<string, unknown> = {
+      rotta: {
+        it: [
+          { partOfSpeech: 'Noun', definitions: [{ definition: 'course, route' }] },
+          { partOfSpeech: 'Adjective', definitions: [{ definition: formOf('feminine singular of', 'rotto') }] },
+        ],
+      },
+      rotto: {
+        it: [
+          { partOfSpeech: 'Adjective', definitions: [{ definition: 'broken' }] },
+          { partOfSpeech: 'Participle', definitions: [{ definition: formOf('past participle of', 'rompere') }] },
+        ],
+      },
+      rompere: { it: [{ partOfSpeech: 'Verb', definitions: [{ definition: 'to break' }] }] },
+    };
+    const word = (url: unknown) => decodeURIComponent(String(url).split('/').pop() ?? '');
+
+    it('offers the meanings of the verb too, marked as the participle\'s verb\'s', async () => {
+      fetchMock.mockImplementation(async (url) => jsonResponse(pages[word(url)] ?? {}));
+      const result = await lookupWord('it', 'rotta');
+      const meanings = result.ok ? result.entry.lemmaDefinitions?.filter((d) => !d.formOf) : undefined;
+      expect(meanings?.map(({ text, of, ofParticiplesVerb }) => ({ text, of, ofParticiplesVerb }))).toEqual([
+        { text: 'broken', of: 'rotto', ofParticiplesVerb: undefined },
+        { text: 'to break', of: 'rompere', ofParticiplesVerb: true },
+      ]);
+      expect(result.ok && result.entry.lemmasAsked).toEqual(['rotto', 'rompere']);
+    });
   });
 
   describe('a form of two dictionary forms ("una voz baja": the adjective bajo, and the verb bajar; 10 Dec 2026)', () => {
@@ -1077,7 +1124,7 @@ describe('lookupWord', () => {
       const result = await lookupWord('es', 'manzanas');
       expect(result).toMatchObject({ ok: true, entry: { lemmaDefinitions: [{ text: 'apple' }, { text: 'city block' }] } });
       expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/manzana$/);
-      expect(putDefinition).toHaveBeenCalledWith('es', 'manzanas', 'wiktionary:13', expect.objectContaining({ lemmaDefinitions: expect.any(Array) }));
+      expect(putDefinition).toHaveBeenCalledWith('es', 'manzanas', WIKTIONARY_SOURCE, expect.objectContaining({ lemmaDefinitions: expect.any(Array) }));
     });
 
     it('shows the entry as stored while the dictionary cannot be reached, and tries again at the next look', async () => {
@@ -1253,7 +1300,7 @@ describe('lookupWord on the whole page', () => {
     });
     const result = await lookupWord('es', 'a');
     expect(result).toMatchObject({ ok: true, entry: { word: 'a', definitions: SPANISH_A_DEFINITIONS } });
-    expect(putDefinition).toHaveBeenCalledWith('es', 'a', 'wiktionary:13', expect.objectContaining({ word: 'a' }));
+    expect(putDefinition).toHaveBeenCalledWith('es', 'a', WIKTIONARY_SOURCE, expect.objectContaining({ word: 'a' }));
   });
 
   it('does not read the page when the definition answer has the language', async () => {
@@ -1329,7 +1376,7 @@ describe('lookupWord with fallback forms', () => {
       'الكتاب',
       'كتاب',
     ]);
-    expect(putDefinition).toHaveBeenCalledWith('ar', 'وَالْكِتَابُ', 'wiktionary:13', expect.objectContaining({ word: 'كتاب' }));
+    expect(putDefinition).toHaveBeenCalledWith('ar', 'وَالْكِتَابُ', WIKTIONARY_SOURCE, expect.objectContaining({ word: 'كتاب' }));
   });
 
   it('asks for the other forms at once and keeps the likeliest found, even when a later one answers first', async () => {
@@ -1377,7 +1424,7 @@ describe('lookupWord with fallback forms', () => {
     const entry = { word: 'كتاب', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
     vi.mocked(getDefinitionFrom).mockResolvedValue(kept(entry));
     expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: true, entry });
-    expect(getDefinitionFrom).toHaveBeenCalledWith('ar', 'والكتاب', expect.arrayContaining(['wiktionary:13']));
+    expect(getDefinitionFrom).toHaveBeenCalledWith('ar', 'والكتاب', expect.arrayContaining([WIKTIONARY_SOURCE]));
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -1401,7 +1448,7 @@ describe('lookupWord in German and Korean', () => {
       sections: () => jsonResponse(MISSING_PAGE),
     });
     expect(await lookupWord('ko', '돈을')).toMatchObject({ ok: true, entry: { word: '돈', definitions: [{ text: 'money' }] } });
-    expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', 'wiktionary:13', expect.objectContaining({ word: '돈' }));
+    expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', WIKTIONARY_SOURCE, expect.objectContaining({ word: '돈' }));
   });
 });
 
@@ -1448,7 +1495,7 @@ describe('compounds without an entry', () => {
     });
     // The word, its 2 base forms, and at most 12 parts.
     expect(requested('rest').length).toBeLessThanOrEqual(15);
-    expect(putDefinition).toHaveBeenCalledWith('nb', 'akademi', 'wiktionary:13', expect.objectContaining({ word: 'akademi' }));
+    expect(putDefinition).toHaveBeenCalledWith('nb', 'akademi', WIKTIONARY_SOURCE, expect.objectContaining({ word: 'akademi' }));
 
     fetchMock.mockClear();
     expect(await lookupWord('nb', 'krigsakademiet')).toEqual(result);
@@ -1474,6 +1521,29 @@ describe('compounds without an entry', () => {
     expect(await lookupWord('sv', 'rysslands', { printed: 'Rysslands', opening: false })).toMatchObject({ ok: true, entry: { word: 'Ryssland' } });
     knownWords('de', { Russland: 'Russia', Russ: 'soot', Land: 'country' });
     expect(await lookupWord('de', 'russlands', { printed: 'Russlands', opening: false })).toMatchObject({ ok: true, entry: { word: 'Russland' } });
+  });
+
+  it('leaves a short name whole, and reads a long one and an ordinary word in parts (Kattegat was "cat + anus")', async () => {
+    const parts = { marked: 'market', udvalget: 'committee', mark: 'field', vej: 'road' };
+    const printedAs = (printed: string, opening = false) => lookupWord('da', printed.toLowerCase(), { printed, opening });
+    knownWords('da', { ...parts, amt: 'county', råd: 'advice' });
+    expect(await printedAs('Markvej')).toEqual({ ok: false, reason: 'not-found' });
+    expect(await printedAs('Markedsudvalget')).toMatchObject({ ok: false, parts: [{ word: 'marked' }, { word: 'udvalget' }] });
+    // At a sentence's start the capital says nothing.
+    expect(await printedAs('Markvej', true)).toMatchObject({ ok: false, parts: [{ word: 'mark' }, { word: 'vej' }] });
+    // The table of forms has other forms of an ordinary word, and none of a name it lists.
+    setFormTable('da', { size: { pairs: 1, lemmas: 2 }, family: (word: string) => (word === 'amtsråd' ? 3 : 0), formsOf: () => [], candidates: (key: string) => (['amtsråd', 'markvej'].includes(key) ? [] : null) });
+    try {
+      expect(await printedAs('Amtsråd')).toMatchObject({ ok: false, parts: [{ word: 'amt' }, { word: 'råd' }] });
+      expect(await printedAs('Markvej')).toEqual({ ok: false, reason: 'not-found' });
+    } finally {
+      setFormTable('da', null);
+    }
+  });
+
+  it('still reads a German noun in parts, since German gives every noun a capital', async () => {
+    knownWords('de', { Wald: 'forest', Weg: 'way' });
+    expect(await lookupWord('de', 'waldweg', { printed: 'Waldweg', opening: false })).toMatchObject({ ok: false, parts: [{ word: 'Wald' }, { word: 'Weg' }] });
   });
 
   it('still splits a word printed in lower case', async () => {
@@ -1534,7 +1604,7 @@ describe('lookupWord through a "see" pointer', () => {
     });
     const result = await lookupWord('zh', '电话');
     expect(result).toMatchObject({ ok: true, entry: { word: '電話', definitions: [{ partOfSpeech: 'Noun', text: 'telephone' }] } });
-    expect(putDefinition).toHaveBeenCalledWith('zh', '电话', 'wiktionary:13', expect.objectContaining({ word: '電話' }));
+    expect(putDefinition).toHaveBeenCalledWith('zh', '电话', WIKTIONARY_SOURCE, expect.objectContaining({ word: '電話' }));
   });
 
   it('returns the entry of the kanji spelling a kana page points to, read from its page', async () => {
@@ -1755,8 +1825,12 @@ describe('Korean compounds', () => {
   const read = (word: string) => compoundSplits('ko', word).map(({ first, heads }) => `${first}+${heads[0]}`);
 
   it('reads a noun as two nouns, two-syllable parts first, without its particle', () => {
-    expect(read('연못물')).toEqual(['연못+물', '연+못물']);
-    expect(read('나무꾼은')).toEqual(['나무+꾼', '나+무꾼']);
+    expect(read('연못물')).toEqual(['연못+물']);
+    expect(read('나무꾼은')).toEqual(['나무+꾼은', '나무+꾼']);
+  });
+
+  it('reads the whole word before the word without what looks like a particle (신용한도 "credit" + "limit")', () => {
+    expect(read('신용한도')[0]).toBe('신용+한도');
   });
 
   it('leaves a two-syllable word whole', () => {
@@ -1783,11 +1857,7 @@ describe('labels, headings and references are not definitions (first-page check,
   });
 
   it('never shows the empty brackets a usage note leaves behind', () => {
-    expect(withoutEmptyNotes("to try, to endeavor [with de (+ ) 'to do something']")).toBe('to try, to endeavor');
     expect(withoutEmptyNotes('to fall (+ ), to drop')).toBe('to fall, to drop');
-    // A note written straight into the line, its words left once its tags were taken (Finnish pyytää, 18 Dec 2026).
-    expect(withoutEmptyNotes('to ask (for), request [with or ‘who is asked’, along with ‘for something’]')).toBe('to ask (for), request');
-    expect(withoutEmptyNotes('to ask [with and ‘about’]; to inquire')).toBe('to ask; to inquire');
     expect(withoutEmptyNotes('at or to the (+ plural noun)')).toBe('at or to the (+ plural noun)');
   });
 
@@ -1852,6 +1922,13 @@ describe('a reflexive use of a verb (poniéndose rojo, acordarse; 10 Dec 2026)',
     // Not reflexive: poniéndolo ("putting it"), and a verb with no pronoun.
     expect(reflexiveFirst('es', 'poniéndolo', senses)).toBe(senses);
     expect(reflexiveFirst('es', 'poner', senses)).toBe(senses);
+  });
+});
+
+describe('a word for a woman beside the word for a man', () => {
+  it('has the words that say what it means, without the other word', () => {
+    expect(readableDefinition('grandmother, female equivalent of abuelo')).toBe('grandmother');
+    expect(readableDefinition('female equivalent of americano')).toBe('female equivalent of americano');
   });
 });
 

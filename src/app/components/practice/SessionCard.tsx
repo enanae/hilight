@@ -1,19 +1,21 @@
 import type { JSX } from 'preact';
+import { useEffect, useMemo } from 'preact/hooks';
 import { displayLevel, type LevelConfig } from '../../../levels/config';
 import { definitionOf } from '../../../phrases/definition';
-import { phraseStore } from '../../../phrases/store';
+import { phraseStore, type SavedPhrase } from '../../../phrases/store';
 import { practiceDefinition } from '../../../practice/phrase-definition';
-import { isReturn } from '../../../practice/schedule';
-import { PRODUCE, RECOGNISE, type Step } from '../../../practice/steps';
+import { gapStep, leavesAGap } from '../../../practice/phrase-gap';
+import { PRODUCE, stepTask, type Step } from '../../../practice/steps';
 import { answerShown } from '../../sound-feedback';
-import { isRightToLeft } from '../../../text/script';
 import { languageName } from '../../state';
-import { phraseIdOf } from '../../warm-up';
+import { phraseIdOf } from '../../../practice/items';
 import { levelOfItem } from './item-level';
 import type { Run } from './run';
-import { SessionDots, type Dot } from './SessionDots';
+import type { DotState } from './PracticeDot';
+import { SessionDots } from './SessionDots';
 import { PhraseCard, WordCard } from './StepCard';
 import type { CardShown, SessionCards } from './use-session-cards';
+import { isRightToLeft } from '../../../languages/writing';
 
 interface Props {
   lang: string;
@@ -33,11 +35,17 @@ export function SessionCard({ lang, config, run, item, cards, onAnswer, onSkip }
   const key = `${item}:${run.session.shown}`;
   const answer = (correct: boolean, picked?: string) => onAnswer(card.step, correct, picked);
   const id = phraseIdOf(item);
+  const row = id === null ? null : phraseStore.get(lang, id);
+  // Decided as the card opens, as the card itself does: a definition got on its back is for the next time.
+  const asksTheGap = useMemo(() => !!row && !practiceDefinition(row, cards.formOfHere) && leavesAGap(row), [key]);
+  const task = stepTask(asksTheGap ? gapStep(card.step) : card.step, id !== null);
+  // After every drawing: a word that was looked up in the meantime can now have its choices looked for.
+  useEffect(() => cards.lookAhead(run.session.queue.slice(1)));
   return (
     <>
-      <SessionDots dots={dotsOf(run, card, cards)} rtl={isRightToLeft(lang)} />
-      {id !== null ? (
-        <PhraseOfSession key={key} lang={lang} config={config} id={id} card={card} cards={cards} onAnswer={answer} />
+      <SessionDots dots={dotsOf(run)} task={card.undecided ? null : task} rtl={isRightToLeft(lang)} />
+      {row ? (
+        <PhraseOfSession key={key} lang={lang} config={config} row={row} card={card} cards={cards} onAnswer={answer} />
       ) : (
         <WordCard
           key={key}
@@ -45,10 +53,10 @@ export function SessionCard({ lang, config, run, item, cards, onAnswer, onSkip }
           word={item}
           level={levelOfItem(lang, config, item)}
           step={card.step}
-          undecided={card.undecided}
-          result={card.waiting ? null : (cards.lookups.resultOf(item) ?? null)}
+          result={cards.lookups.resultOf(item) ?? null}
           choices={card.choices}
           right={card.right}
+          behind={card.behind}
           choose={card.choose ?? null}
           findSentence={card.step === PRODUCE ? cards.produce.find : cards.findSentence}
           languageName={languageName(lang)}
@@ -64,8 +72,7 @@ export function SessionCard({ lang, config, run, item, cards, onAnswer, onSkip }
   );
 }
 
-function PhraseOfSession({ lang, config, id, card, cards, onAnswer }: Pick<Props, 'lang' | 'config' | 'cards'> & { id: string; card: CardShown; onAnswer(correct: boolean, picked?: string): void }): JSX.Element {
-  const row = phraseStore.get(lang, id)!;
+function PhraseOfSession({ lang, config, row, card, cards, onAnswer }: Pick<Props, 'lang' | 'config' | 'cards'> & { row: SavedPhrase; card: CardShown; onAnswer(correct: boolean, picked?: string): void }): JSX.Element {
   return (
     <PhraseCard
       lang={row.language}
@@ -79,6 +86,7 @@ function PhraseOfSession({ lang, config, id, card, cards, onAnswer }: Pick<Props
       note={row.note ?? null}
       choices={card.choices}
       right={card.right}
+      behind={card.behind}
       languageName={languageName(lang)}
       onAnswer={onAnswer}
       onShown={answerShown}
@@ -92,18 +100,6 @@ function withPhraseCards(run: Run): boolean {
 }
 
 /** A dot for each card answered, the one shown now, and those to come. */
-function dotsOf({ session, shownSteps }: Run, now: CardShown, cards: SessionCards): Dot[] {
-  const seen = new Set<string>();
-  const done: Dot[] = session.log.map((entry, i) => {
-    const again = seen.has(entry.item);
-    seen.add(entry.item);
-    return { step: shownSteps[i] ?? RECOGNISE, phrase: phraseIdOf(entry.item) !== null, state: entry.correct ? 'done' : 'missed', again };
-  });
-  const ahead: Dot[] = session.queue.map((target, i) => ({
-    step: i === 0 ? (now.undecided ? null : now.step) : cards.cardOf(target).step,
-    phrase: phraseIdOf(target) !== null,
-    state: i === 0 ? 'now' : 'ahead',
-    again: isReturn(session, i),
-  }));
-  return [...done, ...ahead];
+function dotsOf({ session }: Run): DotState[] {
+  return [...session.log.map((entry) => (entry.correct ? 'done' : 'missed')), ...session.queue.map((_, i) => (i === 0 ? 'now' : 'ahead'))];
 }

@@ -12,7 +12,6 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../phrase-selection';
 import { panelStepBack } from '../../panel-state';
 import { language } from '../../state';
-import { levelHere } from '../../context-word';
 import { stopAtKnown, markWith, marksMoveOn, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
 import { Icon } from '../Icon';
 import { reader } from '../../book-reader';
@@ -22,15 +21,7 @@ import { readingHand } from '../../word-sheet';
 
 /** A word's bottom band: the levels and the moves, or in the Fix step (`step`) its way back and Close. */
 export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = null, step }: { word: string; marks: boolean; noLevel?: string | null; onStopIgnoring?: (() => void) | null; step?: PanelStep | null | undefined }) {
-  const [, redraw] = useState(0);
-  // Drawn again once subscribed too: a level given between the first draw and the subscription (the first click that
-  // marks a word and opens its card) was missed, and the card said Unknown beside a Learning word (red team 21 Dec, L2).
-  useEffect(() => {
-    const stop = vocabulary.subscribe(() => redraw((n) => n + 1));
-    redraw((n) => n + 1);
-    return stop;
-  }, []);
-  const level = levelHere(language.value, word);
+  const level = useWordLevel(word);
   return (
     <PanelBand
       level={level}
@@ -39,13 +30,33 @@ export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = nu
       onStopIgnoring={onStopIgnoring}
       label="Word level"
       ignore={WORD_IGNORE}
-      // Unknown puts a word back as it was, a correction: the panel stays on it. Pressed on a word that is already
-      // Unknown it changes nothing, so it moves on as every other level does: the level a word has, pressed again, keeps
-      // it and goes to the next word (ergonomics round, 9 Dec: the level row is where the thumb already is).
-      onChoose={(chosen) => markWith(chosen, marksMoveOn(chosen, level), 'button')}
+      onChoose={(chosen) => giveWordLevel(chosen, level)}
       step={step}
     />
   );
+}
+
+/** The level the open word wears, kept up with every change to the vocabulary. */
+export function useWordLevel(word: string): Level {
+  const [, redraw] = useState(0);
+  // Drawn again once subscribed too: a level given between the first draw and the subscription (the first click that
+  // marks a word and opens its card) was missed, and the card said Unknown beside a Learning word (red team 21 Dec, L2).
+  useEffect(() => {
+    const stop = vocabulary.subscribe(() => redraw((n) => n + 1));
+    redraw((n) => n + 1);
+    return stop;
+  }, []);
+  return vocabulary.level(language.value, word);
+}
+
+/**
+ * A level pressed in the open word's panel. Unknown puts a word back as it was, a correction: the panel stays on it.
+ * Pressed on a word that is already Unknown it changes nothing, so it moves on as every other level does: the level a
+ * word has, pressed again, keeps it and goes to the next word (ergonomics round, 9 Dec: the level row is where the thumb
+ * already is).
+ */
+export function giveWordLevel(chosen: Level, current: Level): void {
+  markWith(chosen, marksMoveOn(chosen, current), 'button');
 }
 
 /** A step of its own in the panel (Fix from the low word panel): the way back, named on the button and to a screen reader. */
@@ -56,7 +67,7 @@ export interface PanelStep {
 }
 
 /** A word's Ignore, beside its levels (R18 Q7): the I key does the same. */
-const WORD_IGNORE: BandIgnore = { onIgnore: toggleName };
+export const WORD_IGNORE: BandIgnore = { onIgnore: toggleName };
 
 /**
  * The bottom band of a word's or a phrase's panel (stories R5 and R12): the level buttons (none pressed for a phrase
@@ -85,27 +96,44 @@ export function PanelBand(props: {
     <div class={stepping ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       <div class="word-panel-band">
         {!stepping && (
-          <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'}>
-            {/* Out of reach while the word takes no level; the line in their place (and its Stop ignoring) is not. */}
-            <div inert={!marks}>
-              <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignoreBeside ? undefined : ignore} />
-            </div>
-            {!marks && noLevel && (
-              <p class="word-panel-no-level">
-                {noLevel}
-                {onStopIgnoring && (
-                  <button type="button" class="panel-button word-panel-stop-ignoring" aria-keyshortcuts={ACTION_KEYS.ignore} onClick={onStopIgnoring}>
-                    Stop ignoring
-                  </button>
-                )}
-              </p>
-            )}
-          </div>
+          <LevelRow level={level} marks={marks} noLevel={noLevel} onStopIgnoring={onStopIgnoring} label={label} onChoose={onChoose} ignore={ignoreBeside ? undefined : ignore} />
         )}
         {/* The level row names the chosen level on its own line (LevelBand), which took the place of the key line
             (Unknown: new · Learning: practising · ...) when the row became colour samples (Ane, 6 Dec, Row 3). */}
         <PanelNav ignore={ignoreBeside ? { ...ignore, disabled: !marks } : undefined} step={step} />
       </div>
+    </div>
+  );
+}
+
+/** The level buttons, or for a word that takes no level the line that says why, with the way to stop ignoring it. */
+export function LevelRow({ level, marks, noLevel, onStopIgnoring, label, onChoose, ignore, names }: {
+  level: Level | null;
+  marks: boolean;
+  noLevel?: string | null | undefined;
+  onStopIgnoring?: (() => void) | null | undefined;
+  label: string;
+  onChoose(level: Level): void;
+  ignore?: BandIgnore | undefined;
+  /** Whether the buttons say the names of the levels, where the reader has chosen it for this panel. */
+  names?: boolean | undefined;
+}) {
+  return (
+    <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'}>
+      {/* Out of reach while the word takes no level; the line in their place (and its Stop ignoring) is not. */}
+      <div inert={!marks}>
+        <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignore} names={names} />
+      </div>
+      {!marks && noLevel && (
+        <p class="word-panel-no-level">
+          {noLevel}
+          {onStopIgnoring && (
+            <button type="button" class="panel-button word-panel-stop-ignoring" aria-keyshortcuts={ACTION_KEYS.ignore} onClick={onStopIgnoring}>
+              Stop ignoring
+            </button>
+          )}
+        </p>
+      )}
     </div>
   );
 }
@@ -145,20 +173,8 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
   const keys = !asSheet();
   // Next and Previous going to every word (M): named for a screen reader and the tests; the setting says it.
   const every = stopAtKnown.value;
-  const back = (
-    <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-prev" aria-label="Previous word" title={`Previous word (${ACTION_KEYS.previous})`} aria-keyshortcuts={ACTION_KEYS.previous} onClick={() => stepWord(-1)}>
-      <Icon name={vertical ? 'chevron-up' : rtl ? 'chevron-right' : 'chevron-left'} size={20} />
-      {vertical && <StepWord dir={-1} />}
-      {/* Its key, where a keyboard is likely (key chips hide on touch screens): readers with a mouse did not know
-          N and P stepped, which only Help listed (ergonomics round, 9 Dec). */}
-      {keys && (
-        <kbd class="key-chip panel-nav-key" aria-hidden="true">
-          {ACTION_KEYS.previous}
-        </kbd>
-      )}
-    </button>
-  );
-  const next = <NextWordButton onNext={() => stepWord(1)} keys={keys} rtl={rtl} reaches={vertical ? <StepWord dir={1} /> : undefined} />;
+  const back = <PreviousWordButton vertical={vertical} rtl={rtl} keys={keys} />;
+  const next = <NextWordButton onNext={() => stepWord(1)} keys={keys} rtl={rtl} vertical={vertical} reaches={vertical ? <StepWord dir={1} /> : undefined} />;
   const close = <CloseButton keys={keys} />;
   // On a phone's sheet the row stands in two (ergonomics round, 9 Dec): Next word wide in the middle, where a right or a
   // left thumb sweeps without bending, ‹ at the end away from the holding thumb, and Close under them. Held in the left
@@ -174,10 +190,28 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
   );
 }
 
+/** The word before, on an arrow. In vertical text the arrow points up the column. `names`: it says the word it goes to. */
+export function PreviousWordButton({ vertical, rtl, keys, names = vertical }: { vertical: boolean; rtl: boolean; keys: boolean; names?: boolean }) {
+  return (
+    <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-prev" aria-label="Previous word" title={`Previous word (${ACTION_KEYS.previous})`} aria-keyshortcuts={ACTION_KEYS.previous} onClick={() => stepWord(-1)}>
+      <Icon name={vertical ? 'chevron-up' : rtl ? 'chevron-right' : 'chevron-left'} size={20} />
+      {names && <StepWord dir={-1} />}
+      {/* Its key, where a keyboard is likely (key chips hide on touch screens): readers with a mouse did not know
+          N and P stepped, which only Help listed (ergonomics round, 9 Dec). */}
+      {keys && (
+        <kbd class="key-chip panel-nav-key" aria-hidden="true">
+          {ACTION_KEYS.previous}
+        </kbd>
+      )}
+    </button>
+  );
+}
+
 /** Close, with its key where a keyboard is likely, as the arrows show theirs (Ane, 18 Dec: "a hint of esc on the close button"). */
-function CloseButton({ keys }: { keys: boolean }) {
+export function CloseButton({ keys, icon = false }: { keys: boolean; icon?: boolean }) {
   return (
     <button type="button" class="panel-nav-close" title={`Close (${ACTION_KEYS.close})`} aria-keyshortcuts={ACTION_KEYS.close} onClick={closePopup}>
+      {icon && <Icon name="close" />}
       Close
       {keys && (
         <kbd class="key-chip panel-nav-key" aria-hidden="true">
@@ -191,11 +225,11 @@ function CloseButton({ keys }: { keys: boolean }) {
 /**
  * Next word, as the word panel draws it: on a phone's sheet a wide button named "Next word" with its arrow, in the
  * middle of its row (.panel-nav-words); on a laptop's card the › arrow with its key, N. Give levels in Sort uses the
- * same button for its next word (Ane, 10 Dec: "same as in the word panel"). `reaches`: in vertical text, the word it
- * goes to, in place of the name, with the arrow pointing down; `dataKey`: the key a screen's own key handler presses it
+ * same button for its next word (Ane, 10 Dec: "same as in the word panel"). `reaches`: the word it
+ * goes to, in place of the name, as in vertical text, where the arrow points down; `dataKey`: the key a screen's own key handler presses it
  * for.
  */
-export function NextWordButton({ onNext, keys, rtl = false, reaches, dataKey }: { onNext(): void; keys: boolean; rtl?: boolean; reaches?: JSX.Element | undefined; dataKey?: string }) {
+export function NextWordButton({ onNext, keys, rtl = false, vertical = false, reaches, dataKey }: { onNext(): void; keys: boolean; rtl?: boolean; vertical?: boolean; reaches?: JSX.Element | undefined; dataKey?: string }) {
   return (
     <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-next" aria-label="Next word" title={`Next word (${ACTION_KEYS.next})`} aria-keyshortcuts={ACTION_KEYS.next} data-key={dataKey} onClick={onNext}>
       {keys && (
@@ -208,13 +242,13 @@ export function NextWordButton({ onNext, keys, rtl = false, reaches, dataKey }: 
           Next word
         </span>
       )}
-      <Icon name={reaches ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} size={20} />
+      <Icon name={vertical ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} size={20} />
     </button>
   );
 }
 
 /** The word a step button goes to, in the book's face, so that the arrow reads as "this word", not "lower the panel" (VR3). */
-function StepWord({ dir }: { dir: 1 | -1 }) {
+export function StepWord({ dir }: { dir: 1 | -1 }) {
   const word = wordAStepReaches(dir);
   return word ? (
     <span class="panel-nav-word book-lang" lang={language.value} aria-hidden="true">

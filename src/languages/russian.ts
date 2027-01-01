@@ -1,0 +1,49 @@
+import { describe } from './describe';
+import { STRESS_MARKS } from './stress-marks';
+
+export const RUSSIAN = describe({
+  code: 'ru',
+  offered: {
+    name: 'Russian',
+    starterBook: { title: 'Истории из Африки', author: 'Африканская книга историй', file: 'ru.epub', levels: [5, 8, 2, 1, 1] },
+    sample: {
+      sentence: 'Быстрая коричневая лиса перепрыгивает через ленивую собаку.',
+      words: ['лиса', 'собака'],
+      wordsInSentence: ['лиса', 'собаку'],
+      letters: 'Аа',
+    },
+    definitionScore: { fit: 93, misleading: 3, measured: '2026-12-29' },
+    phraseScore: { right: 95, misleading: 5, missed: 4.3, grammar: true, measured: '2026-12-29' },
+  },
+  writing: {
+    savedSpelling: { marksLeftOut: { marks: STRESS_MARKS, name: 'stress marks' } },
+    commonWords: 'no',
+    alphabet: 'Cyrillic',
+    ownLetters: { letters: /[ыэёъ]/iu },
+    headingWords: { chapter: ['глава'], part: ['часть'] },
+  },
+  words: {
+    hyphenJoins: 'yes',
+  },
+  dictionaryForm: {
+    declinedParticiples: {
+      kinds: [
+        // смотрящих, вошедшего; with -ся: отличающимся.
+        { stem: /[щш]$/u, endings: ['ая', 'ее', 'ие', 'его', 'ему', 'им', 'ем', 'ей', 'ую', 'ею', 'их', 'ими'], first: 'ий' },
+        { stem: /[щш]$/u, endings: ['аяся', 'ееся', 'иеся', 'егося', 'емуся', 'имся', 'емся', 'ейся', 'уюся', 'еюся', 'ихся', 'имися'], first: 'ийся' },
+        // построенные, открытых, любимыми.
+        { stem: /(?:нн|т|[еио]м)$/u, endings: ['ая', 'ое', 'ые', 'ого', 'ому', 'ым', 'ом', 'ой', 'ую', 'ою', 'ых', 'ыми'], first: 'ый' },
+        // The short forms: построен, построена, открыто.
+        { stem: /[аеёия]н$/u, endings: ['', 'а', 'о', 'ы'], first: 'ный' },
+        { stem: /(?:т|[еио]м)$/u, endings: ['', 'а', 'о', 'ы'], first: 'ый', shortest: 4 },
+      ],
+      verb: /(?:ть|ти|чь)(?:ся|сь)?$/u,
+    },
+    otherSpellings: 'without the dots of ё',
+  },
+  definitions: {
+    nameOnWiktionary: 'Russian',
+    searchFindsForm: { value: 'yes', measured: '2026-11' },
+    adjectives: 'before the noun',
+  },
+});

@@ -22,7 +22,7 @@ osata + infinitive	know how to, can (do)	=osata @INF
 pitäisi + infinitive	should, ought to (do)	pitäisi|pitäisin|pitäisit|pitäisimme|pitäisitte|pitäisivät|täytyisi|tulisi …? @INF
 pitää + infinitive	must, have to (do)	=pitää @INF
 täytyy + infinitive	must, have to (do)	täytyy|täytyi|täytyykö|täyty @INF
-pitää + -sta	like (something)	=pitää …? -sta|-stä
+pitää + -sta	like (something)	=pitää …? -sta=a|-stä=a|-sta=ä|-stä=ä|-sta=e|-stä=e|-sta=i|-stä=i|-sta=o|-stä=o|-sta=ö|-stä=ö|-sta=u|-stä=u|-sta=y|-stä=y|-sta=s|-stä=s|-sta=t|-stä=t|-sesta|-sestä|-sista|-sistä
 tykätä + -sta	like (something)	=tykätä …? -sta|-stä
 mennä + -maan	go to (do)	=mennä|=lähteä|=juosta|=rientää -maan|-mään
 #
@@ -33,16 +33,16 @@ ei ole + -nut	has not done, have not done	@NEG …2? ole @NUT
 ei ollut + -nut	had not done	@NEG …2? ollut|olleet @NUT
 on + -ttu	has been done, people have done	on|ovat @TTU
 oli + -ttu	had been done, people had done	oli|olivat @TTU
-olla + -massa	be doing, be in the middle of (doing); käydä + -massa: go and do, go to do	=olla|=käydä -massa|-mässä
+olla + -massa	be doing, be in the middle of (doing); käydä + -massa: go and do, go to do	=olla|=käydä -massa|-mässä|!olemassa
 alkaa + infinitive	start to, begin to (do)	=alkaa @INF
 ruveta + -maan	start to, begin to (do)	=ruveta|=ryhtyä -maan|-mään
 pystyä + -maan	be able to, can (do)	=pystyä|=kyetä -maan|-mään
 lakata + -masta	stop (doing)	=lakata -masta|-mästä
 yrittää + infinitive	try to (do)	=yrittää @INF
 aikoa + infinitive	intend to, be going to (do)	=aikoa @INF
-saada + -ttua	manage to get (something) done	=saada …2? -ttua|-ttyä|-tua|-tyä
+saada + -ttua	manage to get (something) done	=saada …2? -ttua=ttaa|-ttyä=ttää|-ttua=da|-ttyä=dä|-ttua=ta|-ttyä=tä|-ttua=ttu|-ttyä=tty|-tua=tu|-tyä=ty|-tua=da|-tyä=dä|-tua=la|-tyä=lä|-tua=na|-tyä=nä|-tua=ra|-tyä=rä|-tua=ta|-tyä=tä|-ttua=oa|-ttyä=öä|-ttua=ea|-ttyä=eä|-ttua=ia|-ttyä=iä|-ltua|-ltyä|nukuttua|puhuttua|kysyttyä
 saada + infinitive	may, be allowed to (do); also get to (do)	=saada @INF
-tarvita + infinitive	need to (do); ei tarvitse: don't have to	=tarvita @INF
+tarvita + infinitive	need to (do); ei tarvitse: don't have to	=tarvita|!tarvittava|!tarvittavaa|!tarvittavat|!tarvittavia|!tarvittavien|!tarvittavan|!tarvittavien @INF
 ehtiä + infinitive	have time to (do)	=ehtiä @INF
 unohtaa + infinitive	forget to (do)	=unohtaa @INF
 muistaa + infinitive	remember to (do)	=muistaa @INF
@@ -85,7 +85,8 @@ tulla + infinitive	should, must (formal): sinun tulee tietää, you should know	
 #
 # C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written Finnish, beyond B2.
 # C1
-jos … niin	if … then (jos sataa, niin jään kotiin: if it rains, I stay at home)	jos …,10 niin
+jos … niin	if … then (jos sataa, niin jään kotiin: if it rains, I stay at home)	jos …,10 niin >!moni|!monia|!monta|!monen|!paljon|!hyvin|!pian|!kauan|!usein|!helposti|!hyvä|!suuri|!pitkään|!kun|!nuorena
 joutua + -maan	have to, be forced to (jouduin odottamaan: I had to wait)	=joutua -maan|-mään
 olla + -maisillaan	be about to (hän oli lähtemäisillään: he was about to leave)	=olla -maisillaan|-mäisillään
 mitä … tulee	as for, as far as … is concerned (mitä minuun tulee: as for me)	mitä …2 tulee|tuli
+yhtä … kuin	as … as (yhtä suuri kuin: as big as)	yhtä …2 kuin

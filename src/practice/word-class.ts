@@ -13,6 +13,12 @@ export type WordClass = string;
 /** The kind of a phrase's translation: only another phrase's stands beside it. */
 export const PHRASE_CLASS: WordClass = 'phrase';
 
+/**
+ * The kind of a grammar pattern's definition: only another pattern's stands beside it. "want to (do)" between "to hug"
+ * and "every time that" is seen to be the pattern's, whatever the pattern means.
+ */
+export const PATTERN_CLASS: WordClass = 'pattern';
+
 const SAME: readonly (readonly [test: RegExp, key: WordClass])[] = [
   [/proper/u, 'proper noun'],
   [/adverb/u, 'adverb'],
@@ -40,9 +46,26 @@ export function shownSense(entry: DictionaryEntry): Definition | null {
   return entry.definitions.find((d) => !d.formOf) ?? entry.lemmaDefinitions?.find((d) => !d.formOf) ?? null;
 }
 
+/**
+ * The class of a sense: a fixed expression's is a phrase's. The dictionary says no class for a Chinese character: it is a verb where it
+ * means "to …", else a noun, since usual-senses/zh.txt names the class of the others (高 "tall" is an adjective).
+ */
+export function senseClass(sense: Definition | undefined): WordClass | null {
+  if (!sense) return null;
+  if (sense.expression) return PHRASE_CLASS;
+  const key = classKey(sense.partOfSpeech);
+  if (key !== 'han character') return key;
+  return /^to \p{Ll}/u.test(sense.text) ? 'verb' : 'noun';
+}
+
 /** The class of the sense a card shows from an entry; null when the dictionary names none. */
 export function entryClass(entry: DictionaryEntry | null | undefined): WordClass | null {
-  return entry ? classKey(shownSense(entry)?.partOfSpeech ?? entry.definitions[0]?.partOfSpeech) : null;
+  return entry ? senseClass(shownSense(entry) ?? entry.definitions[0]) : null;
+}
+
+/** The class of the word itself, also where the card shows it as part of a fixed expression: suerte is a noun in "mala suerte". */
+export function ownClass(entry: DictionaryEntry | null | undefined): WordClass | null {
+  return entry ? senseClass(entry.definitions.find((sense) => !sense.expression)) : null;
 }
 
 /** A wrong option and its class (null: not known). */
@@ -53,13 +76,16 @@ export interface ClassedOption {
 
 /**
  * A gloss that names a letter, a symbol or an abbreviation rather than a meaning ("The name of the Latin script letter
- * D/d."): never a wrong option, as it stands out from any real definition (Ane, 10 Dec).
+ * D/d."), or explains the word by another word of its language ("synonym of anteeksi", "honorific of 있다 (itda)"):
+ * never a wrong option, as it stands out from any real definition (Ane, 10 Dec).
  */
 export function namesNoWord(gloss: string): boolean {
   return (
     /\bname of the\b.*\b(letter|character|symbol|digit)\b/iu.test(gloss) ||
     /\b(abbreviation|initialism|acronym|symbol|contraction) (of|for)\b/iu.test(gloss) ||
-    /\bletter \p{Lu}\b/u.test(gloss)
+    /\bletter \p{Lu}\b/u.test(gloss) ||
+    /^(?:synonym|diminutive|augmentative|honorific|abstract noun|compound (?=of .+ with)|(?!an? )\S+ (?:form|spelling)) ?of\b/iu.test(gloss) ||
+    /[^\P{L}\p{Script=Latin}]/u.test(gloss)
   );
 }
 

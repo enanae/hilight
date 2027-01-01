@@ -72,6 +72,10 @@ export function activeSpellings(verb: string): string[] {
   }
 }
 
+/** Whether a spelling is the verb made from `root`, with me- or di- in front and any ending: menumpuk from tumpuk, dimulai from mulai. */
+export const isVerbFrom = (spelling: string, root: string): boolean =>
+  root.length >= SHORTEST_VERB && spelling !== root && [`${PASSIVE}${root}`, ...activeSpellings(root)].some((verb) => spelling.toLowerCase().startsWith(verb));
+
 /**
  * Whether the second half has everything the first has: then a front they seem to have belongs to the word, as a verb's
  * front stands on its first half only. Kunang-kunang "firefly" was read as ku- "I" and menang "to win" (26 Dec 2026).

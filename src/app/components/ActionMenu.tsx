@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { Icon, type IconName } from './Icon';
-import { openPill, placeMenu, useClosesOutside } from './InkPill';
+import { openPill, placeMenu, useMenuCloses, useMenuPlaced } from './InkPill';
 
 export interface MenuAction {
   label: string;
@@ -21,15 +21,18 @@ export function ActionMenu({ name, actions, class: extra, icon = 'more', pressed
   const open = openPill.value === id;
 
   useEffect(() => () => void (openPill.value === id && (openPill.value = null)), []);
-  useClosesOutside(open, button, menu, id);
+  useMenuCloses(open, button, menu, id);
+  useMenuPlaced(open, place);
   useLayoutEffect(() => {
-    if (!open) return;
+    if (open) menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+  }, [open]);
+
+  function place(): void {
     placeMenu(button.current!, menu.current!);
     // Its end lines up with ⋯'s end, as a menu that opens from a corner button does.
     const frame = menu.current!.offsetParent?.getBoundingClientRect();
     if (frame) menu.current!.style.left = `${Math.max(0, button.current!.getBoundingClientRect().right - frame.left - menu.current!.offsetWidth)}px`;
-    menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
-  }, [open]);
+  }
 
   function close(): void {
     openPill.value = null;
@@ -37,12 +40,7 @@ export function ActionMenu({ name, actions, class: extra, icon = 'more', pressed
   }
 
   function onMenuKey(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      // Kept from the panel, which Escape would close.
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const items = [...menu.current!.querySelectorAll<HTMLElement>('[role="menuitem"]')];
       const at = items.indexOf(document.activeElement as HTMLElement);

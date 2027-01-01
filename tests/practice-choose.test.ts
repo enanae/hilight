@@ -3,7 +3,13 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { parseParadigms, type ParadigmTable } from '../src/forms/paradigms';
 import { classKey, meaningsIn, namesNoWord, nearlySame, ofClass, sharesMeaning } from '../src/practice/word-class';
-import { choosesIn, formOptions, lookAlike, pickFair, unchangingOptions, type ChooseSources, type FormTables } from '../src/practice/choose';
+import * as choose from '../src/practice/choose';
+import { choosesIn, lookAlike, type Candidate, type ChooseSources, type FormTables } from '../src/practice/choose';
+
+/** The words offered. What stands behind each is looked at in practice-wrong-answer.test.ts. */
+const words = (options: readonly Candidate[] | null): string[] | null => options && options.map((option) => option.word);
+const formOptions = (...args: Parameters<typeof choose.formOptions>) => words(choose.formOptions(...args));
+const unchangingOptions = (...args: Parameters<typeof choose.unchangingOptions>) => words(choose.unchangingOptions(...args));
 
 let table: ParadigmTable;
 beforeAll(async () => {
@@ -13,7 +19,7 @@ beforeAll(async () => {
 
 /** The tables of the sample; a printed form's dictionary form from a small list, as the app's form store gives it. */
 const LEMMAS: Record<string, string> = { hablaba: 'hablar', vivía: 'vivir', miraba: 'mirar', comía: 'comer', era: 'ser', hallaba: 'hallar', llegaba: 'llegar', casas: 'casa', ventanas: 'ventana', cartas: 'carta', libros: 'libro' };
-const tables: FormTables = { of: (w) => table.of(w), formOf: (printed) => LEMMAS[printed] ?? printed, gendered: true };
+const tables: FormTables = { language: 'es', of: (w) => table.of(w), formOf: (printed) => LEMMAS[printed] ?? printed, gendered: true };
 
 function sources(own: string[], book: string[] = [], definitions: Record<string, string> = {}): ChooseSources {
   return { own, book, definitionOf: (w) => definitions[w] ?? null };
@@ -87,7 +93,7 @@ describe('where Choose is on the path', () => {
     expect(lookAlike('hablaba', 'hallaba')).toBe(true);
     expect(lookAlike('casa', 'cosa')).toBe(true);
     expect(lookAlike('era', 'iba')).toBe(false);
-    expect(pickFair('a', null, [{ word: 'bbbb', definition: null }, { word: 'cccc', definition: null }])).toEqual(['bbbb', 'cccc']);
+    expect(words(choose.pickFair('a', null, [{ word: 'bbbb', lemma: 'bbbb', definition: null }, { word: 'cccc', lemma: 'cccc', definition: null }]))).toEqual(['bbbb', 'cccc']);
   });
 });
 
@@ -101,6 +107,7 @@ describe('Choose options from the form tables of story CH8', { timeout: 20_000 }
   });
   /** Tables whose printed words follow the one dictionary word that has them, as the app does where no lemma is known. */
   const tablesOf = (table: ParadigmTable, gendered: boolean): FormTables => ({
+    language: '',
     of: (w) => table.of(w),
     formOf: (printed) => {
       const lemmas = table.lemmasOf(printed);
@@ -165,6 +172,13 @@ describe('Choose options from the form tables of story CH8', { timeout: 20_000 }
     const german = tablesOf(read('de'), true);
     // Haus is neuter: Kind and Buch fit, Frau does not.
     expect(formOptions('Häuser', 'Haus', german, sources(['Frau', 'Kind', 'Buch']), 'x', 'noun')?.sort()).toEqual(['Bücher', 'Kinder']);
+  });
+
+  it('takes first the words that start as the answer does, where the start changes the word before the gap (l’âne, le chat)', () => {
+    const french = { ...tablesOf(read('fr'), true), language: 'fr' };
+    const own = ['chat', 'livre', 'mur', 'arbre', 'oiseau', 'jardin'];
+    expect(formOptions('ami', 'ami', french, sources(own), 'x', 'noun')?.sort()).toEqual(['arbre', 'oiseau']);
+    expect(formOptions('chien', 'chien', french, sources(own), 'x', 'noun')?.some((word) => /^[ao]/u.test(word))).toBe(false);
   });
 
   it('takes any English noun, as English nouns have no gender', () => {

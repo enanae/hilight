@@ -10,7 +10,11 @@
 import { signal } from '@preact/signals';
 import { Fragment, type JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
+import { useBackCloses } from '../back-closes';
+import { useEscapeCloses } from '../escape';
+import { visibleAreaOnScreen } from '../visible-area';
 import { Icon } from './Icon';
+import { useViewportChange } from './word-panel/use-viewport-change';
 
 export interface PillOption<T extends string> {
   value: T;
@@ -50,10 +54,10 @@ export function InkPill<T extends string>(props: {
   const chosen = options.find((o) => o.value === value) ?? options[0]!;
 
   useEffect(() => () => void (openPill.value === id && (openPill.value = null)), []);
-  useClosesOutside(open, pill, menu, id);
+  useMenuCloses(open, pill, menu, id);
+  useMenuPlaced(open, () => placeMenu(pill.current!, menu.current!));
   useLayoutEffect(() => {
     if (!open) return;
-    placeMenu(pill.current!, menu.current!);
     const chosenRow = menu.current?.querySelector<HTMLElement>('[aria-checked="true"]');
     chosenRow?.focus({ preventScroll: true });
     // The chosen option is in view when the menu opens, also in a long list that scrolls inside the card (R23 nina-1:
@@ -68,13 +72,7 @@ export function InkPill<T extends string>(props: {
   }
 
   function onMenuKey(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      // Kept from the dialog, which Escape would close.
-      event.preventDefault();
-      event.stopPropagation();
-      openPill.value = null;
-      pill.current?.focus({ preventScroll: true });
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const items = [...menu.current!.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
       const at = items.indexOf(document.activeElement as HTMLElement);
@@ -142,8 +140,17 @@ function keepInView(menu: HTMLElement, row: HTMLElement): void {
   else if (bottom > menu.scrollTop + menu.clientHeight) menu.scrollTop = bottom - menu.clientHeight;
 }
 
-/** Close the open menu when a press starts outside it and its pill (the press itself does what it does). */
-export function useClosesOutside(open: boolean, pill: { current: HTMLElement | null }, menu: { current: HTMLElement | null }, id: string): void {
+/**
+ * An open menu closes by Escape and the phone's Back, the focus then going back to its button, and when a press starts
+ * outside the menu and its button (the press itself does what it does).
+ */
+export function useMenuCloses(open: boolean, pill: { current: HTMLElement | null }, menu: { current: HTMLElement | null }, id: string): void {
+  const close = () => {
+    openPill.value = null;
+    pill.current?.focus({ preventScroll: true });
+  };
+  useBackCloses(open, close);
+  useEscapeCloses(open, close);
   useEffect(() => {
     if (!open) return;
     const onDown = (event: PointerEvent) => {
@@ -154,6 +161,24 @@ export function useClosesOutside(open: boolean, pill: { current: HTMLElement | n
     document.addEventListener('pointerdown', onDown, true);
     return () => document.removeEventListener('pointerdown', onDown, true);
   }, [open]);
+}
+
+/**
+ * Places an open menu, and again when more or less of the page can be seen. A menu opened while a phone's keyboard is
+ * up closes the keyboard, as it takes the focus: left at the size it got then, on a phone on its side it showed one of
+ * its three lines (iPhone simulator, 26 Dec 2026).
+ */
+export function useMenuPlaced(open: boolean, place: () => void): void {
+  const frame = useRef(0);
+  useLayoutEffect(() => {
+    if (open) place();
+    return () => cancelAnimationFrame(frame.current);
+  }, [open]);
+  // Once the page around the button is drawn for its new height.
+  useViewportChange(open, () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(place);
+  });
 }
 
 /**
@@ -182,10 +207,9 @@ export function placeMenu(pill: HTMLElement, menu: HTMLElement): void {
   menu.style.top = `${(upward ? at.top - GAP_PX - height : at.bottom + GAP_PX) - box.top}px`;
 }
 
-/** The part of the screen where what `block` holds can be seen: the window, cut by the block and every box around it that clips. */
+/** The part of the screen where what `block` holds can be seen: what a keyboard leaves of the window, cut by the block and every box around it that clips. */
 function seenArea(block: HTMLElement): { top: number; bottom: number } {
-  let top = 0;
-  let bottom = window.visualViewport?.height ?? window.innerHeight;
+  let { top, bottom } = visibleAreaOnScreen();
   for (let box: HTMLElement | null = block; box; box = box.parentElement) {
     if (getComputedStyle(box).overflowY === 'visible') continue;
     const r = box.getBoundingClientRect();

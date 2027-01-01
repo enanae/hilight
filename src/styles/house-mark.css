@@ -1,0 +1,42 @@
+/* The house (HouseMark.tsx): the roof and the letters in ink, the floor in the logo's yellow, and each book in the
+   colour of its cover (.book-cover), stronger than on the cover, because it is drawn small. */
+:is(.house-roof, .house-letters) {
+  fill: var(--text);
+}
+.house-floor {
+  fill: var(--hi);
+}
+.house-mark g {
+  --cover-ink: hsl(var(--cover-hue) 35% 48%);
+}
+.house-cover {
+  fill: color-mix(in oklab, var(--cover-ink) 50%, var(--surface));
+}
+.house-spine {
+  fill: var(--cover-ink);
+}
+:root[data-theme='dark'] .house-cover {
+  fill: color-mix(in oklab, var(--cover-ink) 78%, var(--text));
+}
+:root[data-theme='dark'] .house-spine {
+  fill: color-mix(in oklab, var(--cover-ink) 82%, var(--surface));
+}
+.house-mark {
+  flex: none;
+  width: auto;
+  height: 1.375rem;
+}
+/* In the Home tile of the shelf, at the size of a cover; in the menu, as wide as the other rows' icons (.desk-icon). */
+.home-mark {
+  flex: none;
+}
+.shelf-home-mark > .home-mark {
+  width: 72px;
+  height: 72px;
+}
+/* Windows' high contrast keeps a drawing's own colours: the lines take the text's. */
+@media (forced-colors: active) {
+  :is(.house-roof, .house-letters) {
+    fill: CanvasText;
+  }
+}

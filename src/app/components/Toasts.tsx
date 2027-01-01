@@ -4,6 +4,7 @@ import { tipInSlip, toastsAside } from '../slip';
 import { actionToast, backUpUnsaved, changedList, dismissToast, modal, panel, putAwayUnsaved, readOn, sayUndone, shownBook, showError, stepTaken, toasts, unsavedWarning, updateChangesReady, whatChangedOnScreen } from '../state';
 import type { ChangedWords, Toast } from '../state';
 import { formatCount } from '../format';
+import { homeScreenHowOpen } from '../light-surfaces';
 import { overdueRequest } from '../requests';
 import { newestError, sheetOverSlip, updateOffer, waitingOffer, type Offer } from '../offers';
 import { closeTip } from '../tips';
@@ -11,7 +12,8 @@ import { openPill } from './InkPill';
 import { MessageLine, type MessageKind } from './MessageLine';
 import { useUnasked } from '../unasked';
 import { LiveRegion } from './LiveRegion';
-import { pageSaid, say } from '../announce';
+import { pageSaid, saidWithin, say } from '../announce';
+import { CARD_RESTS } from '../../page-card';
 import { readingPart } from '../reading-part-loader';
 import { undoByKey } from '../undo-key';
 import { columnPlace } from './frame/frame-place';
@@ -57,6 +59,13 @@ const PINNED_FOOTERS =
 /** The same in the book's shadow root (story MA7): Go on to … under a chapter's end, which scrolls with the page. */
 const PINNED_IN_BOOK = '.hl-banner-row-end:not([hidden])';
 
+/**
+ * What is opened over the page for a moment, and pressed all over: the ⋯ menu, and the small sheets (Text, the book's
+ * details, the Home Screen steps). Most messages wait while one is open (slip.ts); those that never wait, an error and
+ * changes that could not be saved, go above the whole of it, or wait too where the window has no room for them there.
+ */
+const OPENED_OVER_THE_PAGE = '#desk, .text-sheet.open';
+
 /** Whether a footer that scrolls with the book (Go on to … under a chapter's end) is in the window. */
 function bookFooterOnScreen(): boolean {
   for (const host of document.querySelectorAll('[data-chapter-rows]')) {
@@ -66,9 +75,9 @@ function bookFooterOnScreen(): boolean {
   return false;
 }
 
-/** Every element the toasts keep above, in the page and in the book. */
+/** Every element the toasts keep above, in the page and in the book; not the copy of a place seen going (leaving.ts). */
 function pinnedFooters(): Element[] {
-  const found = [...document.querySelectorAll(PINNED_FOOTERS)];
+  const found = [...document.querySelectorAll(`${PINNED_FOOTERS}, ${OPENED_OVER_THE_PAGE}`)].filter((footer) => !footer.closest('.leaving'));
   for (const host of document.querySelectorAll('[data-chapter-rows]')) found.push(...(host.shadowRoot?.querySelectorAll(PINNED_IN_BOOK) ?? []));
   return found;
 }
@@ -84,15 +93,6 @@ const FOOTER_GAP = 8;
 const PRESSED_AGAIN = '.practice-actions:has(.practice-choice, .practice-choice-waiting, .practice-knew, .practice-missed, .practice-show), .sort-band';
 /** The clear space between the line's buttons and such a footer's first button: one finger's target (--target-min). */
 const CLEAR_OF_ANSWERS = 44;
-
-/**
- * How far from the bottom of the window the stack must sit to clear a pinned footer under it: the distance from
- * the footer's top edge to the window's bottom plus a gap, or 0 where the stack would not touch a footer.
- * `bottom` is where the stack would sit without it (above the count bar).
- */
-export function footerLift(area: HTMLElement, bottom: number): number {
-  return footerPlace(area, bottom).lift;
-}
 
 /**
  * Where the stack goes to clear a pinned footer: the lift (as footerLift), and the footer's own left and right edges
@@ -123,6 +123,10 @@ export function footerPlace(area: HTMLElement, bottom: number): { lift: number; 
         lift = window.innerHeight - r.top + FOOTER_GAP;
         under = footer;
         moved = true;
+        if (footer.matches(OPENED_OVER_THE_PAGE)) {
+          span = null;
+          continue;
+        }
         const column = footer.closest('.frame-column, .vocab-panel, .toc-panel') ?? footer;
         const c = column.getBoundingClientRect();
         span = c.width < window.innerWidth - 1 ? { left: c.left, right: c.right } : null;
@@ -179,6 +183,8 @@ function toastForTheSlip(all: readonly Toast[]): Toast | null {
   if (slipTaken() || tipInSlip.value) return null;
   // A notice ("You are offline") waits while the What's new card is up, one message at a time, and while a menu is open,
   // whose choices it covered (25 Dec 2026); an undo of the reader's own action does not.
+  // An answer to a press on a word's sheet is in the line above the sheet, too.
+  if (sheetOverSlip.value) all = all.filter((toast) => !toast.answers);
   const shown = whatChangedOnScreen.value || openPill.value !== null ? all.filter((toast) => toast.kind !== 'notice') : all;
   return shown.at(-1) ?? null;
 }
@@ -202,7 +208,9 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   // A place opened over or beside the book brings its own pinned footer (Practice's Start): the toasts are placed again
   // (D1, 10 Dec: a message from before Practice opened lay over its Start on a laptop).
   void modal.value;
+  void panel.value;
   void columnPlace.value;
+  void toastsAside.value;
   const overdue = overdueRequest.value;
   const app = actionToast.value;
   const update = updateOffer.value;
@@ -245,6 +253,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       el.style.removeProperty('--footer-lift');
       el.style.removeProperty('left');
       el.style.removeProperty('right');
+      el.style.removeProperty('visibility');
       // Nothing to lift, or no footer to clear: no sizes are read, so that a render (a word marked) does not force a layout of the page.
       if (!el.firstElementChild || pinnedFooters().length === 0) return keepRoomAbove(null, 0);
       const bottom = window.innerHeight - el.getBoundingClientRect().bottom;
@@ -253,6 +262,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       const footerTop = footer?.getBoundingClientRect().top ?? window.innerHeight;
       keepRoomAbove(lift > 0 ? footer : null, Math.max(el.offsetHeight, footerTop - (window.innerHeight - lift - el.offsetHeight)));
       if (lift > 0) el.style.setProperty('--footer-lift', `${Math.round(lift)}px`);
+      if (footer?.matches(OPENED_OVER_THE_PAGE) && lift + el.offsetHeight > window.innerHeight) el.style.visibility = 'hidden';
       if (lift > 0 && span) {
         el.style.left = `${Math.round(span.left)}px`;
         el.style.right = `${Math.round(window.innerWidth - span.right)}px`;
@@ -279,10 +289,11 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
     // A place that slides in has its footer where it stays only once the slide ends. Only a place's own motion counts,
     // so that a button's hover fading does not make the page measure itself.
     const arrived = (event: Event) => {
-      if (event.target instanceof Element && event.target.matches('.frame, dialog')) place();
+      if (event.target instanceof Element && event.target.matches(`.frame, dialog, ${OPENED_OVER_THE_PAGE}`)) place();
     };
     document.addEventListener('animationend', arrived, true);
     document.addEventListener('transitionend', arrived, true);
+    document.addEventListener(CARD_RESTS, arrived);
     return () => {
       cancelAnimationFrame(again);
       cancelAnimationFrame(scrolledFrame);
@@ -290,6 +301,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       document.removeEventListener('scroll', scrolled, { capture: true });
       document.removeEventListener('animationend', arrived, true);
       document.removeEventListener('transitionend', arrived, true);
+      document.removeEventListener(CARD_RESTS, arrived);
     };
   });
 
@@ -418,6 +430,15 @@ let pressStartedAt = -Infinity;
 const PRESS_MS = 2000;
 
 /**
+ * Whether a press or a key at `target` answers what HiLight asks at a chapter's end, in its card or in the sheet that its
+ * button opens. HiLight asked there, just under what the reader had done: the Undo of that stays (27 Dec 2026, "Undo 18" gone after
+ * Show me how and Close).
+ */
+function answersRequest(target: EventTarget | undefined): boolean {
+  return homeScreenHowOpen.peek() || (target instanceof Element && target.closest('.hl-request') !== null);
+}
+
+/**
  * A press or a key outside the toasts is the reader's next step (story MA9): an undo or a notice before it goes, and a
  * tip too. A press counts from its pointerdown, so that what the press itself brings (a tip after a tap, raised on its
  * pointerup) stays; a scroll, which ends in no click, is reading and no step.
@@ -430,6 +451,7 @@ function stepOutside(event: Event): void {
   const target = event.composedPath()[0];
   // Undo in a message's own place (MA4) is part of that message, as a toast's own buttons are.
   if (target instanceof Element && target.closest('.toast-area, .placed-message')) return;
+  if (answersRequest(target)) return;
   const when = event.type === 'click' && event.timeStamp - pressStartedAt < PRESS_MS ? pressStartedAt : event.timeStamp;
   stepTaken(when);
   if (!(target instanceof Element && target.closest('.slip-tip'))) closeTip(when);
@@ -529,6 +551,11 @@ if (typeof window !== 'undefined') {
   window.addEventListener('keydown', stepOutside, true);
 }
 
+/** A message is taken to be heard once it is this old. */
+const CUT_OFF_MS = 1000;
+/** How many dialogs have their live region in the page now. */
+let dialogRegions = 0;
+
 /** Toasts already said. */
 const said = new WeakSet<object>();
 /** Messages with an id that were read aloud: a download's progress is said once, not at every step. */
@@ -537,10 +564,17 @@ const saidIds = new Set<string>();
 /**
  * The page's live region, again inside a modal dialog: the dialog makes the page inert, which takes the page's region
  * out of what a screen reader hears, so the messages said while Sort, Practice, Help or Settings is open (undo offers,
- * notices, a level set) are said here. Only what is said after the dialog opened: not the last message before it.
+ * notices, a level set) are said here. Only what is said after the dialog opened: not the last message before
+ * it, unless that came while the "Loading" frame which this dialog takes the place of was open (lazy.tsx), and went
+ * with it before it could be heard.
  */
-function DialogLiveRegion() {
-  const [before] = useState(() => pageSaid.peek());
+export function DialogLiveRegion() {
+  const [before] = useState(() => (dialogRegions > 0 && saidWithin(CUT_OFF_MS) ? '' : pageSaid.peek()));
+  useLayoutEffect(() => {
+    dialogRegions += 1;
+    // Counted a moment longer: the frame is taken away before the dialog in its place is drawn.
+    return () => queueMicrotask(() => (dialogRegions -= 1));
+  }, []);
   const text = pageSaid.value;
   return <LiveRegion text={text === before ? '' : text} />;
 }

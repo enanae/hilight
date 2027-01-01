@@ -1,6 +1,6 @@
 /* Copies of your words (CopiesPlace.tsx, stories KW3-KW5): a desk place in the Settings look, inset cards on the desk. */
 .frame-page.copies-place > .frame-body.modal-body {
-  background: var(--desk);
+  background: var(--paper);
 }
 .copies-place .frame-body + .frame-last {
   border-top: none;
@@ -23,10 +23,6 @@
 }
 .copies .try-hint {
   margin: 0;
-}
-.copies > .try-hint,
-.copies > .copies-actions {
-  padding-inline: var(--space-2);
 }
 .copies-rows {
   display: flex;
@@ -104,9 +100,6 @@
 }
 .copies-see-all {
   align-self: flex-start;
-}
-.copies > .copies-nothing-newer {
-  padding-inline: var(--space-2);
 }
 .copies-change-buttons {
   display: flex;

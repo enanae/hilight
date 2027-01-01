@@ -86,7 +86,7 @@
 завжди	Adverb	always
 тоді	Adverb	then, at that time
 тому	Adverb	so, that is why
-тому	Postposition	ago
+тому	Postposition	ago (рік тому: a year ago)
 можна	Adverb	you can, it is allowed
 треба	Adverb	you need to, it is necessary
 потрібно	Adverb	you need to, it is necessary
@@ -118,8 +118,8 @@
 до	Preposition	until, before
 від	Preposition	from
 від	Preposition	than (in a comparison)
-за	Preposition	behind
 за	Preposition	for (in exchange, in favour of)
+за	Preposition	behind
 за	Preposition	in, during (an amount of time)
 за	Preposition	by, according to
 по	Preposition	along, around, on
@@ -179,6 +179,7 @@
 їх	Pronoun	them
 їх	Determiner	their
 їм	Pronoun	to them, them
+їм	Verb	to eat
 ними	Pronoun	them (after with, by)
 них	Pronoun	them (after a preposition)
 їхній	Determiner	their
@@ -190,7 +191,7 @@
 самі	Pronoun	themselves; alone
 хто	Pronoun	who
 кого	Pronoun	whom, who
-кому	Pronoun	to whom
+кому	Pronoun	who, to whom
 ким	Pronoun	whom (after with, by)
 чого	Pronoun	what (of what)
 чим	Pronoun	with what, what

@@ -56,6 +56,9 @@ async function returningReader(page, ctx, { fromBeforeTheNewScreen = false } = {
   await page.openBook(ctx.books.spanish);
   await page.waitForBook();
   await page.settled({ atLeast: 1500 });
+  // This visit's own one-time work ends with the phrases. On a busy machine it ended after the rows below were put, and
+  // noted the phrases as done, so the update had nothing left to change on the return (28 Dec 2026).
+  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-phrases-in-patterns') ?? '{}').es?.patterns != null, { timeout: 30_000, message: "the first visit's one-time work on the words and phrases" });
   const now = Date.now();
   const words = [
     { language: 'es', word: 'preguntaba', level: 1 },
@@ -76,7 +79,7 @@ async function returningReader(page, ctx, { fromBeforeTheNewScreen = false } = {
     localStorage.setItem('hilight-in-use', JSON.stringify({ tabs: { gone: { open: true } }, closedInARow: 0 }));
   }, { now, DAY });
   // A reader away since before the reading screen changed (story Q12, PG1) has its rows on the card as well.
-  if (fromBeforeTheNewScreen) await page.evaluate(() => { localStorage.removeItem('hilight-told-quieter-screen'); localStorage.removeItem('hilight-told-known-hidden'); });
+  if (fromBeforeTheNewScreen) await page.evaluate(() => { localStorage.removeItem('hilight-told-quieter-screen'); });
 }
 
 export async function aReturnAfterSeveralUpdatesShowsOneMessageAtATime(ctx) {
@@ -166,7 +169,7 @@ export async function aLongCardOnASmallPhoneKeepsEveryChangeInReach(ctx) {
   const card = await cardWith(page, 3, 'the card with the changes');
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/small-phone-long-card-start.png`);
   // The old screen's rows and every change, each on a row of its own: none took another's place.
-  assert.ok(card.rows.length >= 7, `every row on the card (${JSON.stringify(card.rows)})`);
+  assert.ok(card.rows.length >= 6, `every row on the card (${JSON.stringify(card.rows)})`);
   assert.equal(new Set(card.rows).size, card.rows.length, 'no row twice');
   assert.equal(card.lineOverCard, false, 'nothing in the line lies over the card');
   assert.ok(card.top >= card.head - 1, 'the card leaves the book name at the top in view');

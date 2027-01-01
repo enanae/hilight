@@ -86,7 +86,6 @@ dyka	Verb	to dive
 dyka	Verb	to turn up (dyka upp)
 därmed	Adverb	thus, with that
 efter	after
-egen	own
 emellertid	Adverb	however
 emot	Adverb	against (ta emot: to receive)
 enda	Adjective	only, single
@@ -148,7 +147,7 @@ förband	Noun	bandage, dressing
 fördjupning	immersion
 före	before
 föreslå	propose
-föreställning	Noun	idea, notion
+föreställning	Noun	performance, show; idea
 föreställning	Noun	performance, show
 förföljelse	persecution
 förhållande	relationship
@@ -199,7 +198,7 @@ hit	Adverb	here (to this place)
 huvudsak	Noun	main thing (i huvudsak: mainly)
 hygglig	Adjective	decent, nice
 häftig	cool
-hämta	Verb	to fetch, to pick up
+hämta	Verb	to get, to fetch; to pick up
 händelse	Noun	event
 håll	Noun	direction, way
 hårt	Adverb	hard
@@ -207,7 +206,6 @@ högt	Adverb	high, highly
 högt	Adverb	loudly, aloud
 höjd	height
 höjdpunkt	highlight
-höra	belong
 ihåg	Adverb	(komma ihåg: to remember)
 inbördes	mutual
 inflytande	influence
@@ -226,8 +224,7 @@ kila	wedge
 kilogram	Noun	kilogram
 klang	sound
 klappa	pat
-klar	Adjective	clear
-klar	Adjective	ready, finished
+klar	Adjective	ready, finished; clear
 klara	Verb	to manage, to cope with
 klart	Adverb	clearly; of course (så klart)
 klass	Noun	class
@@ -287,7 +284,6 @@ lätt	Adjective	easy
 lätt	Adjective	light (not heavy)
 lätt	Adverb	easily
 lätt	Adverb	slightly
-låta	allow
 lön	salary
 manlig	male
 mark	Noun	ground, land
@@ -297,7 +293,7 @@ matte	maths
 mecka	mecca
 meddela	Verb	to inform, to announce
 medföra	bring
-mening	Noun	meaning, sense
+mening	Noun	sentence; meaning; opinion
 mening	Noun	sentence
 mening	Noun	opinion
 mes	wimp
@@ -394,7 +390,7 @@ rosta	roast
 runka	off
 räcka	sufficient
 rät	right
-rätt	Noun	right
+rätt	Noun	right; dish (of food); court
 rätt	Noun	dish, course (food)
 rätt	Adverb	quite, rather
 rätt	Adverb	right, correctly
@@ -415,8 +411,7 @@ sats	Noun	sentence, clause
 sats	Noun	batch
 serie	series
 servering	diner
-sida	Noun	page
-sida	Noun	side
+sida	Noun	side; page
 siffra	number
 sin	his
 sinnessjuk	daft
@@ -505,9 +500,7 @@ tiotal	tens
 tjuga	twenty
 tjäna	Verb	to earn
 tjäna	Verb	to serve
-tjänst	Noun	service
-tjänst	Noun	favour
-tjänst	Noun	post, job
+tjänst	Noun	service; favour; job
 tjänsteman	Noun	official; office worker
 torp	croft
 trafikant	user
@@ -554,7 +547,7 @@ utlämning	extradition
 utlösning	ejaculation
 utnyttja	Verb	to use, to make use of
 utnyttja	Verb	to exploit
-uttag	withdrawal
+uttag	Noun	socket (for a plug); withdrawal (of money)
 uttala	Verb	to pronounce
 uttala	Verb	to comment, to state (uttala sig)
 va	Interjection	what? right? (spoken form of vad)
@@ -582,7 +575,6 @@ visa	Noun	song
 visst	Adverb	certainly, of course
 volontär	volunteer
 vän	friend
-värd	host
 värdering	Noun	value (what someone thinks is important)
 värdering	Noun	valuation
 väsentligt	Adverb	considerably, essentially
@@ -591,7 +583,6 @@ ytterst	Adverb	ultimately
 äga	Verb	to own
 ägna	Verb	to devote
 ämne	subject
-ända	end
 ändå	Adverb	still, anyway
 ännu	yet
 åka	Verb	to go, to travel (by car, bus or train)
@@ -602,3 +593,62 @@ stick	Noun	trick (in a card game)
 durra	Noun	sorghum (a grain)
 ty	Conjunction	for, because
 helg	Noun	weekend; holiday
+skola	Noun	school
+egen	own my
+höra	hear
+värd	worth
+störning	disruption
+ända	all the way
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+bön	Noun	prayer
+grip	Noun	griffin
+hud	Noun	skin
+hänga	Verb	to hang
+munk	Noun	monk
+neka	Verb	to deny, to say no
+nöje	Noun	enjoyment
+placera	Verb	to place
+slakta	Verb	to slaughter, to butcher
+svans	Noun	tail
+tunnel	Noun	tunnel
+önskan	Noun	wish
+ris	rice
+vind	Noun	wind
+ont	Noun	pain (ha ont: to be in pain)
+tak	Noun	roof; ceiling
+gå	Verb	to go; to walk; to leave
+god	Adjective	good; tasty
+volym	Noun	volume
+företag	Noun	company, business
+brand	Noun	fire (that burns something down)
+aktuell	Adjective	current; relevant
+dålig	Adjective	bad; ill
+affär	Noun	shop; business; affair
+släcka	Verb	to put out (a fire); to turn off (a light)
+filt	Noun	blanket; felt (cloth)
+tecken	Noun	sign; character
+program	Noun	programme; program (for a computer)
+skvallra	Verb	to gossip; to tell on someone
+lita	Verb	to trust (lita på någon: to trust someone)
+dämpa	Verb	to soften; to turn down (light or sound)
+överskådlig	Adjective	foreseeable (inom överskådlig tid: in the near future); easy to take in, clear
+uppskatta	Verb	to appreciate; to estimate
+tusenfoting	Noun	millipede, centipede
+bricka	Noun	tray; badge
+mogen	Adjective	ripe; mature
+hacka	Noun	hoe, pickaxe
+växel	Noun	change (coins); gear (of a car)
+studie	Noun	study, investigation; studies (at a university)
+kyckling	Noun	chick, chicken
+pinne	Noun	stick
+se	Verb	to see; to look
+hålla	Verb	to hold; to keep
+tänka	Verb	to think; to intend to
+kväll	Noun	evening, night
+låta	Verb	to let, to allow; to sound
+färdig	Adjective	ready, finished
+roll	Noun	role, part (spela roll: to matter)
+jättebra	Adjective	very good, great
+passa	Verb	to fit, to suit
+avsky	Verb	to hate, to detest
+stå	Verb	to stand; to be (in a place)

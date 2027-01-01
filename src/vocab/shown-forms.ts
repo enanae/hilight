@@ -5,9 +5,10 @@
  * { word, level }, and an older backup, or a word saved before this was kept, shows its key.
  */
 import { readStored, writeStored } from '../storage';
-import { onRemembered } from '../dictionary/definition-memory';
+import { onRemembered } from '../dictionary/lookup-events';
 import { entryForm, forms } from '../phrases/forms';
-import { capitalisesNouns, wordKeyOf, wordKeyWithMarks } from '../text/word-key';
+import { wordKeyOf, wordKeyWithMarks } from '../text/word-key';
+import { capitalisesNouns } from '../languages/writing';
 
 /** localStorage: per language, each key's first shown spelling, { "ar": { "كتب": "كَتَبَ" } }. */
 export const SHOWN_FORMS_KEY = 'hilight-shown-forms';
@@ -17,6 +18,10 @@ const MAX_PER_LANGUAGE = 20_000;
 type Stored = Record<string, Record<string, string>>;
 
 let cache: Stored | null = null;
+// Another tab kept one: what is written here next must hold it too.
+if (typeof window !== 'undefined') window.addEventListener('storage', ({ key }) => {
+  if (key === SHOWN_FORMS_KEY) cache = null;
+});
 
 function stored(): Stored {
   if (cache) return cache;
@@ -96,15 +101,17 @@ function noteCapital(language: string, spelling: string | undefined): void {
 }
 
 onRemembered((language, word, entry) => {
-  if (!capitalisesNouns(language)) return;
+  // A capitalised page asked for by itself (Trinken "drinking", beside trinken "to drink") does not say the saved word
+  // is the noun: the entry put together from both pages does (casing.ts, bothCasings).
+  if (!capitalisesNouns(language) || word !== word.toLocaleLowerCase(language)) return;
   noteCapital(language, entry.word);
-  noteCapital(language, entryForm(word, entry));
+  noteCapital(language, entryForm(language, word, entry));
 });
 
 /**
  * The spelling a saved word is shown in: as first met (with its vowel marks), else its key. In a language that writes
  * every noun with a capital, a noun is saved in lower case (src/text/word-key.ts) and shown with the capital the
- * dictionary gave it: Löwe, saved as löwe (R21, daniel-4). That capital is then kept, so that it stays after a reload.
+ * dictionary gave it: Löwe, saved as löwe. That capital is then kept, so that it stays after a reload.
  */
 export function shownForm(language: string, key: string): string {
   const kept = stored()[language]?.[key];

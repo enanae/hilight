@@ -1,0 +1,204 @@
+# Indonesian spellings whose word gives another word first (dimaksud "purpose"), 26 Dec 2026.
+m	Noun	metre
+dimaksud	Verb	to mean, to intend
+merilis	Verb	to release
+disingkat	Verb	to shorten
+km	Noun	kilometre (1,000 metres)
+hati-hati	Adverb	carefully
+hati-hati	Interjection	be careful!
+anggur	Noun	grape; wine
+perenang	Noun	swimmer
+menghasut	Verb	to stir up, to incite
+melambung	Verb	to bounce; to soar
+meresepkan	Verb	to prescribe
+menuruni	Verb	to go down
+mengolah	Verb	to process, to prepare
+tersandung	Verb	to trip, to stumble
+terpacu	Verb	to be spurred on
+mengkilat	Adjective	shiny
+terbentur	Verb	to bump, to hit
+membangun	Verb	to build
+berkemah	Verb	to camp
+mengencangkan	Verb	to tighten
+kencangkan	Verb	to tighten
+mengendur	Verb	to loosen, to slacken
+sekering	Noun	fuse
+mengepalkan	Verb	to clench (a fist)
+menyekop	Verb	to shovel
+menyemprot	Verb	to spray
+menyemprotkan	Verb	to spray
+didakwa	Verb	to be accused, to be charged
+berbisa	Adjective	venomous, poisonous
+berkompromi	Verb	to compromise
+mengklik	Verb	to click
+dideportasi	Verb	to be deported
+dievakuasi	Verb	to be evacuated
+diinterupsi	Verb	to be interrupted
+direkrut	Verb	to be recruited
+dikemas	Verb	to be packed
+mengemas	Verb	to pack
+menavigasi	Verb	to navigate
+menumpuk	Verb	to pile up
+pembasmi	Noun	exterminator
+terproyeksi	Verb	to be projected
+dijatuhi	Verb	to be given (a sentence)
+memoles	Verb	to polish
+menepuk	Verb	to clap, to pat
+mendonasikan	Verb	to donate
+mengkritik	Verb	to criticise
+terluka	Verb	to be injured
+terkontaminasi	Verb	to be contaminated
+berdenyut	Verb	to throb
+pembicara	Noun	speaker
+penculik	Noun	kidnapper
+penjudi	Noun	gambler
+berlama-lama	Verb	to take a long time, to linger
+sekamar	Noun	in the same room
+berkeringat	Verb	to sweat
+tersesat	Verb	to get lost
+frustrasi	Adjective	frustrated
+menghela	Verb	to pull; menghela napas: to sigh
+laki	Noun	man
+terlempar	Verb	to be thrown
+tertusuk	Verb	to be pricked, to be stabbed
+terbanjir	Verb	to be flooded
+mengkerut	Verb	to shrink, to wrinkle
+terpotong	Verb	to be cut, to be cut off
+mengecat	Verb	to paint
+mengencang	Verb	to tighten
+disensor	Verb	to be censored
+curiga	Adjective	suspicious
+pukul	Noun	o'clock
+pukul	Verb	to hit
+dimanakah	Adverb	where
+carikan	Verb	to look for something for someone
+setel	Verb	to set, to adjust; to play (music, the radio)
+disetel	Verb	to be set, to be adjusted; to be played (of music, the radio)
+dicolok	Verb	to be plugged in
+tingginya	Noun	how tall, how high; his height, her height
+bandung	Proper noun	Bandung (a city on Java)
+dibanding	Preposition	compared with, than
+kedepannya	Adverb	in the future, from now on
+ratanya	Noun	rata-ratanya: the average, on average
+terdalam	Adjective	deepest
+terpadat	Adjective	densest, most crowded
+terhebat	Adjective	greatest, most amazing
+termudah	Adjective	easiest
+tercepat	Adjective	fastest
+terpanas	Adjective	hottest
+terpanjang	Adjective	longest
+terjadwal	Adjective	scheduled
+tercatat	Adjective	recorded, listed
+separuh	Noun	half
+berapi	Adjective	gunung berapi: volcano; burning, on fire
+cerah	Adjective	bright, sunny
+kecerahan	Noun	brightness
+berawan	Adjective	cloudy
+taksi	Noun	taxi
+melanggengkan	Verb	to make last, to keep going
+ketemuan	Verb	to meet up
+ngopi	Verb	to have a coffee
+kayaknya	Adverb	it seems, it looks like
+menurutmu	Adverb	in your opinion
+menyetir	Verb	to drive (a vehicle)
+kapankah	Adverb	when
+terigu	Noun	tepung terigu: wheat flour
+terakhir	Adjective	last; latest
+kata	Noun	word; also: said (kata Ibu: Mother said)
+rasa	Noun	taste, feeling; also: to feel, to think
+mendung	Adjective	cloudy, overcast; also: rain cloud
+alat	Noun	tool, instrument
+bersiap-siap	Verb	to get ready
+pak	Proper noun	Mr, sir; also a flapping sound
+tara	Proper noun	Tara (a first name)
+toto	Proper noun	Toto (a first name)
+bobo	Proper noun	Bobo (a first name)
+bobo	Verb	to sleep (said to a small child)
+jadi	Conjunction	so, then; to become
+sampai	Preposition	until, up to, as far as
+sampai	Verb	to arrive, to reach
+pasir	Noun	sand
+kumar	Proper noun	Kumar (a surname)
+dara	Proper noun	Dara (a first name)
+ali	Proper noun	Ali (a first name)
+dah	Interjection	bye!
+terpaku	Verb	to be spellbound, to be fixed to the spot
+royal	Proper noun	Royal (in a name, such as the Royal Ballet School)
+demi	Preposition	for the sake of; by (satu demi satu: one by one)
+tik	Interjection	drip (the sound of a drop); tick
+menarik	Adjective	interesting, attractive
+menarik	Verb	to pull; to draw in (menarik napas: to take a breath)
+depannya	Noun	the front of him, her or it (di depannya: in front of him, her or it)
+pengantar	Noun	a person who brings or delivers; introduction (to a book)
+sekar	Proper noun	Sekar (a first name)
+mala	Proper noun	Mala (a first name)
+bak	Noun	tub, box (bak pasir: sandpit)
+bak	Preposition	like, as
+jeli	Adjective	sharp-eyed, observant
+jeli	Noun	jelly
+baginya	Preposition	for him, for her, for it
+minggu	Noun	week; Sunday
+mengantuk	Verb	to be sleepy
+kedua	Numeral	second; both, the two
+bagus	Adjective	good, fine
+digoda	Verb	to be teased, to be tempted
+meraih	Verb	to reach for, to take hold of; to achieve
+pekakak	Noun	kingfisher
+andaman	Proper noun	Andaman (islands in the Indian Ocean)
+sepanjang	Preposition	along; throughout; as long as
+keteduhan	Noun	shade; calm
+spion	Noun	rear-view mirror (kaca spion); spy
+spionnya	Noun	the rear-view mirror, his or her rear-view mirror (kaca spionnya); the spy
+terserakkan	Verb	to be scattered
+berseri	Verb	to glow, to beam
+berseri	Adjective	in a series
+manakah	Pronoun	where, which (in a question)
+mengenai	Preposition	about, concerning
+mengenai	Verb	to hit, to touch
+model	Noun	model (a small copy, a design; a person who shows clothes)
+mencium	Verb	to smell; to kiss
+butuh	Verb	to need
+buram	Adjective	blurred, dim
+menduduki	Verb	to sit on; to occupy
+sebelah	Noun	side; one of a pair (sebelah mata: one eye)
+paramita	Proper noun	Paramita (a first name)
+setia	Adjective	loyal, faithful; also a first name
+purnama	Noun	full moon; also a first name
+dini	Adjective	early; also a first name
+ken	Proper noun	Ken (a first name)
+mengepakkan	Verb	to flap
+mengepakkannya	Verb	to flap it, to flap them
+kepakkan	Verb	flap! (a request)
+padanya	Preposition	to him, to her, to it; on it
+padaku	Preposition	to me; on me
+berlalu	Verb	to pass, to go by
+ucap	Verb	says, said
+tukang	Noun	craftsman, workman (tukang perahu: boatman)
+sayang	Noun	dear, darling; love
+sayang	Verb	to love, to be fond of
+kataku	Verb	I said, I say
+menggertak	Verb	to threaten; to chatter (of teeth)
+atas	Preposition	on, for
+atas	Noun	top, upper part (di atas: on, above, up)
+penampilannya	Noun	his or her appearance, his or her performance
+gunanya	Noun	the use, the point (apa gunanya: what is the use)
+diakui	Verb	to be recognised, to be admitted
+pandangan	Noun	sight, view; opinion
+kurasa	Verb	I think, I feel
+selamat	Interjection	good, happy (in greetings: selamat tidur, good night)
+selamat	Adjective	safe
+akankah	Adverb	will, in a question (akankah dia datang?: will he or she come?)
+nyonya	Noun	Mrs, madam
+mantan	Adjective	former, ex- (mantan presiden: former president)
+olehnya	Pronoun	by him, by her, by it
+topeng	Noun	mask
+menjadi	Verb	to become, to be
+kembali	Adverb	back, again
+kembali	Verb	to come back, to return
+apapun	Pronoun	anything, whatever; any
+benar-benar	Adverb	really, truly
+pasti	Adverb	certainly, must
+padamu	Preposition	to you, on you
+laki-laki	Noun	man, boy; male
+dirinya	Pronoun	himself, herself, itself
+milenial	Noun	millennial, a person born between about 1981 and 1996

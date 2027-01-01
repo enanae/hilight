@@ -31,6 +31,8 @@ vi.mock('../src/app/edition-places', async (importOriginal) => {
 vi.mock('../src/text/vietnamese-words', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/text/vietnamese-words')>()), loadVietnameseWords: vi.fn(async () => false) }));
 vi.mock('../src/app/give-back-levels', () => ({ giveBackMovedLevels: vi.fn(async () => {}) }));
 vi.mock('../src/app/fold-patterns', () => ({ foldPhrasesIntoPatterns: vi.fn(async () => {}) }));
+/** The place of the chapter still loading, as the real reader tells it. */
+const headed = vi.hoisted(() => ({ value: null as { sectionIndex: number; scrollFraction: number; fragment?: string } | null }));
 vi.mock('../src/reader/reader', () => {
   const book = signal<Book | null>(null);
   const place = { value: { sectionIndex: 0, scrollFraction: 0 } as { sectionIndex: number; scrollFraction: number; textOffset?: number } };
@@ -43,12 +45,14 @@ vi.mock('../src/reader/reader', () => {
       sectionIndex: signal(0),
       partLabel: signal('Capítulo 1'),
       progress: signal(0.25),
+      sectionLengths: signal(null),
       open: vi.fn(async (opened: Book, _language: string, at?: typeof place.value) => {
         book.value = opened;
         place.value = at ?? { sectionIndex: 0, scrollFraction: 0 };
       }),
       goTo: vi.fn(async (location: { sectionIndex: number }) => void (place.value = { sectionIndex: location.sectionIndex, scrollFraction: 0 })),
       position: () => place.value,
+      headedFor: () => headed.value,
       close: () => void (book.value = null),
       setLanguage: vi.fn(),
       whenMarked: async () => {},
@@ -66,7 +70,7 @@ const { openFailure } = await import('../src/app/open-failure');
 const { opening } = await import('../src/app/opening');
 const { openCopyFile } = await import('../src/app/copies');
 const { carriedPlace } = await import('../src/app/edition-places');
-const { openOnShelf, refreshShelf, removedFromShelf, removeFromShelf, SHELF_BOOK_GONE, shelf } = await import('../src/app/shelf');
+const { refreshShelf, removedFromShelf, removeFromShelf, SHELF_BOOK_GONE, shelf, shelfIdOf } = await import('../src/app/shelf');
 const { keptPlace } = await import('../src/app/kept-place');
 const { titleOf } = await import('../src/app/book-titles');
 const { openEpub } = await import('../src/epub/epub');
@@ -100,7 +104,7 @@ const reads = (opened: Book) => vi.mocked(openEpub).mockResolvedValueOnce(opened
 const opensBook = async (opened: Book, name = `${opened.title}.epub`, ...as: [language: string, from: 'starter'] | []) => {
   reads(opened);
   await openBookFile(epub(name), ...as);
-  await vi.waitFor(() => expect(openOnShelf.value?.book).toBe(opened));
+  await vi.waitFor(() => expect(shelfIdOf(opened)).not.toBeNull());
 };
 /** The place last kept for the book (kept for its edition). */
 const placeIn = (title: string) => positionsOf(key(title))[0];
@@ -127,7 +131,6 @@ beforeEach(async () => {
   language.value = 'es';
   modal.value = null;
   openFailure.value = null;
-  openOnShelf.value = null;
   removedFromShelf.value = null;
   keptPlace.value = null;
   actionToast.value = null;
@@ -156,6 +159,15 @@ describe('a file chosen as a book', () => {
     renameOpenBook('El río');
     expect(titleOf(opened)).toBe('El río');
     await vi.waitFor(async () => expect(await titlesOnShelf()).toEqual(['El río']));
+  });
+
+  it('is the one renamed, not a book opened since in another tab', async () => {
+    const opened = book('La casa');
+    await opensBook(opened);
+    // Another tab opens a book: it is the one the device opens again.
+    await saveBook({ id: 'other', name: 'other.epub', title: 'Otro libro', author: '', language: 'ja', sectionCount: 1, sectionIndex: 0, scrollFraction: 0, file: epub('other.epub') });
+    renameOpenBook('La casa del río');
+    await vi.waitFor(async () => expect([...(await titlesOnShelf())].sort()).toEqual(['La casa del río', 'Otro libro']));
   });
 
   it('opens in the language the app knows for it, unless the reader chose another for this book before', async () => {
@@ -423,13 +435,38 @@ describe('the reader’s place', () => {
     expect(placeIn('Cuentos')).toMatchObject({ sectionIndex: 1 });
   });
 
+  it('is the start of the chapter just chosen when the book is closed before that chapter is shown', async () => {
+    await opensBook(book('Cuentos'));
+    readerBusy.value = true;
+    headed.value = { sectionIndex: 2, scrollFraction: 0, fragment: 'ch3' };
+    closeBook();
+    expect(placeIn('Cuentos')).toMatchObject({ sectionIndex: 2, fragment: 'ch3' });
+    readerBusy.value = false;
+    headed.value = null;
+  });
+
   it('stays the place left while the reader only looks at a sentence elsewhere', async () => {
     await opensBook(book('Cuentos'));
     keptPlace.value = { place: { sectionIndex: 1, scrollFraction: 0.5 }, label: null, done: null, progress: 0.3, onlyLooking: true };
     await reader.goTo({ sectionIndex: 3, fragment: null });
     saveReadingPosition();
     expect(placeIn('Cuentos')).toMatchObject({ sectionIndex: 1, scrollFraction: 0.5 });
-    expect(saveBookPosition).toHaveBeenLastCalledWith(1, 0.5, 0.3, null, undefined, key('Cuentos'));
+    expect(saveBookPosition).toHaveBeenLastCalledWith(expect.objectContaining({ sectionIndex: 1, scrollFraction: 0.5, progress: 0.3, bookId: key('Cuentos') }));
+  });
+
+  it('after a jump chosen in Contents opens again where the reader went, with how much is read as it was', async () => {
+    await opensBook(book('Cuentos'));
+    const left = { place: { sectionIndex: 1, scrollFraction: 0.5 }, label: 'Uno', path: [0], done: 0.5, progress: 0.3 };
+    keptPlace.value = left;
+    await reader.goTo({ sectionIndex: 3, fragment: null });
+    saveReadingPosition();
+    expect(placeIn('Cuentos')).toMatchObject({ sectionIndex: 3, left });
+    expect(vi.mocked(saveBookPosition).mock.lastCall![0]).toMatchObject({ sectionIndex: 3, progress: 0.3 });
+    // Closed and opened again, the place left is still theirs, with the way back.
+    closeBook();
+    keptPlace.value = null;
+    await opensBook(book('Cuentos'));
+    expect(keptPlace.value).toEqual(left);
   });
 
   it('that could not be stored is stored once there is room', async () => {

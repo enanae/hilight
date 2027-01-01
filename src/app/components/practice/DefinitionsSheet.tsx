@@ -15,7 +15,6 @@ import { partOfSpeechLabel, wiktionaryPageUrl } from '../../../dictionary/wiktio
 import { notes } from '../../../notes/notes';
 import type { Definition, DictionaryEntry } from '../../../types';
 import { reportProblemUrl } from '../../feedback';
-import { lastInput } from '../../input-modality';
 import { simpleWordOf } from '../../../dictionary/simple-english';
 import { languageName } from '../../state';
 import { DefinitionText, NamingText } from '../BookPieces';
@@ -27,7 +26,7 @@ import { forms } from '../../../phrases/forms';
 import { normalizeWord } from '../../../text/tokenizer';
 import { undoSet, vocabulary } from '../../../vocab/vocabulary';
 import { standsFor } from '../../../vocab/stands-for';
-import { splitAtWord } from '../../sentence-help';
+import { splitAtWord, wordOfEntry } from '../../sentence-help';
 import { showUndo } from '../../state';
 
 /** How a pick was made: whether the card shows answers to pick from, and whether the card still hides the word. */
@@ -117,8 +116,9 @@ function sourceName(lang: string, entry: DictionaryEntry): string {
 
 /** A new GitHub issue about the definition, filled in so that the reader only has to send it (PD7). */
 export function reportUrl(check: Pick<DefinitionCheck, 'lang' | 'word' | 'entry' | 'sentence'>): string {
-  return reportProblemUrl(`Wrong definition: ${check.word} (${languageName(check.lang)})`, [
-    `Word: ${check.word}`,
+  const named = wordOfEntry(check.entry, check.word);
+  return reportProblemUrl(`Wrong definition: ${named} (${languageName(check.lang)})`, [
+    `Word: ${named}`,
     ...(check.sentence ? [`Sentence: ${check.sentence}`] : []),
     `Definition shown: ${sensesOf(check.entry)[0]?.text ?? ''}`,
     `From: ${sourceName(check.lang, check.entry)}`,
@@ -149,13 +149,12 @@ export function DefinitionsSheet(): JSX.Element | null {
 
 function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void }): JSX.Element {
   const { lang, word, entry, wordHidden } = check;
-  const sheet = useRef<HTMLDivElement>(null);
+  const named = wordOfEntry(entry, word);
   const [writing, setWriting] = useState(false);
   const discard = useRef(false);
-  useSheetCloses(sheet, writing ? () => ((discard.current = true), setWriting(false)) : onClose);
   const senses = sensesOf(entry);
-  const hide = wordHidden ? [word] : [];
-  const labels = senseLabels(senses, word, hide);
+  const hide = wordHidden ? [word, named] : [];
+  const labels = senseLabels(senses, named, hide);
   const wiktionary = !sourceOf(lang).template;
   const pick = (sense: Definition, at: number) => {
     if (at > 0) check.onPick(sense.text, { answersShown: check.answersShown, wordHidden });
@@ -164,9 +163,9 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
   return (
     <PracticeSheet
       titleId="practice-definitions-title"
-      title={wordHidden ? 'Definitions' : <>Definitions of <span lang={lang}>{word}</span></>}
-      sheetRef={sheet}
+      title={wordHidden ? 'Definitions' : <>Definitions of <span lang={lang}>{named}</span></>}
       onClose={onClose}
+      stepBack={writing ? () => ((discard.current = true), setWriting(false)) : null}
     >
       <p class="practice-sheet-source">
         <span>From {sourceName(lang, entry)}</span>
@@ -201,10 +200,10 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
                     {/* The word it belongs to, and the book's words in a definition, in the book's face (style guide 6). */}
                     {labels[at] && (
                       <em class="practice-sense-label">
-                        <NamingText text={labels[at]} words={[sense.of ?? word]} lang={lang} />{' '}
+                        <NamingText text={labels[at]} words={[sense.of ?? named]} lang={lang} />{' '}
                       </em>
                     )}
-                    {hide.length > 0 ? withHidden(sense.text, hide) : <DefinitionText text={sense.text} word={word} lang={lang} />}
+                    {hide.length > 0 ? withHidden(sense.text, hide) : <DefinitionText text={sense.text} word={named} lang={lang} />}
                   </span>
                 </button>
               </li>
@@ -267,26 +266,3 @@ function OtherWords({ check, onDone }: { check: DefinitionCheck; onDone(): void 
   );
 }
 
-/**
- * Escape closes the sheet (or leaves the note being written) and nothing behind it, and the card's own keys (1, 2,
- * Space) wait while it is open; opened from the keyboard, focus starts in the sheet.
- */
-function useSheetCloses(sheet: { current: HTMLElement | null }, close: () => void): void {
-  const latest = useRef(close);
-  latest.current = close;
-  useEffect(() => {
-    if (lastInput() === 'keyboard') sheet.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        event.preventDefault();
-        latest.current();
-        return;
-      }
-      // Keys pressed in the sheet do their own work there; no key reaches the card behind it.
-      if (event.key !== 'Tab' && !sheet.current?.contains(event.target as Node)) event.stopPropagation();
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, []);
-}

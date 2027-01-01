@@ -44,7 +44,7 @@ malgré	Preposition	despite
 dès	Preposition	from, as soon as
 jusque	Preposition	until, up to
 sauf	Preposition	except
-envers	Preposition	towards
+envers	Preposition	towards, to
 du	Preposition	of the, from the
 du	Article	some, any
 des	Article	some
@@ -70,6 +70,7 @@ ni	Conjunction	nor, neither
 car	Conjunction	because, for
 donc	Conjunction	so, therefore
 puis	Adverb	then
+puis	Verb	can, may (puis-je: may I, can I)
 si	Conjunction	if
 si	Adverb	so, such
 si	Conjunction	whether
@@ -194,7 +195,7 @@ plus	Adverb	more, most
 plus	Adverb	no longer, no more (with ne)
 moins	Adverb	less, least
 très	Adverb	very
-trop	Adverb	too, too much
+trop	Adverb	too, too much, too many
 peu	Adverb	little, not much
 peu	Adverb	a little (un peu)
 beaucoup	Adverb	a lot, much, many
@@ -221,6 +222,7 @@ non	Adverb	not
 voici	Adverb	here is, here are
 voilà	Adverb	there is, here is
 est	Verb	is
+est	Noun	east
 sont	Verb	are
 suis	Verb	am
 suis	Verb	follow
@@ -235,8 +237,7 @@ furent	Verb	were
 été	Verb	been
 été	Noun	summer
 être	Verb	to be
-soit	Verb	is, be
-soit	Conjunction	either, or, that is
+soit	Verb	that he, she or it is; also: either, or; that is to say
 soient	Verb	are, be
 sera	Verb	will be
 seront	Verb	will be

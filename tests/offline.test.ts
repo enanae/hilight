@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { APP_CACHE_PREFIX, cacheName, fillWorker, laterFiles, neededWith, precacheFiles } from '../offline-plugin';
 import source from '../src/service-worker.js?raw';
 
@@ -21,7 +21,7 @@ const BUNDLE = [
 describe('precacheFiles', () => {
   it('leaves out the tables of word forms, which the page fetches and keeps itself', () => {
     // public/forms/ is a folder: the plugin reads public/ one level deep, so it sees "forms" only.
-    const files = precacheFiles(BUNDLE, ['icon.svg', 'forms', 'forms/index.json', 'forms/forms.es.txt.gz', 'forms/NOTICE.txt']);
+    const files = precacheFiles(BUNDLE, ['icon.svg', 'forms', 'forms/tables.json', 'forms/forms.es.txt.gz', 'forms/NOTICE.txt']);
     expect(files.filter((file) => file.startsWith('forms'))).toEqual([]);
   });
 
@@ -231,7 +231,7 @@ describe('language data files', () => {
   async function runWorker() {
     const scope = 'https://x.test/hilight/';
     const stores = new Map<string, Map<string, string>>();
-    const network = { down: false, body: 'v1' };
+    const network = { down: false, body: 'v1', stuck: null as Promise<void> | null };
     const listeners: Record<string, (event: unknown) => void> = {};
     const open = async (name: string) => {
       if (!stores.has(name)) stores.set(name, new Map());
@@ -245,6 +245,7 @@ describe('language data files', () => {
     const self = { location: { href: scope + 'sw.js' }, addEventListener: (type: string, fn: (event: unknown) => void) => (listeners[type] = fn), skipWaiting() {}, clients: { claim: async () => {} } };
     const fetchStandIn = async () => {
       if (network.down) throw new TypeError('Failed to fetch');
+      if (network.stuck) await network.stuck;
       const body = network.body;
       return { ok: true, redirected: false, body, clone: () => ({ ok: true, body }) };
     };
@@ -281,6 +282,30 @@ describe('language data files', () => {
     expect(await worker.request('families/es.json.gz')).toBe('v2');
   });
 
+  it('are the kept copy when the network is there and brings nothing, and the newer one the next time', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      const worker = await runWorker();
+      const ask = async () => {
+        const answer = worker.request('words/th.txt.gz');
+        await vi.advanceTimersByTimeAsync(3000);
+        await vi.advanceTimersByTimeAsync(1);
+        return answer;
+      };
+      await ask();
+      let arrives = () => {};
+      worker.network.stuck = new Promise((resolve) => (arrives = resolve));
+      worker.network.body = 'v2';
+      expect(await ask()).toBe('v1');
+      arrives();
+      await vi.advanceTimersByTimeAsync(1);
+      worker.network.down = true;
+      expect(await ask()).toBe('v2');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('fail offline as before when never fetched', async () => {
     const worker = await runWorker();
     worker.network.down = true;
@@ -290,7 +315,7 @@ describe('language data files', () => {
   it('leave the tables of word forms to the page, which keeps them itself', async () => {
     const worker = await runWorker();
     expect(await worker.request('forms/forms.es.txt.gz')).toBe('left to the browser');
-    expect(await worker.request('forms/index.json')).toBe('left to the browser');
+    expect(await worker.request('forms/tables.json')).toBe('left to the browser');
   });
 });
 

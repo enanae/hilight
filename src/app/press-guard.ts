@@ -11,11 +11,14 @@
  * (Go on, a stepper), whatever it says by then; so a button drawn in another's place to do something else needs a `key`
  * of its own, or it is the same element to the page and to this guard. Only presses with a pointer: a key press has no place.
  *
+ * Nor does the book take a press while its card slides (page-card.ts, book-card.ts): the word under the finger as it came
+ * down is another one than the word there as it lifts, or the one the reader aimed at. A finger can scroll it meanwhile.
+ *
  * A press counts from when the finger made it, not from when the page came to it: on a slow phone the second tap of a
  * double tap waits while the first one's answer is drawn, and would else seem to come after the moment is over.
  */
 
-/** How long a control that has just appeared under the last press waits before it takes a press, ms. */
+/** How long a control that has just appeared under the last press, or a button that deletes, waits before it takes a press, ms. */
 export const PRESS_GUARD_MS = 400;
 /** Around a press that was not on a control, the spot is this many px in each direction (a finger's wobble). */
 const POINT_SLACK_PX = 8;
@@ -23,6 +26,9 @@ const POINT_SLACK_PX = 8;
 const BOX_SLACK_PX = 2;
 
 const CONTROL = 'button, [role="button"], [role="radio"], [role="tab"], [role="menuitem"], [role="checkbox"], [role="switch"], [role="link"], a[href], label, input, select, summary';
+
+/** What slides of the reading screen: the book's card, and with it the last row when it slides over the start page. */
+const SLIDING_BOOK = '.reader-area.card-moving > .reader-content-area, [data-book-card] .reader-area > .footline';
 
 interface Press {
   at: number;
@@ -49,6 +55,8 @@ function controlOf(event: Event): Element | null {
   }
   return null;
 }
+
+const onSlidingBook = (event: Event): boolean => event.composedPath().some((node) => node instanceof Element && node.matches(SLIDING_BOOK));
 
 /** Whether two controls are the same one, also when the page drew it again as a new element. */
 function sameControl(a: Element | null, b: Element | null): boolean {
@@ -86,7 +94,7 @@ function onPointerDown(event: PointerEvent): void {
   dropping = false;
   if (!event.isPrimary) return;
   const press = pressAt(event);
-  if (justAppearedUnderLastPress(event.clientX, event.clientY, press.control, press.at)) {
+  if (onSlidingBook(event) || justAppearedUnderLastPress(event.clientX, event.clientY, press.control, press.at)) {
     dropping = true;
     pending = null;
     drop(event);

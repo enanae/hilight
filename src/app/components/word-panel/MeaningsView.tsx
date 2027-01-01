@@ -13,6 +13,7 @@ import type { Sense } from './senses';
 import { LookupFailed, NO_DEFINITION } from './LookupFailed';
 import { DefinitionText, NamingText } from '../BookPieces';
 import { DictionaryCredit } from '../DictionaryCredit';
+import { WaitWords } from '../WaitWords';
 
 export function MeaningsView(props: {
   word: string;
@@ -35,7 +36,7 @@ export function MeaningsView(props: {
     if (result && !result.ok && result.reason !== 'not-found') return <LookupFailed reason={result.reason} />;
     return (
       <>
-        <p class="panel-empty-line">{result ? NO_DEFINITION : 'Looking up…'}</p>
+        <p class="panel-empty-line">{result ? NO_DEFINITION : <WaitWords>Looking up…</WaitWords>}</p>
         {result && after}
       </>
     );

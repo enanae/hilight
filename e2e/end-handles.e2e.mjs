@@ -16,9 +16,15 @@ const SHOTS = process.env.HANDLE_SHOTS ?? '';
 
 export const knownDefects = {};
 
-async function openBook(ctx, size = {}) {
+async function openBook(ctx, size = {}, settings = null) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
+  if (settings) {
+    await page.evaluate((s) => {
+      for (const [key, value] of Object.entries(s)) localStorage.setItem(key, value);
+    }, settings);
+    await page.reload();
+  }
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   return page;
@@ -203,7 +209,8 @@ export async function aMouseDragsAHandleToo(ctx) {
  * phrase is not left behind as a second saved phrase.
  */
 export async function aSavedPhraseMadeLongerKeepsItsLevel(ctx) {
-  const page = await openBook(ctx);
+  // The card stays after a level with "Go to the next word" turned off.
+  const page = await openBook(ctx, {}, { 'hilight-word-mode-move-on': 'off' });
   const { words } = await layout(page);
   await openWord(page, words[0]);
   await dragKnob(page, knob(await layout(page), 'end'), words[1]);

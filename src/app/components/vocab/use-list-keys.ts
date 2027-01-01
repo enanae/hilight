@@ -2,9 +2,10 @@
  * The word list's keys (story W2), taken before the page's shortcuts while Vocabulary is open: while nothing lies over
  * the list (the word card, a dialog, a menu) and focus is not in a field; from the search, ↓ goes into the list.
  */
-import { useEffect, useRef } from 'preact/hooks';
+import { escapeIsTaken } from '../../escape';
 import { digitOf } from '../../popup-keys';
 import { definition, modal } from '../../state';
+import { useKeyDown } from '../../use-key-down';
 import { listKeyAction, type ListAction, type ListView } from './list-keys';
 
 interface ListKeys {
@@ -22,6 +23,8 @@ function takeKey(event: KeyboardEvent, { view, search, clearSearch, act }: ListK
   const target = event.target instanceof Element ? event.target : null;
   if (definition.value || modal.value || target?.closest('.hl-popup, [role="menu"], select, textarea')) return false;
   if (target?.closest('[aria-haspopup]')) return false;
+  // The words being selected, or their review, close before the list does.
+  if (event.key === 'Escape' && escapeIsTaken()) return false;
   const inSearch = target?.matches('input') ?? false;
   // Escape in the search goes back one step, as everywhere else (R19): it clears what was typed, then leaves the
   // field; it closes Vocabulary only from the list.
@@ -40,16 +43,10 @@ function takeKey(event: KeyboardEvent, { view, search, clearSearch, act }: ListK
 
 /** Listen for the list's keys while `open`; the latest `keys` given are used. */
 export function useListKeys(open: boolean, keys: ListKeys): void {
-  const latest = useRef(keys);
-  latest.current = keys;
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!takeKey(event, latest.current)) return;
-      event.preventDefault();
-      event.stopPropagation();
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [open]);
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!takeKey(event, keys)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  useKeyDown(open, onKeyDown, { window: true, capture: true });
 }

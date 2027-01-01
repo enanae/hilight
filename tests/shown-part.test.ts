@@ -1,0 +1,33 @@
+// The number of words at each level in the part shown, as a mark changes it.
+import { describe, expect, it } from 'vitest';
+import { createShownPart } from '../src/reader/shown-part';
+import { DEFAULT_LEVELS } from '../src/levels/config';
+
+/** A part with the given words, each a span at level 0. */
+function partOf(words: string[], countsAs: (word: string) => string) {
+  const content = document.createElement('div');
+  content.innerHTML = words.map((word) => `<span class="hl-word" data-word="${word}" data-level="0">${word}</span>`).join(' ');
+  const spans = [...content.querySelectorAll<HTMLElement>('.hl-word')];
+  const part = createShownPart({
+    content: () => content,
+    entries: () => [],
+    levels: () => DEFAULT_LEVELS,
+    firstVisibleWord: () => spans[0]!,
+    partOf: () => 0,
+    partSpans: () => spans,
+    countsAs,
+    spansOf: (word) => spans.filter((span) => span.dataset.word === word),
+  });
+  part.divide();
+  return { part, spans };
+}
+
+describe('the counts of the part shown', () => {
+  it('move by one when a word in two forms is marked', () => {
+    const { part, spans } = partOf(['mostraban', 'mostraba'], () => 'mostrar');
+    expect(part.counts.value).toMatchObject({ 0: 1, 1: 0 });
+    for (const span of spans) span.dataset.level = '1';
+    part.countChanged(['mostraban', 'mostraba']);
+    expect(part.counts.value).toMatchObject({ 0: 0, 1: 1 });
+  });
+});

@@ -333,18 +333,18 @@ describe('callers while a long section is being marked', { timeout: 20_000 }, ()
     expect(last.textContent).toBe(`w15x${WORDS - 1}${'a'.repeat(16)}`);
     const before = markedParagraphs().length;
     const next = reader.wordBeside(last, 1);
-    expect(next?.span.textContent).toBe(`w16x0${'a'.repeat(16)}`);
+    expect(next?.textContent).toBe(`w16x0${'a'.repeat(16)}`);
     // The rest of a long section is left to the marking, which goes on in its slices (Ane, 21 Dec: no lag at Next word).
     expect(reader.marking.value).toBe(true);
     expect(markedParagraphs()).toHaveLength(before + 1);
     // Back again, and on along the paragraph just marked.
-    expect(reader.wordBeside(next!.span, -1)?.span).toBe(last);
-    expect(reader.wordBeside(next!.span, 1)?.span.textContent).toBe(`w16x1${'a'.repeat(16)}`);
+    expect(reader.wordBeside(next!, -1)).toBe(last);
+    expect(reader.wordBeside(next!, 1)?.textContent).toBe(`w16x1${'a'.repeat(16)}`);
   });
 
   it('a paragraph marked ahead of the marking is not marked again when it gets there', async () => {
     const last = wordSpans(content()).at(-1)!;
-    const next = reader.wordBeside(last, 1)!.span;
+    const next = reader.wordBeside(last, 1)!;
     await gate.release(PARAGRAPHS * 2);
     expect(reader.marking.value).toBe(false);
     expect(next.isConnected).toBe(true);

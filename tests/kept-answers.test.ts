@@ -50,11 +50,12 @@ describe('the answers kept from a table of forms', () => {
     expect(await readKeptAnswers(storage, 'es')).toEqual(answers);
   });
 
-  it('keep how a word was found: a genitive, a verb with pronouns', async () => {
+  it('keep how a word was found: a genitive, a verb with pronouns, a word that shares its level with another', async () => {
     const { storage } = device();
     const answers: KeptAnswers = new Map([
       ['verdens', { self: 'verden', candidates: ['verden'], genitive: true }],
       ['dámelo', { self: 'dámelo', candidates: ['dar'], pronouns: true }],
+      ['mich', { self: 'mich', candidates: ['ich'], paired: true }],
       ['casa', { self: 'casa', candidates: [] }],
     ]);
     await keepAnswers(storage, 'xx', answers);
@@ -121,7 +122,7 @@ it('answer for a word until the table is in use, without the dictionary forms be
 it('the kept list of tables is used when the server takes long to send its own', async () => {
   const { storage, entries } = device();
   const list = { format: 1, built: '', notice: '', languages: {} };
-  entries.set('http://test/forms/index.json', JSON.stringify(list));
+  entries.set('http://test/forms/tables.json', JSON.stringify(list));
   vi.useFakeTimers();
   const read = readManifest({ ...storage, fetch: () => new Promise(() => {}) });
   await vi.advanceTimersByTimeAsync(2000);

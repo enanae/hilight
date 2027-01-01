@@ -72,14 +72,17 @@ async function linesOfAParagraph(page) {
   });
 }
 
-/** After ↓ and after ↑, the back arrow and P go to the word before, and the forward arrow and N to the word after. */
+/** The letter that steps the way an arrow does (Ane, 27 Dec). */
+const LETTER_FOR = { ArrowLeft: 'a', ArrowRight: 'd' };
+
+/** After ↓ and after ↑, the back arrow, its letter and P go to the word before, and the forward arrow, its letter and N to the word after. */
 async function neighboursAfterChangingLine(page, { back, forward }) {
   await page.key('m'); // every word is a stop, so that the neighbour is the word beside
   const lines = await linesOfAParagraph(page);
   assert.ok(lines, 'a paragraph of three lines');
   const middle = lines[1][2];
   for (const line of ['ArrowDown', 'ArrowUp']) {
-    for (const [key, by] of [[back, -1], ['p', -1], [forward, 1], ['n', 1]]) {
+    for (const [key, by] of [[back, -1], [LETTER_FOR[back], -1], ['p', -1], [forward, 1], [LETTER_FOR[forward], 1], ['n', 1]]) {
       await openWord(page, middle);
       const reached = await step(page, line);
       const beside = await step(page, key);

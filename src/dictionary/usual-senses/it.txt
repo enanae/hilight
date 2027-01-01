@@ -28,7 +28,6 @@ affermare	Verb	to state, to claim
 affidamento	Noun	trust; custody, foster care (of a child)
 affine	akin
 affrontare	Verb	to face, to deal with
-agente	officer
 aggregato	aggregate
 agrario	agrarian
 aiutante	helper
@@ -65,7 +64,6 @@ aspirare	aspire
 assassino	Noun	murderer, killer
 assegno	check
 assicurazione	insurance
-associazione	clique
 assoluzione	acquittal
 assomigliare	resemble
 attacco	Noun	attack
@@ -89,7 +87,7 @@ bacino	basin
 badare	take
 baia	bay
 ballerino	dancer
-banco	bank
+banco	Noun	desk, counter; stall; bench
 banda	gang
 bara	coffin
 baracca	shack
@@ -123,7 +121,6 @@ cambiare	Verb	to change
 camera	Noun	room, bedroom; chamber
 cameriera	maid
 campagna	Noun	countryside; campaign
-campione	sample
 canale	Noun	channel; canal
 cancelleria	stationery
 cane	Noun	dog
@@ -154,14 +151,13 @@ celebrità	celebrity
 cellulare	Noun	mobile phone
 centenario	centennial
 centesimo	cent
-centrale	Noun	power station; headquarters
 centrale	Adjective	central
+centrale	Noun	power station; headquarters
 cercare	Verb	to look for; to try (cercare di: to try to)
 cervello	Noun	brain
 chiarezza	clarity
 chiaro	clear
 cintura	belt
-circa	about
 circolazione	circulation
 citare	Verb	to quote, to mention; to summon (to court)
 cittadino	citizen
@@ -179,11 +175,9 @@ comandare	command
 comma	Noun	paragraph, subsection (of a law)
 commercialista	accountant
 compagnia	Noun	company
-compagno	comrade
 compensare	compensate
 compiere	Verb	to carry out, to do; to complete; to turn (an age)
 compilare	compile
-compito	task
 complesso	Adjective	complex, complicated
 complesso	Noun	whole; complex
 comportare	Verb	to involve, to entail; (comportarsi) to behave
@@ -338,7 +332,6 @@ finta	Noun	pretence (fare finta: to pretend); feint
 finzione	fiction
 fissato	set
 folle	mad
-fondo	fund
 fonte	Noun	source; spring
 formato	format
 formazione	Noun	training, education; formation
@@ -355,7 +348,7 @@ funzionare	Verb	to work, to function
 fusto	stem
 futuro	Noun	future
 futuro	Adjective	future
-gala	frill
+gala	Noun	gala, a formal party; frill
 gamma	range
 gara	race
 gemma	gem
@@ -395,7 +388,6 @@ impegnare	Verb	to commit; to keep busy
 impegnativo	challenging
 impegno	commitment
 impermeabile	waterproof
-impiego	employment
 importare	Verb	to matter; to import
 impotente	powerless
 impresa	Noun	company, business; undertaking
@@ -455,13 +447,11 @@ lontano	Adjective	far, distant
 lontano	Adverb	far away
 lordo	gross
 losco	shady
-luna	moon
 macchina	Noun	car; machine
 madama	madam
 maestro	Noun	teacher (at primary school); master
 magari	maybe
 maggiore	Adjective	greater, larger; older; (il maggiore) the greatest
-male	evil
 maligno	malignant
 mancare	Verb	to be missing, to be lacking (mi manchi: I miss you)
 mancato	Adjective	missed, failed
@@ -519,7 +509,6 @@ netto	Adjective	clear, sharp; net
 nonostante	despite
 nota	Noun	note
 notizia	Noun	news, piece of news
-noto	known
 nullità	nonentity
 nullo	null
 obiettivo	Noun	goal, objective; lens
@@ -576,7 +565,7 @@ perdersi	lost
 personaggio	Noun	character (in a story); figure
 personale	Adjective	personal
 personale	Noun	staff
-pesca	fishing
+pesca	Noun	fishing; peach
 peschereccio	fishing
 piacere	Verb	to please, to be liked (mi piace: I like it)
 piacere	Noun	pleasure; favour
@@ -718,7 +707,7 @@ rivestimento	coating
 rivolgere	Verb	to address, to direct; (rivolgersi a) to turn to
 ronda	patrol
 rovescio	reverse
-rubrica	column
+rubrica	Noun	contacts, address book; column (in a newspaper)
 rude	rough
 sacramento	sacrament
 salmone	salmon
@@ -760,13 +749,12 @@ sfogo	vent
 sfumatura	Noun	shade, nuance
 si	you
 sicuro	Adjective	safe; sure, certain
-signora	Noun	lady; Mrs, madam
 signore	Noun	gentleman; Mr, sir; lord
 signorina	miss
 silenzio	Noun	silence
 sincero	sincere
 sindacato	union
-sito	site
+sito	Noun	website; site, place
 social	Noun	social media, social network
 società	Noun	company; society
 soffermare	Verb	(soffermarsi) to dwell on, to linger
@@ -800,12 +788,11 @@ spingere	Verb	to push; to drive (somebody to do something)
 spoglio	bare
 sposo	Noun	groom, husband
 squadra	team
-staccare	unyoke
+staccare	detach remove separate
 staffetta	relay
 stalla	stable
 stampa	Noun	press; printing
 stare	Verb	to stay, to be
-stazione	station
 stima	estimate
 storia	Noun	story; history
 storto	crooked
@@ -903,3 +890,173 @@ zoccola	slut
 persa	persian
 balsamo	Noun	balm, ointment; hair conditioner
 costa	Noun	coast
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+cieco	Adjective	blind
+da parte	Adverb	aside
+farsi da parte	Verb	to step aside
+sano	Adjective	healthy
+venire fuori	Verb	to come out
+via crucis	Noun	Via Crucis
+capoverso	paragraph
+fatti	Noun	facts, events
+digitale	digital
+invece	instead
+dinanzi	in front
+agente	agent
+associazione	association
+compromesso	compromise
+affetto	affection
+tutelare	protect
+leader	leader
+romanzo	novel
+campione	champion
+quasi	almost
+noto	well-known
+ricco	Adjective	rich, wealthy
+luna	Noun	moon
+insegnante	teacher
+classifica	Noun	ranking, league table
+abitante	inhabitant
+statale	Adjective	state, of the state
+interrogativo	question
+legato	connected
+bentornato	welcome back
+veterano	Noun	veteran
+graffio	scratch
+capriola	somersault
+sveglia	alarm clock
+buca	hole
+impostare	set up
+bollente	boiling hot
+opprimere	to oppress
+bidone	Noun	bin, drum
+spazzatura	rubbish
+pelato	bald
+dolce	Adjective	sweet; gentle
+dolce	Noun	sweet, dessert, cake
+circa	about approximately
+indicazione	Noun	direction, instruction; sign
+affitto	Noun	rent; renting
+sandalo	sandal shoe
+cerniera	Noun	hinge; zip
+fissare	Verb	to fix, to fasten; to stare at
+accogliente	welcoming friendly
+compito	Noun	task; homework
+cacciare	Verb	to hunt; to chase away
+montare	Verb	to climb, to mount; to assemble
+stupendo	wonderful
+denuncia	Noun	complaint, report to the police
+impennare	Verb	to rear up; to soar
+eruttare	to erupt
+profumino	Noun	nice smell
+brutto	Adjective	ugly, bad, nasty
+testare	to test
+compagno	Noun	companion, mate, partner
+vantare	Verb	to praise; to boast
+penna	pen
+male	Adverb	badly
+male	Noun	evil, harm; pain
+lamentare	Verb	to lament; to complain
+stropicciare	Verb	to crumple; to rub
+torcia	torch
+assistere	Verb	to assist, to help; to witness, to attend
+asta	Noun	pole, rod; auction
+repellente	Adjective	repellent; repulsive
+fondo	Noun	bottom; fund
+tenda	Noun	curtain; tent
+calcolo	computation calculation
+scansare	dodge
+imbrogliare	cheat trick
+escursionista	hiker
+succo	Noun	juice
+bagnare	wet soak
+scala	Noun	stairs, ladder; scale
+legamento	ligament
+cuffia	Noun	headphones; cap
+vescica	Noun	bladder; blister
+mansarda	Noun	attic room
+rifiutare	Verb	to refuse, to reject
+stazione	Noun	station (for trains or buses)
+distributore	Noun	dispenser, vending machine; petrol station
+sposare	Verb	to marry
+riso	Noun	rice; laughter
+piatto	Noun	plate, dish
+piatto	Adjective	flat
+zuppa	Noun	soup
+arrabbiato	Adjective	angry
+ammalare	Verb	to fall ill (ammalarsi)
+maglia	Noun	jumper, top, shirt; stitch
+turno	Noun	turn; shift (at work)
+azione	Noun	action; share (in a company)
+riprodurre	Verb	to play (music, a video); to reproduce
+riproduzione	Noun	reproduction; playing (of music, a video)
+presa	Noun	socket (for a plug); grip, hold
+ricetta	Noun	recipe; prescription
+pranzo	Noun	lunch
+silenziare	Verb	to mute, to silence
+corriere	Noun	courier, delivery company
+fuso	Noun	fuso orario: time zone; spindle
+ricorrente	Adjective	recurring, that comes back regularly
+luminosità	Noun	brightness
+file	Noun	file (on a computer)
+pasta	Noun	pasta; pastry, dough
+bagno	Noun	bathroom; bath; swim
+coglione	Noun	idiot, jerk (rude); testicle (rude)
+scacchi	Noun	chess
+stancante	Adjective	tiring
+fornitore	Noun	supplier
+soggiorno	Noun	living room; stay
+ritiro	Noun	withdrawal; collection, picking up
+riconsegna	Noun	return, giving back
+economico	Adjective	economic; cheap
+cavo	Noun	cable; hollow
+impostazione	Noun	setting; approach, the way something is set out
+asporto	Noun	takeaway; removal
+hamburger	Noun	hamburger
+quarto	Noun	fourth; quarter
+valutazione	Noun	rating, assessment; valuation
+periodo	Noun	period, time
+autonoleggio	Noun	car hire, car hire company
+pollice	Noun	thumb; inch
+arena	Noun	arena
+focolaio	Noun	outbreak, source of an infection
+droga	Noun	drug
+impianto	Noun	system, installation, plant
+titanio	Noun	titanium
+scontro	Noun	clash, fight; crash
+produttore	Noun	producer, manufacturer
+adesione	Noun	membership, joining, support
+foro	Noun	hole; forum
+infortunio	Noun	accident, injury
+insediamento	Noun	settlement; taking office
+licenza	Noun	licence, permit; leave from work
+svolgimento	Noun	carrying out, course
+primate	Noun	primate, an animal such as a monkey or an ape
+funerale	Noun	funeral
+elettro	Noun	electrum, a mix of gold and silver
+pellicola	Noun	film; plastic wrap
+Palladio	Proper noun	Andrea Palladio, an Italian architect of the 16th century
+Dover	Proper noun	Dover (a town in England)
+testimone	Noun	witness; baton (in a relay race)
+congresso	Noun	congress; conference
+udienza	Noun	hearing (in court); audience (with an important person)
+miglio	Noun	mile; millet
+sostenere	Verb	to claim, to maintain; to support, to hold up
+verificare	Verb	to check, to verify; verificarsi: to happen
+arrabbiare	Verb	arrabbiarsi: to get angry; to have rabies
+sparire	Verb	to disappear
+scendere	Verb	to go down, to come down; to get off
+accendere	Verb	to light; to switch on
+essere	Verb	to be
+correre	Verb	to run
+figlio	Noun	son, child
+chiedere	Verb	to ask, to ask for; to wonder (chiedersi: to wonder)
+impiego	Noun	job, employment; use
+guidare	Verb	to drive; to guide, to lead
+farla	Verb	to do it, to make it
+pistola	Noun	gun, pistol
+prestito	Noun	loan (prendere in prestito: to borrow)
+semplicemente	Adverb	simply, just
+epoca	Noun	time, age, era
+lasciare	Verb	to leave; to let
+ritorno	Noun	return

@@ -1,6 +1,6 @@
 /**
- * What opening a copy of the reader's words does to the words of one language (story KW1): for each word, the level
- * that changed last is kept. The copy's rows carry the date each level was set; this device knows the same.
+ * What opening a copy of the reader's words does to the words of one language: for each word, the level that changed
+ * last is kept. The copy's rows carry the date each level was set; this device knows the same.
  *
  * - A word this device has no level for takes the copy's level: an empty device never counts as newer.
  * - A word with a level here takes the copy's only when the copy's change is newer. A level here with no date was set
@@ -8,7 +8,7 @@
  * - A row of the copy with no date, or a date in the future (a wrong clock), only fills a gap.
  * - A date in the future here counts as none too: the level would otherwise win over every later change for as long.
  *
- * Planned before anything changes, so that the same plan is shown first (KW3) and then applied.
+ * Planned before anything changes, so that the same plan is shown first and then applied.
  */
 import type { Level, StoredLevel, VocabRow } from '../types';
 
@@ -24,7 +24,7 @@ export interface WordsHere {
   key(word: string): string;
 }
 
-/** A word with another level in the copy than here: both sides, and which one the newer-change rule keeps (KW10). */
+/** A word with another level in the copy than here: both sides, and which one the newer-change rule keeps. */
 export interface Clash {
   word: string;
   copy: { level: StoredLevel; changed?: number };
@@ -110,8 +110,8 @@ export function withPicks(language: string, plan: ImportPlan, picks: Picks): Imp
 }
 
 /**
- * Replacing this device's words of a language with a copy's (story KW9): every word in the copy takes its level there,
- * with its date there; every word here that the copy does not hold is removed. `saved` are this device's saved words.
+ * Replacing this device's words of a language with a copy's: every word in the copy takes its level there, with its
+ * date there; every word here that the copy does not hold is removed. `saved` are this device's saved words.
  */
 export interface ReplacePlan {
   /** Levels to store exactly as given (0 removes the word), with the copy's dates. */

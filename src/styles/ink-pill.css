@@ -133,7 +133,6 @@
   background: var(--fill);
   color: var(--text);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 /* A finger can press 44 px. */
 .action-menu-button::after {
@@ -146,6 +145,8 @@
 }
 .ink-menu.action-menu {
   min-width: 15rem;
+  /* As far from the page's edge at its start as ⋯ is at its end. */
+  max-width: calc(100% - 2 * var(--space-6));
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);
@@ -158,8 +159,9 @@
   align-items: center;
   gap: var(--gap-groups);
   width: 100%;
-  height: var(--row-h);
-  padding: 0 16px;
+  /* A name of two or three lines makes its row taller, never runs over the next one (27 Dec 2026). */
+  min-height: var(--row-h);
+  padding: 8px 16px;
   border: 0;
   background: none;
   color: var(--text);

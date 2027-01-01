@@ -4,7 +4,8 @@
  */
 import { gunzipSync, gzipSync, strToU8 } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dictionaryAnsweredLately, fetchLemmas, forgetCompounds, lookupExact, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { dictionaryAnsweredLately, fetchLemmas, lookupExact, lookupWord } from '../src/dictionary/lookup';
 import { putDefinition } from '../src/vocab/db';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
@@ -148,7 +149,7 @@ describe('downloading a dictionary', () => {
   it('stores no index when a part fails, so a half dictionary is never used', async () => {
     const { state, cache } = server();
     state.fail = 'a1.txt.gz';
-    expect(await downloadDictionary('es')).toBe('failed');
+    expect(await downloadDictionary('es')).toBe('server');
     expect(cache.stored().includes('es/index.json')).toBe(false);
     expect(await offlineSections('es', 'casa')).toBeNull();
   });
@@ -303,6 +304,21 @@ describe('a form looked up offline', () => {
     expect(definitionHtml('@denkst du@contraction of denkst du', 'German', 'de')).toContain('title="denkst du"');
   });
 
+  it('names the dictionary form behind a form of the word, and the first of two spellings', () => {
+    expect(definitionHtml('@third active infinitive of ottaa@abessive of third active infinitive of ottaa', 'Finnish', 'fi')).toContain('title="ottaa"');
+    expect(definitionHtml('@markkinat /markkina@adessive plural of markkinat', 'Finnish', 'fi')).toContain('title="markkinat"');
+    expect(definitionHtml('@end of story@alternative form of end of story', 'English', 'en')).toContain('title="end of story"');
+  });
+
+  it.each([
+    ['second/third-person singular single-possession possessive ablative of saat', 'saat'],
+    ['feminine (singular) nominative of летний', 'летний'],
+    ['third singular possessive of sıra', 'sıra'],
+    ['third-person singular multiple-possession locative of açık', 'açık'],
+  ])('knows a line that only names the form: %s', (line, word) => {
+    expect(definitionHtml(line, 'Turkish', 'tr')).toContain(`title="${word}"`);
+  });
+
   it('reads a line the export marked already once, without showing its marks (24 Dec 2026)', () => {
     expect(definitionHtml('@är@pronunciation spelling of är', 'Swedish', 'sv')).not.toContain('@');
     expect(definitionHtml('@अंदर@alternative spelling of अंदर (andar)', 'Hindi', 'hi')).toContain('title="अंदर"');
@@ -330,10 +346,13 @@ describe('a name in another case than its page, offline', () => {
 describe('a line that only says which form of a word this is, offline', () => {
   it.each([
     ['uk', 'пліткуватиме', 'пліткувати', 'third-person singular synthetic future indicative of пліткува́ти impf (plitkuváty)'],
-    ['pl', 'serwisie', 'serwis', 'vocative/locative singular of serwis'],
+    ['pl', 'notesie', 'notes', 'vocative/locative singular of notes'],
     ['id', 'merenggang', 'renggang', 'active of renggang'],
     ['fi', 'puin', 'puida', 'first-person singular present/past indicative of puida'],
     ['tr', 'halatımıza', 'halat', 'first-person plural single-possession possessive dative of halat'],
+    ['nl', 'uitkomt', 'uitkomen', 'second/third-person singular dependent-clause present indicative of uitkomen'],
+    ['nl', 'afkwaamt', 'afkomen', 'second-person (gij) singular dependent-clause past indicative of afkomen'],
+    ['nl', 'afbreke', 'afbreken', '(dated or formal) singular dependent-clause present subjunctive of afbreken'],
   ])('leads to the word it names, though the export does not mark it (%s %s)', async (language, form, word, line) => {
     serveOnePart(language, [`${word}\tNoun\tits meaning`, `${form}\tNoun\t${line}`]);
     expect(await downloadDictionary(language)).toBe('done');
@@ -348,6 +367,30 @@ describe('a line that only says which form of a word this is, offline', () => {
 });
 
 describe('a line that only names another spelling of the word, offline', () => {
+  it('leads an old German spelling and a Norwegian one that was replaced to the word they name', async () => {
+    expect(definitionHtml('@Kuss which was deprecated in the spelling reform@Formerly standard spelling of Kuss which was deprecated in the spelling reform (Rechtschreibreform) of 1996.', 'German', 'de')).toContain('title="Kuss"');
+    const replaced = definitionHtml('form removed by a 1982 spelling decision; superseded by musikal', 'Norwegian Bokmål', 'nb');
+    expect(replaced).toContain('title="musikal"');
+    expect(replaced).toContain('former spelling of');
+  });
+
+  // The gloss was cut at its semicolon, "evening meal”)", and the note on where a spelling is used was shown as its definition (26 Dec 2026).
+  it.each([
+    ['nb', 'kveldsmaten\tNoun\t@kveldsmat@definite singular of kveldsmat (“supper; evening meal”)', 'kveldsmaten', 'supper; evening meal'],
+    ['pt', 'projecto\tNoun\tpre-reform spelling (used until 1990) of projeto; still used where the agreement hasn’t come into effect\nprojeto\tNoun\tproject', 'projecto', 'project'],
+    ['pt', 'chegar\tVerb\tto arrive\nchegaram\tVerb\tthird-person plural preterite/pluperfect indicative of chegar', 'chegaram', 'to arrive'],
+    ['it', "dimmi\tVerb\tcompound of di', the second-person singular imperative form of dire, with mi\ndire\tVerb\tto say", 'dimmi', 'to say'],
+    ['it', 'vederlo\tVerb\tcompound of the infinitive vedere with lo\nvedere\tVerb\tto see', 'vederlo', 'to see'],
+    ['tr', 'alabilmek\tNoun\tability participle of almak\nalmak\tVerb\tto take', 'alabilmek', 'to take'],
+  ])('%s: what the line says of the word it names (%#)', async (language, lines, word, meaning) => {
+    serveOnePart(language, lines.split('\n').sort());
+    expect(await downloadDictionary(language)).toBe('done');
+    const result = await lookupWord(language, word);
+    const shown = result.ok ? [...(result.entry.lemmaDefinitions ?? []), ...result.entry.definitions].map((d) => d.text) : [];
+    expect(shown).toContain(meaning);
+    expect(shown.filter((text) => text.startsWith('still used') || text.endsWith('”)') && !text.includes('“'))).toEqual([]);
+  });
+
   // The export does not mark these as pointers, so "văn hóa" showed the name of a spelling and no meaning (24 Dec 2026).
   it('leads to the word it names, as on Wiktionary\'s page', async () => {
     serveOnePart('vi', ['văn hoá\tNoun\tculture', 'văn hóa\tNoun\tTraditional tone placement spelling of văn hoá.']);
@@ -362,6 +405,7 @@ describe('a line that only names another spelling of the word, offline', () => {
     ['(informal) nuqtaless form of आख़री (āxrī)', 'आख़री'],
     ['Traditional tone placement spelling of cộng hoà liên bang (“federal republic”).', 'cộng hoà liên bang'],
     ['Former spelling of Akt which is no longer standard.', 'Akt'],
+    ['pre-reform spelling (used until 1943 in Brazil and 1990 in Portugal) of ação; still used where the agreement hasn’t come into effect', 'ação'],
     ['(Mandarin) erhua form of 雜貨鋪／杂货铺 (záhuòpù)', '雜貨鋪'],
   ])('reads %s as naming %s', (line, word) => {
     const link = /form-of-definition-link.*title="([^"]*)"/u.exec(definitionHtml(line, 'X', 'xx'));
@@ -422,7 +466,7 @@ describe('a dictionary downloaded before the site rebuilt it', () => {
     Object.assign(state, build(LINES, 4, 'b'));
     state.fail = 'b1.txt.gz';
     // A failed update says nothing and keeps the stored dictionary whole, with what arrived of the new one for next time.
-    expect(await updateDictionary('es')).toBe('failed');
+    expect(await updateDictionary('es')).toBe('server');
     expect(cache.stored()).toEqual(['es/a0.txt.gz', 'es/a1.txt.gz', 'es/a2.txt.gz', 'es/b0.txt.gz', 'es/index.json']);
     expect((await offlineSections('es', 'casar'))?.[0]?.definitions).toEqual(['to marry']);
     state.fail = null;

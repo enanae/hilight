@@ -70,7 +70,8 @@ export async function nameKeepsTheModeOnAndMovesOn(ctx) {
   const after = await movedFrom(page, marta.index, 'I moved on from Marta');
   assert.ok(after.index > marta.index, `the next word after Marta (${after.text})`);
   assert.ok(after.open, 'the mode is still on');
-  assert.equal(await page.evaluate(() => window.__e2e.words('Marta')[0].dataset.name), '', 'Marta is a name now');
+  // As a name once the whole book has been read, before that as a word in every form.
+  assert.equal(await page.evaluate(() => window.__e2e.words('Marta')[0].matches('[data-name], [data-skip]')), true, 'Marta is ignored now');
 
   // Tomás may lie under the card: the mode is ended first, then started again on him.
   await page.key('Escape');
@@ -192,7 +193,7 @@ export async function nextWordPointsTheWayRightToLeftTextRuns(ctx) {
   }
 }
 
-/** In vertical text (story V2) ← and ↓ go forward through the words, down the column and on to the next column; → and ↑ go back. */
+/** In vertical text (story V2) ← and ↓ go forward through the words, down the column and on to the next column; → and ↑ go back. A and D go the way of ← and →. */
 export async function arrowsInVerticalText(ctx) {
   const page = await openBook(ctx, ctx.books.japanese, DESKTOP, () => {
     localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' }));
@@ -216,6 +217,12 @@ export async function arrowsInVerticalText(ctx) {
   await page.key('ArrowRight');
   const right = await movedFrom(page, up.index, 'right arrow');
   assert.ok(right.index < up.index, 'right goes back too');
+  await page.key('a');
+  const a = await movedFrom(page, right.index, 'A');
+  assert.ok(a.index > right.index, 'A goes forward, as left does');
+  await page.key('d');
+  const d = await movedFrom(page, a.index, 'D');
+  assert.ok(d.index < a.index, 'D goes back, as right does');
 }
 
 /** At the end of a chapter the popup says so; one more press goes on into the next chapter. */
@@ -298,9 +305,10 @@ export async function phoneSheetMovesAndKeepsTheWordAboveIt(ctx) {
 
 /**
  * Story R9: stepping to a word below the screen keeps the definition open the whole time (it never closes and
- * reopens), answers at once, and moves the page only as far as needed to show the word (design rule 1).
+ * reopens), answers at once, and brings the word's line to the middle of the page, with the text before and after it
+ * (Ane, 27 Dec 2026: "so i can see the word in its context"). Until then the page moved by the least.
  */
-export async function nextWordOffScreenKeepsTheDefinitionOpenAndScrollsTheLeast(ctx) {
+export async function nextWordOffScreenKeepsTheDefinitionOpenAndShowsTheWordInItsText(ctx) {
   const page = await openBook(ctx, ctx.books.spanish);
   await page.startStepping();
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the first word open' });
@@ -328,8 +336,8 @@ export async function nextWordOffScreenKeepsTheDefinitionOpenAndScrollsTheLeast(
   }
   assert.ok(scrolled, 'a step reached a word below the screen');
   const view = await page.evaluate(() => window.__e2e.rect(document.querySelector('.epub-scroller')));
-  // The word ends up just inside the bottom of the page, not in its middle.
-  assert.ok(scrolled.after.rect.y > view.top + view.height * 0.6, `the word is near the bottom edge (${JSON.stringify(scrolled.after.rect)} in ${JSON.stringify(view)})`);
+  const fromTheMiddle = Math.abs(scrolled.after.rect.y - (view.top + view.height / 2));
+  assert.ok(fromTheMiddle < view.height * 0.1, `the word's line is in the middle of the page (${JSON.stringify(scrolled.after.rect)} in ${JSON.stringify(view)})`);
   const closed = await page.evaluate(() => {
     cancelAnimationFrame(window.__watching);
     return window.__closedFrames;
@@ -370,12 +378,11 @@ export async function wordSplitAnewKeepsTheOpenWord(ctx) {
 }
 
 /**
- * Next and Previous, forward and back, over a saved phrase and a Known word (Ane, 18 Dec: "default is highlighted words
- * and unknown words only, and word by word inside phrases. m means all words including known and unknown and levels and
- * word by word inside phrases"). Until then a saved phrase was one stop, its own words passed over, and M went to the
- * highlighted words only.
+ * Next and Previous, forward and back, over a saved phrase and a Known word: by default once at the phrase, which opens
+ * whole (Ane, 26 Dec 2026: "Stop once on the phrase"), and past the Known word; with M at every word, those inside the
+ * phrase too (Ane, 18 Dec: "m means all words including known and unknown and levels and word by word inside phrases").
  */
-export async function nextAndPreviousGoWordByWordInsidePhrasesAndMAddsKnownWords(ctx) {
+export async function nextAndPreviousStopOnceOnAPhraseAndMStopsAtEveryWord(ctx) {
   const page = await ctx.newPage({ ...DESKTOP, moveOn: false });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
@@ -414,17 +421,18 @@ export async function nextAndPreviousGoWordByWordInsidePhrasesAndMAddsKnownWords
     for (const word of words) await press(key, word, `${key.toUpperCase()} to ${word} ${how}`);
   };
 
-  // By default: the Known word passed over, the phrase word by word.
+  const PHRASE = 'Phrase: casa pequeña';
+  // By default: the Known word passed over, the phrase one stop.
   await define(page, 'vivía');
-  await walk('n', ['en', 'casa', 'pequeña', 'junto'], 'by default');
-  await walk('p', ['pequeña', 'casa', 'en'], 'back by default');
+  await walk('n', ['en', PHRASE, 'junto'], 'by default');
+  await walk('p', [PHRASE, 'en'], 'back by default');
   // Back from a word reached another way, with no steps to retrace.
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
   await define(page, 'junto');
-  await walk('p', ['pequeña', 'casa', 'en'], 'back from junto by default');
+  await walk('p', [PHRASE, 'en'], 'back from junto by default');
 
-  // M: every word, the Known one too, still word by word inside the phrase.
+  // M: every word, the Known one too, and word by word inside the phrase.
   await page.key('m');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('[data-stops="every"]'), { message: 'M switched to every word' });
   await walk('n', ['una', 'casa', 'pequeña'], 'with every word');
@@ -434,9 +442,9 @@ export async function nextAndPreviousGoWordByWordInsidePhrasesAndMAddsKnownWords
   await define(page, 'junto');
   await walk('p', ['pequeña', 'casa', 'una', 'en'], 'back from junto with every word');
 
-  // M again: back to the default, the Known word passed over again.
+  // M again: back to the default, one stop on the phrase again.
   await page.key('m');
   await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('[data-stops]'), { message: 'M switched back' });
-  await walk('n', ['casa'], 'by default again');
+  await walk('n', [PHRASE], 'by default again');
   await page.close();
 }

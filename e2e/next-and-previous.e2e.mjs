@@ -68,7 +68,8 @@ export async function aQuickSecondTapOnTheSheetIsNotADoubleTapZoom(ctx) {
       next: of(next),
       level: of(popup.querySelector('.level-band button')),
       popup: of(popup),
-      footline: of(document.querySelector('#footline .footline-row')),
+      footline: of(document.querySelector('#btn-desk')),
+      bookName: of(document.querySelector('#btn-contents')),
       runningHead: of(document.querySelector('.running-head-title')),
     };
   });

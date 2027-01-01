@@ -6,10 +6,19 @@
  * at all sets it back to online. Aborted and timed-out requests say nothing.
  */
 
+/**
+ * Whether the device itself says that it has no connection. For what does not need the dictionary, such as a download
+ * from another address: the dictionary can be out of reach while the rest of the internet is not. The answer can be
+ * wrong both ways (a dead Wi-Fi; Safari in the iPhone simulator). For looking words up, ask isOnline.
+ */
+export function deviceSaysOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
 type Listener = (online: boolean) => void;
 
 const listeners = new Set<Listener>();
-let online = typeof navigator === 'undefined' || navigator.onLine !== false;
+let online = !deviceSaysOffline();
 /** When a request last failed to connect, in ms since the epoch; 0 when none has. */
 let failedAt = 0;
 
@@ -52,5 +61,5 @@ export function noteRequest(outcome: 'answered' | 'unreachable'): void {
 /** Back to what the browser says, for tests. */
 export function resetNetworkState(): void {
   failedAt = 0;
-  set(typeof navigator === 'undefined' || navigator.onLine !== false);
+  set(!deviceSaysOffline());
 }

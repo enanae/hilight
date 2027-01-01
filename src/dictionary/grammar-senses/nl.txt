@@ -38,11 +38,9 @@ heeft	Verb	has
 was	Verb	was
 door	Preposition	through
 door	Preposition	by
-als	Conjunction	as, like
-als	Conjunction	if, when
+als	Conjunction	if, when; as, like
 om	Particle	in order to (om te: to)
-om	Preposition	around
-om	Preposition	at (a time: om drie uur)
+om	Preposition	at (om drie uur: at three o'clock); about (het gaat om geld: it is about money); around
 bij	Preposition	at, near, with
 uit	Preposition	out of, from
 uit	Adverb	out, over
@@ -201,8 +199,8 @@ nog	Adverb	still, yet
 nog	Adverb	more, another (nog een: another one)
 al	Adverb	already
 al	Determiner	all
-dan	Adverb	then
 dan	Conjunction	than
+dan	Adverb	then
 nu	Adverb	now
 wel	Adverb	indeed, really (stresses yes)
 wel	Adverb	probably, I suppose
@@ -223,7 +221,8 @@ heel	Adverb	very
 heel	Adjective	whole
 veel	Determiner	much, many, a lot
 meer	Adverb	more
-alleen	Adverb	only
+meer	Noun	lake
+alleen	Adverb	only; alone
 alleen	Adjective	alone
 even	Adverb	just, for a moment
 weer	Adverb	again
@@ -389,3 +388,4 @@ waarvolgens	Adverb	according to which
 waarvoor	Adverb	for which, before which; for what
 waarvoorbij	Adverb	past which; past what
 waarzonder	Adverb	without which
+zult	Verb	will (je zult: you will)

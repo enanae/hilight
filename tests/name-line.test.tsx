@@ -10,7 +10,7 @@ import { useHeadFacts, type ShownHeadFacts } from '../src/app/components/word-pa
 import { isProperNoun } from '../src/dictionary/head-facts';
 import { parseParadigms } from '../src/forms/paradigms';
 import { nounFactsFromTable } from '../src/forms/noun-facts';
-import { readableDefinition, readableEntry, sameDefinition, withoutOriginNotes } from '../src/dictionary/wiktionary';
+import { readableDefinition, readableEntry, sameDefinition, withoutNotes } from '../src/dictionary/wiktionary';
 import type { DictionaryEntry } from '../src/types';
 
 afterEach(cleanup);
@@ -91,9 +91,9 @@ describe('a note in brackets on where a name came from', () => {
 
   it('is left out of the definition', () => {
     expect(readableDefinition(XIMENA)).toBe('a female given name from Old Spanish, variant of Jimena');
-    expect(withoutOriginNotes('a male given name [from Hebrew]')).toBe('a male given name');
-    expect(withoutOriginNotes('a surname [of Basque origin].')).toBe('a surname.');
-    expect(withoutOriginNotes('a male given name from Arabic [ultimately from Aramaic], equivalent to English Thomas')).toBe('a male given name from Arabic, equivalent to English Thomas');
+    expect(withoutNotes('a male given name [from Hebrew]')).toBe('a male given name');
+    expect(withoutNotes('a surname [of Basque origin].')).toBe('a surname.');
+    expect(withoutNotes('a male given name from Arabic [ultimately from Aramaic], equivalent to English Thomas')).toBe('a male given name from Arabic, equivalent to English Thomas');
   });
 
   it('leaves out when a word had the meaning, and the numbers of footnotes', () => {
@@ -103,10 +103,66 @@ describe('a note in brackets on where a name came from', () => {
     expect(readableDefinition('a bottle [2.5 liters]')).toBe('a bottle [2.5 liters]');
   });
 
+  it('leaves out how the word is built into a sentence', () => {
+    expect(readableDefinition('to hear [auxiliary avere]')).toBe('to hear');
+    expect(readableDefinition('to result from [+عَنْ (object)], to happen to [+لِ (object)]')).toBe('to result from, to happen to');
+    expect(readableDefinition('to hope [(often) with of]; to long')).toBe('to hope; to long');
+    expect(readableDefinition('to make love [reciprocal or with kanssa ‘with’]')).toBe('to make love');
+    // A note may hold brackets of its own (Italian abbellare).
+    expect(readableDefinition('to be pleasing [with a ‘to [someone]’] (like)')).toBe('to be pleasing (like)');
+    // Written straight into the line, its words left once its tags were taken (Finnish pyytää, 18 Dec 2026).
+    expect(readableDefinition('to ask (for), request [with or ‘who is asked’, along with ‘for something’]')).toBe('to ask (for), request');
+    expect(readableDefinition('[with accusative] to wait for')).toBe('to wait for');
+  });
+
+  it('leaves out a long explanation of English words that already say the same', () => {
+    expect(readableDefinition('list, register, roll (register or roll of paper consisting of an enumeration or compilation of a set of possible items)')).toBe('list, register, roll');
+    expect(readableDefinition('to serve; to call, to name (to consider (someone) as a true representative of a category); to use')).toBe('to serve; to call, to name; to use');
+    for (const kept of [
+      // One word alone: which of its meanings.
+      'party (a political group considered as a formal whole)',
+      'bank, shore (border between land and water)',
+      'Frankfurt, Frankfurt am Main (the largest city in Hesse, in central Germany)',
+      'to go, to walk (used of regular movement on foot, there and back)',
+      'must, have to (minun pitää: I must; sinun pitää: you must, you have to)',
+      'to send, to dispatch (of a person who sends a letter to somebody)',
+    ]) expect(readableDefinition(kept)).toBe(kept);
+  });
+
+  it('puts the explanation of an English word in brackets, as on the Thai and Indonesian pages', () => {
+    expect(readableDefinition('screen: surface on which pictures may be displayed.')).toBe('screen (surface on which pictures may be displayed)');
+    expect(readableDefinition('to avoid: to keep away (from); to stay away (from)')).toBe('to avoid (to keep away (from); to stay away (from))');
+    expect(readableDefinition('force, coercion: the use of bodily power to make somebody do something')).toBe('force, coercion');
+    for (const kept of [
+      'hollow container: bowl, vessel, etc.',
+      'judicial officer: judge, justice, etc.',
+      'to take by force: to usurp, to seize, to rob, etc.',
+      'gold coin: dinar',
+      'female equivalent of raposo: vixen (female fox)',
+      'flamme opp: to flare up, leap into flame',
+    ]) expect(readableDefinition(kept)).toBe(kept);
+  });
+
+  it('leaves out what a small word is for, before the words that say what it means', () => {
+    expect(readableDefinition('denotes location; above, over')).toBe('above, over');
+    expect(readableDefinition('introduces a clause of doubt: as if, that supposedly')).toBe('as if, that supposedly');
+    expect(readableDefinition('used to express pleasure, surprise, or happiness')).toBe('used to express pleasure, surprise, or happiness');
+    expect(readableDefinition('denotes static location; also an internal state')).toBe('denotes static location; also an internal state');
+  });
+
+  it('keeps the explanations that alone tell two definitions apart', () => {
+    const texts = [
+      'to commemorate, to mark (to honor the memory of someone with a ceremony)',
+      'to commemorate, to mark (to serve as a memorial to someone or something)',
+      'to record, to write down (to put something on paper so that it is kept)',
+    ];
+    const entry = readableEntry({ word: 'upamiętniać', phonetic: '', definitions: texts.map((text) => ({ text, partOfSpeech: 'Verb' })) } as DictionaryEntry);
+    expect(entry.definitions.map(({ text }) => text)).toEqual([texts[0], texts[1], 'to record, to write down']);
+  });
+
   it('leaves other brackets alone', () => {
-    expect(withoutOriginNotes('to take [something] from [someone]')).toBe('to take [something] from [someone]');
-    expect(withoutOriginNotes('[with accusative] to wait for')).toBe('[with accusative] to wait for');
-    expect(withoutOriginNotes('a king [of the Franks]')).toBe('a king [of the Franks]');
+    expect(withoutNotes('to take [something] from [someone]')).toBe('to take [something] from [someone]');
+    expect(withoutNotes('a king [of the Franks]')).toBe('a king [of the Franks]');
   });
 
   it('is left out of a definition kept from before, and a meaning picked then is still found', () => {

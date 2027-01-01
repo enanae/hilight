@@ -59,7 +59,7 @@
     width: auto;
     margin: 0;
     border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
     padding: var(--space-6) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
   }
 

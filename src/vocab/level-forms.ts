@@ -25,13 +25,12 @@
  * A word the reader gave a dictionary form by hand needs nothing here: the
  * correction makes that form its saved form (src/text/corrections.ts).
  */
-import { capitalisesNouns, primaryLanguage, spellingKeyOf } from '../text/word-key';
+import { spellingKeyOf } from '../text/word-key';
 import { forms, type FormStore } from '../phrases/forms';
 import { correctionsFor, type Corrections } from '../text/corrections';
 import type { WordForms } from './vocabulary';
-
-/** Languages whose saved words are the forms an analyser gives (src/text/analysers/index.ts). */
-const ANALYSED = new Set(['ja', 'ko', 'zh']);
+import { needsLanguagePack } from '../languages/words';
+import { capitalisesNouns } from '../languages/writing';
 
 /** Per corrections object: the joined words and names, which keep their own level. */
 const ownLevel = new WeakMap<Corrections, Set<string>>();
@@ -48,7 +47,7 @@ function keepsOwnLevel(language: string, word: string): boolean {
 const following = new Map<string, boolean>();
 const follows = (language: string) => {
   let answer = following.get(language);
-  if (answer === undefined) following.set(language, (answer = !ANALYSED.has(primaryLanguage(language))));
+  if (answer === undefined) following.set(language, (answer = !needsLanguagePack(language)));
   return answer;
 };
 
@@ -108,7 +107,7 @@ function markedAs(store: FormStore, language: string, word: string, isSaved: (wo
  * The spellings the store of forms may know a saved form under: in a language that writes nouns with a capital, the
  * saved büffel is the store's Büffel too (see levelFormOf).
  */
-function storeSpellings(language: string, form: string): string[] {
+export function storeSpellings(language: string, form: string): string[] {
   if (!capitalisesNouns(language)) return [form];
   const [initial = '', ...rest] = [...form];
   const capital = initial.toLocaleUpperCase(language) + rest.join('');
@@ -155,7 +154,7 @@ export function createLevelForms(store: FormStore): LevelForms {
       if (levelFormOf(store, language, word, formWithoutLookups) !== shown) store.keepReading(language, word, shown);
     },
     rowOf: (language, saved) => (itself(language, saved) || isOwnRow(store, language, saved) ? saved : levelFormOf(store, language, saved)),
-    subscribe: (listener) => store.subscribe((language, words, all) => follows(language) && listener(language, withNounForms(store, language, words), all)),
+    subscribe: (listener) => store.subscribe((language, words, all, reread) => follows(language) && listener(language, withNounForms(store, language, words), all, reread)),
     relatedForms: (language, form) => (follows(language) ? followers(language, form, (spelling) => store.relatedForms(language, spelling)) : []),
     useSaved: (saved) => store.useSaved(saved),
     settled: (language) => !follows(language) || store.settled(language),

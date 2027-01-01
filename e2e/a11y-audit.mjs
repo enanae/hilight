@@ -21,9 +21,8 @@
  * Test books and the canned dictionary of e2e/fixtures are used; Google Fonts are answered with nothing, so nothing
  * is sent to the network (the fonts are the system's fallbacks, which the contrast numbers do not depend on).
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -31,13 +30,13 @@ import { fileURLToPath } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { Page } from './lib/page.mjs';
+import { previewServer, viteBin } from './lib/preview-server.mjs';
 import { turnSettingsTo } from './lib/settings.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(E2E, '..');
 const BUILD = resolve(ROOT, process.env.HILIGHT_BUILD_DIR || join('e2e', '.artifacts', 'build'));
-const BASE = '/hilight/';
 const SIZES = {
   phone: { width: 375, height: 667, mobile: true, dpr: 2 },
   desktop: { width: 1280, height: 800, mobile: false, dpr: 1 },
@@ -66,30 +65,9 @@ function parseArgs(argv) {
   return o;
 }
 
-const viteBin = () => join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
 function build() {
   const r = spawnSync(process.execPath, [viteBin(), 'build', '--outDir', BUILD, '--emptyOutDir', '--logLevel', 'warn'], { cwd: ROOT, encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`vite build failed:\n${r.stdout}\n${r.stderr}`);
-}
-const freePort = () =>
-  new Promise((res, rej) => {
-    const s = createServer();
-    s.unref();
-    s.on('error', rej);
-    s.listen(0, '127.0.0.1', () => {
-      const { port } = s.address();
-      s.close(() => res(port));
-    });
-  });
-async function startPreview(port) {
-  const url = `http://127.0.0.1:${port}${BASE}`;
-  const child = spawn(process.execPath, [viteBin(), 'preview', '--outDir', BUILD, '--port', String(port), '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
-  const deadline = Date.now() + 20_000;
-  while (!(await fetch(url).then((r) => r.ok, () => false))) {
-    if (Date.now() > deadline) throw new Error('vite preview did not answer');
-    await sleep(100);
-  }
-  return { url, origin: `http://127.0.0.1:${port}`, stop: () => child.kill('SIGTERM') };
 }
 const pause = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
 async function settle(page, ms = 250) {
@@ -696,7 +674,8 @@ async function main() {
   if (o.buildOnly) return 0;
   const size = SIZES[o.size];
   if (!size) throw new Error(`unknown size ${o.size}`);
-  const server = await startPreview(await freePort());
+  const server = previewServer(BUILD);
+  await server.start();
   const work = mkdtempSync(join(tmpdir(), 'hilight-a11y-'));
   const books = writeBooks(join(work, 'books'));
   const notAnEpub = join(work, 'notes.docx');
@@ -1028,7 +1007,7 @@ async function main() {
           await pause(page, 250);
         }
         // Each page of the book (and each tab of Try on your book), surveyed from its top.
-        for (const [at, tab] of [['contents'], ['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['study'], ['fix'], ['data']]) {
+        for (const [at, tab] of [['contents'], ['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['marking'], ['practice'], ['fix'], ['data']]) {
           await turnSettingsTo(page, at, tab ?? null);
           await page.evaluate(() => document.querySelector('.modal-body')?.scrollTo(0, 0));
           await pause(page, 150);
@@ -1072,7 +1051,7 @@ async function main() {
     writeFileSync(join(dir, `${tag}.json`), JSON.stringify(result));
     try { connection.close(); } catch {}
     await chrome.stop();
-    server.stop();
+    await server.stop();
     rmSync(work, { recursive: true, force: true });
   }
   console.log(`wrote ${join(dir, `${tag}.json`)}`);
@@ -1243,7 +1222,7 @@ async function langMode(page, books, server, result, shots, size) {
         rec.popup = await page.evaluate(() => {
           const A = window.__a11y; const p = window.__e2e.popup(); const q = (s) => p.querySelector(s);
           const pick = (label, el) => (el ? { label, text: A.text(el).slice(0, 30), ...A.langOf(el) } : { label, missing: true });
-          return [pick('popup', p), pick('headword', q('.hl-popup-word, .hl-popup-entry-word')), pick('definition list', q('.hl-popup-defs')), pick('first definition', q('.hl-popup-defs li')), pick('lemma', q('.hl-popup-lemma')), pick('state line', q('.hl-popup-state')), pick('note', q('.hl-note-input, .hl-note-text'))];
+          return [pick('popup', p), pick('headword', q('.hl-popup-word, .hl-popup-entry-word')), pick('definition list', q('.hl-popup-defs')), pick('first definition', q('.hl-popup-defs li')), pick('lemma', q('.hl-popup-lemma')), pick('state line', q('.hl-popup-state')), pick('note', q('.hl-note-input'))];
         });
         await page.key('Escape');
         await pause(page, 300);

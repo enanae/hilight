@@ -5,15 +5,15 @@
  * language takes one entry here and one adapter file.
  */
 import { setAnalyser, type Analyser } from '../tokenizer';
-import { isDownloaded, pruneDownloads, removeDownload, stopDownload } from './download';
+import type { ExpectedFile } from '../../downloads/fetch-checked';
+import { arePackFilesStored, packFiles, storedPackBytes } from './download';
 import { removeKeptSplits } from './kept-splits';
 import { StoodStillError } from '../../while-it-moves';
-// Only the URL of each file is imported here; the file itself is fetched by its adapter.
-import japaneseUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
-import chineseUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
 import type { BookSplitter } from './split-ahead';
-import { KIWI_DOWNLOAD_SHARE, kiwiUrls } from './kiwi-urls';
-import { SUDACHI_DOWNLOAD_SHARE, sudachiUrls } from './sudachi-urls';
+// Only the address and size of each file are imported here; the file itself is fetched by its adapter.
+import { KIWI_DOWNLOAD_SHARE, kiwiFiles } from './kiwi-urls';
+import { CEDICT_WASM, IPADIC_WASM } from './lindera-urls';
+import { SUDACHI_DOWNLOAD_SHARE, sudachiFiles } from './sudachi-urls';
 
 export interface AnalyserInfo {
   language: string;
@@ -95,13 +95,13 @@ interface Entry {
   info: AnalyserInfo;
   /** The pack for splitting a very long book before it is shown (split-ahead.ts), where that is worth it. */
   splitter?(): Promise<BookSplitter<unknown>>;
-  /** where the adapter downloads its files from */
-  urls: string[];
+  /** the files the adapter downloads */
+  files: readonly ExpectedFile[];
   load(onProgress: (fraction: number) => void, givenUp: AbortSignal): Promise<LoadedAnalyser>;
 }
 
 const KOREAN_KIWI: Entry = {
-  urls: kiwiUrls(),
+  files: kiwiFiles(),
   info: {
     language: 'ko',
     name: 'Korean',
@@ -133,7 +133,7 @@ const JAPANESE_BENEFIT =
   'Without this, HiLight uses your browser’s simpler word splitting, which often cuts verbs and adjectives into pieces. With it, HiLight keeps each verb and adjective whole and looks it up by its dictionary form.';
 
 const JAPANESE_SMALL: Entry = {
-  urls: [japaneseUrl],
+  files: [IPADIC_WASM],
   info: {
     language: 'ja',
     name: 'Japanese',
@@ -147,7 +147,7 @@ const JAPANESE_SMALL: Entry = {
 };
 
 const JAPANESE_SUDACHI: Entry = {
-  urls: sudachiUrls(),
+  files: sudachiFiles(),
   info: {
     language: 'ja',
     name: 'Japanese',
@@ -208,7 +208,7 @@ const ENTRIES = new Map<string, Entry>([
   [
     'zh',
     {
-      urls: [chineseUrl],
+      files: [CEDICT_WASM],
       info: {
         language: 'zh',
         name: 'Chinese',
@@ -290,7 +290,7 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
   const listeners = new Set<(fraction: number) => void>(onProgress ? [onProgress] : []);
   const begin = performance.now();
   // Asked before loading starts and not awaited until it is done, so it delays nothing.
-  const wasStored = allDownloaded(entry.urls);
+  const wasStored = arePackFilesStored(entry.files);
   let downloadedAt: number | null = null;
   const givenUp = new AbortController();
   const promise = entry
@@ -302,7 +302,7 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
       // Files stored on the device that would not start may be damaged: they are downloaded again next time, instead
       // of failing the same way at every start (crash red team, 21 Dec 2026). Not after a pack that only stopped
       // answering, or was unloaded meanwhile: without a connection the reader would lose it.
-      if (!(error instanceof StoodStillError) && !givenUp.signal.aborted && (await wasStored)) await Promise.all(entry.urls.map(removeDownload));
+      if (!(error instanceof StoodStillError) && !givenUp.signal.aborted && (await wasStored)) await packFiles.remove(urlsOf(entry));
       throw error;
     })
     .then(async (result) => {
@@ -335,10 +335,11 @@ export function remakeWords(language: string): void {
 /** Stop using the language's analyser and release it; one still loading stops downloading, so that the next load starts afresh. */
 export function unloadAnalyser(language: string): void {
   // One still loading is ended at once: a worker that had stopped answering kept its turn, and the next load waited for it.
+  const entry = entryOf(language);
   const pending = loading.get(language);
   if (pending) {
     loading.delete(language);
-    entryOf(language)?.urls.forEach(stopDownload);
+    if (entry) packFiles.stop(urlsOf(entry));
     pending.giveUp();
   }
   const current = loaded.get(language);
@@ -360,14 +361,18 @@ export function otherAnalyserHeld(language: string): string | null {
   return other === undefined ? null : other.split('-')[0]!;
 }
 
-async function allDownloaded(urls: string[]): Promise<boolean> {
-  return (await Promise.all(urls.map(isDownloaded))).every(Boolean);
-}
+const urlsOf = (entry: Entry): string[] => entry.files.map((file) => file.url);
 
 /** Whether the language's analyser files are all stored on this device. */
 export async function isAnalyserDownloaded(language: string): Promise<boolean> {
   const entry = entryOf(language);
-  return entry ? allDownloaded(entry.urls) : false;
+  return entry ? arePackFilesStored(entry.files) : false;
+}
+
+/** The bytes of the language's analyser files on this device, whether they are all there or not. */
+export async function analyserBytesStored(language: string): Promise<number> {
+  const entry = entryOf(language);
+  return entry ? storedPackBytes(entry.files) : 0;
 }
 
 /** Unload the language's analyser and delete its stored files. */
@@ -375,15 +380,15 @@ export async function removeAnalyserData(language: string): Promise<void> {
   const entry = entryOf(language);
   if (!entry) return;
   unloadAnalyser(language);
-  await Promise.all([...entry.urls.map(removeDownload), removeKeptSplits(language)]);
+  await Promise.all([packFiles.remove(urlsOf(entry)), removeKeptSplits(language)]);
 }
 
 /** Delete the stored files of the language's packs the reader did not pick, if any. */
 export async function removeOtherLanguagePacks(language: ChoiceLanguage): Promise<void> {
   const packs: Record<string, Entry> = CHOICES[language];
   const others = Object.entries(packs).filter(([kind]) => kind !== picked[language]);
-  await Promise.all(others.flatMap(([, entry]) => entry.urls.map(removeDownload)));
+  await packFiles.remove(others.flatMap(([, entry]) => urlsOf(entry)));
 }
 
 // Files stored for an older version of the app are no use to this one; the files of every pack of a choice are kept.
-void pruneDownloads([...ENTRIES.values(), ...Object.values(JAPANESE)].flatMap((entry) => entry.urls));
+void packFiles.pruneStored([...ENTRIES.values(), ...Object.values(JAPANESE)].flatMap(urlsOf));

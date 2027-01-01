@@ -1,22 +1,24 @@
 /**
  * The row of parts for a word with other words written onto it (Ane, 18 Dec 2026: "isn't there grammar in the Arabic
  * text?", then "any other languages missing the same?"): Arabic وَ "and" + جَدَّة + ـي "my", Turkish ev + -ler + -den,
- * Indonesian di- + ambil + -nya, Finnish talossa + -ni + -kin, Spanish dá + -me + -lo. Korean, Japanese and Chinese have their endings row
+ * Indonesian di- + ambil + -nya, Finnish talossa + -ni + -kin, Spanish dá + -me + -lo, Portuguese viu + -a. Korean, Japanese and Chinese have their endings row
  * (korean-endings.ts) and keep it. What the word's own form adds (form-meaning.ts) is asked for the word without what
  * is written onto it, and shown with it.
  */
 import type { WordPart } from '../../../families/word-parts';
+import { isListed } from '../../../forms/registry';
 import { printOfForm } from '../../../dictionary/arabic-vowels';
 import { arabicPieces } from '../../../text/arabic-pieces';
-import { finnishSplit } from '../../../text/finnish-pieces';
+import { finnishSplit, finnishVerbEnding } from '../../../text/finnish-pieces';
 import { indonesianPieces } from '../../../text/indonesian-pieces';
+import { pronounsAfterVerb } from '../../../text/portuguese-pronouns';
 import { romancePieces } from '../../../text/romance-pieces';
-import { turkishPieces } from '../../../text/turkish-pieces';
+import { turkishPieces, turkishWithout } from '../../../text/turkish-pieces';
 import type { ShownParts } from './use-word-parts';
 import { primaryLanguage } from '../../../text/word-key';
 
 export interface JoinedSplit {
-  /** The word as printed without what is written onto it, for the form tables (talossa of talossanikin). */
+  /** The word as printed without what is written onto it, for the form tables (talossa of talossanikin, comer of comê-lo). */
   core: string;
   /** The parts to show, in the order they are written; the form's meaning goes in at `formAt`. */
   parts: WordPart[];
@@ -26,9 +28,10 @@ export interface JoinedSplit {
 
 /**
  * The split of a printed word into the word and what is written onto it. `found`: the form the dictionary found it
- * under (Arabic جدة for وَجَدَّتِي); `lemma`: the dictionary form the panel shows; `partOfSpeech`: its sense's word class. Null when nothing is written onto it.
+ * under (Arabic جدة for وَجَدَّتِي); `lemma`: the dictionary form the panel shows; `partOfSpeech`: its sense's word class;
+ * `after`: the text right after the word, where Portuguese prints a verb's pronouns. Null when nothing is written onto it.
  */
-export function joinedSplit(language: string, printed: string, found: string | null, lemma: string | null, partOfSpeech: string | null = null): JoinedSplit | null {
+export function joinedSplit(language: string, printed: string, found: string | null, lemma: string | null, partOfSpeech: string | null = null, after = ''): JoinedSplit | null {
   switch (primaryLanguage(language)) {
     case 'ar': {
       const parts = found ? arabicPieces(printed, found, partOfSpeech) : null;
@@ -37,7 +40,7 @@ export function joinedSplit(language: string, printed: string, found: string | n
       return parts && at >= 0 ? { core: (found && printOfForm(printed, found)) ?? printed, parts, formAt: at } : null;
     }
     case 'tr': {
-      const parts = lemma ? turkishPieces(printed, lemma, partOfSpeech) : null;
+      const parts = lemma ? (turkishWithout(printed, (verb) => isListed('tr', verb)) ?? turkishPieces(printed, lemma, partOfSpeech)) : null;
       return parts ? { core: printed, parts, formAt: null } : null;
     }
     case 'id': {
@@ -45,12 +48,17 @@ export function joinedSplit(language: string, printed: string, found: string | n
       return parts ? { core: printed, parts, formAt: null } : null;
     }
     case 'fi': {
+      const verb = lemma ? finnishVerbEnding(printed, lemma, partOfSpeech) : null;
+      if (verb) return { core: printed, parts: verb, formAt: null };
       const split = lemma ? finnishSplit(printed, lemma, partOfSpeech) : null;
       return split ? { core: split.core, parts: [{ text: split.core, meaning: null }, ...split.ends], formAt: 0 } : null;
     }
-    case 'es':
-    case 'it':
     case 'pt': {
+      const found = lemma ? pronounsAfterVerb(printed, after, lemma) : null;
+      return found ? { core: found.verbForm, parts: found.parts, formAt: 0 } : null;
+    }
+    case 'es':
+    case 'it': {
       const parts = lemma ? romancePieces(language, printed, lemma) : null;
       return parts ? { core: parts[0]!.text, parts, formAt: 0 } : null;
     }

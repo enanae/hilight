@@ -1,0 +1,525 @@
+# Finnish: HiLight's own short definitions of forms whose usual sense is another word's or another form's (25 Dec 2026):
+# tuli "came" before "fire", naiset "women" before a toilet's sign, omia "own" before "to possess". Read on Finnish news
+# and essays. A word meant in every form belongs in usual-senses/fi.txt instead.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+maan	Noun	of the country; of the land
+maata	Noun	land, country (a form of maa)
+maata	Verb	to lie (down)
+maissa	Noun	in countries, in lands
+muassa	Adverb	muun muassa: among other things
+juuri	Adverb	just, exactly
+juuri	Noun	root
+uusia	Adjective	new (more than one)
+uusia	Verb	to renew
+suuria	Adjective	large, great (more than one)
+omia	Adjective	own (more than one)
+pieniä	Adjective	small (more than one)
+naiset	Noun	women
+miehet	Noun	men
+ota	Verb	take (ei ota: does not take)
+toi	Verb	brought
+toi	Pronoun	that (in speech)
+alusta	Noun	from the beginning
+alusta	Noun	base, platform
+käsin	Adverb	by hand
+alalla	Noun	in the field (of work or study)
+lasta	Noun	child (a form of lapsi)
+laski	Verb	counted; lowered
+kahden	Noun	of two
+käy	Verb	goes; suits, is all right
+lisäsi	Verb	added
+korkein	Adjective	highest
+muutakin	Pronoun	something else too
+ai	Interjection	oh; ouch
+ehdi	Verb	have time (en ehdi: I do not have time)
+tein	Verb	I did, I made
+viittasi	Verb	referred; waved
+uransa	Noun	his, her or their career
+mulla	Pronoun	I have; on me (minulla, in speech)
+pienessä	Adjective	in a small
+pientä	Adjective	small
+pitkällä	Adjective	far; on a long
+päähän	Noun	to (a certain) distance; into the head
+sun	Pronoun	your (in speech)
+tietä	Noun	road, way (a form of tie)
+useimmat	Adjective	most
+vauhtia	Noun	speed
+asetti	Verb	set, placed
+menemään	Verb	to go
+määräsi	Verb	ordered
+nato	Noun	NATO
+oo	Verb	be (ei oo: is not, in speech)
+otin	Verb	I took
+otettu	Verb	taken
+pyysi	Verb	asked
+turkin	Noun	of Turkey; Turkish
+turkki	Noun	Turkish; Turkey; fur
+kappaleen	Noun	of the piece
+kasvatti	Verb	raised, grew
+katselin	Verb	I watched, I looked at
+kesti	Verb	lasted, took (time)
+kerroin	Verb	I told
+kerroin	Noun	factor
+lue	Verb	read
+kuule	Verb	listen; hear
+nuorempi	Adjective	younger
+sijaitseva	Adjective	located
+muutettava	Adjective	to be changed
+käsiteltävä	Adjective	to be dealt with
+varoja	Noun	funds, money
+vietti	Verb	spent (time)
+yötä	Noun	night (hyvää yötä: good night)
+iltaa	Noun	evening (hyvää iltaa: good evening)
+aikoja	Noun	times
+julkaistaan	Verb	is published
+lehtiä	Noun	newspapers, magazines; leaves
+hauskaa	Adjective	fun, nice
+hauskaa	Noun	fun (pitää hauskaa: to have fun)
+myy	Verb	sells
+määritellään	Verb	is defined
+määrätään	Verb	is ordered, is decided
+kuvasi	Verb	described; filmed
+kuvasi	Noun	your picture
+kolmen	Noun	of three
+san	Verb	say (in speech)
+ohjasi	Verb	directed, guided
+omista	Adjective	from your own
+pidin	Verb	I liked; I held
+kato	Verb	look (in speech)
+verta	Noun	blood
+juures	Noun	root vegetable
+kyseessä	Noun	in question
+vois	Verb	could (in speech)
+vastaavaan	Adjective	corresponding, similar
+oppiaineen	Noun	of the school subject
+tähden	Noun	of the star
+tähden	Postposition	because of
+lontoo	Noun	London
+lontoossa	Noun	in London
+wales	Noun	Wales
+walesin	Noun	of Wales
+päivää	Noun	day; hello
+viestin	Noun	of the message; medium
+arvon	Noun	of the value
+ajassa	Noun	in the time, in time
+palin	Proper noun	Palin (a family name)
+vuotiaan	Adjective	years old (kymmenvuotiaan: of a ten-year-old)
+vuotiaana	Adjective	at the age of (kymmenvuotiaana: at the age of ten)
+vuotiaita	Adjective	years old (more than one)
+vaaleissa	Noun	in the election
+tapahtuneen	Verb	happened (a form of tapahtunut)
+kyseisen	Adjective	in question, this
+päätä	Noun	head (a form of pää)
+alkaen	Postposition	from, starting from
+kesällä	Noun	in the summer
+norjassa	Noun	in Norway
+pitävät	Verb	they keep, they hold; they like (pitävät siitä: they like it)
+varaa	Noun	room (for); money for (minulla ei ole varaa: I cannot afford it)
+kuiville	Adjective	to dry (kuiville alueille: to dry areas)
+kuiville	Adverb	onto dry land (päästä kuiville: to get out of trouble)
+kampasi	Verb	combed
+keräsi	Verb	collected, gathered
+kohtasi	Verb	met
+kruunasi	Verb	crowned
+laukkasi	Verb	galloped
+matkasi	Verb	travelled
+murhasi	Verb	murdered
+sekosi	Verb	went mad; got mixed up
+surmasi	Verb	killed
+tilasi	Verb	ordered (food, a taxi)
+tuumasi	Verb	said, thought
+uhkasi	Verb	threatened
+valtasi	Verb	conquered, took over
+vihasi	Verb	hated
+lain	Noun	of the law
+luvulla	Noun	in the years of (1990-luvulla: in the 1990s)
+luvulta	Noun	from the years of (1990-luvulta: from the 1990s)
+suurin	Adjective	largest, greatest
+suurimman	Adjective	largest, greatest
+suurimmat	Adjective	largest, greatest
+suurimpia	Adjective	largest, greatest
+suurimpien	Adjective	largest, greatest
+suurimmassa	Adjective	largest, greatest
+suurempi	Adjective	larger, greater
+suuremman	Adjective	larger, greater
+suuremmat	Adjective	larger, greater
+suurempia	Adjective	larger, greater
+suurempaa	Adjective	larger, greater
+pienempi	Adjective	smaller
+pienemmän	Adjective	smaller
+pienempiä	Adjective	smaller
+vaikeampi	Adjective	more difficult
+helpompi	Adjective	easier
+vanhin	Adjective	oldest
+useammin	Adverb	more often
+huonommin	Adverb	worse
+tarkemmin	Adverb	more closely, in more detail
+vaikkapa	Adverb	for example; even
+itseni	Pronoun	myself
+niihin	Pronoun	into them, to them; those
+niille	Pronoun	to them, for them; those
+niiltä	Pronoun	from them; those
+niillä	Pronoun	on them, with them; they have
+niissä	Pronoun	in them; those
+heillä	Pronoun	they have; with them
+sinulla	Pronoun	you have; with you
+sinuun	Pronoun	to you, about you
+minuun	Pronoun	to me, about me
+minulta	Pronoun	from me
+mua	Pronoun	me
+häneltä	Pronoun	from him, from her
+hänestä	Pronoun	about him, about her; in his or her opinion
+siltä	Pronoun	from it; like that
+siks	Adverb	therefore, that is why
+eihän	Verb	not, surely not
+eikö	Verb	isn't it?, don't you? (at the start of a question that expects yes)
+älä	Verb	don't
+vasta	Adverb	only, not until
+tosin	Adverb	admittedly, it is true
+kannalta	Postposition	from the point of view of
+raskaana	Adverb	pregnant
+tulossa	Verb	coming, on the way
+välein	Postposition	every (every two hours, every ten metres)
+olemassa	Adverb	in existence; on olemassa: there is, it exists
+käytännössä	Adverb	in practice
+saattoi	Verb	might, could
+saattavat	Verb	may, might
+tulisi	Verb	should, ought to; would come
+pitäisikö	Verb	should?
+vastaava	Adjective	corresponding, similar; responsible
+toimiva	Adjective	working, functioning
+mukanani	Adverb	with me
+osin	Adverb	partly
+jonkin	Pronoun	of some, of something
+kaikille	Pronoun	to everyone, for all
+kaikissa	Pronoun	in all
+kaikilla	Pronoun	everyone has; on all
+kaikkia	Pronoun	all, everyone
+kaikkiin	Pronoun	to all, into all
+palaa	Verb	to burn; to return
+kantaa	Verb	to carry, to bear
+alan	Verb	I begin, I start; of the field, of the industry
+yhteen	Adverb	together
+pyykin	Noun	laundry
+ikään	Adverb	ikään kuin: as if, as it were
+särkee	Verb	to ache, to hurt; to break
+varaa	Verb	to book, to reserve
+tilaa	Noun	space, room
+tilaa	Verb	to order
+mykistä	Verb	to mute
+voitko	Verb	can you
+töissä	Adverb	at work
+töissä	Noun	work, jobs
+nimesi	Noun	your name
+tosi	Adverb	very, really
+tosi	Adjective	true
+mihin	Adverb	where to; into what
+mihin	Pronoun	what, which
+maksaa	Verb	to cost; to pay
+soita	Verb	to call (by phone); to play (music)
+soitti	Verb	to call (by phone); to play (music)
+soitan	Verb	to call (by phone); to play (music)
+tapaaminen	Noun	meeting
+kynsien	Noun	nails, claws
+tasan	Adverb	exactly, evenly
+peruttu	Adjective	cancelled
+toistuva	Adjective	repeated, recurring
+kiinnostava	Adjective	interesting
+ärsyttävä	Adjective	annoying
+tuleva	Adjective	coming, future
+tunnettu	Adjective	well known, famous
+mulle	Pronoun	to me, for me (in speech)
+sinusta	Pronoun	about you; in your opinion
+turkissa	Noun	in Turkey
+turkista	Noun	from Turkey
+turkkiin	Noun	to Turkey
+porissa	Noun	in Pori (a city in Finland)
+kotkassa	Noun	in Kotka (a city in Finland)
+vierailla	Verb	to visit
+vanhemmiltaan	Noun	from his, her or their parents
+yhtäkään	Pronoun	not a single one
+henkeä	Noun	breath (vetää henkeä: to take a breath); people (sata henkeä: a hundred people)
+kulmiaan	Noun	his, her or their eyebrows; corners
+loput	Noun	the rest, the others; ends
+vieri	Verb	he, she or it rolled; also: side, edge
+vanhempi	Adjective	older, elder; senior
+vanhempi	Noun	parent
+kuussa	Noun	in the month (viime kuussa: last month); on the moon
+ehdolle	Noun	as a candidate (asettua ehdolle: to stand for election); on the condition
+kimppuun	Postposition	at (käydä kimppuun: to attack)
+kimppuun	Noun	into the bunch
+tunnettiin	Verb	was known; was felt
+tunnetaan	Verb	is known; is felt
+jäljessä	Adverb	behind
+jäljessä	Noun	in the track, in the mark
+perusteella	Postposition	on the basis of, based on
+yhteydessä	Postposition	in connection with; in contact with
+johdossa	Noun	in the lead; in charge, in the management
+johtoon	Noun	into the lead; into the management
+joissakin	Pronoun	in some
+joitakin	Pronoun	some, a few
+joidenkin	Pronoun	of some
+jotkut	Pronoun	some, some people
+heidät	Pronoun	them (people)
+eivätkä	Conjunction	and they do not, nor do they
+emmekä	Conjunction	and we do not, nor do we
+enkä	Conjunction	and I do not, nor do I
+etkä	Conjunction	and you do not, nor do you
+ettekä	Conjunction	and you do not, nor do you (to more than one person)
+sijasta	Postposition	instead of
+kiinni	Adverb	closed; fastened, attached; caught (saada kiinni: to catch)
+kokoon	Adverb	together (kutsua kokoon: to call together)
+kokoon	Noun	to the size
+luulla	Verb	to think, to believe (often wrongly)
+saatat	Verb	you may, you might
+sopiva	Adjective	suitable, fitting, right
+sopivan	Adjective	suitable, fitting, right
+sopivaa	Adjective	suitable, fitting, right
+sopivat	Adjective	suitable, fitting, right
+sopivat	Verb	they suit, they fit; they agree
+sopivia	Adjective	suitable, fitting, right
+toteava	Verb	stating, noting
+pidettyä	Verb	held, kept
+kuohuessa	Verb	while it foams; while feelings run high
+aloittavani	Verb	that I start, begin
+harkitsevani	Verb	that I consider
+hyväksyväni	Verb	that I accept
+jatkavani	Verb	that I continue
+kannattavani	Verb	that I support
+kunnioittavani	Verb	that I respect
+lähteväni	Verb	that I leave, set off
+meneväni	Verb	that I go
+muuttuvani	Verb	that I change
+näkeväni	Verb	that I see
+näyttäväni	Verb	that I look, seem; show
+odottavani	Verb	that I wait, expect
+ottavani	Verb	that I take
+pystyväni	Verb	that I can, am able to
+pysyväni	Verb	that I stay
+päättäväni	Verb	that I decide
+sopivani	Verb	that I suit; agree
+säästäväni	Verb	that I save
+tekeväni	Verb	that I do, make
+tietäväni	Verb	that I know
+toimivani	Verb	that I act, work
+tukevani	Verb	that I support
+tulevani	Verb	that I come
+täyttäväni	Verb	that I fill; turn (an age)
+uskovani	Verb	that I believe
+valittavani	Verb	that I complain
+valmistavani	Verb	that I make, prepare
+työskenteleväni	Verb	that I work
+katoavani	Verb	that I disappear
+pitäväni	Verb	that I consider (something to be); like; keep
+yhtä	Adverb	equally, just as (yhtä suuri: just as big); one
+oikeusvaliokunnan	Noun	of the judiciary committee (in a parliament)
+oikeusvaliokunnassa	Noun	in the judiciary committee (in a parliament)
+oikeusvaliokunnalle	Noun	to the judiciary committee (in a parliament)
+oikeusasiainvaliokunnan	Noun	of the judiciary committee (in a parliament)
+ansiosta	Postposition	thanks to, because of
+uusin	Adjective	newest, latest
+uusimman	Adjective	newest, latest
+uusimmat	Adjective	newest, latest
+uusimmassa	Adjective	newest, latest
+uusinta	Adjective	newest, latest
+hanttiin	Adverb	against (panna hanttiin: to resist, to fight back)
+toiseksi	Adverb	second (toiseksi suurin: second largest); secondly
+alimmaksi	Adjective	lowest
+amerikan	Noun	of America
+tšekissä	Noun	in the Czech Republic
+tšekistä	Noun	from the Czech Republic
+tšekin	Noun	of the Czech Republic; Czech
+aloittavansa	Verb	that he or she starts, that they start
+harkitsevansa	Verb	that he or she considers, that they consider
+hyväksyvänsä	Verb	that he or she accepts, that they accept
+jatkavansa	Verb	that he or she continues, that they continue
+kannattavansa	Verb	that he or she supports, that they support
+kunnioittavansa	Verb	that he or she respects, that they respect
+lähtevänsä	Verb	that he or she leaves, that they leave
+menevänsä	Verb	that he or she goes, that they go
+muuttuvansa	Verb	that he or she changes, that they change
+näkevänsä	Verb	that he or she sees, that they see
+odottavansa	Verb	that he or she waits or expects, that they wait or expect
+ottavansa	Verb	that he or she takes, that they take
+pystyvänsä	Verb	that he or she can, that they can
+pysyvänsä	Verb	that he or she stays, that they stay
+päättävänsä	Verb	that he or she decides, that they decide
+sopivansa	Verb	that he or she suits or agrees, that they suit or agree
+säästävänsä	Verb	that he or she saves, that they save
+tekevänsä	Verb	that he or she does or makes, that they do or make
+tietävänsä	Verb	that he or she knows, that they know
+toimivansa	Verb	that he or she acts or works, that they act or work
+tukevansa	Verb	that he or she supports, that they support
+tulevansa	Verb	that he or she comes, that they come
+täyttävänsä	Verb	that he or she fills, that they fill
+uskovansa	Verb	that he or she believes, that they believe
+valittavansa	Verb	that he or she complains, that they complain
+valmistavansa	Verb	that he or she makes or prepares, that they make or prepare
+työskentelevänsä	Verb	that he or she works, that they work
+katoavansa	Verb	that he or she disappears, that they disappear
+näyttävänsä	Verb	that he or she seems or shows, that they seem or show
+pitävänsä	Verb	that he or she likes or keeps, that they like or keep; that he, she or they consider (something to be)
+vaaleihin	Noun	to the election, for the election
+vaaleihin	Adjective	into light-coloured ones (pukeutua vaaleihin: to dress in light colours)
+luo	Postposition	to (a person or their home)
+luo	Verb	he, she or it creates
+valkeni	Verb	it became clear; it grew light, day broke
+saatoin	Verb	I might, I could; I walked someone somewhere, I saw someone off
+kuulleen	Verb	heard, who had heard
+kuulleensa	Verb	that he or she had heard, that they had heard
+kuulleeni	Verb	that I had heard
+luulleen	Verb	thought, who had thought
+luulleensa	Verb	that he or she had thought, that they had thought
+luulleeni	Verb	that I had thought
+hinata	Proper noun	Hinata (a first name)
+kuin	Conjunction	like, as; than
+joskus	Adverb	sometimes; some day, some time
+tulee	Verb	he, she or it comes; becomes; has to
+tuleeko	Verb	does he, she or it come?
+tulen	Verb	I come; I become
+sola	Proper noun	Sola (a first name)
+sola	Noun	mountain pass
+solan	Proper noun	of Sola (a first name)
+solan	Noun	of a mountain pass
+solalla	Proper noun	Sola has (Solalla on: Sola has), at Sola's
+veikon	Proper noun	of Veikko (a first name)
+veikolle	Proper noun	to Veikko (a first name)
+vastaan	Preposition	against, towards
+vastaan	Verb	I answer
+saara	Proper noun	Saara (a first name)
+matsin	Proper noun	of Mats (a first name)
+matsin	Noun	of a match (in sport)
+matsille	Proper noun	to Mats (a first name)
+matsia	Proper noun	Mats (a first name)
+matsista	Proper noun	about Mats, from Mats (a first name)
+cola	Noun	cola (the drink)
+tuija	Proper noun	Tuija (a first name)
+pitää	Verb	to have to, must (minun pitää: I must); to hold, to keep; to like (pitää siitä: to like it)
+pitänyt	Verb	had to (olisi pitänyt: should have); held, kept; liked
+pidän	Verb	I like (pidän siitä: I like it); I keep, I hold
+keijo	Proper noun	Keijo (a first name)
+keijolle	Proper noun	to Keijo (a first name)
+kaisa	Proper noun	Kaisa (a first name)
+kirsi	Proper noun	Kirsi (a first name)
+vasu	Noun	plan for a child's care and learning at nursery (short for varhaiskasvatussuunnitelma); large basket
+tuntenut	Verb	known, felt
+ali	Proper noun	Ali (a first name)
+anna	Proper noun	Anna (a first name)
+anna	Verb	give! (said to one person); en anna: I do not give
+koulumatka	Noun	the way to school
+maitolasin	Noun	of a glass of milk, a glass of milk
+etkö	Verb	don't you? (said to one person)
+samalla	Adverb	at the same time
+tuli	Verb	he, she or it came
+tuli	Noun	fire
+pari	Noun	a couple, a few; pair
+tuvassa	Noun	in the main room of a house; also TUVA, a course that prepares for vocational school
+hieno	Adjective	fine, great
+näyttivät	Verb	they showed; they looked, they seemed
+pertti	Proper noun	Pertti (a first name)
+soimaan	Verb	to ring, to sound (alkaa soimaan: to begin to ring)
+toinen	Numeral	second; another, the other
+mennään	Verb	let's go; we go (in everyday speech); people go
+osaan	Verb	I can, I know how to
+osaan	Noun	into a part
+levyttää	Verb	to put up boards or panels; to record (music)
+päät	Noun	heads; ends
+haukkua	Verb	to bark; to call someone names
+kone	Noun	machine, computer; plane
+sai	Verb	he, she or it got, received; was allowed to
+saan	Verb	I get, I receive; I am allowed to
+heidi	Proper noun	Heidi (a first name)
+heidin	Proper noun	of Heidi (a first name)
+kehräsi	Verb	he, she or it purred; spun (thread)
+ikävä	Adjective	sad, unpleasant; minulla on ikävä sinua: I miss you
+säkin	Pronoun	you too (said to one person, in everyday speech)
+säkin	Noun	of a sack
+päästä	Noun	from the head, off the head; from the end
+päästä	Preposition	in, after a time (viikon päästä: in a week)
+päästä	Verb	to get (somewhere), to be allowed to go; to let go (päästää irti)
+jaana	Proper noun	Jaana (a first name)
+ilona	Proper noun	Ilona (a first name)
+anne	Proper noun	Anne (a first name)
+kuuluu	Verb	he, she or it can be heard; belongs to; mitä kuuluu: how are you?
+kuului	Verb	he, she or it could be heard; belonged to; mitä kuului: how were things?
+kosken	Verb	I touch
+kosken	Noun	of rapids (in a river)
+linja	Noun	line; route (of a bus)
+näkyy	Verb	he, she or it can be seen
+sidottu	Verb	tied, bandaged
+selvä	Adjective	clear; all right, OK
+oppineet	Verb	learned (ovat oppineet: they have learned)
+pipari	Noun	gingerbread biscuit
+kalastamme	Verb	we fish, we go fishing
+kymmeniä	Numeral	tens, dozens
+ohoh	Interjection	oh!, wow!
+sylin	Noun	of the lap, of the arms (avata sylin: to open your arms)
+perustutkintoa	Noun	basic vocational qualification
+haittaa	Verb	it matters, it does harm (ei haittaa: it does not matter)
+haittaa	Noun	harm, disadvantage
+hyvin	Adverb	well; very
+saumata	Verb	to fill the joints (between tiles)
+jälki	Noun	trace, mark; the result (of work)
+pistän	Verb	I prick, I sting; I put
+tiukasti	Adverb	firmly, sternly; tightly
+muilla	Pronoun	the others have (muilla on: the others have); on the others
+erikoismerkkejä	Noun	special characters, symbols
+haalari	Noun	overalls
+ongin	Verb	I fished, I fish (with a rod)
+ongin	Noun	of a fishing rod
+lasken	Verb	I lower, I let down; I count
+paistetaan	Verb	people fry, people bake
+jähmetyin	Verb	I froze, I stood still
+lähde	Noun	source; spring (of water)
+aimo	Adjective	good, generous (aimo annos: a generous portion)
+ihmiset	Noun	people
+ihmisiä	Noun	people
+ihmisten	Noun	people
+haluaisin	Verb	I would like, I would want
+haluaisitko	Verb	would you like
+usko	Verb	believe, think (en usko: I don't think so)
+usko	Noun	faith, belief
+muista	Verb	remember
+muista	Pronoun	about others, from others
+mielestäni	Adverb	in my opinion, I think
+mielestäsi	Adverb	in your opinion, do you think
+mielestä	Postposition	in the opinion of (Tomin mielestä: Tom thinks)
+saanko	Verb	may I, can I; do I get
+päälle	Postposition	onto, on; on (turned on)
+kiire	Noun	hurry (minulla on kiire: I'm in a hurry, I'm busy)
+vitun	Adverb	fucking (rude)
+vittu	Interjection	fuck (rude)
+kunnossa	Adverb	all right, OK; in good condition
+illalla	Adverb	in the evening, at night
+kaikista	Pronoun	of all, about everything
+vihaan	Verb	I hate
+vihaa	Verb	hates
+vihaan	Noun	anger, hatred
+vihaa	Noun	anger, hatred
+ohi	Adverb	over, finished; past, by
+irti	Adverb	off, loose, free
+vanhemmat	Noun	parents
+vanhemmat	Adjective	older
+unta	Noun	dream; sleep
+itsestään	Adverb	by itself, without help; about himself, about herself
+saakka	Postposition	until, up to; as far as
+tuulella	Noun	mood (hyvällä tuulella: in a good mood); wind
+matkalla	Adverb	on the way; on a trip
+vialla	Adverb	wrong, not working
+rikki	Adverb	broken
+rikki	Adjective	broken
+vaivaa	Verb	bothers, troubles
+valmiina	Adjective	ready, finished
+lisäksi	Adverb	in addition, besides, also
+lupaa	Verb	promises
+lupaa	Noun	permission
+neuvoa	Noun	advice
+mää	Pronoun	I (dialect)
+kaa	Postposition	with (everyday speech)
+saatan	Verb	I may, I might; I walk with (a person)
+lujaa	Adverb	fast; hard; loudly
+mielelläni	Adverb	gladly, with pleasure
+tosissasi	Adverb	serious, in earnest
+tosissaan	Adverb	serious, in earnest
+tosissani	Adverb	serious, in earnest
+turvassa	Adverb	safe

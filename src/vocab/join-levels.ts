@@ -1,0 +1,46 @@
+/**
+ * The one level a word and its printed forms get when they have rows of their own and are found to be one word:
+ * the level the reader set last, else the one further along in the reader's order. vocabulary.ts decides when to join
+ * and saves the result.
+ */
+import type { Level, LevelMerge } from '../types';
+import { levelsBefore } from './words-in-memory';
+
+export interface JoinedLevel {
+  level: Level;
+  /** The newest date among the rows, or undefined when none has one. */
+  changed: number | undefined;
+  /** What to tell the reader, with the levels an undo gives back; null when every row had the same level. */
+  merge: LevelMerge | null;
+}
+
+interface Row {
+  level: Level;
+  /** When the level was set, 0 when that is not known. */
+  at: number;
+}
+
+/**
+ * A level the reader set (it has a date) is never overruled by one nobody set: the newest set one wins ("further along"
+ * undid marks the reader had just lowered). Only where none was set does the level further along win.
+ */
+function winnerOf(rows: readonly Row[], rank: (level: Level) => number): Row {
+  const set = rows.filter(({ at }) => at > 0);
+  if (set.length > 0) return set.reduce((newest, row) => (row.at > newest.at ? row : newest));
+  return rows.reduce((furthest, row) => (rank(row.level) > rank(furthest.level) ? row : furthest));
+}
+
+/** Joins `word` (its dictionary form, which may have no row) and `forms` (which all have one). Only reads `levels` and `dates`. */
+export function joinLevels(word: string, forms: string[], levels: ReadonlyMap<string, Level>, dates: ReadonlyMap<string, number>, rank: (level: Level) => number): JoinedLevel {
+  const spellings = [word, ...forms];
+  const rows: Row[] = spellings.filter((form) => levels.has(form)).map((form) => ({ level: levels.get(form)!, at: dates.get(form) ?? 0 }));
+  const { level, at } = winnerOf(rows, rank);
+  const newest = Math.max(...spellings.map((form) => dates.get(form) ?? 0));
+  const changed = newest > 0 ? newest : undefined;
+  if (rows.every((row) => row.level === level)) return { level, changed, merge: null };
+  const before = levelsBefore(
+    spellings.map((form) => [form, { before: levels.get(form) ?? 0 }]),
+    dates,
+  );
+  return { level, changed, merge: { word, level, before, forms, kept: at > 0 ? 'set' : 'further' } };
+}

@@ -1,5 +1,6 @@
 /** The keyboard at desktop size: reaching the footline and the desk, the contents panel, and the word-by-word mode by keys. */
 import assert from 'node:assert/strict';
+import LAYOUTS from '../tools/keyboard/layouts.json' with { type: 'json' };
 import { raiseNotice } from './lib/toasts.mjs';
 
 const activeId = (page) => page.evaluate(() => document.activeElement?.id ?? document.activeElement?.tagName ?? null);
@@ -22,8 +23,8 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   // Enter opens the desk on its first place; Tab moves along the places; Escape closes it, back on the footline.
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#desk') && document.activeElement?.textContent === 'Vocabulary', { message: 'Enter opened the desk on Vocabulary' });
-  // Vocabulary, Practice, Sort, Text, then Contents (the menu's order since guidelines Group 2).
-  for (let i = 0; i < 4; i++) await page.key('Tab');
+  // Vocabulary, Practice, Sort, Text, Word panel, then Contents (the menu's order since guidelines Group 2).
+  for (let i = 0; i < 5; i++) await page.key('Tab');
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Contents', 'Tab moves along the places');
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('#desk') === null, { message: 'Escape closed the desk' });
@@ -34,7 +35,7 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   await page.key('Tab');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk open again' });
-  for (let i = 0; i < 4; i++) await page.key('Tab');
+  for (let i = 0; i < 5; i++) await page.key('Tab');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Enter opened the contents' });
   assert.equal(await page.evaluate(() => document.querySelector('#btn-desk').getAttribute('aria-label')), 'Close');
@@ -181,6 +182,19 @@ export async function keyboardDialogFocus(ctx) {
   assert.ok(await page.evaluate(() => document.activeElement?.matches('.epub-scroller')), `focus is back on the text (${await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120))})`);
 }
 
+/** A message that comes just before Settings takes the place of its "Loading" frame is said in Settings (26 Dec 2026: it was in neither live region). */
+export async function aMessageThatComesAsSettingsHasLoadedIsSaid(ctx) {
+  const page = await ctx.newPage();
+  const letGo = page.holdRequests('/SettingsBook-');
+  await page.goto(ctx.appUrl);
+  await page.clickButton('Settings');
+  await page.waitFor(() => document.querySelector('dialog[open] .hl-ph-line') && document.querySelector('dialog[open] .toast-area'), { message: 'the Loading frame of Settings' });
+  letGo();
+  await raiseNotice(page);
+  await page.waitFor(() => document.querySelector('dialog[open]') && !document.querySelector('dialog[open] .hl-ph-line'), { message: 'Settings loaded' });
+  await page.waitFor(() => /Only one book can open at a time/.test(document.querySelector('dialog[open] [aria-live="polite"]')?.textContent ?? ''), { message: 'the message said in Settings' });
+}
+
 /** The page behind a modal dialog is inert, so a toast that appears while Settings is open is shown inside the dialog, where it can be reached. */
 export async function dialogShowsToasts(ctx) {
   const page = await ctx.newPage();
@@ -224,18 +238,18 @@ export async function dialogShowsToasts(ctx) {
   assert.ok(regions.some((text) => text.includes(message)), `a live region a screen reader hears says "${message}": ${JSON.stringify(regions)}`);
 }
 
-/** RT7: the desk opened with the mouse takes the arrows and Tab; Shift+Tab from the book's name reaches the footline, not the book's end. (The Note tab's box went with the tall word panel, 10 Dec.) */
+/** RT7: the desk opened with the mouse takes the arrows and Tab; Shift+Tab from the house reaches the footline, not the book's end. (The Note tab's box went with the tall word panel, 10 Dec.) */
 export async function keyboardReachesTheDeskAndTheNoteBox(ctx) {
   const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   const focused = () => page.evaluate(() => ({ id: document.activeElement?.id ?? '', text: document.activeElement?.textContent ?? '', cls: String(document.activeElement?.className ?? '') }));
 
-  // Shift+Tab from the book's name: the footline, and the page stays where it was.
+  // Shift+Tab from the house: the footline, and the page stays where it was.
   await page.evaluate(() => document.querySelector('#btn-shelf').focus());
   const top = await page.evaluate(() => document.querySelector('.epub-scroller').scrollTop);
   await page.key('Tab', { shift: true });
-  assert.equal((await focused()).id, 'btn-desk', 'Shift+Tab from the title reaches the footline');
+  assert.equal((await focused()).id, 'btn-desk', 'Shift+Tab from the house reaches the footline');
   assert.equal(await page.evaluate(() => document.querySelector('.epub-scroller').scrollTop), top, 'the page did not move');
 
   // The desk opened with the mouse: an arrow takes its first place, the arrows move on, Tab goes round to the footline.
@@ -275,12 +289,16 @@ export async function shiftTabFromThePageSkipsTheLinksInTheText(ctx) {
   await page.key('Tab', { shift: true });
   assert.equal(await activeId(page), 'btn-desk', 'Shift+Tab from the page reaches the footline');
   await page.key('Tab', { shift: true });
-  assert.equal(await activeId(page), 'btn-shelf', 'then the book’s name');
+  assert.equal(await activeId(page), 'btn-contents', 'then the book’s name');
+  await page.key('Tab', { shift: true });
+  assert.equal(await activeId(page), 'btn-shelf', 'then the house');
   await page.key('Tab', { shift: true });
   assert.equal(await activeId(page), 'btn-desk', 'and round to the footline, not into the text');
-  await page.key('Tab', { shift: true });
+  for (let i = 0; i < 2; i++) await page.key('Tab', { shift: true });
   await page.key('Tab');
-  assert.equal(await activeId(page), 'btn-desk', 'Tab from the book’s name goes to the footline');
+  assert.equal(await activeId(page), 'btn-contents', 'Tab from the house goes to the book’s name');
+  await page.key('Tab');
+  assert.equal(await activeId(page), 'btn-desk', 'and on to the menu button');
   assert.equal(await page.evaluate(() => document.querySelector('.epub-scroller').scrollTop), top, 'the page did not move');
   // Enter on the focused footline opens the desk.
   await page.key('Enter');
@@ -384,12 +402,12 @@ export async function keyboardPressesTheWordPanelButtonsAndOpensSort(ctx) {
     [...window.__e2e.popup().querySelectorAll('button[aria-keyshortcuts]')].map((b) => ({ key: b.getAttribute('aria-keyshortcuts'), title: b.getAttribute('title') })),
   );
   for (const { key, title } of keyed) {
-    if (title) assert.ok(title.endsWith(`(${key})`), `the tooltip "${title}" names its key ${key}`);
+    if (title) assert.ok(title.endsWith(`(${key.replace(' ', ' or ')})`), `the tooltip "${title}" names its key ${key}`);
   }
-  assert.ok(['T', '+', 'V'].every((key) => keyed.some((b) => b.key === key)), `the panel has T, + and V (${JSON.stringify(keyed)})`);
+  assert.ok(['T', '+', 'V'].every((key) => keyed.some((b) => b.key.split(' ').includes(key))), `the panel has T, + and V (${JSON.stringify(keyed)})`);
 
   const pressedIs = (key, value, message) =>
-    page.waitFor((k, v) => window.__e2e.popup()?.querySelector(`button[aria-keyshortcuts="${k}"]`)?.getAttribute('aria-pressed') === v, { message }, key, value);
+    page.waitFor((k, v) => window.__e2e.popup()?.querySelector(`button[aria-keyshortcuts~="${k}"]`)?.getAttribute('aria-pressed') === v, { message }, key, value);
   await page.key('t');
   await pressedIs('T', 'true', 'T pressed Translate the sentence');
   await page.key('+', { shift: true });
@@ -400,13 +418,38 @@ export async function keyboardPressesTheWordPanelButtonsAndOpensSort(ctx) {
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Escape closed Vocabulary' });
   // Closing Vocabulary gives the word back (its panel opens again): Escape closes that too, back to the page.
-  await page.waitFor(() => !document.querySelector('.hl-popup.leaving'), { message: 'the panel settled' });
-  if (await page.evaluate(() => window.__e2e.popup() !== null)) await page.key('Escape');
+  // Waited for: looked at once, a moment before it opened again, it was never closed (26 Dec 2026).
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the panel of casa open again' });
+  await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'back on the page' });
 
   await page.key('s');
   await page.waitFor(() => document.querySelector('.sort') !== null, { message: 'S opened Sort' });
   await page.close();
+}
+
+/** Frames asked for come late, as on a slow computer: the app's next step after a change of the page waits. */
+const LATE_FRAMES = `{
+  const nextFrame = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (step) => setTimeout(() => nextFrame(step), 300);
+}`;
+
+/** Escape out of Vocabulary, then S at once: the card of the word it was opened from came up over Sort (27 Dec 2026). */
+export async function sortOpenedRightAfterVocabularyHasNoCardOverIt(ctx) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the popup for casa' });
+  await page.key('v');
+  await page.waitFor(() => window.__e2e.popup() === null && document.querySelector('#vocab-panel.open') !== null, { message: 'V opened casa in Vocabulary' });
+  await page.evaluate(LATE_FRAMES);
+  await page.key('Escape');
+  await page.key('s');
+  await page.waitFor(() => document.querySelector('.sort') !== null, { message: 'S opened Sort' });
+  await page.settled({ atLeast: 2500 });
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), null, 'no card over Sort');
 }
 
 /** Press the key at `code` (where it is on the keyboard) as a layout that prints `key` on it sends it. */
@@ -469,4 +512,70 @@ export async function shortcutsWorkWithTheKeyboardSetToAnotherAlphabet(ctx) {
   await page.waitFor(() => window.__e2e.popup(), { message: 'a word open again' });
   await pressOnLayout(page, 'KeyV', 'м');
   await page.waitFor(() => document.querySelector('#vocab-panel'), { message: 'V on a Russian keyboard opened the word in Vocabulary' });
+}
+
+/** The key that types `character` in a country's layout, and whether it takes Shift. */
+function keyThatTypes(character, layout) {
+  const [code, typed] = Object.entries(LAYOUTS[layout].keys).find(([, both]) => both.includes(character));
+  return { code, shift: typed.indexOf(character) === 1 };
+}
+
+/**
+ * The word panel by the keys of different countries (27 Dec 2026): on a Thai keyboard N did nothing, on a Hindi one T,
+ * and the + of Switzerland, Turkey and Thailand gave the word a level. Norway, Germany, France and the US are here to
+ * see that they stay as they were.
+ */
+export async function wordPanelKeysWorkInEveryCountry(ctx) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.startStepping();
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the first word open' });
+  const openWord = () => page.evaluate(() => window.__e2e.words().findIndex((word) => word.classList.contains('hl-pressed')));
+  const levelOf = (index) => page.evaluate((i) => window.__e2e.words()[i].className, index);
+  const isPressed = (key, value, message) =>
+    page.waitFor((k, v) => window.__e2e.popup()?.querySelector(`button[aria-keyshortcuts~="${k}"]`)?.getAttribute('aria-pressed') === v, { message }, key, value);
+
+  for (const layout of ['us', 'no', 'de', 'fr', 'ch', 'tr', 'th', 'il', 'cz', 'hu', 'in', 'kana']) {
+    const { name, keys } = LAYOUTS[layout];
+    const letter = (latin) => {
+      const own = Object.entries(keys).find(([, [typed]]) => typed === latin);
+      return own ? { code: own[0], typed: latin } : { code: `Key${latin.toUpperCase()}`, typed: keys[`Key${latin.toUpperCase()}`][0] };
+    };
+    const before = await openWord();
+    const next = letter('n');
+    await pressOnLayout(page, next.code, next.typed);
+    await page.waitFor((i) => window.__e2e.words().findIndex((word) => word.classList.contains('hl-pressed')) > i, { message: `N opened the next word (${name})` }, before);
+
+    // A and D step as ← and → do (Ane, 27 Dec), and come back to the same word.
+    const start = await openWord();
+    const [right, left] = [letter('d'), letter('a')];
+    await pressOnLayout(page, right.code, right.typed);
+    await page.waitFor((i) => window.__e2e.words().findIndex((word) => word.classList.contains('hl-pressed')) > i, { message: `D opened the next word (${name})` }, start);
+    await pressOnLayout(page, left.code, left.typed);
+    await page.waitFor((i) => window.__e2e.words().findIndex((word) => word.classList.contains('hl-pressed')) === i, { message: `A went back (${name})` }, start);
+
+    const translate = letter('t');
+    await pressOnLayout(page, translate.code, translate.typed);
+    await isPressed('T', 'true', `T pressed Translate the sentence (${name})`);
+    await pressOnLayout(page, translate.code, translate.typed);
+    await isPressed('T', 'false', `T again closed the translation (${name})`);
+
+    const c = letter('c');
+    await pressOnLayout(page, c.code, c.typed);
+    await isPressed('+', 'true', `C pressed Add to your lists (${name})`);
+    await pressOnLayout(page, c.code, c.typed);
+    await isPressed('+', 'false', `C again closed the lists (${name})`);
+
+    if (['cz', 'hu', 'in', 'kana'].includes(layout)) continue; // + gives a level there, or is on no key.
+    const word = await openWord();
+    const level = await levelOf(word);
+    const plus = keyThatTypes('+', layout);
+    await pressOnLayout(page, plus.code, '+', { shift: plus.shift });
+    await isPressed('+', 'true', `+ pressed Add to your lists (${name})`);
+    assert.equal(await levelOf(word), level, `+ left the level as it was (${name})`);
+    await pressOnLayout(page, plus.code, '+', { shift: plus.shift });
+    await isPressed('+', 'false', `+ again closed the lists (${name})`);
+  }
+  await page.close();
 }

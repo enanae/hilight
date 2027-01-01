@@ -175,6 +175,25 @@ describe('Korean patterns that look alike but say the opposite', () => {
     expect(found(['가는', '가다'], ['데', '데'])).toEqual(['-는 데']);
   });
 
+  it('takes -서, -가 and -러 before 보다, 있다 or 가다 only from a verb that ends so (29 Dec 2026)', () => {
+    expect(found(['없어서', '없다'], ['봤는데', '보다'])).not.toContain('-아 보다');
+    expect(found(['할수가', '하다'], ['있지', '있다'])).not.toContain('-아 있다');
+    expect(found(['만나러', '만나다'], ['갑니다', '가다'])).toEqual(['-러 가다']);
+    expect(found(['일어서', '일어서다'], ['있었다', '있다'])).toEqual(['-아 있다']);
+    expect(found(['흘러', '흐르다'], ['갔다', '가다'])).toContain('-아 가다');
+    expect(found(['먹어', '먹다'], ['보세요', '보다'])).toEqual(['-아 보다']);
+  });
+
+  it('reads a verb written apart (돌아 오다 "to return") as no "keep (doing)"', () => {
+    expect(found(['돌아', '돌다'], ['왔다', '오다'])).not.toContain('-아 오다');
+    expect(found(['살아', '살다'], ['온', '오다'])).toEqual(['-아 오다']);
+  });
+
+  it('reads 좋다 after -면 as a wish only where it is one', () => {
+    expect(found(['왔으면', '오다'], ['좋겠어요', '좋다'])).toEqual(['-으면 좋겠다']);
+    expect(found(['보면', '보다'], ['좋은', '좋다'])).not.toContain('-으면 좋겠다');
+  });
+
   it('reads 사이 after a verb as "while", and 사이 after a noun as itself', () => {
     expect(found(['감탄하는', '감탄하다'], ['사이', '사이'])).toEqual(['-는 사이']);
     expect(found(['자는', '자다'], ['사이에', '사이'])).toEqual(['-는 사이']);
@@ -384,6 +403,12 @@ describe('the Danish learner list, A1 to B2 (17 Dec)', () => {
   it('find a modal verb with the verb after it, and the perfect with har', () => {
     expect(shown(0, ['kan', 'kunne'], ['ikke', 'ikke'], ['komme', 'komme'])).toBe('modal verb + verb');
     expect(shown(0, ['har', 'have'], ['spist', 'spise'])).toBe('har + participle');
+  });
+
+  it('find "være ved at" with its subject inside, and not the "ved at" of "by doing" (29 Dec)', () => {
+    const doing = 'være … ved at + verb';
+    expect(shown(0, ['var', 'være'], ['drengene', 'dreng'], ['ved', 'ved'], ['at', 'at'], ['pakke', 'pakke'])).toBe(doing);
+    expect(shown(0, ['er', 'være'], ['skabt', 'skabe'], ['ved', 'ved'], ['at', 'at'], ['spare', 'spare'])).not.toBe(doing);
   });
 });
 
@@ -836,6 +861,38 @@ describe('a Chinese verb said twice (17 Dec 2026)', () => {
   });
 });
 
+describe('Japanese patterns that look like plain words (29 Dec 2026)', () => {
+  const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-ja.txt', 'utf8'));
+  const found = (...tokens: [string, string][]) => patternsIn(words(...tokens), file).map((at) => at.pattern.shown);
+
+  it('reads にかかる as "depends on", not as falling ill', () => {
+    expect(found(['努力', '努力'], ['に', 'に'], ['かかっている', 'かかる'])).toContain('〜にかかっている');
+    expect(found(['病気', '病気'], ['に', 'に'], ['かかっている', 'かかる'])).not.toContain('〜にかかっている');
+  });
+
+  it('reads もの as "because, after all" only where a clause is explained, not after a plain "thing that …"', () => {
+    expect(found(['知らない', '知る'], ['もの', 'もの'])).toContain('〜もの (sentence end)');
+    expect(found(['した', 'する'], ['もの', 'もの'])).not.toContain('〜もの (sentence end)');
+    expect(found(['した', 'する'], ['もの', 'もの'])).not.toContain('〜もん');
+  });
+
+  it('reads には after a verb as "in order to", not after よう', () => {
+    expect(found(['治す', '治す'], ['に', 'に'], ['は', 'は'])).toContain('〜には (in order to)');
+    expect(found(['よう', 'よう'], ['に', 'に'], ['は', 'は'])).not.toContain('〜には (in order to)');
+  });
+});
+
+describe('Turkish kadar (29 Dec 2026)', () => {
+  const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-tr.txt', 'utf8'));
+  const found = (...tokens: [string, string][]) => patternsIn(spaced(...tokens), file).map((at) => at.pattern.shown);
+
+  it('means "until" after a word in -a or -e, and "as … as" after any other', () => {
+    expect(found(['acıkana', 'acıkmak'], ['kadar', 'kadar'])).toEqual(['-a kadar']);
+    expect(found(['eve', 'ev'], ['kadar', 'kadar'])).toEqual(['-a kadar']);
+    expect(found(['senin', 'sen'], ['kadar', 'kadar'])).toEqual(['kadar']);
+  });
+});
+
 describe('Japanese set phrases (17 Dec)', () => {
   const ja = parsePatterns(readFileSync('src/phrases/patterns/patterns-ja.txt', 'utf8'));
 
@@ -947,4 +1004,130 @@ describe('a named step for an open word class is a slot, never an own word', () 
   it('keeps a named step of closed-class words own', () => {
     expect(patternAt(words(['har'], ['ätit']), 0, swedish)?.pattern.shown).toBe('har + supine');
   });
+});
+
+describe('words that look like a pattern and are not (27 Dec 2026)', () => {
+  const file = (language: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
+
+  it('reads どのような as "what kind of", not as 〜ような "like"', () => {
+    expect(patternAt(words(['どの', 'どの'], ['よう', 'よう'], ['な', 'だ'], ['選手', '選手']), 1, file('ja'))?.pattern.shown).toBe('どのような');
+    expect(patternAt(words(['夢', '夢'], ['の', 'の'], ['よう', 'よう'], ['な', 'だ'], ['話', '話']), 2, file('ja'))?.pattern.shown).toBe('〜ような');
+  });
+
+  it('reads どのように as "how", not as このように "in this way"', () => {
+    expect(patternAt(words(['どの', 'どの'], ['よう', 'よう'], ['に', 'に']), 1, file('ja'))?.pattern.shown).toBe('どのように');
+    expect(patternAt(words(['その', 'その'], ['よう', 'よう'], ['に', 'に']), 1, file('ja'))?.pattern.shown).toBe('このように');
+  });
+
+  it('reads 通り as "as" after 時間, and not where it is the street', () => {
+    const at = (...before: string[]) => patternAt(words(...before.map((word): [string, string] => [word, word]), ['通り', '通り'], ['で', 'で']), before.length, file('ja'))?.pattern.shown;
+    expect(at('時間')).toBe('〜通り');
+    expect(at('彼', 'は')).not.toBe('〜通り');
+    expect(at('同じ')).not.toBe('〜通り');
+  });
+
+  it('reads にも関わらず as "despite", also in this spelling, and 少なくなる as no 〜なくなる', () => {
+    expect(patternAt(words(['努力', '努力'], ['に', 'に'], ['も', 'も'], ['関わらず', '関わる']), 3, file('ja'))?.pattern.shown).toBe('〜にもかかわらず');
+    expect(patternAt(words(['少なく', '少ない'], ['なる', 'なる']), 1, file('ja'))?.pattern.shown).not.toBe('〜なくなる');
+    expect(patternAt(words(['見えなく', '見える'], ['なる', 'なる']), 1, file('ja'))?.pattern.shown).toBe('〜なくなる');
+  });
+
+  it('reads 一般 as "like" after a noun and before 的, not where it is "usually"', () => {
+    expect(patternAt(words(['鐵', '鐵'], ['一般', '一般'], ['的', '的']), 1, file('zh'))?.pattern.shown).toBe('……一般');
+    expect(patternAt(words(['他', '他'], ['一般', '一般'], ['不', '不'], ['吃', '吃']), 1, file('zh'))).toBeNull();
+  });
+
+  it('reads 麼 at the end as 嗎, not inside 甚麼 "what"', () => {
+    expect(patternAt(words(['抄', '抄'], ['下來', '下來'], ['麼', '麼']), 2, file('zh'))?.pattern.shown).toBe('……麼 (older 嗎)');
+    expect(patternAt(words(['在', '在'], ['做', '做'], ['甚', '甚'], ['麼', '麼']), 3, file('zh'))?.pattern.shown).not.toBe('……麼 (older 嗎)');
+  });
+
+  it('keeps 〜のほか "besides" out of の他の "other"', () => {
+    expect(patternAt(words(['軍', '軍'], ['の', 'の'], ['他', '他'], ['の', 'の'], ['人', '人']), 2, file('ja'))?.pattern.shown).not.toBe('〜のほか');
+    expect(patternAt(words(['軍', '軍'], ['の', 'の'], ['ほか', 'ほか'], ['警察', '警察']), 2, file('ja'))?.pattern.shown).toBe('〜のほか');
+  });
+
+  it('finds the Portuguese "mais … do que", kept under the same words as before, and no "sem que" after "mais"', () => {
+    const pt = file('pt');
+    const found = patternAt(spaced(['mais', 'mais'], ['alto', 'alto'], ['do', 'do'], ['que', 'que'], ['ele', 'ele']), 0, pt);
+    expect(found?.own).toEqual([0, 2, 3]);
+    expect(patternWords(found!.pattern).join(' ')).toBe('mais … que');
+    expect(patternAt(spaced(['mais', 'mais'], ['antigos', 'antigo'], ['sem', 'sem'], ['que', 'que'], ['haja', 'haver']), 0, pt)).toBeNull();
+  });
+
+  it('reads no passive in "são uma espécie protegida"', () => {
+    expect(patternAt(spaced(['são', 'ser'], ['uma', 'um'], ['espécie', 'espécie'], ['protegida', 'proteger']), 0, file('pt'))).toBeNull();
+    expect(patternAt(spaced(['foram', 'ser'], ['ontem', 'ontem'], ['detidas', 'deter']), 0, file('pt'))?.pattern.shown).toBe('ser + participle');
+  });
+
+  it('reads Vietnamese được after a noun as "was done", and after a verb such as "receive" as "managed to"', () => {
+    const vi = file('vi');
+    const named = (...page: [string, string][]) => patternAt(spaced(...page), 1, vi)?.pattern.shown;
+    expect(named(['cáo buộc', 'cáo buộc'], ['được', 'được'], ['công bố', 'công bố'])).toBe('noun + được + verb');
+    expect(named(['nhận', 'nhận'], ['được', 'được'], ['tin tức', 'tin tức'])).toBe('verb + được');
+    expect(patternWords(vi.find((pattern) => pattern.shown === 'verb + được')!)).toEqual(['…', 'được']);
+  });
+
+  it('reads Finnish "yhtä helposti kuin" as "as … as", and "jos … niin" not where niin is "so many"', () => {
+    const fi = file('fi');
+    expect(patternAt(spaced(['yhtä', 'yhtä'], ['helposti', 'helposti'], ['kuin', 'kuin']), 0, fi)?.pattern.shown).toBe('yhtä … kuin');
+    expect(patternAt(spaced(['Jos', 'jos'], ['kokee', 'kokea'], ['niin', 'niin'], ['monia', 'moni'], ['asioita', 'asia']), 0, fi)).toBeNull();
+    expect(patternAt(words(['Jos', 'jos'], ['sataa', 'sataa', ' '], ['niin', 'niin', ', '], ['jään', 'jäädä', ' ']), 0, fi)?.pattern.shown).toBe('jos … niin');
+  });
+
+  it('reads Polish by after a comma as "so that", and "będzie musiał" and "ma nadzieję" as no future and no "supposed to"', () => {
+    const pl = file('pl');
+    const named = (at: number, ...page: [string, string][]) => patternAt(spaced(...page), at, pl)?.pattern.shown;
+    expect(named(0, ['by', 'by'], ['konferencja', 'konferencja'], ['się', 'się'], ['odbyła', 'odbyć'])).toBe('żeby + past form');
+    expect(named(1, ['on', 'on'], ['by', 'by'], ['przyszedł', 'przyjść'])).toBe('by + past form');
+    expect(named(0, ['będzie', 'być'], ['musiał', 'musieć'], ['popracować', 'popracować'])).not.toBe('będzie + infinitive');
+    expect(named(0, ['ma', 'mieć'], ['nadzieję', 'nadzieja'], ['wystąpić', 'wystąpić'])).not.toBe('mieć + infinitive');
+  });
+
+  it('reads English May and Will as names inside a sentence, and as verbs where a sentence starts', () => {
+    const en = file('en');
+    const named = (at: number, ...page: [string, string][]) => patternAt(spaced(...page), at, en)?.pattern.shown;
+    expect(named(1, ['Mrs', 'mrs'], ['May', 'may'], ['said', 'say'])).not.toBe('may + verb');
+    expect(named(1, ['she', 'she'], ['may', 'may'], ['say', 'say'])).toBe('may + verb');
+    expect(named(0, ['May', 'may'], ['I', 'i'], ['ask', 'ask'])).toBe('may + verb');
+    expect(named(0, ['as', 'as'], ['well', 'well'], ['as', 'as'], ['bats', 'bat'])).not.toBe('as … as');
+  });
+
+  it('reads English "Should you …" as "if you should" only where a comma ends the clause, not in a question', () => {
+    const named = (last: string, ...page: [string, string][]) =>
+      patternAt([...spaced(...page), { printed: 'call', forms: ['call'], before: last }], 0, file('en'))?.pattern.shown;
+    const clause: [string, string][] = [['Should', 'should'], ['you', 'you'], ['have', 'have'], ['questions', 'question']];
+    expect(named(', ', ...clause)).toBe('had I known (inversion)');
+    expect(named('? ', ...clause)).toBe('should + verb');
+    expect(named(' ', ...clause)).toBe('should + verb');
+  });
+
+  it('reads English "the rich" as people only where no noun follows', () => {
+    const named = (...page: [string, string][]) => patternAt(spaced(...page), 0, file('en'))?.pattern.shown;
+    expect(named(['the', 'the'], ['rich', 'rich'])).toBe('the + adjective');
+    expect(named(['the', 'the'], ['rich', 'rich'], ['are', 'be'])).toBe('the + adjective');
+    expect(named(['the', 'the'], ['rich', 'rich'], ['food', 'food'])).toBeUndefined();
+    const listed = [...spaced(['the', 'the'], ['poor', 'poor']), { printed: 'workers', forms: ['worker'], before: ', ' }];
+    expect(patternAt(listed, 0, file('en'))?.pattern.shown).toBe('the + adjective');
+  });
+});
+
+describe('patterns that everyday sentences do not mean (29 Dec 2026)', () => {
+  const file = (language: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
+  const cases: [language: string, at: number, words: [string, string][], shown: string | undefined][] = [
+    // "I don't think that", not "only".
+    ['fr', 0, [['ne', 'ne'], ['pense', 'penser'], ['pas', 'pas'], ['que', 'que']], 'ne … pas'],
+    ['fr', 0, [['ne', 'ne'], ['reste', 'rester'], ['que', 'que']], 'ne … que'],
+    ['de', 0, [['darauf', 'darauf'], ['dass', 'dass']], 'darauf, dass'],
+    ['de', 0, [['so', 'so'], ['kalt', 'kalt'], ['dass', 'dass']], 'so …, dass'],
+    ['de', 0, [['so', 'so'], ['dass', 'dass'], ['er', 'er']], 'so dass'],
+    ['nl', 0, [['lijkt', 'lijken'], ['te', 'te'], ['werken', 'werken']], 'lijken te + verb'],
+    // "Is learning", not "by learning".
+    ['da', 1, [['er', 'være'], ['ved', 've'], ['at', 'at'], ['lære', 'lære']], 'være ved at + verb'],
+    ['tr', 1, [['ne', 'ne'], ['kadar', 'kadar'], ['zor', 'zor']], undefined],
+    ['sv', 0, [['var', 'vara'], ['starkare', 'stark'], ['än', 'än']], undefined],
+    ['sv', 0, [['vad', 'vad'], ['du', 'du'], ['än', 'än']], 'vad … än'],
+    ['fi', 0, [['ole', 'olla'], ['olemassa', 'olemassa']], 'olla olemassa'],
+  ];
+  it.each(cases)('%s: at word %i of %j: %s', (language, at, words, shown) => expect(patternAt(spaced(...words), at, file(language))?.pattern.shown).toBe(shown));
 });

@@ -1,8 +1,8 @@
 /**
  * Making room for the Contents or Vocabulary column (story W1, Ane's pick 1B, 3 Dec 2026).
  *
- * Wider than a phone the column lies over the page's right margin. When that margin is narrower than the
- * column, the whole page slides left, once, to the middle of the room the column leaves, so that no line end
+ * Wider than a phone the column lies over a margin of the page, at the left or the right (column-side.css). When that margin is narrower than the
+ * column, the whole page slides away from it, once, to the middle of the room the column leaves, so that no line end
  * is covered. The page moves as one piece (a transform), so no line rewraps and the text keeps its size.
  * Closing the column slides the page back.
  */
@@ -25,6 +25,8 @@ const WIDE = WIDER_THAN_PHONE;
 const MIN_LEFT_GAP = 16;
 /** The CSS property the host's transform reads (page-room.css). */
 export const PAGE_SHIFT_PROPERTY = '--hl-page-shift';
+/** On the scroller while the page in it is moved aside (page-room.css). */
+export const PAGE_ASIDE_ATTRIBUTE = 'data-page-aside';
 /**
  * In vertical text the block of columns is the scroller itself (story V5), so the scroller moves, by this property.
  * Not the host's: the host would inherit it and move twice.
@@ -55,7 +57,7 @@ export interface Room {
   textRight: number;
   /** The column's width; 0 when no column is open. */
   column: number;
-  /** The side the column opens on: the right, or the left in a right-to-left book on a computer (rtl-columns.css). */
+  /** The side the column opens on (column-side.css). */
   side?: 'left' | 'right';
 }
 
@@ -99,7 +101,7 @@ function openColumn(doc: Document): HTMLElement | null {
  * Settings, Practice) slide the page clear when the room allows, which saves rewrapping a long chapter; where sliding
  * cannot clear them, as on a tablet, the text rewraps beside them too (see clearsBySliding).
  */
-/** Which side the column is on: its middle left of the window's middle is the left (a right-to-left book on a computer). */
+/** Which side the column is on: its middle left of the window's middle is the left. */
 function columnSide(column: HTMLElement, doc: Document): 'left' | 'right' {
   const box = column.getBoundingClientRect();
   return box.left + box.width / 2 < doc.documentElement.clientWidth / 2 ? 'left' : 'right';
@@ -159,7 +161,9 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
   const resize = new ResizeObserver(() => schedule());
 
   /** What moves: the page in horizontal text, the block of columns in vertical text. */
-  let moved: { element: HTMLElement; property: string } = { element: host, property: PAGE_SHIFT_PROPERTY };
+  const pageTarget = { element: host, property: PAGE_SHIFT_PROPERTY };
+  const blockTarget = { element: scroller, property: BLOCK_SHIFT_PROPERTY };
+  let moved = pageTarget;
   const apply = (next: number, target = moved) => {
     if (next === shift && target === moved) return;
     if (target !== moved) moved.element.style.removeProperty(moved.property);
@@ -167,6 +171,7 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
     shift = next;
     if (shift === 0) moved.element.style.removeProperty(moved.property);
     else moved.element.style.setProperty(moved.property, `${shift}px 0`);
+    scroller.toggleAttribute(PAGE_ASIDE_ATTRIBUTE, shift !== 0 && moved === pageTarget);
   };
   let roomWidth = 0;
   /** The text's own width, measured while it is not rewrapped: what a slide has to clear. */
@@ -195,8 +200,6 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
     if (width === 0) host.style.removeProperty(ROOM_WIDTH_PROPERTY);
     else host.style.setProperty(ROOM_WIDTH_PROPERTY, `${width}px`);
   };
-  const pageTarget = moved;
-  const blockTarget = { element: scroller, property: BLOCK_SHIFT_PROPERTY };
 
   const measure = () => {
     frame = 0;

@@ -39,7 +39,7 @@ function inTheText(element: Element): boolean {
 function returnTarget(opener: Element | null, openerTabbedTo: boolean): HTMLElement | null {
   // A detached element still knows its detached parents: a place of the desk that closed is found by them. The desk
   // gives focus back to the menu's button as it closes, before the place opens.
-  if (opener instanceof HTMLElement && opener.closest('#desk, #btn-desk')) return openText() ?? document.querySelector<HTMLElement>('#footline .footline-row');
+  if (opener instanceof HTMLElement && opener.closest('#desk, #btn-desk, #btn-contents')) return openText() ?? document.getElementById('btn-desk');
   // Opened by a key while reading (nothing had focus): back to the text, so that Tab opens the first word and Shift+Tab reaches the footline.
   if (!(opener instanceof HTMLElement) || !opener.isConnected || opener === document.body) return openText();
   if (inTheText(opener) && !openerTabbedTo) return openText() ?? opener;

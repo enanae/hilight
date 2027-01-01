@@ -11,17 +11,19 @@ import { SPLITS_CACHE } from '../text/analysers/kept-splits';
 import { deviceNoun } from '../device-kind';
 import { DICTIONARY_CACHE } from '../dictionary/offline-dictionary';
 import { FORMS_CACHE } from '../forms/download';
+import { PACK_CACHE } from '../text/analysers/download';
 import { TRANSLATION_CACHE } from '../translate/files';
 import { dropUnusableVoices, VOICE_CACHE } from '../voice/built-in-voice';
 import { storedNotes } from '../notes/store';
 import { readStored, removeStored, retrySaving } from '../storage';
-import { BEFORE_FORMS_KEY } from '../vocab/vocabulary';
+import { BEFORE_FORMS_KEY } from '../vocab/before-forms';
 import { removeShelfBook, shelfBookFile, shelfBookReadBytes, shelfBooks } from '../vocab/db';
 import { dropSittingsBefore, sittings } from './diary';
 import { GIVEN_BACK_KEY } from './give-back-levels';
 import { refreshShelf } from './shelf';
 import { sizeText } from './size-text';
 import { actionToast, openSettingsAt } from './state';
+import { PLACE_NAMES } from './place-names';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A copy of the words kept before levels followed dictionary forms goes this long after its levels were checked. */
@@ -168,7 +170,7 @@ function diaryPart(now: number): SpacePart | null {
   const old = diary.filter((s) => s.end < cutoff).length;
   return {
     key: 'diary',
-    name: 'Reading log',
+    name: PLACE_NAMES.diary,
     hint: old > 0 ? `${old === 1 ? '1 reading session is' : `${old} reading sessions are`} older than 6 months.` : 'Every reading session is from the last 6 months.',
     bytes: jsonBytes(sittings.peek()),
     ...(old > 0 && { freeLabel: 'Remove older sessions', free: () => void dropSittingsBefore(cutoff), left: () => diaryPart(now) }),
@@ -211,10 +213,9 @@ const APP_STATE_CACHE = 'hilight-versions';
 /** Language data files the service worker keeps for offline use (service-worker.js, DATA_CACHE). */
 const DATA_FILES_CACHE = 'hilight-data-files';
 /** The analysers' files (text/analysers/download.ts). */
-const WORD_DATA_CACHE = 'hilight-word-data';
 
 /** The caches the Downloads rows measure and remove, each its own way: translation, voices, language packs, forms, dictionaries. */
-export const DOWNLOAD_CACHES: readonly string[] = [TRANSLATION_CACHE, VOICE_CACHE, WORD_DATA_CACHE, FORMS_CACHE, DICTIONARY_CACHE];
+export const DOWNLOAD_CACHES: readonly string[] = [TRANSLATION_CACHE, VOICE_CACHE, PACK_CACHE, FORMS_CACHE, DICTIONARY_CACHE];
 
 /** Every cache this version of HiLight uses; any other one is left from an earlier version. */
 function inUse(name: string): boolean {
@@ -323,6 +324,7 @@ export async function storedParts(besidesWords = 0): Promise<SpacePart[]> {
       databaseBytes('hilight-practice', ['words', 'phrases']),
       databaseBytes('hilight-changes', ['changes']),
       databaseBytes('hilight-copies', ['copies']),
+      databaseBytes('hilight-backup-under-way', ['backup']),
     ]).then((sizes) => sizes.reduce((a, b) => a + b, 0)),
     databaseBytes('hilight-vocab', ['definition-cache', 'lemma-cache']),
     sum(names.filter((name) => name.startsWith(APP_CACHE_PREFIX) || name === APP_STATE_CACHE)),

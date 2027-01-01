@@ -13,7 +13,7 @@ import { SiteLinks } from './SiteLinks';
 import { Icon } from './Icon';
 import { RELEASE_NOTES_URL } from '../feedback';
 import { hasDefaultName, LevelMark } from './LevelMark';
-import { writtenWithoutSpaces } from '../../text/script';
+import { writtenWithoutSpaces } from '../../languages/writing';
 import { nextLevelOnPath } from '../level-order';
 import { Modal } from './Modal';
 import { ScreenPicture } from './page-picture';
@@ -26,6 +26,7 @@ import { clickChangesLevel } from '../level-ring';
 import { gestureTips, startTipsAgain, tipsOn, tipWay, turnTipsOff } from '../tips';
 import type { TipDemo } from '../tips';
 import { KNOWN, LEARNING, UNKNOWN } from '../../types';
+import { PLACE_NAMES } from '../place-names';
 
 /** Help's "See the tips again": each tip can come again, when the reader next does its gesture the long way (MA8). */
 function showTipsAgain(): void {
@@ -54,22 +55,22 @@ function pins(mouse: boolean, pressMarks: boolean): Pin[] {
   );
   const word: Pin = mouse
     ? pressMarks
-      ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it to see its definition, and drag across words to select a phrase.{marks}</> }
+      ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it to see the definition, and drag across words to select a phrase.{marks}</> }
       : { name: 'A marked word', demo: 'click', text: <>Click it to see the definition, then choose a level under it. Right-click it to change the level, and drag across words to select a phrase.{marks}</> }
     : pressMarks
-      ? { name: 'A marked word', demo: 'tap', text: <>Tap it to mark it, and tap it again to mark it {known}. Long-press it to see its definition, and slide along the line to select a phrase.{marks}</> }
-      : { name: 'A marked word', demo: 'tap', text: <>Tap it to see its definition. Long-press it and slide up to choose a level, or slide along the line to select a phrase.{marks}</> };
+      ? { name: 'A marked word', demo: 'tap', text: <>Tap it to mark it, and tap it again to mark it {known}. Long-press it to see the definition, and slide along the line to select a phrase.{marks}</> }
+      : { name: 'A marked word', demo: 'tap', text: <>Tap it to see the definition. Long-press it and slide up to choose a level, or slide along the line to select a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
   return [
-    { name: 'Recent books', demo: mouse ? 'click' : 'tap', text: `This is the name of the book. ${press} it to see the books you opened last. Home, at the start of that list, takes you back to the first screen.` },
+    { name: 'Home and your books', demo: mouse ? 'click' : 'tap', text: `${press} the house to see the books you opened last and to open another one. Home is at the start of that list.` },
     word,
-    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `It shows the chapter you are in and how many pages are left in it, or another number you choose in Settings. In Settings, under Reading, then Text, you can also have it show how much of the text in the book you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
-    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `The ⋯ button opens the menu: Vocabulary, Practice, Sort words, Text, Contents, Reading log, Backups, Settings and Help. Each of them has a Close button at the bottom. Home, at the top, takes you back to the first screen, and your place in this book is kept. Reading log lists each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
+    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `In the bottom bar, you see the name of the book, the chapter you are in, and how many pages are left in the chapter, or another number you choose in Settings. ${press} any of these to open Contents, where you can go to another chapter. Once you know 40% of the words in the book, you also see how much of it you know, beside ⋯. ${press} there to see how many of the words are at each of your levels. A word that is 10 times in the book is counted 10 times. You can hide this in Settings, under Reading, then Page and text.` },
+    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `${press} ⋯ to open the menu: Vocabulary, Practice, Sort words, Text, Word panel, Contents, Reading log, Backups, Settings and Help. To close any of them, ${press.toLowerCase()} Close or Done at the bottom. To open the menu, you can also ${press.toLowerCase()} anywhere else in the bottom bar, except on the name of the book, the chapter and pages under it, and how much of the book you know. With Home, at the top, you go back to the first screen, and your place in this book is kept. In Reading log you can see each time you read. There you can also read an earlier page again, and see in which chapters of this book you looked up the most words.` },
   ];
 }
 
 /**
- * A small drawing of the reading screen in the reader's own colours, with numbered pins on the book's name, a marked
+ * A small drawing of the reading screen in the reader's own colours, with numbered pins on the house, a marked
  * word, the footline and ⋯ (story D3, mockup H1). The chosen pin's part is said under the drawing, with the tips'
  * looping drawing of what to do there.
  */
@@ -345,11 +346,11 @@ export function HelpModal() {
   const inner = isTab(page) ? null : INNER[page];
   return (
     <Modal
-      title={inner?.title ?? 'Help'}
+      title={inner?.title ?? PLACE_NAMES.help}
       class="help-content"
       place="help"
       bodyRef={body}
-      back={inner ? { label: 'Help', onBack: () => setPage(inner.tab) } : null}
+      back={inner ? { label: PLACE_NAMES.help, onBack: () => setPage(inner.tab) } : null}
       onClose={() => (modal.value = null)}
       footer={inner ? null : <PlaceTabs<HelpTab> tabs={TABS} chosen={page as HelpTab} onPick={(tab) => setPage(tab)} label="Help pages" />}
     >
@@ -457,7 +458,7 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
           <PageRow label="Privacy" value={null} onClick={onSends} />
         </div>
       </section>
-      <CardSection title="Practice">
+      <CardSection title={PLACE_NAMES.practice}>
         <PageRow label="Practice and your levels" value={null} onClick={() => onGo('practice')} />
       </CardSection>
       <CardSection title="Is something wrong or missing?">

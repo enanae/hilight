@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { bothCasings, lookupCasing, opensSentence, opensSentenceAt, ordinaryOrName } from '../src/dictionary/casing';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { bothCasings, lookupCasing, opensSentence, opensSentenceAt, ordinaryOrName, printedAsNoun } from '../src/dictionary/casing';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered, peekDefinition } from '../src/dictionary/definition-memory';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
@@ -75,13 +76,25 @@ beforeEach(() => {
   forgetRemembered();
 });
 
+describe('printedAsNoun', () => {
+  it('takes a German word for a noun only by a capital that does not only open a sentence', () => {
+    expect(printedAsNoun('de', 'Hand', false)).toBe(true);
+    expect(printedAsNoun('de', 'du', false)).toBe(false);
+    expect(printedAsNoun('de', 'Du', true)).toBe(false);
+  });
+  it('says nothing about languages whose nouns have no capital', () => {
+    expect(printedAsNoun('es', 'casa', true)).toBe(true);
+  });
+});
+
 describe('which entries a German word printed with a capital may be', () => {
   it('is the noun inside a sentence, both words at its start, and the word itself in lower case or in other languages', () => {
     expect(lookupCasing('de', 'mutter', 'Mutter', false)).toEqual({ casing: 'capital', capital: 'Mutter' });
     expect(lookupCasing('de', 'bis', 'Bis', true)).toEqual({ casing: 'either', capital: 'Bis' });
     expect(lookupCasing('de', 'äpfel', 'Äpfel', undefined)?.casing).toBe('either');
     expect(lookupCasing('de', 'lese', 'lese', false)).toBeNull();
-    expect(lookupCasing('de', 'mutter', undefined, false)).toBeNull();
+    // Without its print, as Practice and the word list ask, a German word may be a noun.
+    expect(lookupCasing('de', 'mutter', undefined, undefined)).toEqual({ casing: 'either', capital: 'Mutter' });
   });
 
   it('in other languages asks for a word printed with a capital inside a sentence capitalised first, as a name', () => {
@@ -91,7 +104,7 @@ describe('which entries a German word printed with a capital may be', () => {
     expect(lookupCasing('fr', 'claire', 'Claire', true)).toBeNull();
     expect(lookupCasing('fr', 'claire', 'Claire', undefined)).toBeNull();
     expect(lookupCasing('fr', 'claire', 'claire', false)).toBeNull();
-    expect(lookupCasing('de', 'mutter', undefined, false)).toBeNull();
+    expect(lookupCasing('fr', 'claire', undefined, undefined)).toBeNull();
   });
 
   it('starts a sentence after its end, a colon, an opening quotation mark or nothing', () => {
@@ -114,18 +127,22 @@ describe('looking up a German word printed with a capital', () => {
   });
 
   it('finds a name inside a sentence under its capital, and the word in lower case when the capital has no entry in the language', async () => {
-    expect(meanings(await lookupWord('fr', 'claire', { printed: 'Claire', opening: false }))).toEqual(['a female given name']);
+    expect(meanings(await lookupWord('fr', 'claire', { printed: 'Claire', opening: false }))).toEqual(['Claire (a first name)', 'a female given name']);
     expect(meanings(await lookupWord('fr', 'claire', { printed: 'Claire', opening: true }))).toEqual(['clear']);
     expect(meanings(await lookupWord('nb', 'mamma', { printed: 'Mamma', opening: false }))).toEqual(['mum']);
   });
 
-  it('asks for the lower-case word first when the print gives no capital', async () => {
-    await lookupWord('de', 'mutter');
+  it('asks for the lower-case word alone when it is printed in lower case', async () => {
+    await lookupWord('de', 'mutter', { printed: 'mutter' });
     expect(askedFor()[0]).toBe('mutter');
   });
 
-  it('keeps the noun and the lower-case word apart: a lookup without the print never answers for Haar inside a sentence', async () => {
-    expect(meanings(await lookupWord('de', 'haar'))).toEqual(['to moult']);
+  it('gives the noun first where the print is not known and the lower-case word is only a form: Practice asks for Haar "hair"', async () => {
+    expect(meanings(await lookupWord('de', 'haar'))).toEqual(['hair', 'to moult']);
+  });
+
+  it('keeps the noun and the lower-case word apart: haar in lower case never answers for Haar inside a sentence', async () => {
+    expect(meanings(await lookupWord('de', 'haar', { printed: 'haar' }))).toEqual(['to moult']);
     expect(meanings(await lookupWord('de', 'haar', { printed: 'Haar', opening: false }))).toEqual(['hair']);
   });
 
@@ -181,22 +198,43 @@ describe('an English word printed with a capital inside a sentence', () => {
 
   it('puts the ordinary word first when the capitalised page gives only names (the Supreme Court)', () => {
     const capital = entry('Court', name('A surname from Middle English.'), name('A municipality in Bern canton, Switzerland.'));
-    expect(texts(ordinaryOrName(court, capital))).toEqual(['A tribunal that hears legal cases.', 'A surname from Middle English.', 'A municipality in Bern canton, Switzerland.']);
-    expect(ordinaryOrName(court, capital)?.word).toBe('court');
+    expect(texts(ordinaryOrName('en', court, capital))).toEqual(['A tribunal that hears legal cases.', 'A surname from Middle English.', 'A municipality in Bern canton, Switzerland.']);
+    expect(ordinaryOrName('en', court, capital)?.word).toBe('court');
   });
 
   it('keeps the capitalised page alone when it says more than names, or starts with a given name', () => {
     const may = entry('May', name('The fifth month of the Gregorian calendar.'), name('A female given name.'));
     const bill = entry('Bill', name('A diminutive of the male given name William.'), name('A surname.'));
-    expect(ordinaryOrName(entry('may', { partOfSpeech: 'Verb', text: 'To be able to.' }), may)).toBe(may);
-    expect(ordinaryOrName(entry('bill', { partOfSpeech: 'Noun', text: 'A beak.' }), bill)).toBe(bill);
+    expect(ordinaryOrName('en', entry('may', { partOfSpeech: 'Verb', text: 'To be able to.' }), may)).toBe(may);
+    expect(ordinaryOrName('en', entry('bill', { partOfSpeech: 'Noun', text: 'A beak.' }), bill)).toBe(bill);
+  });
+
+  it('explains an Italian church before the surname Chiesa, but a city before the verb spelled like it (Damasco)', () => {
+    const church = entry('chiesa', { partOfSpeech: 'Noun', text: 'church' });
+    expect(ordinaryOrName('it', church, entry('Chiesa', name('a surname')))?.word).toBe('chiesa');
+    expect(ordinaryOrName('it', church, entry('Chiesa', name('a surname transferred from the given name')))?.word).toBe('chiesa');
+    const damascus = entry('Damasco', name('Damascus (the capital city of Syria)'));
+    expect(ordinaryOrName('it', entry('damasco', { partOfSpeech: 'Verb', text: 'to damask' }), damascus)).toBe(damascus);
+  });
+
+  it('puts an everyday word first whatever its capitalised page says, also a form of one (the Navy, Save the Children)', () => {
+    const navy = entry('Navy', name('A female given name.'));
+    expect(ordinaryOrName('en', entry('navy', { partOfSpeech: 'Noun', text: 'A country\'s ships of war.' }), navy)?.word).toBe('navy');
+    const children = { ...entry('children', { partOfSpeech: 'Noun', text: 'plural of child', formOf: true }), lemma: 'child', lemmaDefinitions: [{ partOfSpeech: 'Noun', text: 'A young person.' }] };
+    expect(ordinaryOrName('en', children, entry('Children', name('A surname.')))).toMatchObject({ word: 'children', lemma: 'child' });
+  });
+
+  it('takes an English name for the name at the start of a sentence too, where its lower-case word is rare (john "a toilet")', () => {
+    expect(lookupCasing('en', 'john', 'John', true)).toEqual({ casing: 'capital', capital: 'John' });
+    expect(lookupCasing('en', 'john', 'john', true)).toBeNull();
+    expect(lookupCasing('en', 'rose', 'Rose', true)).toBeNull();
   });
 
   it('keeps the capitalised page when the lower-case word is only a form of another, and either page when the other is missing', () => {
     const goode = entry('Goode', name('A surname.'));
-    expect(ordinaryOrName(entry('goode', { partOfSpeech: 'Adjective', text: 'Obsolete spelling of good.', formOf: true }), goode)).toBe(goode);
-    expect(ordinaryOrName(court, null)).toBe(court);
-    expect(ordinaryOrName(null, goode)).toBe(goode);
+    expect(ordinaryOrName('en', entry('goode', { partOfSpeech: 'Adjective', text: 'Obsolete spelling of good.', formOf: true }), goode)).toBe(goode);
+    expect(ordinaryOrName('en', court, null)).toBe(court);
+    expect(ordinaryOrName('en', null, goode)).toBe(goode);
   });
 });
 

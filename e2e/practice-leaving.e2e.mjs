@@ -47,11 +47,11 @@ export async function laptopPracticeEndScrolls(ctx) {
   }
   await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
   const where = () => {
-    // The end's last part (its rows, or the ladder when every word went up: GP5) and its first.
+    // The end's last part (its rows, or the stairs when no word has a new level: GP5) and its first.
     // An empty list of rows has no height: the part above it is the last one drawn.
     const last = [...document.querySelector('.practice-end').children].filter((c) => c.getBoundingClientRect().height > 0).at(-1).getBoundingClientRect();
     const row = document.querySelector('.practice-end').firstElementChild.getBoundingClientRect();
-    // The wheel goes over the end page where it shows: since the step ladder (GT2) sits above the list, the list's first
+    // The wheel goes over the end page where it shows: since the stairs are above the list, the list's first
     // row starts below a short laptop window.
     // Seen down to the end page's own bottom edge, above Close, or the window's when that comes first.
     const seen = Math.min(innerHeight, document.querySelector('.practice-end').getBoundingClientRect().bottom);
@@ -136,7 +136,7 @@ export async function phonePracticeLeftHalfwayGoesOn(ctx) {
   assert.match(await page.evaluate(() => document.querySelector('.practice-end').textContent), /3 words/, 'the end counts all three words, before and after the break');
   await closePractice(page);
   await page.openPlace('Practice');
-  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen again' });
+  await page.waitFor(() => document.querySelector('.practice-content .practice-done'), { message: 'the start screen again, done for today' });
   assert.equal(await page.evaluate(() => document.querySelector('.practice-resume')), null, 'a finished session is not offered again');
   await page.close();
 }

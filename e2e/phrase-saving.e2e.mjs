@@ -6,7 +6,7 @@ export const knownDefects = {};
 
 export async function savePhraseByTouch(ctx) {
   for (const theme of ['light', 'dark']) {
-    const page = await open(ctx, { settings: { 'hilight-theme': theme } });
+    const page = await open(ctx, { settings: { 'hilight-theme': theme, 'hilight-word-mode-move-on': 'off' } });
     await slide(page, 'vivía', 3);
     const label = () => page.evaluate(() => window.__e2e.popupLabel());
     assert.equal(await label(), 'Phrase: vivía en una');
@@ -39,7 +39,7 @@ export async function savePhraseByTouch(ctx) {
 }
 
 export async function savePhraseWithNumberKeys(ctx) {
-  const page = await open(ctx, { size: DESKTOP });
+  const page = await open(ctx, { size: DESKTOP, settings: { 'hilight-word-mode-move-on': 'off' } });
   await page.key('Tab');
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'word by word' });
   await page.key('ArrowRight', { shift: true });

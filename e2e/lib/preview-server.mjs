@@ -15,7 +15,7 @@ export function viteBin() {
   return bin;
 }
 
-export function freePort() {
+function freePort() {
   return new Promise((resolvePort, reject) => {
     const server = createServer();
     server.unref();
@@ -27,34 +27,66 @@ export function freePort() {
   });
 }
 
-/** vite preview on a fixed port; start() can be called again after stop(), on the same port. */
-export function previewServer(outDir, port) {
+const PORT_TRIES = 5;
+const START_MS = 20_000;
+/** What Vite writes once it listens itself. */
+const LISTENS = /Local/;
+
+/**
+ * vite preview on a port that was free at the first start(), which also gives `url` and `origin`; start() can be called
+ * again after stop(), on the same port. A port is free only until someone takes it: two runs side by side were given the
+ * same one, the second served its pages from the first one's server, and lost them when that was stopped (28 Dec 2026).
+ * So a server counts as started only when its own Vite listens, and another port is tried when Vite could not have it.
+ */
+export function previewServer(outDir, { pickPort = freePort } = {}) {
   let child = null;
-  const url = `http://127.0.0.1:${port}${BASE}`;
+  let port = null;
+
+  /** Whether Vite listens on `at`: false when it ended without. */
+  async function listensOn(at) {
+    // --bypass-lock: the runs of --jobs each serve their own copy of the build at once.
+    child = spawn(process.execPath, [viteBin(), 'preview', '--outDir', outDir, '--port', String(at), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], {
+      cwd: ROOT,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const vite = child;
+    let output = '';
+    vite.stdout.on('data', (d) => (output += d));
+    vite.stderr.on('data', (d) => (output += d));
+    const deadline = Date.now() + START_MS;
+    for (;;) {
+      if (vite.exitCode !== null) {
+        child = null;
+        if (/already in use/.test(output)) return false;
+        throw new Error(`vite preview exited:\n${output}`);
+      }
+      if (LISTENS.test(output) && (await fetch(`http://127.0.0.1:${at}${BASE}`).then((r) => r.ok, () => false))) return true;
+      if (Date.now() > deadline) throw new Error(`vite preview did not answer on port ${at}:\n${output}`);
+      await sleep(100);
+    }
+  }
+
   const server = {
-    url,
-    origin: `http://127.0.0.1:${port}`,
+    get url() {
+      return `${server.origin}${BASE}`;
+    },
+    get origin() {
+      if (port === null) throw new Error('The preview server has no address before its first start().');
+      return `http://127.0.0.1:${port}`;
+    },
     get running() {
       return child !== null;
     },
     async start() {
       if (child) return;
-      // --bypass-lock: the runs of --jobs each serve their own copy of the build at once.
-      child = spawn(process.execPath, [viteBin(), 'preview', '--outDir', outDir, '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], {
-        cwd: ROOT,
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-      let output = '';
-      child.stdout.on('data', (d) => (output += d));
-      child.stderr.on('data', (d) => (output += d));
-      const deadline = Date.now() + 20_000;
-      for (;;) {
-        if (child.exitCode !== null) throw new Error(`vite preview exited:\n${output}`);
-        const ok = await fetch(url).then((r) => r.ok, () => false);
-        if (ok) return;
-        if (Date.now() > deadline) throw new Error(`vite preview did not answer at ${url}:\n${output}`);
-        await sleep(100);
+      for (let tries = 0; tries < PORT_TRIES; tries++) {
+        const at = port ?? (await pickPort());
+        if (await listensOn(at)) {
+          port = at;
+          return;
+        }
       }
+      throw new Error(`vite preview found its port taken ${PORT_TRIES} times${port === null ? '' : `: ${port}, which it had before`}`);
     },
     async stop() {
       if (!child) return;

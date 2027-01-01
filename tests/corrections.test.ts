@@ -400,15 +400,6 @@ describe('stored corrections', () => {
     expect(corrections.value.en).toEqual({ joins: ['ice cream'], splits: [], forms: [], names: ['bristol', 'Albus'] });
   });
 
-  it('stores a confirmed name suggestion as a join and a name in one change', async () => {
-    const { joinName, joinWords, corrections, toasts } = await load();
-    joinWords('zh', '骆闻');
-    joinName('zh', '骆闻舟');
-    expect(corrections.value.zh).toEqual({ joins: ['骆闻舟'], splits: [], forms: [], names: ['骆闻舟'] });
-    // Quiet: the toast is still the join's.
-    expect(toasts.value.at(-1)?.message).toBe('骆闻 is now one word');
-  });
-
   it('removes a dictionary form set back to the printed word', async () => {
     const { setDictionaryForm, corrections, toasts } = await load();
     setDictionaryForm('ko', '팔을', '팔');

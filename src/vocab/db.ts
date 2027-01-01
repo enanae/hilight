@@ -10,6 +10,7 @@ import { connectionLost, isQuotaError, onBeforeRetry, onConnectionLost, readStor
 import type { DictionaryEntry, VocabRow } from '../types';
 import type { KeptBookRead } from './book-read';
 import { slicePauses } from '../reader/slices';
+import { oneWordForms } from '../text/word-key';
 import { againWhenShown, endWhenPutAway, isPutAway } from '../put-away';
 
 interface LemmaRow {
@@ -61,17 +62,21 @@ export interface ShelfBook {
   sectionCount?: number;
   /** How far through the book's text the reader was, 0..1; absent until measured. */
   progress?: number;
-  /** How far through the book's story the reader was, 0..1, as the bottom bar says it (story RK3); absent until measured. */
+  /** How far through the book's story the reader was, 0..1, as the bottom bar says it; absent until measured. */
   story?: number;
+  /** The text of the page where the reader stopped, from its first word on, for Home; absent before it was kept. */
+  pageText?: string;
   /** When the reader last had the book open: when they opened it, or closed it if they have since. In milliseconds since 1970. */
   openedAt: number;
   /**
-   * When the book was first put on the shelf, in milliseconds since 1970; absent for books kept before this was
-   * saved, whose start is not known (the end of the book then shows only how much is known now, story Q14).
+   * When the book was first put on the shelf, in milliseconds since 1970; absent for books kept before this was saved,
+   * whose start is not known (the end of the book then shows only how much is known now).
    */
   firstOpenedAt?: number;
   /** The book at its first opening, once its words were read: the share of its running words known (0..1) and how many of its different words had a level. */
   start?: BookStart;
+  /** A text the reader pasted, not a book: it has its own places on the shelf (withinShelf). */
+  pasted?: true;
 }
 
 /** How much of a book the reader knew when they first opened it (see ShelfBook.start). */
@@ -81,12 +86,12 @@ export interface BookStart {
 }
 
 /** What a shelf entry keeps when the book is opened again (saveBook rewrites the rest). */
-const KEPT_ON_REOPENING = ['firstOpenedAt', 'start'] as const;
+const KEPT_ON_REOPENING = ['firstOpenedAt', 'start', 'pasted', 'pageText'] as const;
 
 /**
- * How far through a shelf book the reader is, 0..1: the share of its story, as the bottom bar says it (story RK3);
- * for a book last read before that was kept, the share of its text, or of its parts when its text was never measured;
- * 0 when none is known.
+ * How far through a shelf book the reader is, 0..1: the share of its story, as the bottom bar says it; for a book last
+ * read before that was kept, the share of its text, or of its parts when its text was never measured; 0 when none is
+ * known.
  */
 export function shelfProgress(book: ShelfBook): number {
   if (book.story !== undefined) return Math.min(1, Math.max(0, book.story));
@@ -148,6 +153,24 @@ const LEGACY_DATA = 'last-data';
 /** How many books the shelf keeps; the one opened longest ago goes first. */
 export const SHELF_MAX = 6;
 
+/** How many pasted texts the shelf keeps beside the books. */
+export const PASTED_MAX = 3;
+
+/**
+ * What the shelf keeps of a list with the one opened last first: the first books and the first pasted texts, each
+ * counted alone. A pasted text never takes the place of a book, which would look like the book was lost.
+ */
+function withinShelf<T extends Pick<ShelfBook, 'pasted'>>(list: readonly T[]): T[] {
+  let books = 0;
+  let texts = 0;
+  return list.filter((entry) => (entry.pasted ? ++texts <= PASTED_MAX : ++books <= SHELF_MAX));
+}
+
+/** The one that goes when the browser has no room for `entry`: the oldest pasted text, else the oldest book, but no book for a pasted text. */
+function firstToGo(entry: ShelfBook, others: readonly ShelfBook[]): ShelfBook | undefined {
+  return others.filter((other) => other.pasted).at(-1) ?? (entry.pasted ? undefined : others.at(-1));
+}
+
 /**
  * Lemma rows written before this tag existed may record a failed fetch as
  * "not in Wiktionary", or hold another language's lemma; they are ignored.
@@ -179,12 +202,10 @@ export class DatabaseTimeoutError extends Error {}
  * version, so that this tab does not block it in turn. `forget` drops the
  * module's promise, so the next call opens again.
  *
- * A database that opens without one of its `stores` (something else made it
- * first, empty, at this version) is repaired: it is opened again one version
- * up, so that `upgrade`, which makes only the stores that are missing, runs
- * (story M7). The version it was repaired to is kept, so that later opens ask
- * for it; a database at a version above that is still refused, as one made by
- * a newer HiLight.
+ * A database that opens without one of its `stores` (something else made it first, empty, at this version) is repaired:
+ * it is opened again one version up, so that `upgrade`, which makes only the stores that are missing, runs. The version
+ * it was repaired to is kept, so that later opens ask for it; a database at a version above that is still refused, as
+ * one made by a newer HiLight.
  */
 export async function open<T>(
   name: string,
@@ -229,8 +250,8 @@ export function queued(request: Promise<unknown>): void {
 /**
  * A read, made once more on a fresh connection when it fails. Safari drops a page's connection while the page is put
  * away, and the first read after that fails though everything is still stored: taken as "nothing there", it showed a
- * reader's start page without their books and left their words out of a backup (nightly red-team, 25 Dec 2026).
- * A database that is blocked or does not open is not waited for twice.
+ * reader's start page without their books and left their words out of a backup. A database that is blocked or does not
+ * open is not waited for twice.
  */
 export async function readAgainIfItFails<T>(read: () => Promise<T>): Promise<T> {
   try {
@@ -281,10 +302,10 @@ async function whileWriting(write: () => Promise<void>): Promise<void> {
 }
 
 /**
- * Calls `then` after `ms` of waiting for a database, counting no time the page spent busy, and time in which this page's
- * own writes of saved words were in progress only in part: a chain of short timers. Safari on an iPhone opens no other database while a
- * big write runs, and with one 8 s timer it gave up on hilight-changes and hilight-phrases while a backup of 30,000
- * words was added, then told the reader that changes might not be saved (20 Dec 2026). Returns a stop.
+ * Calls `then` after `ms` of waiting for a database, counting no time the page spent busy, and time in which this
+ * page's own writes of saved words were in progress only in part: a chain of short timers. Safari on an iPhone opens no
+ * other database while a big write runs, and with one 8 s timer it gave up on hilight-changes and hilight-phrases while
+ * a backup of 30,000 words was added, then told the reader that changes might not be saved. Returns a stop.
  */
 function afterWaiting(ms: number, then: () => void): () => void {
   let timer: ReturnType<typeof setTimeout>;
@@ -499,6 +520,11 @@ export async function deleteWords(language: string, words: string[]): Promise<vo
 
 /** Cached dictionary forms: word -> lemma, or null when Wiktionary has no entry for the word. */
 export async function getLemmas(language: string): Promise<Map<string, string | null>> {
+  return oneWordForms(language, await getLemmasAsStored(language));
+}
+
+/** The same as they were stored: until 2.5.0 some name several words ("so eine" for sonne). */
+export async function getLemmasAsStored(language: string): Promise<Map<string, string | null>> {
   const rows = await (await vocab()).getAllFromIndex('lemma-cache', 'by_language', language);
   const lemmas = new Map<string, string | null>();
   for (const row of rows) if (row.rules === LEMMA_RULES) lemmas.set(row.word, row.lemma);
@@ -650,9 +676,8 @@ export async function shelfBookFile(id: string): Promise<Blob | null> {
 
 /**
  * Put a book first on the shelf, keep its bytes, and make it the book reopened
- * at the next start. The books beyond SHELF_MAX go. When the browser refuses
- * the bytes for want of space, the books opened longest ago make room one at
- * a time; the error is passed on when there is none left to remove.
+ * at the next start. The books and texts the shelf has no place for go (withinShelf). When the browser refuses
+ * the bytes for want of space, others make room one at a time (firstToGo); the error is passed on when there is none left to remove.
  * The bytes are written once per book (Safari can lose a stored file rewritten
  * while the page goes away); its place is rewritten with the list.
  * `stillOpen` is asked once the bytes are read, which takes a moment for a large book: a book closed meanwhile, or
@@ -663,7 +688,7 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
   const { file, ...named } = book;
   const bytes = await file.arrayBuffer();
   const entry = { ...named, id: await shelfIdFor(named.id, bytes) };
-  // The titles of the books taken off the shelf to make room, so that the reader is told (B3: they went silently).
+  // The titles of the books taken off the shelf to make room, so that the reader is told (they went silently).
   const removed: string[] = [];
   for (;;) {
     try {
@@ -673,7 +698,7 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
       // What the books' reads take goes before any book does: they are made again when needed.
       if (isQuotaError(error) && (await dropAllBookReads()) > 0) continue;
       const others = (await shelfBooks()).filter((b) => b.id !== entry.id);
-      const oldest = others.at(-1);
+      const oldest = firstToGo({ ...entry, openedAt }, others);
       if (!isQuotaError(error) || !oldest) throw error;
       await removeShelfBook(oldest.id);
       removed.push(oldest.title || oldest.name);
@@ -684,7 +709,7 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
 /**
  * The shelf id for a book's bytes: the id its title and author give, unless another file is kept under it (two books
  * with the same title, or two without one), when the next free "<id>\n2", "<id>\n3"... is used, so that neither
- * replaces the other (story M5). The same file opened again finds the id it was kept under.
+ * replaces the other. The same file opened again finds the id it was kept under.
  */
 /** The shelf's copies of a book: the books kept under its id, and under "<id>\n2", "<id>\n3"... (see shelfIdFor), most recently opened first. */
 export async function shelfCopiesOf(base: string): Promise<ShelfBook[]> {
@@ -729,7 +754,7 @@ async function putBook(entry: ShelfBook, bytes: ArrayBuffer, stillOpen: () => bo
     const before = all.find((b) => b.id === entry.id);
     const rest = all.filter((b) => b.id !== entry.id);
     // Books opened after this one, while its bytes were read, stay before it.
-    const kept = lastOpenFirst([withHistory(entry, before), ...noneAfter(rest, Date.now(), entry.openedAt)]).slice(0, SHELF_MAX);
+    const kept = withinShelf(lastOpenFirst([withHistory(entry, before), ...noneAfter(rest, Date.now(), entry.openedAt)]));
     if (!(await store.getKey(bookData(entry.id)))) queued(store.put(bytes, bookData(entry.id)));
     for (const dropped of all.filter((b) => !kept.some((k) => k.id === b.id))) {
       queued(store.delete(bookData(dropped.id)));
@@ -867,12 +892,11 @@ export async function saveJapaneseByPack(kept: JapaneseByPack): Promise<void> {
   await (await library()).put('books', kept, JAPANESE_BY_PACK);
 }
 
-/** Give the open shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
-export async function renameOpenShelfBook(title: string): Promise<boolean> {
+/** Give a shelf book the title the reader chose for it. Returns whether it was on the shelf. */
+export async function renameShelfBook(id: string, title: string): Promise<boolean> {
   return changeBooks(async (store, firstMadeAt) => {
-    const [id, shelf] = await Promise.all([store.get(OPEN_BOOK), store.get(SHELF)]);
+    const shelf = await store.get(SHELF);
     const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
-    // A book opened since, in a page opened anew, is not the one the title was for.
     const found = books.some((b) => b.id === id && !openedSince(b, firstMadeAt));
     if (found) queued(store.put(books.map((b) => (b.id === id ? { ...b, title } : b)), SHELF));
     return found;
@@ -880,8 +904,8 @@ export async function renameOpenShelfBook(title: string): Promise<boolean> {
 }
 
 /**
- * Give shelf books the language the reader chose for them, by id. Each shelf entry keeps the language its book was
- * kept in, which a later choice in the language menu did not change (R22 ruth-1). Returns whether any changed.
+ * Give shelf books the language the reader chose for them, by id. Each shelf entry keeps the language its book was kept
+ * in, which a later choice in the language menu did not change. Returns whether any changed.
  */
 export async function setShelfLanguages(languages: ReadonlyMap<string, string>): Promise<boolean> {
   return changeBooks(async (store, firstMadeAt) => {
@@ -898,7 +922,7 @@ export async function setShelfLanguages(languages: ReadonlyMap<string, string>):
 /**
  * Put books from a backup on the shelf, after the books already there, with
  * their bytes; a book already on the shelf keeps its own entry and bytes.
- * The open book stays as it is, and the shelf keeps at most SHELF_MAX books.
+ * The open book stays as it is, and the shelf keeps no more than it has places for (withinShelf).
  * Returns how many books were added.
  */
 export async function addShelfBooks(books: readonly (ShelfBook & { bytes: ArrayBuffer })[]): Promise<number> {
@@ -906,7 +930,9 @@ export async function addShelfBooks(books: readonly (ShelfBook & { bytes: ArrayB
     const stored = await store.get(SHELF);
     const shelf: ShelfBook[] = Array.isArray(stored) ? stored : [];
     const known = new Set(shelf.map((b) => b.id));
-    const added = books.filter((b) => !known.has(b.id) && known.add(b.id)).slice(0, Math.max(0, SHELF_MAX - shelf.length));
+    const fresh = books.filter((b) => !known.has(b.id) && known.add(b.id));
+    const within = new Set(withinShelf([...shelf, ...fresh]).map((b) => b.id));
+    const added = fresh.filter((b) => within.has(b.id));
     for (const { bytes, ...entry } of added) {
       queued(store.put(bytes, bookData(entry.id)));
       shelf.push(entry);
@@ -940,7 +966,7 @@ export async function putBackShelfBook({ entry, bytes, index }: RemovedShelfBook
     const shelf = books.filter((b) => b.id !== entry.id);
     shelf.splice(Math.min(index, shelf.length), 0, entry);
     queued(store.put(bytes, bookData(entry.id)));
-    queued(store.put(shelf.slice(0, SHELF_MAX), SHELF));
+    queued(store.put(withinShelf(shelf), SHELF));
   });
 }
 
@@ -959,13 +985,13 @@ export async function removeShelfBook(id: string): Promise<void> {
 }
 
 /**
- * The book open when the page was left, with its place, or null when the
- * reader closed it. A book kept by a version before the shelf is returned
+ * The book `wanted`, kept under that id on the shelf, with its place; without one, the book open when the page was
+ * left. Null when the reader closed it, or it is not on the shelf any more. A book kept by a version before the shelf is returned
  * without an id; it moves to the shelf when it is shown (see saveBook).
  */
-export async function loadBook(): Promise<SavedBook | null> {
+export async function loadBook(wanted?: string | null): Promise<SavedBook | null> {
   const db = await library();
-  const id = await db.get('books', OPEN_BOOK);
+  const id: unknown = wanted ?? (await db.get('books', OPEN_BOOK));
   if (typeof id === 'string') {
     const entry = (await shelfBooks()).find((b) => b.id === id);
     const file = entry ? await shelfBookFile(id) : null;
@@ -1001,12 +1027,11 @@ function isLegacyBook(value: unknown): value is LegacyBook {
  * Remember where the reader is in the open book, and how far through its text and its story (when known); does
  * nothing when no book is open.
  */
-export async function saveBookPosition(sectionIndex: number, scrollFraction: number, progress: number | null, story: number | null = null, textOffset?: number, bookId?: string): Promise<void> {
-  const place = { sectionIndex, scrollFraction, progress, story, textOffset, bookId };
+export async function saveBookPosition(place: PlaceOnShelf): Promise<void> {
   if (isPutAway()) {
     // No time to read the shelf before the page is frozen: the next page puts the place on it. Only with its book named,
     // as another may be open by then.
-    if (bookId !== undefined) writeStored(PLACE_LEFT_KEY, JSON.stringify(place));
+    if (place.bookId !== undefined) writeStored(PLACE_LEFT_KEY, JSON.stringify(place));
     return;
   }
   await storePlaceLeft();
@@ -1016,12 +1041,15 @@ export async function saveBookPosition(sectionIndex: number, scrollFraction: num
 /** The place to put on the shelf, from a page that was put away before it could: kept in localStorage, which needs no wait. */
 const PLACE_LEFT_KEY = 'hilight-place-left';
 
-interface PlaceOnShelf {
+export interface PlaceOnShelf {
   sectionIndex: number;
   scrollFraction: number;
+  /** How far through the book's text, and through its story; null while that is not known. */
   progress: number | null;
-  story: number | null;
+  story?: number | null;
   textOffset?: number;
+  /** The text of the page there (ShelfBook.pageText); absent when the page there is not shown. */
+  pageText?: string;
   bookId?: string;
 }
 
@@ -1046,21 +1074,28 @@ async function putPlaceLeft(): Promise<void> {
   if (readStored(PLACE_LEFT_KEY) === text) writeStored(PLACE_LEFT_KEY, JSON.stringify({ ...left, onShelf: true }));
 }
 
-async function writeBookPosition({ sectionIndex, scrollFraction, progress, story, textOffset, bookId }: PlaceOnShelf): Promise<void> {
+/** A shelf book with the reader's place in it. */
+export function leftAt(book: ShelfBook, { sectionIndex, scrollFraction, progress, story = null, textOffset, pageText }: PlaceOnShelf): ShelfBook {
+  // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So
+  // is how far, when it is not known here yet (the text still being measured): it was the old place's.
+  const samePlace = book.sectionIndex === sectionIndex && book.textOffset === textOffset;
+  const text = pageText ?? (samePlace ? book.pageText : undefined);
+  const { textOffset: _, progress: _progress, story: _story, pageText: _pageText, ...rest } = book;
+  return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }), ...(text ? { pageText: text } : {}) };
+}
+
+async function writeBookPosition(place: PlaceOnShelf): Promise<void> {
   await changeBooks(async (store, firstMadeAt) => {
     const [open, shelf] = await Promise.all([store.get(OPEN_BOOK), store.get(SHELF)]);
     // The copy named, when the caller knows it: the book kept as open may still be the one before, while the book just
-    // opened is not on the shelf yet, and its place went onto that other copy (R22, graham-1).
-    const id = bookId ?? open;
+    // opened is not on the shelf yet, and its place went onto that other copy.
+    const id = place.bookId ?? open;
     if (typeof id === 'string' && Array.isArray(shelf)) {
       queued(
         store.put(
           shelf.map((b) => {
             if (b.id !== id || openedSince(b, firstMadeAt)) return b;
-            // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So is
-            // how far, when it is not known here yet (the text still being measured): it was the old place's (R21).
-            const { textOffset: _, progress: _progress, story: _story, ...rest } = b;
-            return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }) };
+            return leftAt(b, place);
           }),
           SHELF,
         ),

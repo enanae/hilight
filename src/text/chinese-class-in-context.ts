@@ -40,7 +40,7 @@ const BEFORE_VERB = new Set([...'想能会會须須必没沒']);
 const AFTER_POINTING = new Set([...'對对把']);
 
 /** Describing words that also have a sense as a verb. */
-const DESCRIBING = new Set([...'對对滿满少長长死']);
+const DESCRIBING = new Set([...'對对滿满少長长死累']);
 
 /** Words that stand between "want to" or "can" and its verb: 能在北京學習, 想給他打電話, 可能還會. */
 const BETWEEN_HELPER_AND_VERB = new Set([...'在給给為为把跟往連连被從从向還还要']);
@@ -74,8 +74,34 @@ const BEFORE_LAST_OR_NEXT = /^(?:一?[周週次]|[个個]?(?:月|星期|礼拜|�
 /** What a person is called by after their family name: 江少, 林總, 李老師. */
 const AFTER_FAMILY_NAME = /^(?:先生|小姐|太太|女士|老师|老師|教授|医生|醫生|公公|某|[少总總](?:$|[\s\p{P}]))/u;
 
+/** Verbs after which 到 says that it worked: 看到 "saw", 找到 "found"; after the others it is "to, until" (跑到河邊). */
+const WORKED_WITH_TO = new Set([...'看見见聽听感遇碰找拿收買买學学踩聞闻摸抓受吃嘗尝夢梦猜提談谈料賺赚撞']);
+/** What is spent, not crossed, after 過: 過暑假, 過年, 過生日. */
+const TIME_SPENT = /^(?:暑假|寒假|假期|春节|春節|圣诞|聖誕|生日|周末|週末|节|節|年(?![轻輕]))/u;
+/** After 那 these make it "that": 那一天, 那個人; before a new clause it is "then". */
+const AFTER_THAT = /^(?:一?[天個个年些次種种位隻只條条]|時|时|裡|里)/u;
+
+/** After 該 these make it "should": 該怎麼辦, 該回家了. */
+const AFTER_SHOULD = new Set([...'怎如回去做拿有是不']);
+
+/** After 總 or 总 these make it "always": 總有一天, 總是; before a noun it is "total, chief" (總統, 总降雨量). */
+const AFTER_ALWAYS = new Set([...'有是在会會能得要想不觉覺喜爱愛说說归歸']);
+
 /** The words for "not", which 並 stands before to say "at all". */
 const BEFORE_NOT = new Set([...'不沒没非未無无']);
+
+/** What one learns to do: 會說中文 "can speak Chinese", 會游泳 "can swim"; elsewhere 會 is mostly "will". */
+const LEARNED_SKILL = /^(?:[说說讲講写寫][\p{Script=Han}]{0,2}[语語文话話字]|游泳|开车|開車|做饭|做飯|做菜|煮|唱歌|跳舞|骑|騎|弹|彈|用电脑|用電腦)/u;
+
+/** Someone, then how much: 給我一杯茶 "give me a cup of tea"; 給我打電話 is "for me, to me". */
+const GIVES_SOMEONE = /^(?:[我你您他她它][们們]?|大家)(?:[一两兩三几幾点點些\d]|$|[\p{P}])/u;
+/** Whom one waits for, or how long: 等一下, 等我, 等到; at the end of a list it is "and so on". */
+const WAITS = /^(?:一下|一会|一會|[我你您他她它](?!们|們)|到|待|着|著|了|不)/u;
+/** What stands before a new sentence or clause, not before the next thing in a list, nor a space after a foreign name. */
+const STARTS_SENTENCE = /^$|[，。！？：“「]/u;
+
+/** Paper and flat things after 張 with no number: 拍張照片 "take a photo", 買張票. */
+const FLAT_THING = /^(?:照片|相片|票|纸|紙|桌|椅|床|图|圖|画|畫|脸|臉|卡|地图|地圖|支票)/u;
 
 /** Punctuation, a space or nothing: the start or end of a clause. */
 const CLAUSE_EDGE = /^$|[\s\p{P}]/u;
@@ -102,11 +128,33 @@ export function chineseClassInContext(word: string, before: string, after: strin
       return startsClause || CLAUSE_EDGE.test(next) || BEFORE_GROUND.has(last) || AFTER_GROUND.has(next) ? 'noun' : 'particle';
     case '过':
     case '過':
-      return startsClause || SUBJECT_OR_ADVERB.has(last) || AFTER_ACROSS.has(next) ? 'verb' : 'particle';
+      return startsClause || SUBJECT_OR_ADVERB.has(last) || AFTER_ACROSS.has(next) || TIME_SPENT.test(after) ? 'verb' : 'particle';
+    case '到':
+      return WORKED_WITH_TO.has(last) ? 'particle' : contentClass(word, before, last, after);
+    case '那':
+      return AFTER_THAT.test(after) ? 'pronoun' : contentClass(word, before, last, after);
+    case '该':
+    case '該':
+      return SUBJECT_OR_ADVERB.has(last) || AFTER_SHOULD.has(next) ? 'auxiliary' : 'determiner';
+    case '总':
+    case '總':
+      return AFTER_ALWAYS.has(next) || SUBJECT_OR_ADVERB.has(last) ? 'adverb' : 'adjective';
     case '上':
     case '下':
       if (BEFORE_LAST_OR_NEXT.test(after)) return 'adjective';
       return contentClass(word, before, last, after);
+    case '会':
+    case '會':
+      if (LEARNED_SKILL.test(after)) return 'verb';
+      return contentClass(word, before, last, after) === 'verb' ? 'auxiliary' : contentClass(word, before, last, after);
+    case '给':
+    case '給':
+      return GIVES_SOMEONE.test(after) ? 'verb' : contentClass(word, before, last, after);
+    case '等':
+      return WAITS.test(after) || STARTS_SENTENCE.test(last) ? 'verb' : contentClass(word, before, last, after);
+    case '张':
+    case '張':
+      return !startsClause && FLAT_THING.test(after) ? 'classifier' : contentClass(word, before, last, after);
     case '并':
     case '並':
       // 並不, 並沒有: "not at all", never "and".

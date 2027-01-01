@@ -12,6 +12,8 @@
  * Pure: time is passed in (milliseconds since 1970), nothing is stored here.
  */
 
+import { isSameDay } from '../days';
+import { KNOWN } from '../types';
 import { isStep, type Step } from './steps';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -43,6 +45,15 @@ export interface PracticeRecord {
    */
   forms?: Record<string, string>;
   lastForm?: string;
+  /** When the word was practised for the first time (new-words.ts counts those of today). Absent in records kept before. */
+  first?: number;
+  /**
+   * The last answer was given because a list holds the word, not because of its level, which Practice does not ask by
+   * itself (Unknown, or Known as the reader marked it): the word comes back only from its lists.
+   */
+  listed?: true;
+  /** When the last answer was a right one given before the word was due: `box` and `due` tell only of the one before it. */
+  early?: number;
 }
 
 /** How many of a word's last answers its record keeps. */
@@ -72,12 +83,16 @@ export function isRecord(value: unknown): value is PracticeRecord {
     (r.answers === undefined || (typeof r.answers === 'string' && /^[rm]{1,8}$/u.test(r.answers))) &&
     (r.forms === undefined ||
       (typeof r.forms === 'object' && r.forms !== null && !Array.isArray(r.forms) && Object.values(r.forms).every((a) => typeof a === 'string' && /^[rm]{1,4}$/u.test(a)))) &&
-    (r.lastForm === undefined || typeof r.lastForm === 'string')
+    (r.lastForm === undefined || typeof r.lastForm === 'string') &&
+    (r.first === undefined || Number.isFinite(r.first)) &&
+    (r.listed === undefined || r.listed === true) &&
+    (r.early === undefined || Number.isFinite(r.early))
   );
 }
 
 /** When the word was last answered, as far as its record says: a correct answer is due one box-interval later, a miss is due at once. */
 export function reviewedAt(record: PracticeRecord): number {
+  if (record.early !== undefined) return record.early;
   return record.box === 0 ? record.due : record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
 }
 
@@ -112,11 +127,23 @@ export function isEarly(record: PracticeRecord | undefined, now: number): boolea
  */
 export function answerAtStep(record: PracticeRecord | undefined, correct: boolean, now: number, next: Step, level: number, passed = false): PracticeRecord {
   const answers = `${record?.answers ?? ''}${correct ? 'r' : 'm'}`.slice(-HISTORY_LENGTH);
-  if (correct && isEarly(record, now)) return { ...record!, step: next, level, answers };
+  if (correct && isEarly(record, now)) return { ...record!, step: next, level, answers, early: now };
   // Produce's forms (form-rotation.ts) outlast a miss, which starts the rest of the record afresh.
   const forms = record?.forms ? { forms: record.forms, ...(record.lastForm !== undefined && { lastForm: record.lastForm }) } : {};
-  const after: PracticeRecord = { ...answer(record, correct, now), step: next, level, answers, ...forms };
+  const first = record === undefined ? now : record.first;
+  const after: PracticeRecord = { ...answer(record, correct, now), step: next, level, answers, ...forms, ...(first !== undefined && { first }) };
   return passed ? { ...after, passes: (record?.passes ?? 0) + 1 } : after;
+}
+
+/** Whether Practice made the word Known, so that it keeps asking it, at long gaps; a word the reader marked Known is never asked but from a list. */
+export function madeKnownByPractice(level: number, record: PracticeRecord | undefined): boolean {
+  return level === KNOWN && record?.level === KNOWN && !record.listed;
+}
+
+/** `record` with the mark that only a list asked for the word, or without it. */
+export function askedByList(record: PracticeRecord, byList: boolean): PracticeRecord {
+  const { listed: _before, ...rest } = record;
+  return byList ? { ...rest, listed: true } : rest;
 }
 
 /** How many of the word's last answers were misses; a record kept before answers were kept counts its last miss. */
@@ -141,18 +168,15 @@ export function readyForKnown(record: PracticeRecord | undefined): boolean {
   return (record?.passes ?? 0) >= PASSES_FOR_KNOWN;
 }
 
-/** Whether the word's last answer, given on the same day as `now`, was right: its box's wait ends after then (FS4). */
+/** Whether the word's last answer, given on the same day as `now`, was right (FS4). */
 export function knownToday(record: PracticeRecord | undefined, now: number): boolean {
   if (record === undefined || record.missed || record.box === 0) return false;
-  const answered = record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
-  return new Date(answered).toDateString() === new Date(now).toDateString();
+  return isSameDay(reviewedAt(record), now);
 }
 
-/** Whether the word's last answer, right or missed, was given on the same day as `now` (R21 D, "Nothing more due today"). */
+/** Whether the word's last answer, right or missed, was given on the same day as `now` (R21 D, "Done for today"). */
 export function answeredToday(record: PracticeRecord | undefined, now: number): boolean {
-  if (record === undefined) return false;
-  const answered = record.box === 0 ? record.due : record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
-  return new Date(answered).toDateString() === new Date(now).toDateString();
+  return record !== undefined && isSameDay(reviewedAt(record), now);
 }
 
 /** Whether the word is due: never practised, or its time has come. */
@@ -204,16 +228,6 @@ export function dueParts<T>(items: readonly T[], recordOf: (item: T) => Practice
   return { due, fresh };
 }
 
-/** The words among `words` whose practice is due by rule 9 (dueParts), the missed first, then the longest due. */
-export function dueAgain(words: readonly string[], records: Readonly<Record<string, PracticeRecord>>, now: number): string[] {
-  return dueParts(words, recordIn(records), now).due;
-}
-
-/** The words among `words` never practised, in the order given: they come after the due ones. */
-export function neverPractised(words: readonly string[], records: Readonly<Record<string, PracticeRecord>>): string[] {
-  return words.filter((word) => !Object.hasOwn(records, word));
-}
-
 /** A word's record in `records`, or undefined (never one inherited from Object). */
 export const recordIn =
   (records: Readonly<Record<string, PracticeRecord>>) =>
@@ -248,12 +262,6 @@ export function startSession(words: readonly string[], size: number): Session {
 export function counts(session: Session): boolean {
   const word = session.queue[0];
   return word !== undefined && !session.answered.includes(word);
-}
-
-/** Whether a card comes again later in the session (it was missed before, and is queued again). */
-export function isReturn(session: Session, index: number): boolean {
-  const item = session.queue[index];
-  return item !== undefined && (session.log.some((entry) => entry.item === item) || session.queue.slice(0, index).includes(item));
 }
 
 /**

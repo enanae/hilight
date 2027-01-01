@@ -17,10 +17,12 @@
  * to the procedures…" (24 Dec 2026). These are the word's ordinary senses, so the sentence's translation chooses among
  * them and the dictionary's alike, unlike HiLight's definitions of grammar words (grammar-senses.ts).
  */
+import { missingFromTable } from '../languages/words';
+import { shortVowelsLeftOut } from '../languages/writing';
 import type { Definition, DictionaryEntry } from '../types';
 import { wordLists } from '../text/word-lists';
-import { primaryLanguage } from '../text/word-key';
-import { arabicBareSpellings, arabicClassBySpelling, classFirst, isMadeFrom, isOfClass, type ArabicClass } from './arabic-word-class';
+import { isVerbFrom } from '../forms/indonesian-words';
+import { arabicBareSpellings, arabicClassBySpelling, classFirst, isMadeFrom, isOfClass, ofKindsIn, type ArabicClass } from './arabic-word-class';
 
 /** What a file says of a word: the English words that point at one of the dictionary's senses, or senses in HiLight's own words. */
 export interface UsualSense {
@@ -69,14 +71,20 @@ export function withUsualSenses(language: string, word: string, entry: Dictionar
   const usual = (key: string | undefined) => (key === undefined ? undefined : (senses.get(key) ?? senses.get(key.toLocaleLowerCase(language))));
   // Arabic spells several words alike, so there the spelling says which one is meant: by its own line in the file, which
   // comes before its dictionary word's (القدم is "foot", قدم "to present"), and by its shape (arabic-word-class.ts).
-  const arabic = primaryLanguage(language) === 'ar';
-  const printed = arabic ? (usual(word) ?? (hasOwnSenses(entry, word) ? undefined : writtenWithoutArticle(word, usual))) : undefined;
+  const arabic = shortVowelsLeftOut(language);
+  const printed = arabic ? (usual(word) ?? writtenForPage(word, entry, usual)) : undefined;
   // HiLight's own words for exactly this spelling already are of the right kind.
   const kindKnown = !arabic || (printed?.written.length ?? 0) > 0;
-  const kindBy = (dictionaryForm: string) => (kindKnown ? null : arabicClassBySpelling(word, dictionaryForm));
-  const definitions = usualFirst(entry.definitions, printed ?? usual(entry.word) ?? usual(word), kindBy(entry.word));
+  // Indonesian makes a verb from any word with me- or di-: menumpuk is "to stack", though tumpuk is first "pile" (26 Dec 2026).
+  const isIndonesianVerb = (dictionaryForm: string) => missingFromTable(language) === 'words with -nya, di- or said twice' && isVerbFrom(word, dictionaryForm);
+  const kindBy = (dictionaryForm: string): ArabicClass | null => {
+    if (isIndonesianVerb(dictionaryForm)) return 'verb';
+    return kindKnown ? null : arabicClassBySpelling(word, dictionaryForm);
+  };
+  const inPlace = (known: UsualSense | undefined, given: Definition[]) => known && { ...known, written: ofKindsIn(given, known.written, language) };
+  const definitions = usualFirst(entry.definitions, inPlace(printed ?? usual(entry.word) ?? usual(word), entry.definitions), kindBy(entry.word));
   const lemma = entry.lemma !== undefined && entry.lemma !== entry.word ? entry.lemma : undefined;
-  const ofLemma = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma === undefined ? undefined : (printed ?? usual(lemma)), lemma && !entry.definitions.some(isMadeFrom) ? kindBy(lemma) : null, lemma);
+  const ofLemma = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma === undefined ? undefined : inPlace(printed ?? usual(lemma), entry.lemmaDefinitions), lemma && !entry.definitions.some(isMadeFrom) ? kindBy(lemma) : null, lemma);
   const lemmaDefinitions = ofLemma && !arabic ? eachWordsUsualFirst(ofLemma, lemma, usual, entry.definitions) : ofLemma;
   if (definitions === entry.definitions && lemmaDefinitions === entry.lemmaDefinitions) return entry;
   return { ...entry, definitions, ...(lemmaDefinitions && { lemmaDefinitions }) };
@@ -120,6 +128,42 @@ const hasOwnSenses = (entry: DictionaryEntry, word: string): boolean =>
  */
 function writtenWithoutArticle(word: string, usual: (key: string) => UsualSense | undefined): UsualSense | undefined {
   for (const spelling of arabicBareSpellings(word)) {
+    const written = (usual(spelling)?.written ?? []).filter((sense) => isOfClass(sense, 'noun'));
+    if (written.length > 0) return { said: [], written };
+  }
+  return undefined;
+}
+
+/**
+ * HiLight's own words for an Arabic word with no line for its very spelling: those of the same word without its article
+ * or feminine or plural ending, else those of the page the word was found on: بمتابعة "by following" is on the page of
+ * متابعة, "following", though that page names the verb تابع, whose own line is "belonging to" (27 Dec 2026).
+ */
+function writtenForPage(word: string, entry: DictionaryEntry, usual: (key: string) => UsualSense | undefined): UsualSense | undefined {
+  const found = hasOwnSenses(entry, word) ? undefined : (writtenWithoutArticle(word, usual) ?? (hasNoPage(entry) ? writtenWithoutEnding(word, usual) : undefined));
+  if (found || entry.lemma === undefined || entry.lemma === entry.word || entry.word === word) return found;
+  const ofPage = usual(entry.word);
+  return ofPage && ofPage.written.length > 0 ? ofPage : undefined;
+}
+
+/** Whether the dictionary has no page for the word, and only the table of forms or the word's own shape says which word it is a form of. */
+const hasNoPage = (entry: DictionaryEntry): boolean => entry.definitions.every((d) => d.formOf && d.text === `form of ${d.lemma}`);
+
+/** The article and the small words written onto an Arabic word: وللمدونين is و "and", ل "for", the article and مدونين. */
+const ARABIC_BEFORE = /^[وف]?(?:[بك]?ال|لل|[بكل])?/u;
+/** The feminine and plural endings of an Arabic noun or adjective. */
+const ARABIC_ENDING = /(?:ة|ات|ون|ين)$/u;
+
+/**
+ * HiLight's own words for the noun or adjective that an Arabic word with no page is the feminine or a plural of: المهمشة
+ * is مهمش "marginalised", though the table of forms has it under the verb همش, whose first sense is "to bite", and
+ * للمدونين "for the bloggers" is مدون, not دون "low" (27 Dec 2026).
+ */
+function writtenWithoutEnding(word: string, usual: (key: string) => UsualSense | undefined): UsualSense | undefined {
+  const [bare = word] = arabicBareSpellings(word);
+  const stem = bare.replace(ARABIC_BEFORE, '').replace(ARABIC_ENDING, '');
+  if (stem.length < 3 || stem === bare) return undefined;
+  for (const spelling of [stem, `${stem}ة`]) {
     const written = (usual(spelling)?.written ?? []).filter((sense) => isOfClass(sense, 'noun'));
     if (written.length > 0) return { said: [], written };
   }
@@ -181,14 +225,17 @@ function writtenOf(written: readonly Definition[], definitions: readonly Definit
  * The definitions with HiLight's own words for the usual sense before the dictionary's first sense; the same list when
  * they stand there already. Among the senses of a word's dictionary form they also come before a line that makes that
  * form a form of a third word: Turkish şarkıyı is a form of şarkı "song", which is also "accusative singular of şark"
- * (25 Dec 2026).
+ * (25 Dec 2026). One that is already among HiLight's own short definitions stays in its place there: Danish bo, "to
+ * live" in both lists, lost it and was "nest" (29 Dec 2026).
  */
 function writtenFirst(definitions: Definition[], written: readonly Definition[], ofDictionaryForm: boolean): Definition[] {
-  const isWritten = (d: Definition) => written.some((sense) => sense.text === d.text && sense.partOfSpeech === d.partOfSpeech);
-  const others = definitions.filter((d) => !isWritten(d));
+  const isIn = (list: readonly Definition[], d: Definition) => list.some((sense) => sense.text === d.text && sense.partOfSpeech === d.partOfSpeech);
+  const own = definitions.filter((d) => d.ownSense);
+  const added = written.filter((d) => !isIn(own, d));
+  const others = definitions.filter((d) => !isIn(added, d));
   const firstSense = others.findIndex((d) => !d.ownSense && (ofDictionaryForm || !d.formOf));
   const at = firstSense < 0 ? others.length : firstSense;
-  const ordered = [...others.slice(0, at), ...written, ...others.slice(at)];
+  const ordered = [...others.slice(0, at), ...added, ...others.slice(at)];
   const same = ordered.length === definitions.length && ordered.every((d, k) => d.text === definitions[k]!.text);
   return same ? definitions : ordered;
 }

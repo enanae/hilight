@@ -71,11 +71,18 @@ without end or might (the `webkit-memory` jobs of the workflow, two stacks in ea
 
 | Stack | Fails when |
 |---|---|
-| Korean pack, a book of a million characters, 100,000 saved words, 120 Next words | reading on holds 300 MB more than opening did |
-| Chinese pack, or Japanese pack, a long book, 30,000 words, 60 Next words | the same, 300 MB |
-| Translation on the device, 30 Next words | 250 MB more than once the engine was loaded |
-| The Piper voice reading each word, 30 Next words | 250 MB more than once the voice was loaded |
+| Korean pack, a book of a million characters, 100,000 saved words, 120 Next words | more than 2,100 MB in all |
+| Chinese pack, or Japanese pack, a long book, 30,000 words, 60 Next words | more than 2,100 MB in all |
+| Translation on the device, 30 Next words | more than 1,850 MB in all |
+| The Piper voice reading each word, 30 Next words | more than 2,050 MB in all |
 | Adding a backup of 30,000 words | 450 MB more than on the start page |
+| HiLight closed at five moments while that backup is added, and started again (`tools/backup-closed.mjs`) | 450 MB more than on the start page, or any part of the backup missing |
+
+The first four are on all that WebKit's processes hold together on GitHub's machines, which is more than a page holds on
+an iPhone: they catch a change, and do not say how near an iPhone is to closing the page. Each is about 150 MB above the
+most seen in 25 runs of 24 and 25 Dec 2026. A new version of Playwright's WebKit may need new numbers. Until then the
+limit was on how much more reading on held than opening the book, which gave different answers on the same code: a run
+that happened to open the book with less memory failed.
 
 These limits are on the most Safari's engine holds, so a run stops at the step that goes over one, and names that step.
 The Chrome tests of a long book (`long-book-memory`) and of many photos (`book-pictures`) stop the same way. The tests of
@@ -85,7 +92,7 @@ rise is no failure. The most held varies a lot between runs of the same code: ad
 
 Found this way (21 Dec 2026): with the translation on the device, each word checked twice whether the engine and its
 model were stored, and Safari loaded those 40 MB of files into memory at each check: about 80 MB more for each word,
-up to 3 GB. Stored files are now looked up once a visit (`src/translate/files.ts`). Rule: never read the Cache API for
+up to 3 GB. Stored files are now looked up once a visit (`src/downloads/file-store.ts`). Rule: never read the Cache API for
 a large file just to see whether it is there more than once a visit.
 
 ## The same work for a small and a large library

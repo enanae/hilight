@@ -745,7 +745,7 @@
  "go away": {
   "uses": 3,
   "meant": 3,
-  "definition": "to leave; to disappear"
+  "definition": "to leave"
  },
  "go back": {
   "uses": 4,
@@ -1255,7 +1255,7 @@
  "kind of": {
   "uses": 4,
   "meant": 4,
-  "definition": "a type of; (before an adjective or verb) somewhat"
+  "definition": "a type of; rather, somewhat"
  },
  "last night": {
   "uses": 4,
@@ -1424,7 +1424,7 @@
  "no problem": {
   "uses": 3,
   "meant": 3,
-  "definition": "easily, without difficulty; sure; you're welcome"
+  "definition": "you're welcome; sure, it is easy"
  },
  "no such thing": {
   "uses": 4,
@@ -2121,7 +2121,7 @@
  "used to": {
   "uses": 4,
   "meant": 2,
-  "definition": "did habitually in the past; accustomed to"
+  "definition": "did often in the past; familiar with"
  },
  "very good": {
   "uses": 4,

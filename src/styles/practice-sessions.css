@@ -1,14 +1,15 @@
 /* === Targeted sessions (stories TP4 to TP6, mockups M3 and M4) === */
 /* The reader's own sessions and lists start under a thin line across the card, after a gap twice the row's own
    (principle 12, group with space): the book's choices above, the reader's own below. */
-.practice-sources > .practice-source-own-first {
+/* With nothing of the book's above it, it starts the card. */
+.practice-sources > .practice-source-own-first:not(:first-child) {
   margin-top: calc(2 * var(--space-3) + 1px);
   overflow: visible;
 }
-.practice-sources > .practice-source-own-first::before {
+.practice-sources > .practice-source-own-first:not(:first-child)::before {
   content: '';
   position: absolute;
-  inset-inline: var(--space-3);
+  inset-inline: var(--side);
   top: calc(-1 * var(--space-3) - 1px);
   height: 1px;
   background-color: var(--separator);
@@ -34,20 +35,37 @@
   font-weight: 400;
   line-height: 1.4;
 }
+.practice-source-sample {
+  white-space: nowrap;
+}
+/* As wide in the chosen row as in the others: wider there, the words broke onto one more line, and the rows moved when another was chosen. */
+.practice-sources > .practice-source :is(.practice-source-sample, .list-words) .level-mark {
+  margin-inline: 0;
+  padding-inline: 4px;
+  border-radius: var(--radius-sm);
+}
+/* A phrase can be longer than its line. */
+.practice-source-sample.phrase {
+  white-space: normal;
+}
 .practice-source-more {
   color: var(--ink2, var(--text));
 }
-/* + Make a session and Remove this session: ordinary buttons under the card, at least 8 px apart. */
+/* Choose words to practise and Remove this session: ordinary buttons under the card, at least 8 px apart. */
 .practice-own-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap-rows);
 }
+/* Choose words is before Close, and nothing is left here. */
+.practice-own-actions:not(:has(button)) {
+  display: none;
+}
 .practice-own-actions > .btn-secondary {
   flex: 0 0 auto;
 }
 
-/* Make a session (TP6): the session in one sentence at the top, in the book's face, framed as the thing being built. */
+/* Choose words to practise (TP6): the session in one sentence at the top, in the book's face, framed as the thing being built. */
 .modal-body .practice-make-sentence {
   margin: 0;
   padding: var(--space-4) var(--space-5);
@@ -79,13 +97,6 @@
   font-family: var(--font-book);
   padding: var(--space-1) 8px;
   border-radius: 6px;
-}
-.practice-make-list .practice-source-detail {
-  margin-inline-start: var(--gap-parts);
-}
-/* "Your list" in the interface's own face beside the list's name, as on the start screen. */
-.practice-make-list .practice-source-detail {
-  font-family: var(--font-ui);
 }
 /* The three choices under Which words first? on one line on a 375 px phone, as M4 draws them; they wrap only where they must. */
 .practice-make-first > button {

@@ -7,8 +7,10 @@ import { Footline } from '../src/app/components/Footline';
 import { RunningHead } from '../src/app/components/RunningHead';
 import { TocPanel } from '../src/app/components/TocPanel';
 import { closeLightSurfaces, textSheetOpen } from '../src/app/light-surfaces';
+import { shelfRead } from '../src/app/shelf';
 import { handleKeydown, SHORTCUTS } from '../src/app/shortcuts';
 import { appLanguage, modal, panel } from '../src/app/state';
+import { openPanelToChange } from '../src/app/word-mode';
 import { sectionNoun } from '../src/reader/reader';
 import type { Book, TocItem } from '../src/types';
 
@@ -31,12 +33,14 @@ vi.mock('../src/app/book-reader', async () => {
       goTo: vi.fn(async () => {}),
       returnTo: vi.fn(async () => {}),
       position: vi.fn(() => ({ sectionIndex: 0, scrollFraction: 0 })),
+      headedFor: () => null,
       firstStop: vi.fn(() => null),
       stepsStartAt: vi.fn(),
     },
   };
 });
 vi.mock('../src/app/open-book', () => ({ closeBook: vi.fn(), openShelfBook: vi.fn(async () => {}) }));
+vi.mock('../src/app/word-mode', async (original) => ({ ...(await original<typeof import('../src/app/word-mode')>()), openPanelToChange: vi.fn() }));
 vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn(async () => {}) }));
 
 // The mock's signals are writable; the real reader exposes them read-only.
@@ -167,8 +171,8 @@ describe('the desk (R3)', () => {
     expect(row.querySelector('.footline-end .icon')).toBeTruthy();
     fireEvent.click(row);
     const places = [...document.querySelectorAll('#desk .desk-place')];
-    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
-    expect(document.querySelectorAll('#desk .tools-menu-gap').length).toBe(2);
+    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Word panel', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
+    expect(document.querySelectorAll('#desk .tools-menu-group').length).toBe(4);
     expect(row.textContent).toContain('Close');
     expect(row.getAttribute('aria-label')).toBe('Close');
     fireEvent.click(row);
@@ -190,11 +194,12 @@ describe('the desk (R3)', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
     const menu = () => fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
-    /** What is open after `open`, everything closed again; Home opens nothing and closes the book instead. */
+    /** What is open after `open`, everything closed again; Home opens nothing and closes the book instead, and Word panel opens a word of the book. */
     const openedBy = (open: () => void) => {
       vi.mocked(closeBook).mockClear();
+      vi.mocked(openPanelToChange).mockClear();
       act(open);
-      const opened = { panel: panel.value, modal: modal.value, text: textSheetOpen.value, home: vi.mocked(closeBook).mock.calls.length };
+      const opened = { panel: panel.value, modal: modal.value, text: textSheetOpen.value, home: vi.mocked(closeBook).mock.calls.length, wordPanel: vi.mocked(openPanelToChange).mock.calls.length };
       act(() => {
         closeLightSurfaces();
         panel.value = null;
@@ -226,13 +231,52 @@ describe('the desk (R3)', () => {
   });
 });
 
+describe('the book in the bottom bar', () => {
+  const pressBook = () => fireEvent.click(document.querySelector('#btn-contents')!);
+
+  it('is named with its title, and opens and closes Contents', () => {
+    reader.book.value = book(10, []);
+    render(<Footline />);
+    const name = screen.getByRole('button', { name: /^Contents: ?T/ });
+    expect(name.getAttribute('aria-expanded')).toBe('false');
+    pressBook();
+    expect(panel.value).toBe('toc');
+    expect(name.getAttribute('aria-expanded')).toBe('true');
+    pressBook();
+    expect(panel.value).toBeNull();
+  });
+
+  it('is the name alone: the pages left under it are not part of its button', () => {
+    reader.book.value = book(10, []);
+    render(<Footline />);
+    expect(document.querySelector('.footline-place')!.closest('button')).toBeNull();
+  });
+
+  it('only closes the menu when the menu is open', () => {
+    reader.book.value = book(10, []);
+    render(<Footline />);
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    pressBook();
+    expect(document.querySelector('#desk')).toBeNull();
+    expect(panel.value).toBeNull();
+  });
+
+  it('puts Contents in the place of Vocabulary', () => {
+    reader.book.value = book(10, []);
+    panel.value = 'vocab';
+    render(<Footline />);
+    pressBook();
+    expect(panel.value).toBe('toc');
+  });
+});
+
 describe('the way home (R21 D)', () => {
-  it('the menu ends with Start page and the Hi mark, which goes to the start page keeping the book', () => {
+  it('the menu ends with Home, "Hi" in a house, which goes to the start page keeping the book', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     const home = screen.getByRole('button', { name: 'Home' });
-    expect(home.querySelector('.hi-mark')?.getAttribute('data-mark')).toBe('Hi');
+    expect(home.querySelector('.home-mark .house-letters')).not.toBeNull();
     expect(home.getAttribute('aria-keyshortcuts')).toBe('H');
     vi.mocked(closeBook).mockClear();
     fireEvent.click(home);
@@ -245,13 +289,16 @@ describe('the shelf (DD7)', () => {
     reader.book.value = book(10, []);
     const openFile = vi.fn();
     render(<RunningHead onOpenBook={openFile} />);
-    fireEvent.click(screen.getByRole('button', { name: /T/ }));
+    // Hidden until the shelf has been read, so that the house does not grow under the reader's eyes.
+    expect(screen.queryByRole('button', { name: 'Home and your books' })).toBeNull();
+    act(() => void (shelfRead.value = true));
+    fireEvent.click(screen.getByRole('button', { name: 'Home and your books' }));
     const tiles = [...document.querySelectorAll('#shelf .shelf-tile')].map((tile) => tile.textContent);
     expect(tiles[0]).toBe('Home');
     expect(tiles.at(-1)).toBe('Open a book');
     expect(tiles).not.toContain('More books');
-    // The same Hi mark as the menu's Start page row.
-    expect(document.querySelector('#shelf .shelf-tile .hi-mark')?.getAttribute('data-mark')).toBe('Hi');
+    // The same picture as the menu's Home row.
+    expect(document.querySelector('#shelf .shelf-tile .home-mark .house-letters')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Home' }));
     expect(closeBook).toHaveBeenCalled();
     expect(document.querySelector('#shelf')?.hasAttribute('hidden')).toBe(true);

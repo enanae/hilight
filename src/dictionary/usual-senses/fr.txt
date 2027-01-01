@@ -40,7 +40,6 @@ ancienneté	seniority
 anglais	Adjective	English
 angoisse	anxiety
 animateur	Noun	host, presenter; group leader
-animatrice	Noun	host, presenter; group leader (woman)
 animer	Verb	to host, to lead (a show, a group); to bring to life
 animé	animated
 annuaire	directory
@@ -149,7 +148,6 @@ cerise	cherry
 certes	Adverb	admittedly, certainly
 champ	Noun	field
 champignon	Noun	mushroom; fungus
-championne	Noun	champion (woman)
 chance	Noun	luck; chance
 changer	change
 chant	Noun	song; singing
@@ -210,13 +208,12 @@ connu	Adjective	known; well-known
 conscience	consciousness
 conscient	Adjective	aware; conscious
 conseil	Noun	advice; council, board
-conseillère	Noun	adviser, councillor (woman)
 conserver	preserve
 consigne	deposit
 constructeur	Noun	manufacturer, builder
 conséquent	Adjective	consistent; large (par conséquent: therefore)
 contemporain	contemporary
-content	Adjective	happy, pleased
+content	Adjective	happy, glad, pleased
 contraignant	binding
 contraindre	Verb	to force, to compel
 contraire	Adjective	opposite, contrary
@@ -450,7 +447,6 @@ habitacle	passenger
 haricot	bean
 haut	Adjective	high, tall
 haut	Noun	top, upper part
-histoire	Noun	history; story
 hollandais	Adjective	Dutch
 hommage	Noun	tribute
 honteux	shameful
@@ -487,7 +483,6 @@ invalide	invalid
 inverse	Noun	opposite, reverse
 investiture	inauguration
 issue	Noun	way out; outcome, end
-joueuse	Noun	player (woman)
 jouir	cum
 journal	newspaper
 judas	peephole
@@ -524,7 +519,6 @@ là	there
 légal	legal
 légèrement	Adverb	slightly; lightly
 madame	madam
-maillot	jersey
 majeur	major
 mal	Adverb	badly, wrongly
 mal	Noun	harm, evil; pain; difficulty
@@ -542,8 +536,6 @@ matière	Noun	material, matter; subject (at school)
 matériel	material
 maximal	Adjective	maximum
 maître	Noun	master; teacher
-meilleur	Adjective	better; best
-meilleur	Noun	best
 mener	Verb	to lead; to carry out
 menu	Noun	menu
 merveilleux	Adjective	wonderful, marvellous
@@ -579,8 +571,8 @@ métropole	Noun	big city, metropolis; mainland France
 météorologique	Adjective	weather, of the weather
 navré	sorry
 net	Adjective	clear; clean; net
-neuf	Adjective	new, brand new
 neuf	Noun	nine
+neuf	Adjective	new, brand new
 niquer	fuck
 noir	Adjective	black, dark
 noir	Noun	black; dark, darkness
@@ -692,7 +684,7 @@ pratiquement	Adverb	practically, almost
 pratiquer	Verb	to practise, to do (a sport, a job)
 presser	press
 prestation	Noun	service; performance; benefit (money paid)
-prise	Noun	hold, grip; taking, capture; socket, plug
+prise	Noun	hold, grip; taking, capture; socket (for a plug)
 prix	Noun	price; prize, award
 prochain	Adjective	next
 procurer	Verb	to provide, to give; (se procurer) to get
@@ -711,7 +703,6 @@ provisoirement	provisionally
 provoquer	Verb	to cause; to provoke
 près	Adverb	near, close (près de: near; nearly)
 précipiter	precipitate
-précis	precise
 préciser	Verb	to specify, to make clear
 précisément	Adverb	precisely, exactly
 préféré	Adjective	favourite
@@ -719,8 +710,6 @@ préoccupation	concern
 présent	Adjective	present
 présent	Noun	present (time)
 présentation	Noun	presentation; introduction
-présentatrice	Noun	presenter (woman)
-présidente	Noun	president, chairwoman
 prétention	pretension
 prévoir	Verb	to plan; to predict, to foresee
 public	Adjective	public
@@ -737,7 +726,7 @@ quai	Noun	platform (at a station); quay
 quarantaine	quarantine
 quart	quarter
 que	only
-quelconque	nondescript
+quelconque	Adjective	some, any; ordinary
 quelqu'un	somebody
 question	Noun	question; matter, issue
 quinzaine	Noun	about fifteen; two weeks
@@ -773,7 +762,6 @@ remarquer	Verb	to notice; to remark
 remettre	Verb	to put back; to hand over; (se remettre) to recover
 remontée	Noun	rise, going back up; ski lift
 remporter	Verb	to win (a prize, a victory)
-rencontre	Noun	meeting; match, game
 rendez-vous	Noun	appointment, meeting; date
 rendre	Verb	to give back; to make (happy, famous and so on)
 renseignement	Noun	piece of information; (in the plural) information, intelligence
@@ -818,7 +806,6 @@ réel	Adjective	real
 réflexion	Noun	thought, reflection; remark
 réjouir	rejoice
 répertorier	Verb	to list
-réplique	replica
 réprimer	repress
 réserve	Noun	reserve, stock; nature reserve; reservation (doubt)
 rétablissement	recovery
@@ -883,7 +870,6 @@ supérieur	Adjective	upper, higher; superior
 surtout	Adverb	especially, above all
 susciter	Verb	to arouse, to give rise to
 syndicat	Noun	trade union
-tableau	table
 taille	size
 tampon	buffer
 tandis	Adverb	(tandis que) while, whereas
@@ -955,7 +941,6 @@ vigueur	Noun	strength, vigour (en vigueur: in force)
 vite	Adverb	quickly, fast
 vivement	Adverb	strongly, warmly; quickly
 voire	even
-voisine	Noun	neighbour (woman)
 voix	Noun	voice; vote
 vol	Noun	flight; theft
 voler	Verb	to fly; to steal
@@ -1011,3 +996,89 @@ véritable	Adjective	real, true
 devoir	Verb	must, to have to; to owe
 tenir	Verb	to hold, to keep; (se tenir) to stand, to be held; (tenir à) to care about
 plié	Adjective	folded, bent
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+chou chinois	Noun	Chinese cabbage
+conséquence	Noun	consequence
+jamais deux sans trois	Proverb	all things come in threes, things always come in threes
+patinage	Noun	skating
+recherché	Adjective	sought-after
+retenir	Verb	to hold back, to keep; to remember
+chaleureux	warm
+officier	officer
+maillot	Noun	jersey, shirt; swimsuit
+foi	Noun	faith
+précis	Adjective	precise, exact
+tableau	painting
+figure	face
+rencontre	meeting
+composé	Adjective	composed; compound
+single	Noun	single (a song)
+h	Noun	hour
+marque	brand
+plat	Adjective	flat
+plat	Noun	dish
+adepte	Noun	follower
+réplique	response reply
+propre	Adjective	own; clean
+sol	Noun	ground, floor
+escalier	Noun	stairs, staircase
+enregistrer	Verb	to record; to save (a file)
+information	Noun	piece of information
+info	Noun	piece of news
+régime	Noun	diet; regime
+bourse	Noun	stock exchange; grant (for a student); purse
+boursier	Adjective	of the stock exchange
+midi	Noun	noon, midday
+facteur	Noun	factor; postman
+dégrader	Verb	to damage, to make worse
+copie	Noun	copy
+courtois	Adjective	polite, courteous
+assez	Adverb	enough; quite
+chaîne	Noun	chain; channel (on TV)
+voiturier	Noun	valet (someone who parks cars)
+trafic	Noun	traffic; illegal trade
+aimer	Verb	to like, to love
+terrestre	Adjective	of the earth; on land
+sujet	Noun	subject, topic
+réveil	Noun	waking up; alarm clock
+pacifique	Adjective	peaceful; Pacific
+clair	Adjective	clear; light, bright
+circulation	Noun	traffic; circulation
+grand	Adjective	big, tall; great
+chef	Noun	boss, head; chef
+devise	Noun	currency (the money of a country); motto
+boisson	Noun	drink
+galant	Adjective	gallant, courteous
+toujours	Adverb	always; still
+trajet	Noun	journey, route
+programme	Noun	programme; program (for a computer)
+crime	Noun	crime; murder
+disposer	Verb	to arrange (disposer de: to have)
+alternatif	Adjective	alternative
+lecteur	Noun	reader; player (for music or films)
+ensuite	Adverb	then, next, afterwards
+grossier	Adjective	rude; coarse
+célébrité	Noun	fame; celebrity
+chambre	Noun	bedroom, room
+océan	Noun	ocean
+gâteau	Noun	cake
+ordinateur	Noun	computer
+signaler	Verb	to report, to point out; to signal
+ignorer	Verb	to be unaware of; to ignore
+histoire	Noun	story; history
+arriver	Verb	to arrive, to come; to happen; to manage to (arriver à: to manage to)
+simplement	Adverb	simply, just
+erreur	Noun	mistake, error
+auparavant	Adverb	before, previously
+devoir	Noun	duty; homework
+certain	Adjective	sure, certain
+battre	Verb	to beat; to fight (se battre: to fight)
+copine	Noun	friend (a girl or woman); girlfriend
+résoudre	Verb	to solve, to resolve
+empêcher	Verb	to prevent, to stop
+entrer	Verb	to go in, to come in, to enter
+appareil	Noun	device, machine (appareil photo: camera)
+réfléchir	Verb	to think, to reflect
+intelligent	Adjective	intelligent, clever
+attraper	Verb	to catch
+entretenir	Verb	to maintain, to look after; to talk (s'entretenir: to talk)

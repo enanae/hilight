@@ -1,8 +1,9 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { openBookFiles } from './later-actions';
 import { opening } from './opening';
-import { cover, coverLong } from './cover';
+import { cover, coverLong, coverSaysSteps } from './cover';
+import { watchDroppedFiles } from './dropped-files';
 import { openFailure } from './open-failure';
 import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreenMove';
 import { Header } from './components/Header';
@@ -16,28 +17,32 @@ import { StartScreen } from './components/StartScreen';
 import { lazyComponent } from './lazy';
 import { startPageScrollReset } from './page-scroll';
 import { definition, language, modal, panel, readingScreen, shownBook } from './state';
-import { shownPhrase } from './phrase-selection';
+import { shownPhrase } from './definition-card';
 import { loadPractice } from '../practice/store';
 import { readingPart } from './reading-part-loader';
+import { BOOKS_PLACE_NAME, PASTE_PLACE_NAME, PLACE_NAMES } from './place-names';
 
 // The start page is in the main chunk. The reading app (reading-part.tsx) comes right after it, and the rest
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
 // Settings, Help and Practice show their frame at once while their code is still on its way (lazy.tsx).
 const closeFrame = () => (modal.value = null);
 /** Sort's frame while its code is on the way: its low sheet on a phone, its wider column on a computer (SortView). */
-const SortShell = (props: { title: string; onClose(): void; children: ComponentChildren }) => <PracticeFrame {...props} columnClass="sort-column" low />;
+const SortShell = (props: { title: string; onClose(): void; children: ComponentChildren; moves: boolean }) => <PracticeFrame {...props} columnClass="sort-column" low />;
 // The word panel needs a book and a tap: its code comes after the start page is drawn (felt speed, 9 Dec).
 const DefinitionPopup = lazyComponent(() => import('./components/DefinitionPopup').then((m) => m.DefinitionPopup), { neededFor: 'word panel' });
-const SettingsBook = lazyComponent(() => import('./components/settings/SettingsBook').then((m) => m.SettingsBook), { frame: { title: 'Settings', onClose: closeFrame } });
-const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal), { frame: { title: 'Help', onClose: closeFrame } });
-const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: 'Reading log', onClose: closeFrame } });
-const CopiesPlace = lazyComponent(() => import('./components/CopiesPlace').then((m) => m.CopiesPlace), { frame: { title: 'Backups', onClose: closeFrame } });
+const SettingsBook = lazyComponent(() => import('./components/settings/SettingsBook').then((m) => m.SettingsBook), { frame: { title: PLACE_NAMES.settings, onClose: closeFrame } });
+const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal), { frame: { title: PLACE_NAMES.help, onClose: closeFrame } });
+const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: PLACE_NAMES.diary, onClose: closeFrame } });
+const CopiesPlace = lazyComponent(() => import('./components/CopiesPlace').then((m) => m.CopiesPlace), { frame: { title: PLACE_NAMES.copies, onClose: closeFrame } });
+const PastePlace = lazyComponent(() => import('./components/PastePlace').then((m) => m.PastePlace), { frame: { title: PASTE_PLACE_NAME, onClose: closeFrame } });
+const HomeBooks = lazyComponent(() => import('./components/HomeBooks').then((m) => m.HomeBooks), { frame: { title: BOOKS_PLACE_NAME, onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel), { waiting: ContentsWaiting });
-const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel), { waiting: VocabularyWaiting });
-const SortView = lazyComponent(() => import('./components/sort/SortView').then((m) => m.SortView), { frame: { title: 'Sort words', onClose: closeFrame, shell: SortShell } });
+// Drawn once the practice records are read, too: "Practise 7 words" came after the list and pushed it down under the finger.
+const VocabPanel = lazyComponent(() => Promise.all([import('./components/VocabPanel'), loadPractice()]).then(([m]) => m.VocabPanel), { waiting: VocabularyWaiting });
+const SortView = lazyComponent(() => import('./components/sort/SortView').then((m) => m.SortView), { frame: { title: PLACE_NAMES.sort, onClose: closeFrame, shell: SortShell } });
 // Drawn once the practice records are read (at the start, so nearly always before): a word answered before would lose its history.
-const PracticeView = lazyComponent(() => Promise.all([import('./components/PracticeView'), loadPractice()]).then(([m]) => m.PracticeView), { frame: { title: 'Practice', onClose: closeFrame, shell: PracticeFrame } });
+const PracticeView = lazyComponent(() => Promise.all([import('./components/PracticeView'), loadPractice()]).then(([m]) => m.PracticeView), { frame: { title: PLACE_NAMES.practice, onClose: closeFrame, shell: PracticeFrame } });
 
 // A part whose code could not be fetched shows nothing: what asked for it is reset, unless something else was opened meanwhile.
 function closePanel(which: 'toc' | 'vocab'): void {
@@ -45,6 +50,21 @@ function closePanel(which: 'toc' | 'vocab'): void {
 }
 function closeModal(which: NonNullable<typeof modal.value>): void {
   if (modal.value === which) modal.value = null;
+}
+
+/** The places that open as a dialog of their own, one at a time. Practice and Sort stand in the main area instead. */
+function DialogPlaces() {
+  return (
+    <>
+      {modal.value === 'settings' && <SettingsBook onFail={() => closeModal('settings')} />}
+      {modal.value === 'help' && <HelpModal onFail={() => closeModal('help')} />}
+      {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
+      {modal.value === 'diary' && <DiaryBook onFail={() => closeModal('diary')} />}
+      {modal.value === 'copies' && <CopiesPlace onFail={() => closeModal('copies')} />}
+      {modal.value === 'paste' && <PastePlace onFail={() => closeModal('paste')} />}
+      {modal.value === 'books' && <HomeBooks onFail={() => closeModal('books')} />}
+    </>
+  );
 }
 
 /** The whole interface: the start screen or the reader, plus panels, dialogs, popup and toasts. */
@@ -55,37 +75,23 @@ export function App() {
   const hasBook = shownBook.value !== null || opening.value !== null || openFailure.value !== null;
   const welcome = useHomeScreenWelcome();
   const reading = readingPart.value;
-  useEffect(() => {
+  // Before the screen is drawn, so that the band behind the status bar changes in the same frame (theme.ts).
+  useLayoutEffect(() => {
     readingScreen.value = hasBook;
   }, [hasBook]);
-  // From the first change of screen on, one screen replacing another fades in (motion.css 4; main.tsx set it).
-  const firstScreen = useRef(true);
-  useEffect(() => {
-    if (firstScreen.current) return void (firstScreen.current = false);
-    document.documentElement.removeAttribute('data-first-screen');
+  // A book opened from the start page slides up over it (motion.css 4). The first screen is there already: index.html
+  // drew the same page before the script ran, and moving it in again flashed (Ane, 17 Dec). The code for the move
+  // comes with the reading screen: until that is there, there is no card to move.
+  const hadBook = useRef(hasBook);
+  useLayoutEffect(() => {
+    if (hasBook && !hadBook.current) readingPart.peek()?.bookArrives();
+    hadBook.current = hasBook;
   }, [hasBook]);
 
   // The page back at its top once a phone's keyboard has gone (iOS can leave it scrolled).
   useEffect(startPageScrollReset, []);
 
-  // A file dropped anywhere in the window opens as if chosen. Dragged text and links are not files: left alone.
-  useEffect(() => {
-    const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') === true;
-    const over = (event: DragEvent) => {
-      if (hasFiles(event)) event.preventDefault();
-    };
-    const drop = (event: DragEvent) => {
-      if (!hasFiles(event)) return;
-      event.preventDefault();
-      void openBookFiles([...(event.dataTransfer?.files ?? [])]);
-    };
-    window.addEventListener('dragover', over);
-    window.addEventListener('drop', drop);
-    return () => {
-      window.removeEventListener('dragover', over);
-      window.removeEventListener('drop', drop);
-    };
-  }, []);
+  useEffect(() => watchDroppedFiles((files) => void openBookFiles(files)), []);
 
   /** One file chooser for the start screen and the shelf's "Open a book". */
   const chooseBook = () => fileInput.current?.click();
@@ -128,15 +134,15 @@ export function App() {
       {!reading && cover.value && (
         // index.html's loading page, drawn by the app: the same frame and the same places (loading.css, "Frame before the script").
         <div class="opening-before-reader boot-book" aria-live="polite">
-          <div class="boot-toolbar">
+          <div class="boot-toolbar" />
+          <div class={coverSaysSteps.value ? 'boot-page says-steps' : 'boot-page'}>
+            <OpeningPage open={cover.value.open} long={coverLong.value} />
+          </div>
+          <div class="boot-bottom">
             <span class="boot-title" lang={language.value} dir="auto">
               {cover.value.open.title ?? cover.value.open.file?.name ?? ''}
             </span>
           </div>
-          <div class="boot-page">
-            <OpeningPage open={cover.value.open} long={coverLong.value} />
-          </div>
-          <div class="boot-bottom" />
         </div>
       )}
       <input
@@ -149,11 +155,7 @@ export function App() {
         hidden
         onChange={onFileChosen}
       />
-      {modal.value === 'settings' && <SettingsBook onFail={() => closeModal('settings')} />}
-      {modal.value === 'help' && <HelpModal onFail={() => closeModal('help')} />}
-      {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
-      {modal.value === 'diary' && <DiaryBook onFail={() => closeModal('diary')} />}
-      {modal.value === 'copies' && <CopiesPlace onFail={() => closeModal('copies')} />}
+      <DialogPlaces />
       {/* Fetched once a book is open, or when a word or a phrase is opened elsewhere (Vocabulary). */}
       <DefinitionPopup when={definition.value !== null || shownPhrase() !== null || (hasBook && opening.value === null)} />
       {/* Drawn plain if it fails: it is where every other failure is said. */}

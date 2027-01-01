@@ -8,10 +8,10 @@ import { useId, useRef } from 'preact/hooks';
 import { LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type LineSpacing, type Theme } from '../../state';
 import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../SaidOnChange';
-import { BottomBarPicture, TopStripPicture } from '../page-picture';
+import { BottomBarPicture } from '../page-picture';
 import { TickRow } from './parts';
 import { topStrip } from '../../top-strip';
-import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarKnown, bottomBarShows } from '../../bottom-bar';
+import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarShows } from '../../bottom-bar';
 
 const THEME_NAMES: Record<Theme, string> = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' };
 const SPACING_NAMES: Record<LineSpacing, string> = { tight: 'Tight', normal: 'Normal', loose: 'Loose' };
@@ -29,7 +29,6 @@ export function PageTab(): JSX.Element {
       <EvenEdge />
       <BottomBarChoice />
       <KnownWhileReading />
-      <StripAtTheTop />
     </div>
   );
 }
@@ -269,32 +268,16 @@ function BottomBarChoice(): JSX.Element {
 }
 
 /**
- * Whether the bottom bar also shows how much of the book is known (story PG1), a yes/no, so the one tick box. Under
- * it, the bar as it then looks.
+ * Whether the bottom bar shows how much of the book is known (top-strip.ts), a yes/no, so the one tick box. Under it,
+ * the bar as it then looks.
  */
 function KnownWhileReading(): JSX.Element {
   return (
     <div class="try-field try-card">
       <TickRow
-        label="Show how much of the book you know, in the bottom bar"
-        sample={<BottomBarPicture shows={bottomBarShows.value} known />}
-        checked={bottomBarKnown.value === 'show'}
-        onChange={(on) => (bottomBarKnown.value = on ? 'show' : 'hide')}
-      />
-    </div>
-  );
-}
-
-/**
- * Whether the top of the page shows the whole book's words in their levels (top-strip.ts), a yes/no, so the one tick
- * box. Under it, the top of a page as it then looks.
- */
-function StripAtTheTop(): JSX.Element {
-  return (
-    <div class="try-field try-card">
-      <TickRow
-        label="Show how much of the whole book you know, at the top of the page"
-        sample={<TopStripPicture />}
+        label="Show how much of the book you know, beside ⋯"
+        hint="You see it once you know 40% of the words in the book."
+        sample={<BottomBarPicture shows={bottomBarShows.value} levels />}
         checked={topStrip.value === 'show'}
         onChange={(on) => (topStrip.value = on ? 'show' : 'hide')}
       />

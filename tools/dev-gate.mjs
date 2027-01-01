@@ -139,7 +139,7 @@ export class DevGate {
 }
 
 /** The tests in the statuses whose names start with `prefix`. */
-const testsNamed = (statuses, prefix, wanted) => statuses.filter(({ context, state }) => context.startsWith(prefix) && state === wanted).map(({ context }) => context.slice(prefix.length));
+export const testsNamed = (statuses, prefix, wanted) => statuses.filter(({ context, state }) => context.startsWith(prefix) && state === wanted).map(({ context }) => context.slice(prefix.length));
 
 /** Asks through the "gh" command, which knows who is signed in. Only for reading. */
 const ghRequest = async (_method, path) => {
@@ -154,8 +154,9 @@ function gitHubRequest({ GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_API_URL = 'http
       headers: { Authorization: `Bearer ${GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
       body: body && JSON.stringify(body),
     });
-    if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${await response.text()}`);
-    return response.json();
+    if (!response.ok) throw Object.assign(new Error(`${method} ${path}: ${response.status} ${await response.text()}`), { status: response.status });
+    // Some answers are empty, such as that of a workflow started.
+    return response.status === 204 ? null : response.json();
   };
 }
 

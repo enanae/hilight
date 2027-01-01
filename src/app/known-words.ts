@@ -12,10 +12,10 @@ export function middleLevels(config: LevelConfig, off: ReadonlySet<Level>): Leve
   return config.filter((level) => level.id !== UNKNOWN && level.id !== KNOWN && !off.has(level.id));
 }
 
-/** "Learning", "Learning and Familiar", "A, B and C": the middle levels' names joined; null when there are none. */
-export function middleNames(config: LevelConfig, off: ReadonlySet<Level>): string | null {
+/** "Learning", "Learning and Familiar", "A, B and C" (or "A, B or C"): the middle levels' names joined; null when there are none. */
+export function middleNames(config: LevelConfig, off: ReadonlySet<Level>, joinedBy: 'and' | 'or' = 'and'): string | null {
   const names = middleLevels(config, off).map((level) => level.name);
   if (names.length === 0) return null;
-  return names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  return names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} ${joinedBy} ${names.at(-1)}`;
 }
 

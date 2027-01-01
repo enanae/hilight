@@ -5,6 +5,7 @@ import { reader as mockedReader } from '../src/app/book-reader';
 import { TocPanel } from '../src/app/components/TocPanel';
 import { actionToast, panel } from '../src/app/state';
 import { keptPlace } from '../src/app/back-to-place';
+import { readShare } from '../src/app/reader-place';
 import type { Book, TocItem } from '../src/types';
 
 vi.mock('../src/app/book-reader', async () => {
@@ -25,6 +26,7 @@ vi.mock('../src/app/book-reader', async () => {
       goTo: vi.fn(async () => {}),
       returnTo: vi.fn(async () => {}),
       position: vi.fn(() => ({ sectionIndex: 1, scrollFraction: 0.5 })),
+      headedFor: () => null,
     },
   };
 });
@@ -384,7 +386,7 @@ describe('a contents page (D2)', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(actionToast.value).toMatchObject({ message: 'Now in Cuatro.', detail: 'You were 50% into Tres.', label: 'Back to my place' });
+    expect(actionToast.value).toMatchObject({ message: 'You were 50% into Tres.', label: 'Back to my place' });
     actionToast.value!.run();
     expect(reader.returnTo).toHaveBeenCalledWith({ sectionIndex: 1, scrollFraction: 0.5 });
     expect(keptPlace.value).toBeNull();
@@ -401,13 +403,34 @@ describe('a contents page (D2)', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(actionToast.value).toMatchObject({ message: 'Now in Uno.', detail: 'You were 50% into Tres.' });
-    // One page is 1,500 of the book's 12,000 characters.
+    expect(actionToast.value).toMatchObject({ message: 'You were 50% into Tres.' });
+    // Gone back further (Previous chapter), they read on from there.
     act(() => void (reader.progress.value = 0.1));
+    expect(actionToast.value).toMatchObject({ message: 'You were 50% into Tres.' });
+    act(() => void (reader.progress.value = 0.12));
     expect(keptPlace.value).not.toBeNull();
-    act(() => void (reader.progress.value = (7500 / 12000) + 0.13));
+    act(() => void (reader.progress.value = 0.23));
     expect(keptPlace.value).toBeNull();
     expect(actionToast.value).toBeNull();
+  });
+
+  it('marks the place left in Contents on a phone too when it is opened again, with the way back', async () => {
+    reader.goTo.mockImplementationOnce(async () => {
+      reader.sectionIndex.value = 3;
+      reader.progress.value = 11000 / 12000;
+    });
+    render(<TocPanel />);
+    fireEvent.click(row('Cuatro'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => void (panel.value = 'toc'));
+    expect([noteOf('Tres'), noteOf('Cuatro')]).toEqual(['Your place · 1 page left', 'Viewing · 1 page']);
+    expect(document.querySelector('.toc-back-btn')?.textContent).toBe('Back to my place: Tres, 50%');
+    // How much is read is what it was: nothing was read by going there.
+    expect(readShare.value).toBeCloseTo(7500 / 12000);
+    act(() => void (reader.progress.value = 1));
+    expect(readShare.value).toBe(1);
   });
 
   it('offers nothing when the jump lands within a page of where the reader was', async () => {
@@ -438,7 +461,7 @@ describe('a contents page (D2)', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(actionToast.value).toMatchObject({ message: 'Now in Tod.', detail: 'You were in Peter.', label: 'Back to my place' });
+    expect(actionToast.value).toMatchObject({ message: 'You were in Peter.', label: 'Back to my place' });
     // Going back marks the tale left as where the reader is again, so the next jump names it.
     await act(async () => {
       actionToast.value?.run();

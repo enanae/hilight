@@ -51,6 +51,13 @@
    "stores": [
     "copies"
    ]
+  },
+  "hilight-backup-under-way": {
+   "version": 1,
+   "stores": [
+    "backup",
+    "mark"
+   ]
   }
  },
  "golden": "2026-12-22-2-1118be2",
@@ -64,6 +71,7 @@
   "hilight-backup-remind",
   "hilight-backup-reminder",
   "hilight-backup-times",
+  "hilight-backup-under-way",
   "hilight-beginner-slip-shown",
   "hilight-book",
   "hilight-book-directions",
@@ -119,6 +127,7 @@
   "hilight-levels",
   "hilight-levels-given-back",
   "hilight-levels-kept-shown",
+  "hilight-kept-voices",
   "hilight-library",
   "hilight-line-spacing",
   "hilight-listen-voice",
@@ -129,8 +138,11 @@
   "hilight-moved-on-reopening",
   "hilight-names-given-back",
   "hilight-new-to",
+  "hilight-new-words-a-day",
+  "hilight-new-words-pause-above",
   "hilight-next-page-used",
   "hilight-not-for-me",
+  "hilight-note-left",
   "hilight-notes",
   "hilight-noun-readings",
   "hilight-open",
@@ -203,6 +215,7 @@
   "hilight-word-mode-all-words",
   "hilight-word-mode-highlighted-only",
   "hilight-word-mode-move-on",
+  "hilight-word-panel",
   "hilight-word-parts",
   "hilight-word-sheet-definition",
   "hilight-words",
@@ -210,6 +223,8 @@
   "hilight-words-joined"
  ],
  "retired": {
-  "hilight-word-mode-highlighted-only": "No longer used (18 Dec 2026): Next and Previous no longer have a highlighted-only choice; M switches hilight-word-mode-all-words (every word, Known words too). A choice, not words: nothing to move."
+  "hilight-word-mode-highlighted-only": "No longer used (18 Dec 2026): Next and Previous no longer have a highlighted-only choice; M switches hilight-word-mode-all-words (every word, Known words too). A choice, not words: nothing to move.",
+  "hilight-bottom-bar-known": "No longer used (27 Dec 2026): how much of the book is known is one button in the bottom bar, bar and number together, with one choice, hilight-top-strip. A choice, not words: nothing to move.",
+  "hilight-told-known-hidden": "No longer used (27 Dec 2026): it kept that a reader had been told that the number was hidden, which is no longer so. Not words: nothing to move."
  }
 }

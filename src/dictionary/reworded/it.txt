@@ -1,0 +1,15 @@
+tra	between, among	between, among; in (tra due giorni: in two days)
+tra	in (time: tra due giorni)	between, among; in (tra due giorni: in two days)
+fra	between, among	between, among; in (fra due giorni: in two days)
+fra	in (time: fra due giorni)	between, among; in (fra due giorni: in two days)
+dai	from the, by the	from the, by the; also: come on!
+lei	she, her	she, her; you (polite)
+lei	you (polite)	she, her; you (polite)
+vi	you, to you	you, to you; there
+vi	there	you, to you; there
+suo	his, her, its	his, her, its; your (polite)
+suo	your (polite)	his, her, its; your (polite)
+sua	his, her, its	his, her, its; your (polite)
+sua	your (polite)	his, her, its; your (polite)
+proprio	really, exactly, just	really, exactly, just; own
+proprio	own	really, exactly, just; own

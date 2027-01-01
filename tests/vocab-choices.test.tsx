@@ -19,7 +19,7 @@ vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: v
 
 vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
-  return { reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, revealWord: vi.fn() } };
+  return { reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, screenSpan: () => null, placeInSection: () => 0, revealWord: vi.fn() } };
 });
 vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn() }));
 vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
@@ -151,6 +151,16 @@ describe('the lists a reader made', () => {
     expect(listed()).toEqual(WORDS);
   });
 
+  it('shows an Unknown word on its list with no book open, as with one open', async () => {
+    createList('es', 'Animals', ['gato', 'oso']);
+    await openPanel();
+    expect(listed()).toEqual(WORDS);
+    await showList('Animals');
+    expect(listed()).toEqual(['gato', 'oso']);
+    await showList('All words');
+    expect(listed()).toEqual(WORDS);
+  });
+
   it('renames the list shown', async () => {
     createList('es', 'Animals', ['gato']);
     await openPanel();
@@ -187,7 +197,7 @@ describe('what Vocabulary opens on', () => {
   it('opens the page of a word pressed outside the book, and Back leads to the list', async () => {
     render(<VocabPanel />);
     await act(() => openVocabularyAt('perro'));
-    fireEvent.click(within(await page('perro')).getByRole('button', { name: 'Back to Vocabulary' }));
+    fireEvent.click((await page('perro') && screen.getByRole('button', { name: 'Back to Vocabulary' })));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(panel.value).toBe('vocab');
   });
@@ -195,7 +205,7 @@ describe('what Vocabulary opens on', () => {
   it('goes back to the book from a word opened from the word panel, with Back and with Escape', async () => {
     render(<VocabPanel />);
     await act(() => openVocabularyAt('perro', true));
-    fireEvent.click(within(await page('perro')).getByRole('button', { name: 'Back to Cuentos' }));
+    fireEvent.click((await page('perro') && screen.getByRole('button', { name: 'Close vocabulary' })));
     expect(panel.value).toBeNull();
     await act(() => openVocabularyAt('casa', true));
     await page('casa');
@@ -206,8 +216,8 @@ describe('what Vocabulary opens on', () => {
   it('goes back first to the word a linked word was opened from', async () => {
     render(<VocabPanel />);
     await act(() => openVocabularyAt('perro', true, { word: 'casa', tab: 'history' }));
-    fireEvent.click(within(await page('perro')).getByRole('button', { name: 'Back to casa' }));
-    expect(within(await page('casa')).getByRole('button', { name: 'Back to Cuentos' })).toBeTruthy();
+    fireEvent.click((await page('perro') && screen.getByRole('button', { name: 'Back to casa' })));
+    expect((await page('casa') && screen.getByRole('button', { name: 'Close vocabulary' }))).toBeTruthy();
   });
 
   it('opens the page of a phrase from the phrase panel, saved only once a level is picked, and Back leads to the book', async () => {
@@ -222,7 +232,7 @@ describe('what Vocabulary opens on', () => {
     expect(saved).not.toHaveBeenCalled();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Known' }));
     await waitFor(() => expect(phraseStore.get('es', PHRASE.id)?.level).toBe(2));
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Back to Cuentos' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close vocabulary' }));
     expect(panel.value).toBeNull();
     await phraseStore.remove('es', PHRASE.id);
   });

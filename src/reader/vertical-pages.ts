@@ -12,6 +12,7 @@ import { scrollAxis, smoothScroll, wheelScrollsInside } from './axis';
 import { motionEase, motionMs, motionToken } from '../motion';
 import { createReadersWord } from './readers-word';
 import { notePageTurn } from './page-turns';
+import { listenForTurns } from '../swipe-to-turn';
 
 /** Runs of ink this close are one column. */
 const TOUCHING_PX = 2;
@@ -139,6 +140,8 @@ export interface VerticalPages {
   place(): { at: number; of: number };
   /** Measure the pages again (the text was laid out again). */
   measure(): void;
+  /** What stands after the text was drawn or changed its width: the page shown stays, and is cut and masked again. */
+  afterTextChanged(): void;
   /** The text changes size with only part of it laid out: until `settled`, the pages are cut from the one shown. */
   hold(): void;
   /** Text before the page came back into the layout, and the scroller was moved to keep the page where it is. */
@@ -196,6 +199,16 @@ export function cardBetweenColumns(card: { left: number; width: number }, wordRi
   if (right >= columns.end) return { left, width: card.width };
   const fits = columns.gaps.filter((x) => x - left >= least && x <= right);
   return { left, width: fits.length ? fits.at(-1)! - left : card.width };
+}
+
+/** The middle of the gap between two of the columns that is nearest `place`; null where none is within `reach` of it. */
+function gapNearest(columns: readonly Ink[], place: number, reach: number): number | null {
+  let best: number | null = null;
+  for (let i = 1; i < columns.length; i++) {
+    const gap = (columns[i - 1]!.to + columns[i]!.from) / 2;
+    if (best === null || Math.abs(gap - place) < Math.abs(best - place)) best = gap;
+  }
+  return best !== null && Math.abs(best - place) <= reach ? best : null;
 }
 
 /** Page the vertical text in `scroller` (story VR7); returns its controls. */
@@ -302,21 +315,13 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     const spread = options.spread?.() === true;
     scroller.toggleAttribute('data-spread', spread);
     const shown = spread ? columns.filter((column) => column.from >= offset - 0.5 && column.to <= offset + width() + 0.5) : [];
-    const middle = offset + width() / 2;
-    let best: number | null = null;
-    for (let i = 1; i < shown.length; i++) {
-      const gap = (shown[i - 1]!.to + shown[i]!.from) / 2;
-      if (best === null || Math.abs(gap - middle) < Math.abs(best - middle)) best = gap;
-    }
     // Only a gap near the middle makes two pages: a chapter's last few columns are one page.
-    if (best === null || Math.abs(best - middle) > width() / 6) {
-      rule.hidden = true;
-      return;
-    }
-    rule.hidden = false;
+    const gap = gapNearest(shown, offset + width() / 2, width() / 6);
+    rule.hidden = gap === null;
+    if (gap === null) return;
     const box = scroller.getBoundingClientRect();
     const parent = (rule.offsetParent ?? scroller.parentElement)?.getBoundingClientRect();
-    rule.style.left = `${Math.round(box.right - (best - offset) - (parent?.left ?? 0))}px`;
+    rule.style.left = `${Math.round(box.right - (gap - offset) - (parent?.left ?? 0))}px`;
   }
 
   /** Settle a scroll this module did not make on the page of the word in focus, else of the first column shown. */
@@ -344,34 +349,6 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     }, SETTLE_MS);
   }
 
-  // A finger across the columns turns the page; along them it is the word gestures' (a selection, a hold). Touch
-  // events, not pointer events: the browser cancels a pointer it pans with, but always ends a touch.
-  let swipe: { x: number; y: number } | null = null;
-  const onDown = (event: TouchEvent) => {
-    const touch = event.touches.length === 1 ? event.touches[0] : undefined;
-    swipe = touch ? { x: touch.clientX, y: touch.clientY } : null;
-  };
-  // A swipe across is the page's own: not a pan, and not the browser's "back" (Chrome goes back a page on a sideways
-  // swipe over a page that does not scroll sideways).
-  const onMove = (event: TouchEvent) => {
-    const touch = event.touches[0];
-    if (!swipe || !touch || event.touches.length > 1) return;
-    const dx = touch.clientX - swipe.x;
-    if (Math.abs(dx) > Math.abs(touch.clientY - swipe.y) && event.cancelable) event.preventDefault();
-  };
-  const onUp = (event: TouchEvent) => {
-    const touch = event.changedTouches[0];
-    const from = swipe;
-    swipe = null;
-    if (!from || !touch || event.type === 'touchcancel') return;
-    const dx = touch.clientX - from.x;
-    const dy = touch.clientY - from.y;
-    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return;
-    // Left to right brings the next page in from the left (4C).
-    if (dx > 0) pages.forward();
-    else pages.back();
-  };
-
   // A mouse wheel turns the spread, one page a turn, whichever way it rolls (down or left goes forward).
   let wheelAt = 0;
   let wheelSum = 0;
@@ -394,10 +371,6 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
   resized?.observe(scroller);
   scroller.addEventListener('scroll', onScroll, { passive: true });
   scroller.addEventListener('wheel', onWheel, { passive: false, capture: true });
-  scroller.addEventListener('touchstart', onDown, { passive: true });
-  scroller.addEventListener('touchmove', onMove, { passive: false });
-  scroller.addEventListener('touchend', onUp, { passive: true });
-  scroller.addEventListener('touchcancel', onUp, { passive: true });
 
   const pages: VerticalPages = {
     forward() {
@@ -426,6 +399,12 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
       lastPage = to;
       goTo(to, 'auto');
     },
+    afterTextChanged() {
+      // While held, the pages are measured again at `settled`.
+      if (held) return;
+      measure();
+      show(page, 'auto');
+    },
     hold() {
       held = true;
       past = 0;
@@ -445,19 +424,25 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
       clearTimeout(settle);
       place.stop();
       resized?.disconnect();
+      stopTurns();
       scroller.removeEventListener('scroll', onScroll);
       scroller.removeEventListener('wheel', onWheel, { capture: true });
-      scroller.removeEventListener('touchstart', onDown);
       rule.remove();
       delete scroller.dataset.spread;
-      scroller.removeEventListener('touchmove', onMove);
-      scroller.removeEventListener('touchend', onUp);
-      scroller.removeEventListener('touchcancel', onUp);
       scroller.style.removeProperty('--hl-page-hide-left');
       scroller.style.removeProperty('--hl-page-hide-right');
       delete scroller.dataset.pages;
     },
   };
   measure();
+  // A finger across the columns turns the page, which goes with it; along them it is the word gestures' (a selection,
+  // a hold). A page that goes to the right brings the next one in from the left (4C).
+  const stopTurns = listenForTurns(scroller, {
+    page: () => scroller,
+    canTurn: (way) => (way === 'right' ? page < starts.length - 1 : page > 0),
+    turn: (way) => (way === 'right' ? pages.forward() : pages.back()),
+    far: SWIPE_PX,
+    lean: 1,
+  });
   return pages;
 }

@@ -312,11 +312,13 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
   // The tables of forms are read once a run, so the tests below share them.
   const tables = [
     '#hilight-paradigms 1 ar',
-    '@verb past.3ms pres.1s pres.2ms',
+    '@verb past.3ms pres.1s pres.2ms past.3mp impv.2fs',
     'قرأ\tverb\t0قَرَأَ 0أَقْرَأُ 0تَقْرَأُ',
     'أقرأ\tverb\t0أَقْرَأَ 0أُقْرِئُ 0تُقْرِئُ',
     'مكن\tverb\t0مَكُنَ 0أَمْكُنُ 0تَمْكُنُ',
     'مَكَّنَ\tverb\t0مَكَّنَ 0أُمَكِّنُ 0تُمَكِّنُ',
+    'ذهب\tverb\t0ذَهَبَ 0أَذْهَبُ 0تَذْهَبُ 0ذَهَبُوا 0اِذْهَبِي',
+    'أم\tverb\t0أَمَّ 0أَؤُمُّ 0تَؤُمُّ 0أَمُّوا 0أُمِّي',
     '',
   ].join('\n');
 
@@ -347,6 +349,35 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     expect(all).not.toContain('to make someone read');
     expect(all).toContain('to read');
     expect(result.ok && result.entry.lemma).toBe('قرأ');
+  });
+
+  it('reads a verb\'s form as the verb, not as a noun with an ending, and "my mother" as the noun (Arabic starter book, 27 Dec 2026)', async () => {
+    const page = (sections: [kind: string, headword: string, text: string][]) =>
+      `<div class="mw-parser-output"><h2>Arabic</h2>${sections.map(([kind, headword, text]) => `<h4>${kind}</h4><p><strong class="Arab headword" lang="ar">${headword}</strong></p><ol><li>${text}</li></ol>`).join('')}</div>`;
+    const pages: Record<string, string> = {
+      ذهب: page([['Noun', 'ذَهَب', 'gold'], ['Verb', 'ذَهَبَ', 'to go']]),
+      أم: page([['Noun', 'أُمّ', 'mother'], ['Verb', 'أَمَّ', 'to go to see']]),
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).endsWith('paradigms.ar.txt.gz')) return new Response(tables);
+        const url = new URL(String(input));
+        const html = pages[url.searchParams.get('page') ?? decodeURIComponent(url.pathname.split('/').pop() ?? '')];
+        if (html && url.searchParams.get('prop') === 'sections') return new Response(JSON.stringify({ parse: { sections: [{ index: '1', line: 'Arabic', level: '2' }] } }));
+        if (html && url.searchParams.get('prop') === 'text') return new Response(JSON.stringify({ parse: { text: { '*': html } } }));
+        if (url.searchParams.get('page')) return new Response(JSON.stringify({ error: { code: 'missingtitle' } }));
+        return new Response(JSON.stringify({ title: 'Not found' }), { status: 404 });
+      }),
+    );
+    const went = await lookupWord('ar', 'ذهبوا', { printed: 'ذَهَبُوا' });
+    const myMother = await lookupWord('ar', 'أمي', { printed: 'أُمِّي' });
+    vi.unstubAllGlobals();
+    const texts = (r: typeof went) => (r.ok ? [...r.entry.definitions, ...(r.entry.lemmaDefinitions ?? [])].map((d) => d.text).join(' | ') : '');
+    expect(texts(went)).toContain('to go');
+    expect(texts(went).indexOf('gold') === -1 || texts(went).indexOf('to go') < texts(went).indexOf('gold'), texts(went)).toBe(true);
+    expect(texts(myMother)).toContain('mother');
+    expect(texts(myMother)).not.toContain('to go to see');
   });
 
   it('of two verbs spelled alike, gives the definitions of the one whose table has the print (Arabic starter check)', async () => {

@@ -1,18 +1,34 @@
 import { formatCount } from '../../format';
+import { FrameSlot } from '../frame/FrameSlot';
 import { Icon } from '../Icon';
+import { PickOne } from '../PickOne';
 
 type Kind = 'words' | 'phrases';
+
+const KINDS = [
+  { value: 'words', label: 'Words' },
+  { value: 'phrases', label: 'Phrases' },
+] as const;
+
+/** Words | Phrases on a phone: before Close in the last row, in the thumb's reach (Ane, 29 Dec). */
+export function KindBesideClose({ kind, onPick }: { kind: Kind; onPick: (kind: Kind) => void }) {
+  return (
+    <FrameSlot name="last-start">
+      <PickOne label="Show" class="vt-kind" value={kind} onChange={onPick} options={KINDS} />
+    </FrameSlot>
+  );
+}
 
 /** Words / Phrases, beside Vocabulary's title. */
 export function KindRow({ kind, covered, onPick }: { kind: Kind; covered: boolean; onPick: (kind: Kind) => void }) {
   return (
     <div class="place-tabs place-tabs-sideways vt-kind" role="group" aria-label="Show" inert={covered}>
-      {(['words', 'phrases'] as const).map((value) => (
+      {KINDS.map(({ value, label }) => (
         <button key={value} type="button" class="place-tab" aria-pressed={kind === value} onClick={() => kind !== value && onPick(value)}>
           <Icon name={value === 'words' ? 'tab-word' : 'tab-phrase'} size={22} />
           {/* The bold width is kept for both, so that the other button does not move when one is picked (design rule 2). */}
-          <span class="vt-kind-label" data-label={value === 'words' ? 'Words' : 'Phrases'}>
-            {value === 'words' ? 'Words' : 'Phrases'}
+          <span class="vt-kind-label" data-label={label}>
+            {label}
           </span>
         </button>
       ))}
@@ -39,35 +55,3 @@ export function ChooseBar({ count, reviewing, covered, onSelectAll, onCancel }: 
   );
 }
 
-/** Vocabulary's search field, with the same clear × on every device while it holds text (CS22). */
-export function SearchField({ search, hint, phrases, onSearch }: { search: string; hint: string; phrases: boolean; onSearch: (text: string) => void }) {
-  return (
-    <div class="vocab-search-field">
-      <Icon name="search" size={18} />
-      <input
-        type="search"
-        class="vocab-search input-full"
-        // Arabic typed here runs and lines up from the right (R23 youssef-15), as in every field a reader types book words in.
-        dir="auto"
-        placeholder={hint}
-        aria-label={phrases ? 'Search phrases' : 'Search words'}
-        value={search}
-        onInput={(e) => onSearch(e.currentTarget.value)}
-      />
-      {search && (
-        <button
-          type="button"
-          class="vocab-search-clear"
-          aria-label="Clear the search"
-          title="Clear the search"
-          onClick={(e) => {
-            onSearch('');
-            (e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement | null)?.focus();
-          }}
-        >
-          <Icon name="close" size={18} />
-        </button>
-      )}
-    </div>
-  );
-}

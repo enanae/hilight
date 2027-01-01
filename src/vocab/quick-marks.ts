@@ -1,7 +1,7 @@
 /**
- * Words marked with one tap while reading (story QM4): a tap gives an unmarked word the first level after Unknown,
- * and the word is noted here with its book, chapter and the sentence it was tapped in, as still waiting for its own
- * level. A reader with more than three levels gives it later, at the chapter's end (QM5) or from Sort (QM6).
+ * Words marked with one tap while reading: a tap gives an unmarked word the first level after Unknown, and the word is
+ * noted here with its book, chapter and the sentence it was tapped in, as still waiting for its own level. A reader
+ * with more than three levels gives it later, at the chapter's end or from Sort.
  *
  * A word leaves the note as soon as its level is no longer the one the tap gave (a level from its panel, Sort,
  * practice, a second tap). Kept per language in localStorage and carried by the backup.
@@ -95,7 +95,7 @@ export function waitingMarks(language: string, levelOf: (word: string) => Level)
   return (stored()[language] ?? []).filter((mark) => levelOf(mark.word) === mark.level);
 }
 
-/** Drop the notes of words whose level changed since the tap (QM4). */
+/** Drop the notes of words whose level changed since the tap. */
 export function dropChanged(language: string, levelOf: (word: string) => Level): void {
   const all = stored();
   const marks = all[language];

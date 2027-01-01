@@ -1,21 +1,23 @@
 /**
- * Changes to many words at once, kept for 30 days so that each can be undone later (story KW4): opening a copy of
- * the reader's words, forms of a word listed under one word, words marked Known when the reader turned the page, the
- * rest of a chapter marked Known, words forgotten. A one-shot Undo toast vanishes when the reader leaves the screen
- * (R20, L1); this record does not.
+ * Changes to many words at once, kept for 30 days so that each can be undone later: opening a copy of the reader's
+ * words, forms of a word listed under one word, words marked Known when the reader turned the page, the rest of a
+ * chapter marked Known, words forgotten. A one-shot Undo toast vanishes when the reader leaves the screen; this record
+ * does not.
  *
  * Each record keeps, per word, the level before and after, and the date of the level before. Undo sets back only the
- * words that still have the level the change gave them: a word the reader changed since stays as it is. A word set
- * back gets its earlier level and its earlier date, exactly as before the change (putBack): an undo is not a change
- * the reader made today, so it does not move the word to Today or win "the newer change" in a later backup (R22).
+ * words that still have the level the change gave them: a word the reader changed since stays as it is. A word set back
+ * gets its earlier level and its earlier date, exactly as before the change (putBack): an undo is not a change the
+ * reader made today, so it does not move the word to Today or win "the newer change" in a later backup.
  *
  * Kept in its own IndexedDB database, in the same browser storage as the words: it is not a copy, and never called one.
  */
 import { type DBSchema, type IDBPDatabase } from 'idb';
 import { signal } from '@preact/signals';
+import { isSameDay } from '../days';
 import type { Level } from '../types';
 import { DatabaseBlockedError, DatabaseTimeoutError, open, queued } from './db';
-import { putBack } from './put-back';
+import { leaveForms } from './forms-left';
+import { putBack, type EarlierLevel } from './put-back';
 import { connectionLost, isLostConnection } from '../storage';
 
 /** How long a change can be undone. */
@@ -34,8 +36,8 @@ export type ChangeCause =
       kept: 'set' | 'further' | 'both';
     }
   /**
-   * Saved forms of words joined under their dictionary form, all at the same level (R22 hana-1): nothing to undo, as a
-   * form and its dictionary form are one word. `example` names one of them.
+   * Saved forms of words joined under their dictionary form, all at the same level: nothing to undo, as a form and its
+   * dictionary form are one word. `example` names one of them.
    */
   | { kind: 'joined'; example?: { from: string; to: string } }
   /** Words saved in two spellings at two levels, joined into one (join-words.ts). `kept` as for `forms`. */
@@ -71,6 +73,8 @@ export interface ChangeRecord {
 export interface LevelsHere {
   load(language: string): Promise<void>;
   level(language: string, word: string): Level;
+  /** The word whose level the given word shows: its dictionary form. */
+  levelWord(language: string, word: string): string;
   set(language: string, entries: { word: string; level: Level; changed?: number }[], options?: { exact?: boolean; dated?: boolean }): Promise<{ word: string; level: Level }[]>;
 }
 
@@ -121,11 +125,6 @@ function newId(now: number): string {
   return String(lastId);
 }
 
-/** One calendar day, in the reader's time zone. */
-function sameDay(a: number, b: number): boolean {
-  return new Date(a).toDateString() === new Date(b).toDateString();
-}
-
 /** Whether a new change of this cause joins the record before it (pages turned in one book on one day are one line). */
 function joins(record: ChangeRecord, language: string, cause: ChangeCause, now: number): boolean {
   return (
@@ -133,9 +132,13 @@ function joins(record: ChangeRecord, language: string, cause: ChangeCause, now: 
     record.cause.kind === 'read-past' &&
     cause.kind === 'read-past' &&
     record.cause.book === cause.book &&
-    sameDay(record.at, now)
+    isSameDay(record.at, now)
   );
 }
+
+/** Each word of a change: `before` is its level before it, with its date, `after` the level it was given. */
+export const wordChanges = (before: readonly EarlierLevel[], after: (word: string) => Level): WordChange[] =>
+  before.map(({ word, level, changed }) => ({ word, before: level, ...(level !== 0 && changed !== undefined && { changed }), after: after(word) }));
 
 /**
  * Keep a change to many words. `before` is each word's level before it, with its date (what vocabulary.set returned), `after` the
@@ -145,13 +148,13 @@ function joins(record: ChangeRecord, language: string, cause: ChangeCause, now: 
 export async function recordChange(
   language: string,
   cause: ChangeCause,
-  before: readonly { word: string; level: Level; changed?: number }[],
+  before: readonly EarlierLevel[],
   after: (word: string) => Level,
   now = Date.now(),
 ): Promise<string | null> {
-  const words = before
-    .map(({ word, level, changed }): WordChange => ({ word, before: level, ...(level !== 0 && changed !== undefined && { changed }), after: after(word) }))
-    .filter((w) => w.before !== w.after);
+  const words = wordChanges(before, after)
+    // Of a word whose forms were joined, each form is kept: an undo gives every one of them its own level again.
+    .filter((w) => cause.kind === 'forms' || w.before !== w.after);
   if (words.length === 0) return null;
   for (const listener of [...keptListeners]) {
     try {
@@ -243,23 +246,33 @@ export interface UndoPlan {
   stay: number;
 }
 
+/** What an undo needs of a change. */
+export type UndoableChange = Pick<ChangeRecord, 'language' | 'cause' | 'words'>;
+
 /** What undoing a change would do now. */
-export async function planUndo(record: ChangeRecord, levels: LevelsHere): Promise<UndoPlan> {
-  await levels.load(record.language);
+export async function planUndo(change: UndoableChange, levels: LevelsHere): Promise<UndoPlan> {
+  await levels.load(change.language);
   const back: UndoPlan['back'] = [];
   let stay = 0;
-  for (const w of record.words) {
-    if (levels.level(record.language, w.word) === w.after) back.push(w.changed !== undefined ? { word: w.word, level: w.before, changed: w.changed } : { word: w.word, level: w.before });
+  for (const w of change.words) {
+    if (levels.level(change.language, w.word) === w.after) back.push(w.changed !== undefined ? { word: w.word, level: w.before, changed: w.changed } : { word: w.word, level: w.before });
     else stay++;
   }
   return { back, stay };
 }
 
-/** Undo a change: set back the words that still have its level, and take it off the list. Returns the rows that went back. */
-export async function undoChange(record: ChangeRecord, levels: LevelsHere): Promise<{ word: string }[]> {
-  const { back } = await planUndo(record, levels);
+/** Set back the words that still have the level a change gave them. Returns the rows that went back. */
+export async function takeBackChange(change: UndoableChange, levels: LevelsHere): Promise<{ word: string }[]> {
+  const { back } = await planUndo(change, levels);
+  // Else the forms were joined again the next time the words are read.
+  if (change.cause.kind === 'forms') leaveForms(change.language, [...new Set(back.map(({ word }) => levels.levelWord(change.language, word)))]);
   // On the very rows the change wrote (a form's own row too), each with its level and date before the change (putBack).
-  const changed = await putBack(levels, record.language, back);
+  return putBack(levels, change.language, back);
+}
+
+/** Undo a change: take it back, and off the list. Returns the rows that went back. */
+export async function undoChange(record: ChangeRecord, levels: LevelsHere): Promise<{ word: string }[]> {
+  const changed = await takeBackChange(record, levels);
   await forgetChange(record.id);
   return changed;
 }

@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadWordPairs } from '../src/forms/word-pairs';
 
 // Levels: van and iba follow ir; vino is its own word, not marked yet, and venir a word of its own. mata follows matar,
 // its usual word. fuera is its own word too, marked (3), and ser is Known.
 const levels: Record<string, number> = { ir: 3, venir: 2, matar: 3, fuera: 3, ser: 2 };
-const levelWords: Record<string, string> = { van: 'ir', iba: 'ir', ir: 'ir', vino: 'vino', venir: 'venir', mata: 'matar', matar: 'matar', fuera: 'fuera', ser: 'ser' };
+const levelWords: Record<string, string> = { niña: 'niño', niñas: 'niño', van: 'ir', iba: 'ir', ir: 'ir', vino: 'vino', venir: 'venir', mata: 'matar', matar: 'matar', fuera: 'fuera', ser: 'ser' };
 vi.mock('../src/vocab/vocabulary', () => ({
   vocabulary: {
     levelWord: (_: string, word: string) => levelWords[word] ?? word,
@@ -11,7 +12,7 @@ vi.mock('../src/vocab/vocabulary', () => ({
   },
 }));
 
-const { followHere, followedHere, levelHere, levelWordOf } = await import('../src/app/context-word');
+const { followHere } = await import('../src/app/context-word');
 
 function span(word: string): HTMLElement {
   const element = document.createElement('span');
@@ -25,31 +26,34 @@ function span(word: string): HTMLElement {
 describe('the word in focus follows the definition the panel shows for it here', () => {
   beforeEach(() => followHere('es', null, null));
 
-  it('wears and sets the level of the dictionary form whose meaning the panel shows ("vino" read as "came")', () => {
+  it('sends a level pressed to the dictionary form whose definition the panel shows, and shows its own until then ("vino" read as "came")', () => {
     const vino = span('vino');
     followHere('es', vino, 'venir');
     expect(vino.dataset.follows).toBe('venir');
-    expect(vino.dataset.level).toBe('2');
-    expect(levelWordOf(vino)).toBe('venir');
-    expect(levelHere('es', 'vino')).toBe(2);
+    expect(vino.dataset.level).toBe('0');
   });
 
-  it('shows its usual word\'s level again when the panel leaves it', () => {
+  it('follows it no more when the panel leaves it', () => {
     const vino = span('vino');
     followHere('es', vino, 'venir');
     followHere('es', null, null);
     expect(vino.dataset.follows).toBeUndefined();
     expect(vino.dataset.level).toBe('0');
-    expect(followedHere.value).toBeNull();
-    expect(levelHere('es', 'vino')).toBe(0);
   });
 
   it('changes nothing when the panel shows its usual word ("van": ir)', () => {
     const van = span('van');
     followHere('es', van, 'ir');
     expect(van.dataset.follows).toBeUndefined();
-    expect(levelWordOf(van)).toBe('van');
-    expect(followedHere.value).toBeNull();
+  });
+
+  it('has the level of niño where the panel shows niña, "girl": the two have one level', async () => {
+    await loadWordPairs('es');
+    for (const word of ['niña', 'niñas']) {
+      const girl = span(word);
+      followHere('es', girl, 'niña');
+      expect(girl.dataset.follows).toBeUndefined();
+    }
   });
 
   it('follows only a dictionary form of its own: a spelling that follows another word cannot hold a level', () => {
@@ -63,11 +67,7 @@ describe('the word in focus follows the definition the panel shows for it here',
     expect(mata.dataset.level).toBe('3');
     followHere('es', mata, 'mata');
     expect(mata.dataset.follows).toBe('mata');
-    expect(levelWordOf(mata)).toBe('mata');
-    // The shrub has no level of its own yet: matar's is not shown on it.
-    expect(mata.dataset.level).toBe('0');
-    expect(levelHere('es', 'mata')).toBe(0);
-    followHere('es', null, null);
+    // A level pressed now is the shrub's, but matar's, which the page shows, stays on it until then.
     expect(mata.dataset.level).toBe('3');
   });
 
@@ -85,8 +85,6 @@ describe('the word in focus follows the definition the panel shows for it here',
     followHere('es', fuera, 'ser');
     expect(fuera.dataset.follows).toBeUndefined();
     expect(fuera.dataset.level).toBe('3');
-    expect(levelWordOf(fuera)).toBe('fuera');
-    expect(levelHere('es', 'fuera')).toBe(3);
-    expect(followedHere.value).toBeNull();
+    expect(fuera.dataset.follows).toBeUndefined();
   });
 });

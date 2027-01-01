@@ -6,7 +6,6 @@ biên bản	Noun	written record, minutes
 biến	get
 buôn	Verb	to trade, to deal in
 buổi	session
-buộc	force
 bài	Noun	lesson; article, text
 bài	Noun	playing card
 bác	uncle
@@ -21,7 +20,6 @@ bầu	Verb	to elect
 bậc	Noun	step; level
 bắp	corn
 bắt buộc	compulsory
-bể	tank
 bỏ	Verb	to leave, to give up
 bồi	waiter
 bộ	Noun	set, collection
@@ -43,7 +41,6 @@ chặt	Adjective	tight, tightly
 chặt	Verb	to chop, to cut down
 chịu	Verb	to bear, to put up with
 chống	Verb	to fight against, to oppose
-chỗ	place
 chủ	owner
 chủ tịch	Noun	president, chairman
 chủ yếu	mainly
@@ -56,7 +53,6 @@ con trai	son
 cung	bow
 càng	Adverb	more, all the more (càng ... càng: the more ... the more)
 cáng	stretcher
-cây	Noun	tree, plant
 còn lại	Adjective	remaining, left over
 còng	handcuffs
 công	Noun	effort, work
@@ -86,7 +82,6 @@ diêm	match
 diện	Noun	appearance; category
 dành	Verb	to set aside, to spend (time, money)
 dù	although
-dại	rabies
 dần	gradually
 dở	bad
 dứa	pineapple
@@ -121,13 +116,11 @@ hãy	Adverb	(asks somebody to do something) do, please
 hình	picture
 hình như	Adverb	it seems, apparently
 hình ảnh	image
-hương	incense
 hại	harm
 hạn	Noun	time limit, deadline
 hạn	Noun	drought
 hạng	Noun	class, rank
 hẳn	Adverb	certainly, surely, completely
-hề	clown
 hội	Noun	association, society
 hội	Noun	festival
 hợp tác	cooperate
@@ -171,12 +164,10 @@ lo	Verb	to take care of
 loa	speaker
 long	Adjective	loose, coming off
 loài	species
-lá	Noun	leaf
 lòng	heart
 lót	Verb	to line, to put underneath
 lưu	save
 lương	salary
-lạc	lose
 lạch	creek
 lạt	tasteless
 lấy	Verb	to take, to get
@@ -203,7 +194,6 @@ mấy	Determiner	a few, some
 mấy	Determiner	how many
 mắc	Verb	to get caught in, to fall into
 mắng	scold
-mọc	growing
 mối	Noun	tie, link (between people or things)
 mồi	bait
 nay	now
@@ -338,7 +328,6 @@ tuyến	route
 tuyệt	great
 tàu	Noun	ship; train
 tách	separate
-tên	Noun	name
 tìm hiểu	Verb	to find out about, to look into
 tình	Noun	love, feeling
 tí	little
@@ -424,3 +413,126 @@ yêu cầu	Noun	request, requirement
 ớt	chili
 ở	live
 ngươi	you
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+yêu	Verb	to love
+dân	Noun	people, the people
+tối	Noun	evening
+tối	Adjective	dark
+mục	Noun	section, item
+đỗ	Verb	to park; to pass an exam
+hề	Adverb	at all; không hề: not at all
+đ	Noun	dong, the money of Vietnam
+lệ	Noun	custom, rule; tears
+chút	Noun	a little, a bit
+giống	Adjective	like, similar to
+giống	Noun	breed, kind; seed
+thịt	Noun	meat; flesh
+bò	Noun	cow, ox; beef
+bò	Verb	to crawl
+đen	Adjective	black
+thẻ	Noun	card
+bút	Noun	pen
+văng	Verb	to be thrown out, to splash
+kệ	Verb	to leave alone, never mind
+kệ	Noun	shelf
+chăn	blanket duvet
+lát	Noun	a moment; a slice
+khóa	Noun	lock; course
+khóa	Verb	to lock
+điệu	tune melody
+nhựa	plastic
+dại	Adjective	wild; foolish; mad
+ôm	embrace hug
+reo	ring
+hương	fragrance scent
+lạc	Verb	to get lost
+lạc	Noun	peanut
+hầm	basement cellar
+mụn	Noun	spot, pimple
+đậu	Verb	to park; to pass (an exam)
+đậu	Noun	bean
+kiện	Verb	to sue
+kiện	Noun	parcel, package
+mỏ	Noun	mine; beak
+nở	Verb	to bloom; to hatch
+dập	extinguish
+vô tình	unintentionally
+cúi	Verb	to bend down, to bow
+phím	Noun	key
+bớt	diminish reduce
+chiếu	Verb	to shine, to project
+chiếu	Noun	mat
+thoa	apply smear rub
+xới	turn up earth
+điều hòa	Noun	air conditioner
+điều hòa	Adjective	mild
+khoan	Verb	to drill
+khoan	Adverb	wait a moment
+bật	Verb	to switch on; to spring up
+sáng	Noun	morning
+sáng	Adjective	bright, light
+ca	Noun	case; shift; mug
+ca	Verb	to sing
+làn	lane
+tầm	Noun	range, reach, level
+tạng	Noun	organ; build
+tên	Noun	name; a, the (before a word for a criminal or an enemy, to show contempt)
+reng	Interjection	ring
+mọc	Verb	to grow, to sprout; to rise
+sầm	Adverb	with a bang; suddenly dark
+lục	Verb	to rummage
+lục	Adjective	green
+bể	Noun	tank, pool
+bể	Verb	to break, to be broken
+kỷ niệm	Noun	memory; anniversary
+kỷ niệm	Verb	to commemorate
+trông	Verb	to look at; to look after
+kim	Noun	needle
+kim	Noun	metal
+buộc	Verb	to tie; to force
+đâm	Verb	to stab; to crash into
+chọc	Verb	to poke; to tease
+bận	Adjective	busy
+nhớ	Verb	to remember; to miss
+tất	Noun	sock; all
+thứ hai	Noun	Monday; second
+thứ ba	Noun	Tuesday; third
+thứ tư	Noun	Wednesday; fourth
+thứ năm	Noun	Thursday; fifth
+thứ sáu	Noun	Friday; sixth
+thứ bảy	Noun	Saturday; seventh
+xoá	Verb	to delete, to erase
+xóa	Verb	to delete, to erase
+kế tiếp	Adjective	next, following
+tiếp theo	Adjective	next, following
+lịch trình	Noun	schedule; route
+mai	Noun	tomorrow
+rạp	Noun	cinema, theatre; tent for a party
+chụp	Verb	to take a photo; to seize
+hủy	Verb	to cancel; to destroy
+huỷ	Verb	to cancel; to destroy
+vớ	Noun	sock
+vớ	Verb	to seize, to grab
+ủ	Verb	to brew; to keep warm
+giáng sinh	Noun	Christmas
+kính	Noun	glasses; glass
+châu lục	Noun	continent
+lục địa	Noun	continent, mainland
+bất kỳ	Adjective	any, whichever
+thập niên	Noun	decade
+tập đoàn	Noun	corporation, large company; group
+thời đại	Noun	era, age
+kết thúc	Verb	to end, to finish
+thanh niên	Noun	young person, young people
+thể dục	Noun	exercise, gymnastics
+sân bay	Noun	airport
+hàng đầu	Adjective	leading, top
+công thức	Noun	recipe; formula
+chứng khoán	Noun	stocks and shares
+nghệ sĩ	Noun	artist, performer
+nguyên liệu	Noun	ingredient; raw material
+thoại	Noun	dialogue, speech; điện thoại: phone
+mỹ	Proper noun	America; beauty (in longer words)
+nga	Proper noun	Russia
+chỗ	Noun	place, spot; seat
+xin lỗi	Verb	to say sorry (Xin lỗi: I'm sorry, excuse me)

@@ -14,8 +14,8 @@
  * set back to Unknown with Undo is marked again only if they read past it once more.
  */
 import { isTextField } from './page-scroll';
-import { effect, signal } from '@preact/signals';
-import { readStored, writeStored } from '../storage';
+import { effect } from '@preact/signals';
+import { keptSetting, onOrOff } from '../kept-setting';
 import { KNOWN, UNKNOWN } from '../types';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { dropWords, recordChange, rowLevels } from '../vocab/changes';
@@ -30,8 +30,7 @@ import { forgetOpenedByTap, wasOpenedByTap } from './opened-by-tap';
 
 export const READ_PAST_KEY = 'hilight-read-past-known';
 /** Off for every reader until they turn it on. */
-export const readPastKnown = signal(readStored(READ_PAST_KEY) === 'on');
-effect(() => void writeStored(READ_PAST_KEY, readPastKnown.value ? 'on' : 'off'));
+export const readPastKnown = keptSetting(READ_PAST_KEY, onOrOff('off'));
 
 /** How long the page must rest after a scroll before the words read past are marked: a page turn ends well within it. */
 const SETTLE_MS = 700;

@@ -14,9 +14,9 @@ beforeEach(async () => {
 });
 
 /** A vocabulary whose dictionary knows casas as a form of casa, and what it told the page. */
-function setUp({ tabs, tables }: { tabs?: string; tables?: FormTables } = {}) {
+function setUp({ tabs, tables, left }: { tabs?: string; tables?: FormTables; left?: string[] } = {}) {
   const forms = createFormStore({ read: async () => new Map([['casas', 'casa']]), write: async () => {}, ...(tables && { tables }) });
-  const vocab = createVocabulary({ forms, ...(tabs && { tabs }) });
+  const vocab = createVocabulary({ forms, ...(tabs && { tabs }), ...(left && { left: () => new Set(left) }) });
   const changes: VocabChange[] = [];
   vocab.subscribe((change) => changes.push(change));
   return { vocab, changes };
@@ -47,6 +47,16 @@ describe('a level another tab set', () => {
     await told;
     expect(vocab.level('es', 'casas')).toBe(1);
     expect(changes).toEqual([{ language: 'es', entries: [{ word: 'casa', level: 1 }], elsewhere: true, forms: ['casas'] }]);
+  });
+
+  it('is shown on a form given back a level of its own, of a word left as it is', async () => {
+    const here = setUp({ tabs: 'joins-2', left: ['casa'] });
+    const other = setUp({ tabs: 'joins-2', left: ['casa'] });
+    await Promise.all([here.vocab.load('es'), other.vocab.load('es')]);
+    const told = new Promise<void>((resolve) => void here.vocab.subscribe(() => resolve()));
+    await other.vocab.set('es', [row('casa', 2), row('casas', 1)], { exact: true });
+    await told;
+    expect(['casa', 'casas'].map((word) => here.vocab.level('es', word))).toEqual([2, 1]);
   });
 });
 

@@ -152,3 +152,72 @@ export async function phoneANewReaderHasTheHoldMenu(ctx) {
   await page.touch('touchEnd', []);
   await page.close();
 }
+
+/**
+ * A press of 550 ms that the page only gets to when it is over, as on a slow phone: the page is busy when it starts, so
+ * the press and its end arrive together.
+ */
+async function pressABusyPage(send, page, start, end) {
+  await page.evaluate(() => {
+    const busy = () => {
+      const until = performance.now() + 700;
+      while (performance.now() < until);
+    };
+    addEventListener('pointerdown', busy, { capture: true, once: true });
+  });
+  const started = send(...start);
+  await new Promise((done) => setTimeout(done, 550));
+  await Promise.all([started, send(...end)]);
+}
+
+async function busyPageHoldShowsTheDefinition(ctx, press) {
+  // A tap gives a level here, so that a hold taken as a tap shows.
+  const page = await openBook(ctx, 'ring');
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  await press(page, casa);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the definition' });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'the hold changed no level');
+  await page.close();
+}
+
+export async function laptopHoldOnABusyPageShowsTheDefinition(ctx) {
+  await busyPageHoldShowsTheDefinition(ctx, async (page, { x, y }) => {
+    await page.mouse('mouseMoved', x, y);
+    const button = { button: 'left', clickCount: 1 };
+    await pressABusyPage((...event) => page.mouse(...event), page, ['mousePressed', x, y, { ...button, buttons: 1 }], ['mouseReleased', x, y, { ...button, buttons: 0 }]);
+  });
+}
+
+export async function phoneHoldOnABusyPageShowsTheDefinition(ctx) {
+  await busyPageHoldShowsTheDefinition(ctx, (page, { x, y }) => pressABusyPage((...event) => page.touch(...event), page, ['touchStart', [{ x, y }]], ['touchEnd', []]));
+}
+
+/**
+ * A quick tap that the page only gets to after the time of a hold, as in a long chapter on a slow phone, is still a
+ * tap: it marks the word. The first test to find this was large:largeSectionTimings (26 Dec 2026), whose click lifted
+ * only once the page had answered, and so was a hold (page.click).
+ */
+async function busyPageTapMarksTheWord(ctx) {
+  const page = await openBook(ctx, 'ring');
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  await page.evaluate(() => {
+    const LONGER_THAN_A_HOLD_MS = 700;
+    const busy = () => {
+      const until = performance.now() + LONGER_THAN_A_HOLD_MS;
+      while (performance.now() < until);
+    };
+    addEventListener('pointerdown', busy, { capture: true, once: true });
+  });
+  await page.click(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'the word marked' });
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no definition: it was not a hold');
+  await page.close();
+}
+
+export async function laptopTapOnABusyPageMarksTheWord(ctx) {
+  await busyPageTapMarksTheWord(ctx);
+}
+
+export async function phoneTapOnABusyPageMarksTheWord(ctx) {
+  await busyPageTapMarksTheWord(ctx);
+}

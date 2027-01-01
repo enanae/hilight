@@ -19,6 +19,10 @@ const CAUGHT_BY_ANE = [
   "Hear words read aloud with HiLight's own voices on devices that have none of their own.",
   'In a reading log, you can see the new words you met each time you read.',
   'If HiLight cannot start, a plain screen offers to try again or to save your words to a file.',
+  // Ane, 28 Dec 2026: "safari is not an actor".
+  'Safari can delete your 50 words.',
+  'Your words in Safari are not moved here. Safari deletes them if you don’t open HiLight there for seven days.',
+  'The browser may clear your words if you have not opened HiLight for a week.',
 ];
 
 const REWRITES = [
@@ -28,6 +32,8 @@ const REWRITES = [
   'In the word panel, you can see what the ending on a verb means, such as past tense or a question.',
   'Arabic words that are spelled the same but have different vowels are now told apart.',
   'If HiLight cannot start, you see a screen where you can try again or save your words to a file.',
+  'If you don’t open HiLight in Safari for seven days, words saved there may be deleted.',
+  'Words saved in Safari may be deleted if you don’t open HiLight for seven days.',
 ];
 
 describe('wording hints flag what Ane caught by hand', () => {

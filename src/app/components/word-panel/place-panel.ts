@@ -3,15 +3,17 @@
  * card was, on a phone's keyboard, as the low sheet, as a taller sheet, or as a card at the word.
  */
 import { cardBetweenColumns, columnGapsOnScreen } from '../../../reader/vertical-pages';
+import { glideThrough, topAtRest } from '../../../glide';
 import { reader } from '../../book-reader';
-import { pressedSentenceRect } from '../../pressed-word';
+import { sentenceRect } from '../../pressed-word';
 import { wordTab } from '../../panel-state';
 import { cardBeside } from '../../side-panel';
 import { readingHand } from '../../word-sheet';
-import { asSheet, CARD_LEAST_WIDTH, cardCap, cardSide, contentHeight, END_DOT_ROOM_PX, fitted, fixedHeight, GAP, growShare, keptCardFit, keptCardGrowth, largeSheetHeight, layoutHeight, leastBody, neededHeight, noteRoom, pageSheetHeight, pinnedCard, pinsCard, placeCard, placeSheet, roomBetweenBars, SHEET_WHOLE_TO_ROOM, sheetBody, stateHeight, tabGrowth, visibleArea, wholeHeight, type Box, type Placement, type SheetPlacement } from '../popup-place';
+import { asSheet, CARD_LEAST_WIDTH, cardCap, cardSide, contentHeight, END_DOT_ROOM_PX, fitted, fixedHeight, GAP, growShare, keptCardFit, keptCardGrowth, layoutHeight, leastBody, neededHeight, pageSheetHeight, pinnedCard, pinsCard, placeCard, placeSheet, roomBetweenBars, tabGrowth, wholeHeight, type Placement, type SheetPlacement } from '../popup-place';
+import { type Box, visibleArea } from '../../visible-area';
 import { scrollRoom } from './kept-card';
-import type { OpenPanel, PanelSurface } from './open-panel';
-import { scrollForPanel } from './panel-scroll';
+import { wordsOf, type OpenPanel, type PanelSurface } from './open-panel';
+import { focusedElement } from './use-popup-focus';
 
 /** The panel's parts and the room around it, measured once for a placement. */
 interface Measured {
@@ -39,6 +41,7 @@ export function placePanel(panel: OpenPanel): SheetPlacement | null {
   const measured = measure(panel);
   if (!measured) return null;
   const { surface, area } = measured;
+  if (!asSheet() && typesOnAShortScreen(measured)) return typingPlace(measured);
   if (pinsCard(surface.vertical)) return pinnedPlace(measured);
   if (cardBeside.value) cardBeside.value = null;
   if (!asSheet()) return panel.memory.keptCard.current?.anchor === surface.anchor ? keptPlace(panel, measured) : cardPlace(panel, measured);
@@ -86,13 +89,32 @@ function keptPlace({ memory, liveScroller }: OpenPanel, { word, needed, room, ar
   const lacks = needed - (box.bottom - box.top) - Math.max(0, keptCardGrowth(box, needed, word, room, area));
   const scroller = liveScroller();
   if (!pageStays && lacks >= 1 && box.top >= word.bottom && scroller) {
-    const shift = Math.floor(Math.min(lacks, word.top - (room.top + GAP + END_DOT_ROOM_PX), scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
+    const shift = Math.floor(Math.min(lacks, word.top - (room.top + GAP + END_DOT_ROOM_PX), scroller.scrollHeight - scroller.clientHeight - topAtRest(scroller)));
     if (shift >= 1) {
-      scrollForPanel(memory, scroller, shift);
+      glideThrough(scroller, () => scroller.scrollBy({ top: shift, behavior: 'auto' }));
       shown = new DOMRect(word.left, word.top - shift, word.right - word.left, word.bottom - word.top);
     }
   }
   return { left: box.left, width: box.width, ...keptCardFit(box, needed, shown, room, area, opened), sheet: false, cramped };
+}
+
+/** Less than this above a keyboard has no room for a card with its buttons and a field: a phone on its side, not a tablet. */
+const LITTLE_LEFT_PX = 200;
+
+/** A field in the card has the focus, and a phone on its side has some 60 to 100 px left above its keyboard. */
+function typesOnAShortScreen({ el, area }: Measured): boolean {
+  const field = focusedElement();
+  return field !== null && field.matches('input, textarea') && el.contains(field) && area.bottom < layoutHeight() - 1 && area.bottom - area.top <= LITTLE_LEFT_PX;
+}
+
+/**
+ * The card takes the height that is left above the keyboard and scrolls whole, without its buttons (definition-popup.css).
+ * Decided apart from whether the parts fit: hidden buttons made them fit, and so came back over the field at the next
+ * placing (iPhone simulator, 26 Dec 2026).
+ */
+function typingPlace({ el, area, needed }: Measured): SheetPlacement {
+  const { left, width } = el.getBoundingClientRect();
+  return { left, width, ...fitted(area.bottom, area.bottom - area.top - GAP, needed), sheet: false, cramped: true };
 }
 
 /** The sheet stands on the keyboard and leaves the levels and the moves out (CSS) so that the field shows. */
@@ -107,70 +129,37 @@ function keyboardPlace({ room, area }: Measured): SheetPlacement {
 function lowSheetPlace(panel: OpenPanel, { room, area, word }: Measured): SheetPlacement {
   const maxHeight = Math.max(0, room.bottom - room.top - GAP);
   const large = keptPage(panel, room, area, word);
-  const rest = panel.memory.restFloor.current;
-  return { left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight, sheet: true, cramped: false, large, ...(rest > 0 && { rest }) };
+  return { left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight, sheet: true, cramped: false, large };
 }
 
-/** A sheet taller than the low one: the Fix step, or a sheet under the finger. */
+/** The Fix step's sheet, taller than the low one, also under the finger. */
 function sheetPlace(panel: OpenPanel, measured: Measured): SheetPlacement {
-  const { popup, pose, sheetHeight, lowFits, memory } = panel;
+  const { pose, sheetHeight } = panel;
   const { surface, inner, word, room, area, fixed, least } = measured;
-  // While the reader scrolls the word up, the sheet keeps its full height.
-  const placed = placeSheet(room, area, memory.ownScroll.current ? null : word, surface.vertical);
+  const placed = placeSheet(room, area, word, surface.vertical);
   // The most the sheet may take: the room between the bars, or in vertical text the room below the word, which a
   // column cannot be scrolled clear of (VR2: nothing covers the word).
   const ceiling = surface.vertical ? placed.maxHeight : room.bottom - room.top - GAP;
-  const { maxHeight, rest } = sheetHeights(panel, measured, placed.maxHeight, ceiling);
-  memory.restFloor.current = rest;
+  // The sheet grows beyond its usual height for the parts that do not scroll and three lines of the body, up to
+  // SHEET_GROW_SHARE, and for the Fix rows, up to the room there is.
+  const usual = Math.max(placed.maxHeight, Math.min(least, growShare() * (area.bottom - area.top)), wholeHeight(inner, fixed));
+  const maxHeight = Math.min(ceiling, usual);
   // The Fix step a word's low sheet opened stops under the word's line, as tall as what it holds once drawn there.
   const large = surface.vertical
     ? maxHeight
-    : lowFits && popup
-      ? keptPage(panel, room, area, word, least, sheetHeight === 'large' && !pose && fixed > 0 ? contentHeight(inner, fixed) : undefined)
-      : largeSheetHeight(room, area, maxHeight);
-  return { ...placed, maxHeight, sheet: true, cramped: maxHeight < least, large, rest };
-}
-
-/** The most the sheet may take (`maxHeight`) and its default height (`rest`), given its usual share of the screen and the ceiling over it. */
-function sheetHeights({ popup, memory }: OpenPanel, { el, inner, area, fixed, least }: Measured, share: number, ceiling: number): { maxHeight: number; rest: number } {
-  const growLimit = growShare() * (area.bottom - area.top);
-  // The sheet grows beyond its usual height for the parts that do not scroll and three lines of the body, up to SHEET_GROW_SHARE.
-  let maxHeight = Math.min(ceiling, Math.max(share, Math.min(least, growLimit, ceiling)));
-  // A part of the body that must be whole at the default height (the phrase sheet's download question, with its
-  // buttons): the sheet grows down to its lower edge, up to the room there is.
-  maxHeight = Math.max(maxHeight, Math.min(wholeHeight(inner, fixed), ceiling));
-  // While a word's sheet stays open it keeps its height from tab to tab: Here grew it, and Meanings or Note keep it.
-  maxHeight = Math.max(maxHeight, Math.min(memory.restFloor.current, ceiling));
-  // A word's or a phrase's sheet has one height at the default height, not its content's: see SHEET_BODY.
-  // Nor the header's, which can take a second line once the entry names the word's pronunciation. While the sheet stays open it does not
-  // shrink either (a name has no level row): what is under the finger stays there from word to word.
-  const head = el.querySelector<HTMLElement>(':scope > .hl-popup-head');
-  const headExtra = head ? Math.max(0, head.getBoundingClientRect().height - (parseFloat(getComputedStyle(head).minHeight) || 0)) : 0;
-  let usual = fixed - stateHeight(el) - headExtra + sheetBody();
-  // Here is shown whole (a word not found, with its actions and the sentence): the sheet grows to it, up to SHEET_GROW_SHARE.
-  usual = Math.max(usual, Math.min(wholeHeight(inner, fixed), growLimit, ceiling));
-  // A question with buttons that must not be cut grows the sheet past SHEET_GROW_SHARE, up to the room there is.
-  usual = Math.max(usual, Math.min(wholeHeight(inner, fixed, SHEET_WHOLE_TO_ROOM), ceiling));
-  // A saved note: the sheet grows by what the note's first NOTE_LINES lines need, so that its text shows without
-  // scrolling under a usual entry (within SHEET_GROW_SHARE; a longer note shows those lines, then the fade).
-  const note = popup ? noteRoom(inner) : null;
-  if (note) {
-    const grown = Math.min(usual + note.need, fixed + note.bottom, growLimit, ceiling);
-    usual = Math.max(usual, grown);
-    maxHeight = Math.max(maxHeight, grown);
-  }
-  return { maxHeight, rest: Math.min(maxHeight, Math.max(memory.restFloor.current, usual, least)) };
+    : keptPage(panel, room, area, word, least, sheetHeight === 'large' && !pose && fixed > 0 ? contentHeight(inner, fixed) : undefined);
+  return { ...placed, maxHeight, sheet: true, cramped: maxHeight < least, large };
 }
 
 /**
- * A card at the word. It asks for room for Here whole, and keeps clear of the word's sentence where it can (Ane, 3 Dec:
- * a card beside the word covered the rest of its sentence). Beside the word only where the controls do not fit.
+ * A card at the word or the phrase. It asks for room for Here whole, and keeps clear of the whole sentence where it can
+ * (Ane, 3 Dec: a card beside the word covered the rest of its sentence). Beside the word only where the controls do not fit.
  */
 function cardPlace(panel: OpenPanel, { surface, inner, word, room, area, needed, fixed, least }: Measured): SheetPlacement {
-  const { popup, memory, liveScroller } = panel;
+  const { memory, liveScroller } = panel;
   const { anchor, vertical } = surface;
   const cardLeast = Math.max(least, wholeHeight(inner, fixed));
-  const sentence = popup && !vertical ? pressedSentenceRect() : null;
+  const sentence = vertical ? null : sentenceRect(wordsOf(panel));
   // Once a word's entry has shown, its card keeps that height whichever tab is open (press in place, Ane 3 Dec):
   // the tabs, the levels and ‹ Close › stay under the pointer, and a taller tab scrolls in the body.
   const held = memory.heldHeight.current?.anchor === anchor ? memory.heldHeight.current : null;

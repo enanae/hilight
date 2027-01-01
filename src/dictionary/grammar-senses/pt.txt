@@ -43,7 +43,7 @@ num	Preposition	in a, on a
 numa	Preposition	in a, on a
 dele	Pronoun	his, of him
 dela	Pronoun	her, hers
-deles	Pronoun	their, theirs
+deles	Pronoun	their, of them
 nele	Pronoun	in him, in it
 nela	Pronoun	in her, in it
 neste	Preposition	in this
@@ -86,6 +86,7 @@ pois	Adverb	well, so
 porém	Conjunction	however, but
 contudo	Conjunction	however
 embora	Conjunction	although
+embora	Adverb	away
 se	Conjunction	if
 se	Conjunction	whether
 se	Pronoun	himself, herself, itself, themselves
@@ -93,6 +94,7 @@ se	Pronoun	is done, one does (vende-se: is sold)
 que	Conjunction	that
 que	Pronoun	that, which, who
 que	Conjunction	than
+que	Pronoun	what
 quê	Pronoun	what
 como	Conjunction	as, like
 como	Adverb	how
@@ -110,8 +112,7 @@ vocês	Pronoun	you
 tu	Pronoun	you
 ele	Pronoun	he, him
 ele	Pronoun	it
-ela	Pronoun	she, her
-ela	Pronoun	it
+ela	Pronoun	she, her; it
 nós	Pronoun	we, us
 eles	Pronoun	they, them
 elas	Pronoun	they, them
@@ -209,12 +210,12 @@ bem	Adverb	very, quite
 são	Verb	are
 era	Verb	was
 eram	Verb	were
-foi	Verb	was
+foi	Auxiliary	was
 foi	Verb	went
-foram	Verb	were
+foram	Auxiliary	were
 foram	Verb	went
-fui	Verb	was
-fui	Verb	went
+fui	Auxiliary	I was
+fui	Verb	I went
 ser	Verb	to be
 sou	Verb	am
 somos	Verb	are
@@ -242,7 +243,7 @@ temos	Verb	have
 ter	Verb	to have
 há	Verb	there is, there are
 há	Verb	ago (há dois anos)
-havia	Verb	there was, there were
+havia	Verb	there was, there were; had (havia mudado: had changed)
 vai	Verb	goes, is going
 vai	Auxiliary	will (vai fazer)
 vão	Verb	go, are going
@@ -263,3 +264,44 @@ daquela	Preposition	of that, from that
 desta	Preposition	of this, from this
 dessa	Preposition	of that, from that
 àquele	Preposition	to that
+saí	Verb	I left, I went out
+nestes	Preposition	in these
+nestas	Preposition	in these
+nesses	Preposition	in those
+nessas	Preposition	in those
+naqueles	Preposition	in those
+naquelas	Preposition	in those
+destes	Preposition	of these
+destas	Preposition	of these
+desses	Preposition	of those
+dessas	Preposition	of those
+daqueles	Preposition	of those
+daquelas	Preposition	of those
+dum	Preposition	of a, from a
+duma	Preposition	of a, from a
+noutro	Preposition	in another
+noutra	Preposition	in another
+noutros	Preposition	in other
+noutras	Preposition	in other
+doutro	Preposition	of another
+doutra	Preposition	of another
+doutros	Preposition	of other
+doutras	Preposition	of other
+àquela	Preposition	to that
+àqueles	Preposition	to those
+àquelas	Preposition	to those
+nisto	Preposition	in this
+disto	Preposition	of this, about this
+naquilo	Preposition	in that
+daquilo	Preposition	of that, about that
+nuns	Preposition	in some
+numas	Preposition	in some
+delas	Pronoun	their, of them
+neles	Pronoun	in them
+nelas	Pronoun	in them
+daí	Adverb	from there
+dali	Adverb	from there
+daqui	Adverb	from here
+consigo	Adverb	with himself, with herself, with themselves; with you (polite)
+consigo	Verb	to be able to, can; to get
+como	Verb	to eat

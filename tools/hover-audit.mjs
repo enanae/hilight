@@ -133,7 +133,7 @@ async function audit(place, scope = null) {
 }
 
 async function openPlace(name) {
-  if ((await page.locator('#footline .footline-row[aria-label="Close"]').count()) > 0) {
+  if ((await page.locator('#btn-desk[aria-label="Close"]').count()) > 0) {
     await page.locator('#footline').getByRole('button', { name: 'Close' }).first().click();
     await sleep(500);
   }
@@ -157,7 +157,7 @@ for (const name of ['Contents', 'Vocabulary', 'Practice', 'History', 'Settings',
 }
 // A word's panel.
 try {
-  if ((await page.locator('#footline .footline-row[aria-label="Close"]').count()) > 0) await page.locator('#footline').getByRole('button', { name: 'Close' }).first().click();
+  if ((await page.locator('#btn-desk[aria-label="Close"]').count()) > 0) await page.locator('#footline').getByRole('button', { name: 'Close' }).first().click();
   await sleep(500);
   const word = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
   await page.mouse.click(word.x, word.y, { button: 'right' });

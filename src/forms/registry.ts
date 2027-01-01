@@ -1,92 +1,28 @@
 /**
- * The form tables in use, per language (primary subtag), and the lookups the
- * rest of the app makes in them: a word's dictionary forms as the table gives
+ * The lookups the app makes in the form tables in use (tables-in-use.ts): a word's dictionary forms as the table gives
  * them, with one rule for words the table lacks, the Norwegian genitive -s
  * ("verdens" is "verden" + s when "verden" is in the table).
  */
 import { shortSpelling, withFinalYa, withHamza } from './arabic-hamza';
-import { OLDER_SPELLING_LANGUAGES, modernSpelling, olderFirst } from './older-spellings';
-import type { KeptAnswers } from './kept-answers';
+import { hasOlderSpellings, modernSpelling, olderFirst } from './older-spellings';
 import { tableKey, type FormTable } from './table';
+import { formTable, putTableInUse, tellFormTable, type TableAnswer } from './tables-in-use';
 import { verbUnderPronouns } from './enclitics';
 import { indonesianWord } from './indonesian-words';
 import { verbOfParticiple } from './participles';
-import { turkishNoun } from './turkish-nouns';
-import { turkishVerb } from './turkish-verbs';
+import { turkishWord } from './turkish-words';
 import { verbWithoutReflexive } from './ukrainian-verbs';
 import { grammarLists } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
+import { descriptionOf } from '../languages/all';
+import { joinedWordsOf } from '../languages/words';
+import { capitalisesNouns } from '../languages/writing';
 
-const tables = new Map<string, FormTable>();
-/** Languages whose table is in use, or will not come in this session (none, turned off, or its load ended without one). */
-const settled = new Set<string>();
-/** What a language's table said the last time it was in use (kept-answers.ts), until it is settled again. */
-const kept = new Map<string, KeptAnswers>();
-const listeners = new Set<(language: string) => void>();
-
-function tell(language: string): void {
-  for (const listener of [...listeners]) listener(language);
-}
-
-/** The table in use for a language, or null. */
-export function formTable(language: string): FormTable | null {
-  return tables.get(primaryLanguage(language)) ?? null;
-}
-
-/** Which of the language's tables is in use (for text/splitting-key.ts), by its size: a rebuilt table comes without a new version of the app. */
-export function formTableKey(language: string): string {
-  const table = formTable(language);
-  return table ? JSON.stringify(table.size) : '';
-}
-
-/** The table's own answers, or none, take the place of those kept. */
-function settle(key: string): void {
-  settled.add(key);
-  kept.delete(key);
-  tell(key);
-}
+export { formTable, formTableKey, formTableSettled, onFormTable, settleFormTable, tableAnswer, useKeptAnswers, type TableAnswer } from './tables-in-use';
 
 /** Use this table for a language from now on (null: none); listeners hear of it. */
 export function setFormTable(language: string, table: FormTable | null): void {
-  const key = primaryLanguage(language);
-  if ((tables.get(key) ?? null) === table) return;
-  if (table) tables.set(key, table);
-  else tables.delete(key);
-  settle(key);
-}
-
-/**
- * Whether the language's table is settled for this session: in use, or known not to come. Until then a word's
- * dictionary form is a guess from lookups alone, which the table may overrule ("los" is a dictionary form of its
- * own in the Spanish table, though a lookup gave "el"), so levels are not moved on it (see vocabulary.ts).
- */
-export function formTableSettled(language: string): boolean {
-  return settled.has(primaryLanguage(language));
-}
-
-/** The language's table will not come in this session (there is none, it is off, or it could not be loaded); listeners hear of it. */
-export function settleFormTable(language: string): void {
-  const key = primaryLanguage(language);
-  if (!settled.has(key)) settle(key);
-}
-
-/**
- * Answer from these for the language until its table is settled. They are the table's own answers, but for a few words:
- * the language's dictionary forms stay unsettled, so that no level is moved on them.
- */
-export function useKeptAnswers(language: string, answers: KeptAnswers): void {
-  if (!formTableSettled(language)) kept.set(primaryLanguage(language), answers);
-}
-
-/** What the language's table says about a word (lookUpForms), or said the last time, while it is on its way; null when neither knows the word. */
-export function tableAnswer(language: string, word: string): TableAnswer | null {
-  const table = formTable(language);
-  return table ? lookUpForms(table, language, word) : (kept.get(primaryLanguage(language))?.get(word) ?? null);
-}
-
-/** Whether words of a language may be in an older spelling the tables can read (Norwegian before 1907-1938). */
-export function hasOlderSpellings(language: string): boolean {
-  return OLDER_SPELLINGS.has(primaryLanguage(language));
+  putTableInUse(language, table, lookUpForms);
 }
 
 /** Languages whose book shown is in an older spelling (older-spellings.ts inOlderSpelling): the reforms' changes are tried. */
@@ -101,7 +37,7 @@ export function setOlderSpelling(language: string, older: boolean): void {
   if (olderBooks.has(key) === older) return;
   if (older) olderBooks.add(key);
   else olderBooks.delete(key);
-  tell(key);
+  tellFormTable(key);
 }
 
 /**
@@ -112,39 +48,10 @@ export function setOlderSpelling(language: string, older: boolean): void {
 export function modernForm(language: string, word: string): string {
   const key = primaryLanguage(language);
   if (!olderBooks.has(key)) return word;
-  const table = tables.get(key);
+  const table = formTable(key);
   const known = (spelling: string) => olderFirst(key)[word] === spelling || (table?.candidates(spelling) ?? null) !== null;
   return modernSpelling(word, known, true, key) ?? word;
 }
-
-/** Hear when a language's table is added or removed. */
-export function onFormTable(listener: (language: string) => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-/** Languages whose genitive is the word + s (Norwegian Bokmål). */
-const GENITIVE_S = new Set(['nb']);
-
-export interface TableAnswer {
-  /** The word the answer is about: the word, or for a genitive its stem ("verden" for "verdens"). */
-  self: string;
-  /** The dictionary forms the table gives for it, in the table's order (may include `self`). */
-  candidates: string[];
-  /**
-   * Found as a genitive (`self` is the stem), or as an older spelling (`self` is the modern spelling: "gaa" is "gå"), or
-   * as Arabic written without its hamza (`self` is the spelling with it: "الى" is "إلى").
-   * Either way `self` is the word the answer is about, not the printed spelling.
-   */
-  genitive?: true;
-  /** Found as a verb with pronouns joined to it ("devolviéndosela"): the candidates are the verb's. */
-  pronouns?: true;
-}
-
-/** Languages whose older spellings are read in their modern spelling (older-spellings.ts). */
-const OLDER_SPELLINGS = OLDER_SPELLING_LANGUAGES;
 
 /** Whether a dictionary form is a single letter: the name of a letter of the alphabet ("e"). */
 const isLetter = (form: string) => [...form].length === 1;
@@ -181,9 +88,6 @@ function grammarWordItself(candidates: string[], language: string, key: string):
   return [key, ...candidates.filter((form) => form !== key)];
 }
 
-/** Languages that write every noun with a capital: their tables keep it in a noun's dictionary form (Wärme). */
-const CAPITAL_NOUNS = new Set(['de']);
-
 /**
  * The candidates with nouns first for a word printed with a capital, in a language that writes its nouns with one: it
  * is a noun unless it starts a sentence, which is rarer (Haare: Haar, not haaren). Most callers pass the word's key,
@@ -191,15 +95,38 @@ const CAPITAL_NOUNS = new Set(['de']);
  * spelling's own word first, so "schule" is Schule and "weinen" is weinen, not Wein).
  */
 function byCapital(candidates: string[], language: string, printed: string): string[] {
-  if (!CAPITAL_NOUNS.has(primaryLanguage(language)) || printed === printed.toLocaleLowerCase(language)) return candidates;
+  if (!capitalisesNouns(language) || printed === printed.toLocaleLowerCase(language)) return candidates;
   const noun = (form: string) => form !== form.toLocaleLowerCase(language);
   return [...candidates.filter(noun), ...candidates.filter((form) => !noun(form))];
+}
+
+/** English words whose 's is "is", "has" or "us", beside those after a pronoun: "that's", "let's". */
+const SHORTENED_WITH_S = new Set(['that', 'who', 'what', 'there', 'here', 'where', 'when', 'how', 'why', 'let']);
+
+/** The word a genitive -s was written onto ("bestemors": bestemor; "mother's": mother), or null where the word has none. */
+function withoutGenitiveS(key: string, genitiveS: unknown, language: string): string | null {
+  if (genitiveS === 'not in the table') return key.length > 3 && key.endsWith('s') ? key.slice(0, -1) : null;
+  if (genitiveS !== 'after an apostrophe') return null;
+  const stem = /^(.+)['’]s$/u.exec(key)?.[1];
+  // "it's" and "who's" are two words, not a pronoun's genitive.
+  return stem === undefined || SHORTENED_WITH_S.has(stem) || grammarLists(language).has('pronouns', stem) ? null : stem;
 }
 
 /** The dictionary forms of a word the table has, the word itself where it is one. */
 function formsOf(table: FormTable, word: string): string[] {
   const forms = table.candidates(word) ?? [];
   return forms.length > 0 ? forms : [word];
+}
+
+/** Whether the language's table lists the spelling, as a dictionary form or a form of one. */
+export const isListed = (language: string, spelling: string): boolean => formTable(language)?.candidates(spelling) != null;
+
+/** Whether the language's table gives `verb` as a dictionary form of `form`, or they are the same word. */
+export function isFormOf(language: string, form: string, verb: string): boolean {
+  if (form === verb) return true;
+  const table = formTable(language);
+  const answer = table && lookUpForms(table, language, form);
+  return answer?.candidates.includes(verb) === true || answer?.self === verb;
 }
 
 /**
@@ -213,77 +140,65 @@ function formsOf(table: FormTable, word: string): string[] {
 export function lookUpForms(table: FormTable, language: string, word: string, piece = false): TableAnswer | null {
   const key = tableKey(language, word);
   if (!key) return null;
-  const older = !piece && OLDER_SPELLINGS.has(primaryLanguage(language)) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null, olderBooks.has(primaryLanguage(language)), primaryLanguage(language)) : null;
+  const older = !piece && hasOlderSpellings(language) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null, olderBooks.has(primaryLanguage(language)), primaryLanguage(language)) : null;
   if (older !== null) {
     const modern = table.candidates(older) ?? [];
     return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };
   }
   // A common word news text writes without hamza is that word, whatever rarer word the table has for the spelling.
-  const short = !piece && primaryLanguage(language) === 'ar' ? shortSpelling(key) : undefined;
+  const { otherSpellings, missingFromTable, genitiveS } = descriptionOf(language)?.dictionaryForm ?? {};
+  const mayLackHamza = !piece && otherSpellings === 'without hamza';
+  const short = mayLackHamza ? shortSpelling(key) : undefined;
   if (short !== undefined) {
     const spelled = table.candidates(short) ?? [];
     return { self: short, candidates: spelled.length > 0 ? spelled : [short], genitive: true };
   }
   const found = table.candidates(key);
-  const ya = found === null && !piece && primaryLanguage(language) === 'ar' ? withFinalYa(key) : null;
+  const ya = found === null && mayLackHamza ? withFinalYa(key) : null;
   const spelledWithYa = ya !== null ? table.candidates(ya) : null;
   if (ya !== null && spelledWithYa !== null) return { self: ya, candidates: spelledWithYa.length > 0 ? spelledWithYa : [ya], genitive: true };
-  if (found !== null) return { self: key, candidates: grammarWordItself(byCapital(lettersLast(found, key), language, word), language, key) };
-  const hamza = !piece && primaryLanguage(language) === 'ar' ? withHamza(key, (spelling) => table.candidates(spelling)) : null;
+  if (found !== null) {
+    // "мне" has the level of я by the list of words that share one (word-pairs.ts): neither a letter nor a word of its own there.
+    const paired = table.isPaired?.(key) === true;
+    const candidates = paired ? byCapital(found, language, word) : grammarWordItself(byCapital(lettersLast(found, key), language, word), language, key);
+    const counted = candidates[0] !== undefined && candidates[0] === table.usualWord?.(key);
+    return { self: key, candidates, ...(counted && { counted: true as const }), ...(paired && { paired: true as const }) };
+  }
+  const hamza = mayLackHamza ? withHamza(key, (spelling) => table.candidates(spelling), { asIn2_5: table.asIn2_5 }) : null;
   if (hamza !== null) {
     const spelled = table.candidates(hamza) ?? [];
     return { self: hamza, candidates: spelled.length > 0 ? spelled : [hamza], genitive: true };
   }
-  if (GENITIVE_S.has(primaryLanguage(language)) && key.length > 3 && key.endsWith('s')) {
-    const stem = key.slice(0, -1);
-    const stemFound = table.candidates(stem);
-    if (stemFound !== null) return { self: stem, candidates: stemFound, genitive: true };
-  }
+  const stem = withoutGenitiveS(key, genitiveS, language);
+  const stemFound = stem === null ? null : table.candidates(stem);
+  if (stem !== null && stemFound !== null) return { self: stem, candidates: stemFound, genitive: true };
   const verbs = verbUnderPronouns(language, key, (form) => table.candidates(form));
   if (verbs) return { self: key, candidates: verbs, pronouns: true };
   // An Indonesian word with "his", "my" or a particle written onto it, a verb with di-, a word said twice ("bukunya" is buku).
-  if (primaryLanguage(language) === 'id') {
+  if (missingFromTable === 'words with -nya, di- or said twice') {
     const found = piece ? null : indonesianWord(key, (word) => table.candidates(word) !== null);
     return found ? { self: key, candidates: formsOf(table, found) } : null;
   }
   // A participle with an ending the table does not list ("построенные" is построить).
-  const participle = verbOfParticiple(language, key, (form) => table.candidates(form));
+  const participle = table.asIn2_5 ? null : verbOfParticiple(language, key, (form) => table.candidates(form));
   if (participle) return { self: key, candidates: participle };
   // A Ukrainian verb with -ся that has no page of its own ("планується" is планувати).
-  if (primaryLanguage(language) === 'uk') {
+  if (missingFromTable === 'verbs with -ся') {
     const verbs = verbWithoutReflexive(key, (form) => table.candidates(form));
     return verbs ? { self: key, candidates: verbs } : null;
   }
-  // A Turkish verb with more endings than the table lists ("edilmiştir" is etmek).
-  if (primaryLanguage(language) !== 'tr') return null;
-  const ownWord = (word: string) => table.candidates(word)?.length === 0;
-  // A word the table holds both as its own and as another's form counts ("deve" camel, also dev + to; getirmek
-  // "to bring", which Wiktionary also lists as gelmek's causative, so that getirip is getirmek).
-  const dictionaryWord = (word: string) => table.candidates(word)?.some((form) => form === word) ?? false;
-  const isWord = (word: string) => ownWord(word) || dictionaryWord(word);
-  // A Turkish noun, adjective or postposition with endings the table does not list ("karşısına" is karşı).
-  const noun = () => (piece ? null : turkishNoun(key, isWord));
-  const dictionaryForm = turkishVerb(key, isWord, 'to the end') ?? noun() ?? turkishVerb(key, isWord);
+  // A Turkish word with more endings than the table lists ("edilmiştir" is etmek, "karşısına" karşı).
+  if (missingFromTable !== 'words with several endings') return null;
+  const dictionaryForm = turkishWord(table, key, piece);
   return dictionaryForm ? { self: key, candidates: [dictionaryForm] } : null;
 }
-
-/**
- * Noun endings of the languages that write compounds as one word, for a compound's head: the head is almost always a
- * noun, so a dictionary form the head is a noun form of comes before the table's first (selger is the noun, not a form
- * of selge "sell"; lyset is lys "light", not a form of lyse).
- */
-const NOUN_ENDINGS: Readonly<Record<string, readonly string[]>> = {
-  nb: ['', 'en', 'et', 'a', 'er', 'r', 'ene', 'ne', 'e', 'n'],
-  da: ['', 'en', 'et', 'n', 'er', 'r', 'ene', 'ne', 'e'],
-  sv: ['', 'en', 'et', 'n', 't', 'ar', 'or', 'er', 'r', 'arna', 'orna', 'erna', 'na', 'a'],
-};
 
 /** The dictionary form of a compound's head (its last part): as tableForm, but a noun the head is a form of first. */
 export function tableHeadForm(language: string, head: string): string | null {
   const table = formTable(language);
   const answer = table && lookUpForms(table, language, head, true);
   if (!answer) return null;
-  const endings = NOUN_ENDINGS[primaryLanguage(language)] ?? [];
+  const endings = joinedWordsOf(language)?.nounEndings ?? [];
   // A head that is a dictionary form itself (selger, which is also a form of selge) is one of its own candidates.
   const own = !answer.candidates.includes(answer.self) && table.family(answer.self) > 0 ? [answer.self] : [];
   const noun = [...answer.candidates, ...own].find((form) => endings.some((ending) => form + ending === answer.self));

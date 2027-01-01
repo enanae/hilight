@@ -3,6 +3,7 @@ import type { RefObject } from 'preact';
 import { useRef } from 'preact/hooks';
 import type { Phrase } from '../../phrase-selection';
 import type { WordTab } from '../../panel-state';
+import { pressedWordSpan } from '../../pressed-word';
 import type { DefinitionPopup as DefinitionPopupState } from '../../state';
 import type { CardSide, SheetHeight, SheetPlacement } from '../popup-place';
 import type { SheetPose } from '../use-sheet-drag';
@@ -29,12 +30,18 @@ export interface OpenPanel {
   lowFits: boolean;
   /** The low sheet's one line shows. */
   lowShown: boolean;
-  /** A line of the panel may still be on its way: the definition, or what the language's form tables say. */
+  /** A line of the panel may still be on its way: the definition, what the language's form tables say, or a phrase's translation, which always comes after its card. */
   awaiting: boolean;
   memory: PanelMemory;
   /** Where the word or the phrase is on screen now, and the scroller that holds it. */
   liveRect(): DOMRect | null;
   liveScroller(): HTMLElement | null;
+}
+
+/** The pieces on the page of what the panel is open for. */
+export function wordsOf({ popup, phrase }: OpenPanel): readonly HTMLElement[] {
+  const word = popup ? pressedWordSpan() : null;
+  return word ? [word] : (phrase?.words ?? []);
 }
 
 export type PanelMemory = ReturnType<typeof usePanelMemory>;
@@ -49,13 +56,7 @@ export function usePanelMemory() {
     pageFor: useRef<{ anchor: DOMRect; height: number; revealed: boolean; stop: number; tab: WordTab | null } | null>(null),
     /** The low sheet's height, measured when last drawn there (0 until then). */
     lowHeight: useRef(0),
-    /** The sheet's height at the default height, measured when last drawn there. */
-    restHeight: useRef(0),
-    /** A word's sheet's default height so far while it stays open (see place-panel.ts). */
-    restFloor: useRef(0),
-    /** The sheet's height as last drawn at its default height, for scrolling the next word clear of it. */
-    shownHeight: useRef(0),
-    /** The word the sheet's height in shownHeight was drawn for (story RT1). */
+    /** The word the low sheet was last drawn for (story RT1). */
     drawnFor: useRef<DOMRect | null>(null),
     /**
      * A control under the card's body just pressed with a pointer (Previous, Next, a level that moves on): the
@@ -75,11 +76,9 @@ export function usePanelMemory() {
     heldHeight: useRef<{ anchor: DOMRect; height: number; fromWord: number } | null>(null),
     /** The room a card keeps above it for lines still on their way (place-panel.ts), decided once for a word. */
     lateRoom: useRef<{ anchor: DOMRect; px: number } | null>(null),
-    /** The side of the word's sentence the card took, kept while the same word is open. */
+    /** The side of the sentence the card took, kept while the same word or phrase is open. */
     sideOf: useRef<{ anchor: DOMRect; side: CardSide | null } | null>(null),
-    /** The reader's scroller while it scrolls the word clear of the sheet; its scroll events do not close the popup. */
-    ownScroll: useRef<HTMLElement | null>(null),
-    /** Stops the book's own scroll on its way (word-in-view.ts), where it has got to. */
-    stopScrolling: useRef<() => void>(() => {}),
+    /** The word the reader has scrolled out of sight while its panel is open: the book is not scrolled back to it. */
+    scrolledAwayFrom: useRef<DOMRect | null>(null),
   };
 }

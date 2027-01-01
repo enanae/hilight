@@ -1,7 +1,7 @@
 /**
- * The words that go with a book whose language the reader corrected (red team 21 Dec 2026, F3). Settled by reader and
- * expert interviews (22 Dec): HiLight asks first, under "This book is in" in Settings, and a move can be undone until
- * the reader leaves Settings. The rules for which words go are in book-words-plan.ts.
+ * The words that go with a book whose language the reader corrected. Settled by reader and expert interviews: HiLight
+ * asks first, under "This book is in" in Settings, and a move can be undone until the reader leaves Settings. The rules
+ * for which words go are in book-words-plan.ts.
  */
 import { signal } from '@preact/signals';
 import { notes } from '../notes/notes';

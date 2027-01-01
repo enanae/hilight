@@ -38,7 +38,7 @@ import { storyEdges, storyLastSection } from './story-range';
 import { whileWorking } from './while-working';
 import { signal, useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { nearScreen } from './near-screen';
-import type { ComponentChildren, JSX } from 'preact';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { createContext, Fragment, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
@@ -54,26 +54,32 @@ import { closeBook } from './open-book';
 import { markChapterKnown, type MarkedKnown } from './mark-chapter';
 import { reader } from './book-reader';
 import { Icon } from './components/Icon';
+import { LevelBar, LevelShares, levelParts } from './components/LevelBar';
 import { keptHere } from './kept-here';
 import { sortBeforeReading, sortedIn, openSort } from './sort';
+import { openBookCoverage } from './book-coverage';
 import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
 import { offPath } from './level-order';
 import { middleLevels } from './known-words';
-import { percentOf } from '../percent';
+import { percentOf, shareInSentence, shareText } from '../percent';
 import { shelf } from './shelf';
+import { storiesLeft } from './reading-tracker';
+import { storiesReadSaid } from './starter-books';
 import { DefinitionText } from './components/BookPieces';
 import { levelSample } from '../levels/sample';
 import { shownForm } from '../vocab/shown-forms';
-import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, retryInPlace, vocabularyVersion, dismissPlaced } from './state';
-import { MIN_WARM_UP, nextChapter, phraseIdOf, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { offerLabel, wordsNotPractisedToday } from './practice-offer';
+import { bookKey, language, levels, messageAt, modal, openPracticeRound, panel, settledVocabularyVersion, undoInPlace, retryInPlace, vocabularyVersion, dismissPlaced } from './state';
+import { phraseIdOf } from '../practice/items';
+import { MIN_WARM_UP, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { KnownShareBar } from './components/practice/KnownShareBar';
 import { stripOf } from './chapter-strip';
 import { titleOf } from './book-titles';
 import { reducedMotion } from '../motion';
 import { LISTED_WORDS, sittingMarks, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
-import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
+import { bookIdOf, currentSitting, openDiary, sittings, phrasesOf } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
 import { PhraseName } from './components/vocab/PhraseName';
 import { dateSaid, daysRead, daysReadSaid, levelsThen } from '../diary/then-levels';
@@ -207,7 +213,11 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
   if (edges && edges.start !== 'file' && sectionIndex < edges.start.sectionIndex) return null;
   const noun = sectionNoun(book);
   // The book's end comes after the story's last chapter: credits or a licence may follow, to be read or not (RK3).
-  if (ahead === null || sectionIndex === storyLastSection(reader.sectionLengths.value, storyEdges.value)) {
+  const last = ahead === null || sectionIndex === storyLastSection(reader.sectionLengths.value, storyEdges.value);
+  // A book of short stories is read in any order: the end of its last story is not the book's end while most of the
+  // others wait ("The End" came after 4 of 29; simulated reader, 27 Dec 2026).
+  const left = last ? storiesLeft(book) : null;
+  if (last && !left) {
     return (
       <OpenQuestions.Provider value={questions}>
         <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} arrived={arrived} />
@@ -232,6 +242,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
             `End of this ${noun}`
           ))}
         </p>
+        {left && <p class="hl-end-sub">{storiesReadSaid(left)}</p>}
         <EndSteps
           place={markRestKey(sectionIndex)}
           more={hasMore(sectionIndex, unmarked, ahead)}
@@ -239,6 +250,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
           lead={
             <>
               <SittingCount />
+              <MarkedHere />
               {sectionIndex > 0 && (
                 <button type="button" class="hl-end-button hl-end-previous" tabIndex={-1} onClick={whileWorking(() => reader.previousSection())}>
                   <Icon name={runsLeft() ? 'chevron-right' : 'chevron-left'} size={18} />
@@ -247,17 +259,48 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
               )}
             </>
           }
+          main={
+            left ? (
+              <button type="button" class="hl-end-button hl-end-primary" tabIndex={-1} onClick={() => (panel.value = 'toc')}>
+                Choose another story
+              </button>
+            ) : undefined
+          }
         >
+          <WordsInBook />
           <ThisSitting section={sectionIndex} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
           <FormsApartCard section={sectionIndex} />
           {/* Go on to … under the chapter end is its main button (R18, Q4): Warm up is one of the others. */}
-          <WarmUpCard ahead={ahead} main={false} />
+          {ahead && <WarmUpCard ahead={ahead} main={false} />}
           <RequestCard />
           <ThisSittingLine section={sectionIndex} />
         </EndSteps>
       </section>
     </OpenQuestions.Provider>
+  );
+}
+
+/**
+ * How much of the book the reader knows, in colours and in numbers (Ane, 27 Dec 2026). Its room is kept while the book
+ * is counted, as if it had words at every level: with room for Known alone, the shares took a line more a second later, and
+ * the top of what the reader had just opened went under the book's name (30 Dec 2026). What is under it stays still when
+ * the room was not right. The bar is filled from the left in every book, as the English
+ * under it is read, so that each share stands under its own piece. A reader who has marked no word yet does not get it:
+ * "0% Known, 100% Unknown" says nothing, and it moved "Go on to …" off a laptop's screen at the first chapter end.
+ */
+function WordsInBook(): JSX.Element | null {
+  vocabularyVersion.value;
+  const coverage = openBookCoverage();
+  const card = useKeptStillBelow(coverage !== null);
+  if (coverage?.total === 0 || !hasMarkedWords(language.value)) return null;
+  const parts = levelParts(coverage ?? { total: 100, shares: levels.value.map(({ id }) => ({ level: id, words: 10 })) });
+  return (
+    <div ref={card} class="hl-end-card hl-words-in-book" role="group" aria-label="Words in this book" style={coverage ? undefined : { visibility: 'hidden' }}>
+      <p class="hl-end-head">Words in this book</p>
+      <LevelBar parts={parts} dir="ltr" />
+      <LevelShares parts={parts} />
+    </div>
   );
 }
 
@@ -286,29 +329,39 @@ function noteSeenOpen(place: string): void {
 
 /**
  * The button says what opens there. "Show your words and what’s next" came up where no words were marked, and readers
- * looked for "Mark them Known" and did not find it behind "what’s next" (interviews, 24 Dec 2026).
+ * looked for "Mark them Known" and did not find it behind "what’s next" (interviews, 24 Dec 2026). "Mark the rest" left
+ * them asking "as what?", and most thought that the press marked the words (27 Dec 2026).
  */
 function moreLabel(section: number, unmarked: number): string {
-  const rest = unmarked > 0;
-  if (showsOwnWords(section)) return rest ? 'Show your words and mark the rest' : 'Show the words you marked';
-  if (!rest) return 'Show more';
-  return unmarked === 1 ? 'Mark or check the unknown word' : `Mark or check the ${formatCount(unmarked)} unknown words`;
+  const own = showsOwnWords(section) ? sittingNow() : null;
+  if (unmarked === 0) return own ? 'Show what you marked' : 'Show more';
+  const rest = `the ${unmarked === 1 ? 'unknown word' : `${formatCount(unmarked)} unknown words`}`;
+  return own ? `See your ${countSaid(own)} and mark or check ${rest}` : `Mark or check ${rest}`;
 }
 
-/** Whether what opens there shows words the reader marked. */
+/** "3 words", "2 phrases" or "3 words and 1 phrase": what the reader marked in the sitting. */
+const countSaid = (sitting: Sitting): string => markedCounts(sitting).map(({ n, noun }) => `${formatCount(n)} ${noun}`).join(' and ');
+
+/** Whether what opens there shows words or phrases the reader marked. */
 function showsOwnWords(section: number): boolean {
   const sitting = sittingNow();
-  return sitting !== null && inFullHere(sitting, section) && markedWords(sitting).length > 0;
+  return sitting !== null && inFullHere(sitting, section) && markedAnything(sitting);
 }
 
 /** Whether the chapter end has anything to show under its button (moreLabel). */
-function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean {
+function hasMore(section: number, unmarked: number, ahead: PagesAhead | null): boolean {
   const sitting = sittingNow();
   // The reading session's card, or its one line at a later chapter end (a session with words only looked up has no card).
-  if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || unmarked > 0 || requestForChapterEnd.value) return true;
+  if ((sitting && (markedAnything(sitting) || !inFullHere(sitting, section))) || unmarked > 0 || requestForChapterEnd.value) return true;
   if (formsToAsk(language.value).length > 0) return true;
   if (markedHereFor(section) !== null) return true;
-  return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_WARM_UP;
+  return ahead !== null && warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_WARM_UP;
+}
+
+/** Whether any word of the language has a level. */
+function hasMarkedWords(lang: string): boolean {
+  for (const _ of vocabulary.eachSaved(lang)) return true;
+  return false;
 }
 
 /**
@@ -412,6 +465,30 @@ function keepAt(element: HTMLElement, top: number): void {
 }
 
 /**
+ * For a part whose text arrives later: when it does (`arrived`) and the part has another height, what is under it stays
+ * where it is on screen, so that a button there is not moved from under a finger. Where the part is in the lower half of the screen or under
+ * it, the reader is still at the text above, which stays instead.
+ */
+function useKeptStillBelow(arrived: boolean): RefObject<HTMLDivElement | null> {
+  const part = useRef<HTMLDivElement>(null);
+  const height = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const element = part.current;
+    const scroller = element && scrollerOf(element);
+    const before = height.current;
+    if (!scroller || before === null) return;
+    const screen = scroller.getBoundingClientRect();
+    const isReadingTheEnd = element.getBoundingClientRect().top < screen.top + screen.height / 2;
+    if (isReadingTheEnd) scrollTo(scroller, scroller.scrollTop + element.offsetHeight - before);
+  }, [arrived]);
+  // After every drawing, not only the first: the part can be drawn long after the page (with the reader's first mark).
+  useLayoutEffect(() => {
+    height.current = part.current?.offsetHeight ?? null;
+  });
+  return part;
+}
+
+/**
  * Scroll to a place, never past either end. Safari on the iPhone takes a scroll past the end, where other browsers stop
  * at it: the end's opened part hidden, the button kept under the finger asked for a place the page no longer reached,
  * and the screen showed the space after the book (scroll-range.ts).
@@ -421,28 +498,94 @@ function scrollTo(scroller: HTMLElement, top: number): void {
 }
 
 /**
- * "3 words marked this evening", under the chapter end's title while its words are not shown (SP5, step 1). The reading is
+ * "3 words and 1 phrase marked this evening", under the chapter end's title while its words are not shown (SP5, step 1). The reading is
  * named as History names it, by the part of the day it began in (R21 B, kasia-14: "this reading session" ran on across
  * a reopen, which did not match the reader's idea of one).
  */
 function SittingCount(): JSX.Element | null {
   const sitting = sittingNow();
   if (!sitting) return null;
-  const n = markedWords(sitting).length;
-  if (n === 0) return null;
+  const counts = markedCounts(sitting);
+  if (counts.length === 0) return null;
   return (
     <p class="hl-end-sub">
-      <b class="hl-end-count">{formatCount(n)}</b> {n === 1 ? 'word' : 'words'} marked {whenSaid(sitting.start)}
+      {counts.map(({ n, noun }, i) => (
+        <Fragment key={noun}>
+          {i > 0 && ' and '}
+          <b class="hl-end-count">{formatCount(n)}</b> {noun}
+        </Fragment>
+      ))}{' '}
+      marked {whenSaid(sitting.start)}
     </p>
   );
 }
 
-/** The reading session under way, when it has words yet. */
+/** At most this many of the marked words stand under the title: two short lines on a phone. */
+const WORDS_UNDER_TITLE = 6;
+
+/**
+ * The words marked in this reading, the newest first and those now Known last, and a button that practises the others
+ * (27 Dec 2026: of three drawings, five of nine simulated readers put the one with the words first).
+ */
+function MarkedHere(): JSX.Element | null {
+  const sitting = sittingNow();
+  if (!sitting) return null;
+  const { rows, known } = splitKnown(sitting);
+  // Nothing but Known words (a chapter's rest marked at once) is no list of words to learn.
+  if (rows.length === 0) return null;
+  const words = [...rows.reverse(), ...known.reverse()];
+  return (
+    <>
+      <p class="hl-end-words" {...bookText(sitting.language)}>
+        {words.slice(0, WORDS_UNDER_TITLE).map((word) => (
+          <PanelWord key={word} word={word} level={vocabulary.level(sitting.language, word)} lang={sitting.language} opens>
+            {shownForm(sitting.language, word)}
+          </PanelWord>
+        ))}
+        {words.length > WORDS_UNDER_TITLE && (
+          <span class="hl-end-words-more" dir="ltr">
+            and {formatCount(words.length - WORDS_UNDER_TITLE)} more
+          </span>
+        )}
+      </p>
+      <PractiseMarked language={sitting.language} words={rows} />
+    </>
+  );
+}
+
+/** "Practise 7 words": the words marked in this reading. Fewer than MIN_WARM_UP are not worth a round, readers said. */
+function PractiseMarked({ language: lang, words }: { language: string; words: readonly string[] }): JSX.Element | null {
+  // Read again when Practice closes: words practised today are not offered again.
+  modal.value;
+  const offer = wordsNotPractisedToday(lang, words);
+  if (offer.items.length === 0 || (offer.items.length < MIN_WARM_UP && !offer.leftOver)) return null;
+  return (
+    <button type="button" class="hl-end-button hl-end-practise" tabIndex={-1} onClick={whileWorking(() => openPracticeRound(offer.items, 'words'))}>
+      <Icon name="practice" size={18} />
+      {offerLabel(offer)}
+    </button>
+  );
+}
+
+/** How many words and how many phrases the reader marked in the sitting, each with its noun; a kind with none is left out. */
+function markedCounts(sitting: Sitting): { n: number; noun: string }[] {
+  const words = markedWords(sitting).length;
+  const phrases = phrasesOf(sitting).length;
+  return [
+    { n: words, noun: words === 1 ? 'word' : 'words' },
+    { n: phrases, noun: phrases === 1 ? 'phrase' : 'phrases' },
+  ].filter(({ n }) => n > 0);
+}
+
+/** Whether the reader marked a word or a phrase in the sitting. */
+const markedAnything = (sitting: Sitting): boolean => markedCounts(sitting).length > 0;
+
+/** The reading session under way, when it has words or phrases yet. */
 function sittingNow(): Sitting | null {
   const id = currentSitting.value;
   vocabularyVersion.value;
   const sitting = id ? sittings.value.find((s) => s.id === id) : undefined;
-  return sitting && (sitting.words.length > 0 || (sitting.bulk?.length ?? 0) > 0) ? sitting : null;
+  return sitting && (sitting.words.length > 0 || (sitting.bulk?.length ?? 0) > 0 || (sitting.phrases?.length ?? 0) > 0) ? sitting : null;
 }
 
 /**
@@ -480,26 +623,26 @@ function useSeen(seen: () => void, shown = true): { current: HTMLDivElement | nu
 /**
  * "This reading session" (stories RD5 and MA10), on top of the chapter end, at the first chapter end of a reading
  * session: where it began, when, and the words marked in it, each answering as in the book; Open in the
- * diary, and Undo the marks from this reading session. Left out when the reading session has no marked words yet, and at its
- * later chapter ends, which show ThisSittingLine.
+ * diary, and Undo the marks from this reading session. Left out when nothing is marked in the reading session yet, and at its
+ * later chapter ends, which show ThisSittingLine. `practise`: whether its words can be practised from here.
  */
-function ThisSitting({ section }: { section: number }): JSX.Element | null {
-  // Once drawn with its words, the card stays while the chapter end is shown: after "Undo all of these" it says what
-  // was done where Undo was, and focus stays there (a card gone with the focused button left focus on <body>).
-  const drawn = useRef<Sitting | null>(null);
-  const sitting = sittingNow() ?? drawn.current;
-  const n = sitting ? markedWords(sitting).length : 0;
-  if (sitting && n > 0) drawn.current = { ...sitting, words: [] };
-  /** Drawn with words in this reading session (a new one with none yet has no card). */
-  const stays = sitting !== null && drawn.current?.id === sitting.id;
+function ThisSitting({ section, practise = true }: { section: number; practise?: boolean }): JSX.Element | null {
+  // After its own "Undo all of these" the card stays while the chapter end is shown, without its words: it says what was
+  // done where Undo was, and focus stays there (a card gone with the focused button left focus on <body>). Undone from
+  // anywhere else, as with "Undo 50 words" under Mark them Known, it goes with the marks.
+  const undoneHere = useRef<Sitting | null>(null);
+  const sitting = sittingNow() ?? undoneHere.current;
+  const marked = sitting !== null && markedAnything(sitting);
+  /** Drawn with words or phrases in this reading session (a new one with none yet has no card). */
+  const stays = marked || (sitting !== null && undoneHere.current?.id === sitting.id);
   const seen = useSeen(() => {
     if (sitting && !shownInFull.has(sitting.id)) shownInFull.set(sitting.id, section);
-  }, n > 0);
+  }, marked);
   if (!sitting || !inFullHere(sitting, section)) return null;
   // Nothing marked yet: no card (a word only looked up is not one the reader marked, R21 lucia-5 and kasia-14).
   if (!stays) return null;
   const { rows, known } = splitKnown(sitting);
-  const phrases = phrasesSavedIn(sitting);
+  const phrases = phrasesOf(sitting);
   return (
     <div ref={seen} class="hl-this-sitting" role="group" aria-label="What you marked">
       {/* Open in Reading log beside the heading, so that Undo stands alone under the list (story GC1, finding 38). */}
@@ -545,13 +688,14 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
           </p>
         )}
       </div>
+      {practise && <PractiseMarked language={sitting.language} words={rows} />}
       {/* That what was marked is kept, and where (motion round 12, 2B): a tick and "Kept on this iPhone". */}
       <p class="hl-end-kept">
         <Icon name="check" size={18} />
         {keptHere()}
       </p>
       <div class="hl-diary-buttons">
-        <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} />
+        <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} onUndo={(undone) => void (undoneHere.current = undone ? { ...sitting, words: [], bulk: [] } : null)} />
       </div>
     </div>
   );
@@ -577,18 +721,6 @@ function splitKnown(sitting: Sitting): { rows: string[]; known: string[] } {
 function markedWords(sitting: Sitting): string[] {
   const { oneByOne, allAtOnce } = sittingMarks(sitting, (word) => vocabulary.levelWord(sitting.language, word));
   return [...oneByOne, ...allAtOnce];
-}
-
-/**
- * The phrases first saved in the reading session, in its book, in the order saved: a phrase the reader marked is
- * listed with the words (interviews of 21 Dec 2026, a reader asked where the phrase went).
- */
-function phrasesSavedIn(sitting: Sitting): SavedPhrase[] {
-  void phrasesVersion.value;
-  return phraseStore
-    .list(sitting.language)
-    .filter((row) => row.book === sitting.title && Date.parse(row.saved) >= sitting.start)
-    .sort((a, b) => Date.parse(a.saved) - Date.parse(b.saved));
 }
 
 /** One phrase of the reading session, as its words are listed: the phrase in its mark, its definition at the end. */
@@ -626,17 +758,18 @@ function SittingRow({ word, level, lang }: { word: string; level: Level; lang: s
 }
 
 /**
- * "This evening" and its count of words marked, with Open (story MA10), just above Go on to …, after the first chapter
+ * "This evening" and its count of words and phrases marked, with Open (story MA10), just above Go on to …, after the first chapter
  * end: the reading named as History names it (R21 B), the count a plain number beside it as in Vocabulary's days. A
  * reading with words only looked up has no count: a look-up is not a mark (kasia-14).
  */
 function ThisSittingLine({ section }: { section: number }): JSX.Element | null {
   const sitting = sittingNow();
   if (!sitting || inFullHere(sitting, section)) return null;
-  const marked = markedWords(sitting).length;
+  const counts = markedCounts(sitting);
+  const marked = counts.reduce((sum, { n }) => sum + n, 0);
   const when = capitalised(whenSaid(sitting.start));
-  // Said in full to a screen reader, by the group: "This evening, 23 words marked".
-  const said = marked > 0 ? `${when}, ${formatCount(marked)} ${marked === 1 ? 'word' : 'words'} marked` : when;
+  // Said in full to a screen reader, by the group: "This evening, 23 words and 1 phrase marked".
+  const said = marked > 0 ? `${when}, ${counts.map(({ n, noun }) => `${formatCount(n)} ${noun}`).join(' and ')} marked` : when;
   return (
     <div class="hl-sitting-line" role="group" aria-label={said}>
       <p class="hl-sitting-line-text">{when}</p>
@@ -659,7 +792,8 @@ const capitalised = (text: string): string => text.charAt(0).toLocaleUpperCase()
  * shown when it came into view stays the one this chapter end asks, and another waits for the next chapter end.
  *
  * Answered or put away, the card keeps its room (Ane's press-in-place rule): what came of its button is said in it, as
- * "Saved …" after Back up, and nothing below slides up under the finger that pressed (R21 inspect-5, lucia-6).
+ * "Saved …" after Back up, and nothing below slides up under the finger that pressed (R21 inspect-5, lucia-6). A button
+ * that opens a sheet over the chapter's end leaves no room behind: the reader came back to an empty place there (27 Dec 2026).
  */
 function RequestCard(): JSX.Element | null {
   const waiting = requestForChapterEnd.value;
@@ -688,7 +822,7 @@ function RequestCard(): JSX.Element | null {
             class="hl-end-small-button"
             tabIndex={-1}
             onClick={() => {
-              keep();
+              if (!shown.opensSheet) keep();
               answer(shown, { place: 'request', key: shown.id });
             }}
           >
@@ -1130,8 +1264,11 @@ function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; 
   const learning = words ? learningWords(words, lang) : [];
   // "Practise them" practises exactly the words counted, as many as the size chosen takes (sizeCount).
   const practising = sizeCount(sessionSize.value, learning.length);
+  // The book's words are offered below, and this reading's are among them: one button (a reader met two, 27 Dec 2026).
+  const practisesBook = learning.length > 0 && items.length >= MIN_WARM_UP;
   const from = entry?.start?.known ?? null;
   const area = useEndInView();
+  const share = useKeptStillBelow(now !== null);
   return (
     <section class={arrived ? 'hl-chapter-end hl-book-end hl-arrived' : 'hl-chapter-end hl-book-end'} aria-label={`The end of ${titleOf(book)}`}>
       <p class="hl-end-fin">The End</p>
@@ -1142,7 +1279,10 @@ function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; 
       {/* Below the title, a darker end with two light cards on it (story GE1, Ane's A and B): how much of the book's
           text is Known now and when the reader began, as a bar, then its first lines then and today. */}
       <div ref={area} class="hl-book-end-area">
-        {now && <BookKnownBar start={from} now={now.known} since={entry?.firstOpenedAt ?? null} />}
+        {/* Its room is kept while the book is counted: the buttons under it jumped down as it came (30 Dec 2026). */}
+        <div ref={share} style={now ? undefined : { visibility: 'hidden' }}>
+          <BookKnownBar start={from} now={now?.known ?? 0} since={entry?.firstOpenedAt ?? null} />
+        </div>
         <FirstPageThenToday book={book} since={entry?.firstOpenedAt ?? null} />
         <EndSteps
           place={markRestKey(sectionIndex)}
@@ -1161,9 +1301,9 @@ function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; 
             Read its first page again
           </button>
           {now && entry?.start && <HowMarked {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />}
-          <ThisSitting section={sectionIndex} />
+          <ThisSitting section={sectionIndex} practise={!practisesBook} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
-          {learning.length > 0 && items.length >= MIN_WARM_UP && ahead ? (
+          {practisesBook && ahead ? (
             <div class="hl-end-card hl-book-practise">
               <p>
                 {wordsAtMiddleLevels(learning.length, middleLevels(levels.value, offPath.value).map((level) => level.name))}
@@ -1242,11 +1382,11 @@ function useEndInView(): { current: HTMLDivElement | null } {
  */
 export function BookKnownBar({ start, now, since = null }: { start: number | null; now: number; since?: number | null }): JSX.Element {
   const known = levels.value.at(-1)!.name;
-  const began = start !== null && percentOf(start) !== percentOf(now) ? start : null;
+  const began = start !== null && shareText(start) !== shareText(now) ? start : null;
   return (
     <div class="hl-book-end-card hl-book-known" role="group" aria-label={knownSaid(start, now, known)}>
       <p class="hl-book-known-head" aria-hidden="true">
-        <span class="hl-book-known-percent">{percentOf(now)}%</span>
+        <span class="hl-book-known-percent">{shareText(now)}</span>
         <span class="hl-book-known-what">of the text in this book you marked {known}</span>
       </p>
       <div class="hl-book-known-bar" aria-hidden="true">
@@ -1256,7 +1396,7 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
       {began !== null && (
         <p class="hl-book-known-then" aria-hidden="true">
           {/* Dated, as Vocabulary says it (R21 B): "12% on 4 October". */}
-          {percentOf(began)}% {since === null ? 'when you began' : `on ${dateSaid(since)}`}
+          {shareText(began)} {since === null ? 'when you began' : `on ${dateSaid(since)}`}
         </p>
       )}
       <p class="hl-book-known-key" aria-hidden="true">
@@ -1282,8 +1422,8 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
  */
 export function knownSaid(start: number | null, now: number, known = 'Known'): string {
   // The last level by the reader's own name, as the bar draws it (promise N-reading-10).
-  if (start === null || percentOf(start) === percentOf(now)) return `You marked ${percentOf(now)}% of the text in this book ${known}.`;
-  return `When you began, ${percentOf(start)}% of the text in this book was marked ${known}. Today, ${percentOf(now)}% is marked ${known}.`;
+  if (start === null || shareText(start) === shareText(now)) return `You marked ${shareInSentence(now)} of the text in this book ${known}.`;
+  return `When you began, ${shareInSentence(start)} of the text in this book was marked ${known}. Today, ${shareInSentence(now)} is marked ${known}.`;
 }
 
 /**
@@ -1353,7 +1493,7 @@ function FirstPageThenToday({ book, since }: { book: Book; since: number | null 
 function readFirstPageAgain(edge: StoryEdge | null): Promise<void> {
   const place = !edge || edge === 'file' ? { sectionIndex: 0, scrollFraction: 0 } : { sectionIndex: edge.sectionIndex, scrollFraction: edge.share, textOffset: edge.textOffset };
   // Loaded when used: back-to-place.ts watches the reader from its first import, which this module comes before.
-  return import('./back-to-place').then(({ goKeepingPlace, FIRST_PAGE }) => goKeepingPlace(() => reader.returnTo(place), FIRST_PAGE));
+  return import('./back-to-place').then(({ goKeepingPlace }) => goKeepingPlace(() => reader.returnTo(place)));
 }
 
 /**

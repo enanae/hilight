@@ -40,9 +40,14 @@ const stepsOpen = () => (window.history.state?.['hilight-open'] ? window.history
  * a busy machine Settings was still there after a moment, and a second step back left the app (26 Dec 2026).
  */
 async function goBack(page) {
-  const steps = await page.waitFor(stepsOpen, { message: 'a step to go back' });
-  await page.evaluate(() => window.history.back());
-  await page.waitFor(`(${stepsOpen})() < ${steps}`, { message: 'the step back taken' });
+  await page.waitFor(stepsOpen, { message: 'a step to go back' });
+  // Heard, not counted: Help or the Text sheet that comes back takes a step of its own at once.
+  await page.evaluate(() => {
+    window.__wentBack = false;
+    window.addEventListener('popstate', () => (window.__wentBack = true), { once: true });
+    window.history.back();
+  });
+  await page.waitFor(() => window.__wentBack, { message: 'the step back taken' });
 }
 
 async function closeSettingsBy(page, how) {

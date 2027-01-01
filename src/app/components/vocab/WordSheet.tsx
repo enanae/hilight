@@ -6,21 +6,21 @@
  * (every definition, grouped by word type, with the reader's note at its top: Ane, 10 Dec; the definition chosen there
  * sets the line under the word, Forms, Family and History), Context (every sentence of the book with the word, once,
  * as one list under its chapters), Forms (a conjugation table where the language has one, seen forms wearing their
- * highlight), Family (the tree) and Origin (the word's history, only when it has one). The last
- * row is Back to list.
+ * highlight), Family (the tree) and Origin (the word's history, only when it has one). Under
+ * the tabs stands the level row.
  */
 import { useStartAgain } from '../../use-start-again';
-import { usePressDrawn } from '../../use-press-drawn';
 import { ListsPicker } from '../ListsPicker';
 import { Icon } from '../Icon';
 import { hasMeanings } from '../../../dictionary/meanings';
 import { shownForm } from '../../../vocab/shown-forms';
 import { createContext, type ComponentChildren, type JSX } from 'preact';
 import { markedLine } from '../../marked-line';
-import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useContext, useMemo, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
 import { ownTables, type ParadigmTable } from '../../../forms/paradigms';
 import { definitionsPicked, pickDefinition } from '../../picked-definition';
+import type { FrameBack } from '../frame/FrameParts';
 import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
 import type { Book, Level, LookupResult } from '../../../types';
@@ -28,7 +28,8 @@ import { writtenWord, type WordGroup } from '../../../vocab/groups';
 import type { Occurrence } from '../../../vocab/occurrences';
 import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { chapterText, titleWithoutNumber, type ChapterName, type ChapterNamer } from '../../chapter-names';
+import { listsVersion, namesOfLists } from '../../../vocab/word-lists';
+import { chapterText, type ChapterName, type ChapterNamer } from '../../chapter-names';
 import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
 import { reader } from '../../book-reader';
@@ -40,14 +41,14 @@ import { FromSentence } from '../FromSentence';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { closestText } from '../../closest-text';
 import { definitionAmong, definitionOf, groupsOf, readingShown } from '../../shown-definition';
-import { cutShort, useLookup } from './meaning';
+import { cutToRow, useLookup } from './meaning';
 import { flatSenses, type ChosenSense } from './define-groups';
 import { useWordTypes, waitsForWordTypes } from '../../../dictionary/word-types';
 import { DefineTab } from './DefineTab';
 import { PanelWord } from './PanelWord';
 import { LevelRow, SheetFrame } from './SheetFrame';
 import { SentenceText } from './SentenceText';
-import { ContextSentence } from './ContextSentence';
+import { SentenceList, storyFirst, useOpenSentences } from './SentenceList';
 import { useOccurrences } from './use-occurrences';
 import { useWordHistory, WordHistory } from './WordHistory';
 import { lemmaOf } from '../word-panel/senses';
@@ -61,6 +62,7 @@ import { practiceLoaded, records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
 import { PracticeDot } from '../practice/PracticeDot';
 import type { TabName } from '../PlaceTabs';
+import { WaitWords } from '../WaitWords';
 
 export type WordTab = 'define' | 'context' | 'forms' | 'family' | 'history';
 
@@ -79,9 +81,8 @@ interface Props {
    * it belongs to), or null where the language has no family data (story Q7): then there is no Family tab.
    */
   family: ((definition: string | null) => ComponentChildren) | null;
-  /** "Back to list", or "Back to hacer" for a relative opened from a family. */
-  backLabel: string;
-  onBack(): void;
+  /** The step back drawn on the page, where the frame has no last row for it. */
+  back: FrameBack | null;
   /**
    * Opens another word's page over this one: a part of the word or one of its characters, from its history, on the
    * definition the link was drawn with (bajo "under" in debajo).
@@ -174,8 +175,7 @@ export function WordSheet(props: Props): JSX.Element {
       empty={history === null ? WAITING_TABS : undefined}
       tabsLabel="About this word"
       noun="word"
-      backLabel={props.backLabel}
-      onBack={props.onBack}
+      back={props.back}
     >
       {tab === 'define' && <DefineTab word={written} language={language} result={typesIn ? lookup : null} groups={groups} chosen={chosen} onChoose={choose} />}
       {tab === 'context' && <FamilyPointer parts={parts} lang={language} word={written} onOpen={() => setTab('family')} />}
@@ -253,11 +253,11 @@ function WordHead(props: {
   // No dictionary entry: the word read off the translation of the first sentence it was met in.
   const notFound = result !== null && !(result.ok && hasMeanings(result.entry));
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
-  const fromSentence = wordFromSentence(useSentenceTranslations(around, language));
+  const fromSentence = wordFromSentence(useSentenceTranslations(around, language), around?.word);
   // The definition chosen on Define (the reader's pick, or the one a link opened the page on), with its word type and,
   // for a definition of the word it is a form of, that word: "to come · verb · venir".
   const shown = chosen ?? (result?.ok && hasMeanings(result.entry) ? definitionOf(result.entry, { language, word: group.key }, null) : null);
-  const definition = shown && [cutShort(shown.sense.text), [shown.sense.partOfSpeech.toLowerCase(), shown.group.own ? '' : shown.group.word].filter(Boolean).join(' · ')];
+  const definition = shown && [cutToRow(shown.sense.text), [shown.sense.partOfSpeech.toLowerCase(), shown.group.own ? '' : shown.group.word].filter(Boolean).join(' · ')];
   // Read again when the language's analyser starts or changes, which is when a reading can first be given.
   void wordSplitting.value;
   const reading = readingShown(language, group.key, shown?.sense.text);
@@ -275,12 +275,12 @@ function WordHead(props: {
               </span>
             )}
           </h3>
-          <WordListsButton open={pickingLists} onPress={() => setPickingLists(!pickingLists)} />
+          <WordListsButton lang={language} item={vocabulary.levelWord(language, group.key)} open={pickingLists} onPress={() => setPickingLists(!pickingLists)} />
         </div>
         <p class="vt-word-def vb-entry-meaning">
           {changed > 0 && <span key={changed} class="vt-changed" aria-hidden="true" />}
           {result === null ? (
-            <span class="vb-quiet">Looking up the definition…</span>
+            <span class="vb-quiet"><WaitWords>Looking up the definition…</WaitWords></span>
           ) : definition ? (
             <>
               <DefinitionText text={definition[0] ?? ''} word={writtenWord(group)} lang={language} />
@@ -303,7 +303,7 @@ function WordHead(props: {
       {marked && <p class="vt-word-marked-by">{marked}</p>}
       {pickingLists && (
         <div class="vt-word-lists">
-          <ListsPicker lang={language} item={vocabulary.levelWord(language, group.key)} onClose={() => setPickingLists(false)} />
+          <ListsPicker onWordPage lang={language} item={vocabulary.levelWord(language, group.key)} onClose={() => setPickingLists(false)} />
         </div>
       )}
     </div>
@@ -311,21 +311,23 @@ function WordHead(props: {
 }
 
 /**
- * Add to your lists (TP3), as the low word panel has it: a round icon button at the end of the word's line, out of the
- * definition's way (Ane, 14 Dec). Add to your lists opens under the head and shows which lists the word is on; the
- * button stays where it is.
+ * Add to a list (TP3), at the end of the word's line, out of the definition's way (Ane, 14 Dec): the lists open under
+ * the head, and the button stays where it is. Once the word is on a list the button says so, with a tick and the list's
+ * name (rounds of 27 Dec 2026).
  */
-function WordListsButton({ open, onPress }: { open: boolean; onPress: () => void }): JSX.Element {
+function WordListsButton({ lang, item, open, onPress }: { lang: string; item: string; open: boolean; onPress: () => void }): JSX.Element {
+  void listsVersion.value;
+  const on = namesOfLists(lang, item);
   return (
     <button
       type="button"
       class="panel-button vt-word-lists-button"
-      aria-label="Add to your lists"
-      title="Add to your lists"
+      title="Add to a list"
       aria-pressed={open}
       onClick={onPress}
     >
-      <Icon name="lists" />
+      {on !== null && <Icon name="check" size={16} />}
+      <span class="vt-word-lists-name">{on ?? 'Add to a list'}</span>
     </button>
   );
 }
@@ -392,27 +394,16 @@ export function ContextTab(props: {
 }): JSX.Element {
   const { group, language, book, onlyForm } = props;
   const shown = useMemo(() => (props.occurrences ?? []).filter((o) => onlyForm === null || o.form === onlyForm), [props.occurrences, onlyForm]);
-  // Which sentences are open, counted afresh for another word, form or list of sentences (worked out while rendering,
-  // so that the list arriving later starts with the sentence nearest the reader's place open).
   const listKey = `${group.key}\u0000${onlyForm ?? ''}\u0000${props.occurrences?.length ?? -1}`;
-  const [opened, setOpened] = useState<{ listKey: string; open: ReadonlySet<number>; inView: number | null }>({ listKey: '', open: new Set(), inView: null });
-  const nearest = useMemo(() => nearestToPlace(shown, book), [shown, book]);
-  const state = opened.listKey === listKey ? opened : { listKey, open: new Set(shown.length > 0 && !props.closed ? [nearest] : []), inView: props.closed ? null : nearest };
-  const toggle = (index: number) => {
-    const open = new Set(state.open);
-    if (open.has(index)) open.delete(index);
-    else open.add(index);
-    setOpened({ listKey, open, inView: null });
-  };
-  const showChapterOf = (index: number) => setOpened({ listKey, open: new Set([...state.open, index]), inView: index });
+  const { open, inView, toggle, bringIntoView } = useOpenSentences(listKey, shown, book, props.closed);
   const wide = useMediaQuery(SIDE_BY_SIDE);
-  if (!book && props.findingBook) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
+  if (!book && props.findingBook) return <p class="vt-word-empty"><WaitWords>Finding the sentences in this book…</WaitWords></p>;
   if (!book) return <p class="vt-word-empty">Open a book to see this word in its sentences.</p>;
-  if (props.occurrences === null) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
+  if (props.occurrences === null) return <p class="vt-word-empty"><WaitWords>Finding the sentences in this book…</WaitWords></p>;
   if (shown.length === 0) return <p class="vt-word-empty">{reader.book?.peek() === book ? 'This word is not in the book open now.' : 'This word is not in the book you read last.'}</p>;
   const members = new Set(group.words.map((w) => w.word));
   const matches = (key: string) => members.has(key) || standsFor(key, group.key, language);
-  const firstOpen = [...state.open].sort((x, y) => x - y)[0] ?? 0;
+  const firstOpen = [...open].sort((x, y) => x - y)[0] ?? 0;
   return (
     <div class="vt-context">
       {onlyForm !== null && (
@@ -431,42 +422,22 @@ export function ContextTab(props: {
           at={firstOpen}
           level={vocabulary.level(language, group.key)}
           chapterOf={props.chapterOf}
-          onPick={showChapterOf}
+          onPick={bringIntoView}
         />
       )}
       <SentenceList
         key={listKey}
         shown={shown}
-        open={state.open}
-        inView={state.inView}
+        open={open}
+        inView={inView}
         language={language}
-        matches={matches}
+        marked={(occurrence) => <SentenceText text={occurrence.sentence} language={language} matches={matches} />}
         chapterOf={props.chapterOf}
         onToggle={toggle}
         onReadThere={props.onReadThere}
       />
     </div>
   );
-}
-
-/**
- * The sentence nearest the reader's place in the open book, when this is that book; else the first. A sentence of the
- * story comes before an entry of the book's glossary or index (R22, Ruth: reading the glossary opened every word on it).
- */
-function nearestToPlace(shown: readonly Occurrence[], book: Book | null): number {
-  // (Tests may stand in a reader without these.)
-  const place = book && reader.book?.peek() === book ? (reader.progress?.peek() ?? null) : null;
-  const story = storyFirst(shown);
-  if (story.length === 0) return 0;
-  let best = story[0]!;
-  if (place !== null) for (const occurrence of story) if (Math.abs(occurrence.at - place) < Math.abs(best.at - place)) best = occurrence;
-  return shown.indexOf(best);
-}
-
-/** The sentences of running text; all of them when every one is an entry of a list (a word met only in the glossary). */
-function storyFirst(occurrences: readonly Occurrence[]): readonly Occurrence[] {
-  const story = occurrences.filter((occurrence) => !occurrence.inList);
-  return story.length > 0 ? story : occurrences;
 }
 
 /**
@@ -540,118 +511,6 @@ function ChapterBars(props: {
         </p>
       )}
     </div>
-  );
-}
-
-/** How many sentences are listed at first, and how many more each press of "Show more" adds. */
-const SENTENCES_AT_ONCE = 40;
-/** How many of them are drawn in the press's own frame: more than a screen holds. The others follow in the next. */
-const SENTENCES_FIRST = 12;
-
-/** The sentences under their chapters' headings, in the book's order (see ContextTab). */
-function SentenceList(props: {
-  shown: readonly Occurrence[];
-  open: ReadonlySet<number>;
-  /** The sentence to bring into view: the one opened by the list itself or by a chapter bar, not by a tap. */
-  inView: number | null;
-  language: string;
-  matches(key: string): boolean;
-  chapterOf: ChapterNamer | null;
-  onToggle(index: number): void;
-  onReadThere(occurrence: Occurrence): void;
-}): JSX.Element {
-  const { shown, language, inView } = props;
-  // A sentence far down a long list is listed, with those before it, when it is the one to show.
-  const [limit, setLimit] = useState(SENTENCES_AT_ONCE);
-  const listed = Math.max(limit, inView === null ? 0 : Math.ceil((inView + 1) / SENTENCES_AT_ONCE) * SENTENCES_AT_ONCE);
-  const drawn = usePressDrawn() || (inView ?? 0) >= SENTENCES_FIRST ? listed : Math.min(listed, SENTENCES_FIRST);
-  const list = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (inView === null) return;
-    const row = list.current?.querySelector<HTMLElement>(`[data-index="${inView}"]`);
-    const page = row?.closest<HTMLElement>('.vt-word-page');
-    if (!row || !page) return;
-    // The first sentence leaves the page at its top; another comes in under the sticky chapter heading.
-    if (inView === 0) return void (page.scrollTop = 0);
-    const heading = row.closest('.vt-chapter-group')?.querySelector<HTMLElement>('.vt-chapter-head');
-    page.scrollTop += row.getBoundingClientRect().top - page.getBoundingClientRect().top - (heading?.offsetHeight ?? 0);
-  }, [inView]);
-  const groups = chapterGroups(shown.slice(0, drawn), props.chapterOf);
-  return (
-    <div ref={list} class="vt-sentences">
-      {groups.map(({ chapter, first, rows }) => (
-        <section key={first} class="vt-chapter-group" aria-label={chapter ? chapterText(chapter) : undefined}>
-          {chapter && (
-            <h4 class="vt-chapter-head">
-              <ChapterHeadName chapter={chapter} />
-              <span class="vt-chapter-count">
-                {' · '}
-                {formatCount(countIn(shown, chapter, props.chapterOf))} {countIn(shown, chapter, props.chapterOf) === 1 ? 'sentence' : 'sentences'}
-              </span>
-            </h4>
-          )}
-          <ul class="vt-sentence-list">
-            {rows.map((occurrence, i) => {
-              const index = first + i;
-              return (
-                <SentenceRow
-                  key={index}
-                  index={index}
-                  occurrence={occurrence}
-                  open={props.open.has(index)}
-                  language={language}
-                  matches={props.matches}
-                  onToggle={() => props.onToggle(index)}
-                  onReadThere={() => props.onReadThere(occurrence)}
-                />
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-      {shown.length > listed && drawn === listed && (
-        <button type="button" class="btn btn-secondary vt-sentences-more" onClick={() => setLimit(listed + SENTENCES_AT_ONCE)}>
-          Show more ({formatCount(shown.length - listed)} left)
-        </button>
-      )}
-    </div>
-  );
-}
-
-/** Runs of sentences in the same chapter, each with the index of its first sentence. */
-function chapterGroups(
-  rows: readonly Occurrence[],
-  chapterOf: ChapterNamer | null,
-): { chapter: ChapterName | null; first: number; rows: Occurrence[] }[] {
-  const groups: { chapter: ChapterName | null; first: number; rows: Occurrence[] }[] = [];
-  rows.forEach((occurrence, index) => {
-    const chapter = chapterOf?.(occurrence.sectionIndex) ?? null;
-    const last = groups[groups.length - 1];
-    if (last && last.chapter === chapter) last.rows.push(occurrence);
-    else groups.push({ chapter, first: index, rows: [occurrence] });
-  });
-  return groups;
-}
-
-function countIn(shown: readonly Occurrence[], chapter: ChapterName, chapterOf: ChapterNamer | null): number {
-  return shown.filter((o) => chapterOf?.(o.sectionIndex) === chapter).length;
-}
-
-/** One sentence of the list: a tap opens or closes it (ContextSentence, shared with a phrase's page). */
-function SentenceRow(props: {
-  index: number;
-  occurrence: Occurrence;
-  open: boolean;
-  language: string;
-  matches(key: string): boolean;
-  onToggle(): void;
-  onReadThere(): void;
-}): JSX.Element {
-  const { occurrence, language } = props;
-  return (
-    <ContextSentence index={props.index} sentence={occurrence.sentence} open={props.open} language={language} onToggle={props.onToggle} onReadThere={props.onReadThere}>
-      <SentenceText text={occurrence.sentence} language={language} matches={props.matches} />
-    </ContextSentence>
   );
 }
 
@@ -730,7 +589,7 @@ function FormsTab({
     for (const form of seen ?? []) count.set(form, (count.get(form) ?? 0) + 1);
     return count;
   }, [seen]);
-  if (paradigms === 'loading') return <p class="vt-word-empty">Loading the table of forms…</p>;
+  if (paradigms === 'loading') return <p class="vt-word-empty"><WaitWords>Loading the table of forms…</WaitWords></p>;
   // The book's forms are word keys, in lower case; a table spells German nouns with their capital (Schule), and
   // Arabic forms with their vowel marks (كَتَبَ), which a key leaves out.
   const keyOf = (form: string) => (times.has(form) ? form : normalizeWord(form, language));
@@ -1058,25 +917,5 @@ function PlainForms(props: {
         ))}
       </ul>
     </div>
-  );
-}
-
-/**
- * "Chapter 1 · الفصل الأول": the book's name for the chapter set apart, so that in a right-to-left book the count
- * after it stays after it ("· 9 sentences") instead of joining the Arabic run.
- */
-export function ChapterHeadName({ chapter }: { chapter: ChapterName }): JSX.Element {
-  const title = titleWithoutNumber(chapter);
-  if (chapter.number === null) return <bdi>{title}</bdi>;
-  return (
-    <>
-      Chapter {chapter.number}
-      {title !== '' && (
-        <>
-          {' · '}
-          <bdi>{title}</bdi>
-        </>
-      )}
-    </>
   );
 }

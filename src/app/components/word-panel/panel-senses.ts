@@ -1,19 +1,19 @@
 /** Finding what the word panel shows: the word's definitions, and the one meant in its sentence. */
 import { opensSentence } from '../../../dictionary/casing';
 import { isBookName } from '../../../text/book-names';
+import { capitalsShowNames } from '../../../text/name-guess';
 import { peekLookup, printedForLookup } from '../../../dictionary/cached-lookup';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { language, type DefinitionPopup as DefinitionPopupState } from '../../state';
 import { entryOf, partSenses, shownLemma, wordSenses, type Sense } from './senses';
-import { isPicked, pickDefinition } from '../../picked-definition';
+import { definitionsPicked, isPicked, pickDefinition } from '../../picked-definition';
 import { forgetPick } from '../../sense-picks';
 import { definitionWhileReading } from '../../shown-definition';
 import type { ExpressionAt } from '../../../phrases/expressions';
 import { knownSentenceTranslations, type WordInSentence } from '../../sentence-help';
 import { entryWithPronominal, knownPronominal } from '../../pronominal-senses';
 import type { LowFacts } from './LowLine';
-import { primaryLanguage } from '../../../text/word-key';
 import { readingOf } from '../../../text/word-reading';
 
 /** The cached entry of the popup's word, if this session has it in memory (see peekLookup). */
@@ -32,7 +32,7 @@ export function panelSenses(popup: DefinitionPopupState, result: LookupResult | 
   const translations = knownSentenceTranslations(around, lang);
   // A pronoun of the verb's own person before it offers the pronominal verb's senses first ("me acuerdo": to remember).
   const entry = found && entryWithPronominal(found, knownPronominal(around, lang, found), translations);
-  const own = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
+  const own = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? [], popup.parts ? (part) => vocabulary.levelWord(lang, part) : null))];
   // A word read inside a fixed expression means the expression's meaning there, first ("a través de": through).
   const phrase: Sense[] = expression && !own.some((sense) => sense.text === expression.definition) ? [{ text: expression.definition, partOfSpeech: '', of: expression.text, expression: true }] : [];
   // An idiom that may be meant word by word comes after the word's own meanings and is not chosen for it
@@ -52,8 +52,12 @@ export function panelSenses(popup: DefinitionPopupState, result: LookupResult | 
 /** The word a definition in the panel's list is kept for: the expression, for an expression's, which says nothing about the word elsewhere. */
 const keptFor = (sense: Sense, word: string): string => (sense.expression && sense.of) || word;
 
-/** Whether the reader picked this definition of the panel's list. */
-export const isSensePicked = (sense: Sense | undefined, word: string): boolean => sense !== undefined && isPicked(language.value, keptFor(sense, word), sense.text);
+/**
+ * Whether the reader picked this definition of the panel's list. An expression has one definition, so what was picked
+ * for it stays picked in whatever words HiLight says it now ("bajar la cabeza", 29 Dec 2026).
+ */
+export const isSensePicked = (sense: Sense | undefined, word: string): boolean =>
+  sense !== undefined && (sense.expression ? definitionsPicked(language.value, keptFor(sense, word)).length > 0 : isPicked(language.value, word, sense.text));
 
 /** Keep the definition the reader picks in the panel's list. One of the word itself says that the expression there is not meant. */
 export function pickSenseInPanel(sense: Sense, senses: readonly Sense[], word: string, entry: DictionaryEntry | null): void {
@@ -94,7 +98,7 @@ export function lowFacts(popup: DefinitionPopupState, result: LookupResult | nul
 export function looksLikeName(lang: string, popup: DefinitionPopupState, printed: string): boolean {
   if (isBookName(lang, printed)) return true;
   const context = popup.context;
-  if (!context || primaryLanguage(lang) === 'de') return false;
+  if (!context || !capitalsShowNames(lang)) return false;
   const first = printed.charAt(0);
   return first !== first.toLowerCase() && first === first.toUpperCase() && !opensSentence(context.before);
 }

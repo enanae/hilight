@@ -6,52 +6,15 @@
 import { fallbackForms, longEndings } from './fallback-forms';
 import { nameCaseForms } from './name-cases';
 import { withoutParticle } from './korean-particles';
+import { mayBeKoreanParts } from './korean-parts';
 import { grammarLists, type GrammarList } from '../text/grammar-lists';
-import { primaryLanguage } from '../text/word-key';
+import { joinedWordsOf } from '../languages/words';
+import { capitalisesNouns } from '../languages/writing';
 
 const MIN_PART = 3;
-/**
- * German noun, adjective and verb endings, for the check at a doubled
- * consonant (Bet|ten is Bett + en). fallback-forms.ts has no German endings;
- * the Nordic ones come from its rules (see compoundSplits).
- */
-const GERMAN_ENDINGS = ['e', 'en', 'em', 'er', 'es', 'n', 's', 'ern', 'ens'];
-/** Dutch endings, for the same check: kat|ten is kat + ten, the plural of kat, not kat + ten. */
-const DUTCH_ENDINGS = ['e', 'en', 'er', 'ere', 'st', 'ste', 's'];
-/** The endings that may follow a doubled consonant, for languages whose base forms fallback-forms.ts does not give. */
-const ENDINGS_AFTER_DOUBLE: Record<string, string[]> = { de: GERMAN_ENDINGS, nl: DUTCH_ENDINGS };
 const VOWELS = 'aeiouyåæøäöü';
 /** How many of the word's base forms give a head (see compoundSplits). */
 const MAX_BASES = 2;
-
-/** The last vowel a first part may drop before the second: Swedish grädd|tårta (grädde), kyrk|klocka (kyrka). */
-const DROPPED_VOWELS: Record<string, string[]> = { sv: ['e', 'a'] };
-
-/** The letters that may join the two parts: krig-s-akademi, orm-e-sjel, Frau-en-kirche. */
-const LINKERS: Record<string, string[]> = {
-  nb: ['s', 'e'],
-  da: ['s', 'e'],
-  sv: ['s', 'e'],
-  de: ['es', 's', 'en', 'n', 'e'],
-  // enkelspel + toernooi, stad-s-park, boek-en-kast, zonn-e-bloem (sprint 2, 15 Dec 2026: Dutch compounds had no definition).
-  nl: ['s', 'en', 'e'],
-  // syksy|päivä, kirja-n-kansi: a Finnish first part is the nominative or the genitive in -n (16 Dec 2026).
-  fi: ['n'],
-};
-
-/**
- * The genitive endings a name takes in the languages that split compounds: Russlands, Norges, Englands (nb, da, sv),
- * Deutschlands, Rheines (de), Nederlands' or Anna's (nl), Suomen (fi). English-style 's is taken off everywhere.
- */
-const NAME_GENITIVES: Record<string, string[]> = {
-  nb: ['s'],
-  nn: ['s'],
-  da: ['s'],
-  sv: ['s'],
-  de: ['es', 's'],
-  nl: ['s'],
-  fi: ['n'],
-};
 
 /**
  * Forms to ask for a word printed with a capital as a name, before it is split into parts: the name as printed, then
@@ -62,51 +25,26 @@ export function nameForms(language: string, name: string): string[] {
   const forms = [name];
   const apostrophe = name.match(/^(.+?)['’]s?$/u) ?? name.match(/^(.+?)['’]s$/u);
   if (apostrophe?.[1]) forms.push(apostrophe[1]);
-  for (const ending of NAME_GENITIVES[primaryLanguage(language)] ?? []) {
+  for (const ending of joinedWordsOf(language)?.nameGenitives ?? []) {
     if (name.length - ending.length >= 3 && name.endsWith(ending)) forms.push(name.slice(0, -ending.length));
   }
   return [...new Set([...forms, ...nameCaseForms(language, name)])];
 }
 
 /**
- * Prefixes the dictionary has entries for, per language: a first part spelled like one is asked for as the prefix
- * first (unn-vike "avoid", not unne "grant" + vik "bay"; u-gjerne "reluctantly"). Only prefixes that are no common
- * word of their own (not "for", "til", "over").
+ * Whether a first part is one of the language's prefixes: it is then asked for as the prefix first (unn-vike "avoid",
+ * not unne "grant" + vik "bay"; u-gjerne "reluctantly").
  */
-const PREFIXES: Record<string, ReadonlySet<string>> = {
-  // Not ur (a clock in nb, da and sv: urmaker), bi (a bee in da and sv: bikupa) or Danish gen (a gene: gensplejset),
-  // common words of their own that start compounds as often as the prefix does (check of each language, 18 Dec 2026).
-  nb: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'bi']),
-  nn: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'bi']),
-  da: new Set(['u', 'und', 'mis', 'van', 'be', 'sam']),
-  sv: new Set(['o', 'und', 'miss', 'van', 'be', 'åter', 'sam']),
-  // Haupt alone is an old word for "head": Haupteingang is the "main entrance" (24 Dec 2026).
-  de: new Set(['un', 'miss', 'be', 'ver', 'zer', 'ent', 'er', 'ur', 'ge', 'haupt']),
-  nl: new Set(['on', 'mis', 'be', 'ver', 'ont', 'her', 'ge']),
-};
-
-/** Whether a first part is one of the language's prefixes. */
 export function isPrefix(language: string, part: string): boolean {
-  return PREFIXES[primaryLanguage(language)]?.has(part.toLocaleLowerCase()) === true;
+  return joinedWordsOf(language)?.prefixes?.has(part.toLocaleLowerCase()) === true;
 }
 
 /**
- * Endings that make a word of another word, per language, which are spelled like a word of their own: a second part
- * spelled like one is asked for as the ending first (Danish pludselig-hed "suddenness", not hed "hot"; Dutch
- * -loos "without", not loos "false"). Only where the word hardly ever ends a compound: not Danish skab "cupboard".
+ * Whether a second part is one of the language's endings: it is then asked for as the ending first (Danish
+ * pludselig-hed "suddenness", not hed "hot"; Dutch -loos "without", not loos "false").
  */
-const SUFFIXES: Record<string, ReadonlySet<string>> = {
-  nb: new Set(['het', 'løs']),
-  nn: new Set(['het', 'laus']),
-  da: new Set(['hed', 'løs']),
-  sv: new Set(['het', 'lös', 'skap']),
-  de: new Set(['heit', 'keit', 'los', 'schaft']),
-  nl: new Set(['heid', 'loos', 'schap']),
-};
-
-/** Whether a second part is one of the language's endings. */
 export function isSuffix(language: string, part: string): boolean {
-  return SUFFIXES[primaryLanguage(language)]?.has(part.toLocaleLowerCase()) === true;
+  return joinedWordsOf(language)?.suffixes?.has(part.toLocaleLowerCase()) === true;
 }
 
 /**
@@ -136,9 +74,9 @@ export interface CompoundSplit {
   heads: string[];
 }
 
-/** The part as the dictionary writes it: German nouns with a capital, the rest in lower case. */
+/** The part as the dictionary writes it: with a capital where every noun has one (German), else in lower case. */
 function asWritten(language: string, part: string): string {
-  return language === 'de' ? part.charAt(0).toLocaleUpperCase('de') + part.slice(1) : part;
+  return capitalisesNouns(language) ? part.charAt(0).toLocaleUpperCase(language) + part.slice(1) : part;
 }
 
 /**
@@ -158,18 +96,19 @@ function asWritten(language: string, part: string): string {
  * it (fahr|rad, sommer|regn) and stays. For Norwegian, Danish and Swedish
  * "is an ending" means the word's base forms (all of fallback-forms.ts's
  * endings, short ones included) contain the first part with or without the
- * doubled letter; for German it means the rest is in GERMAN_ENDINGS. Empty for
+ * doubled letter; for German and Dutch it means the rest is in endingsAfterDouble. Empty for
  * other languages.
  */
 export function compoundSplits(language: string, word: string): CompoundSplit[] {
-  if (language === 'ko') return koreanSplits(word);
-  const linkers = LINKERS[language];
-  if (!linkers) return [];
+  const joined = joinedWordsOf(language);
+  if (joined?.dividedAt === 'syllables') return koreanSplits(word);
+  if (!joined?.linkers) return [];
   const lower = word.toLocaleLowerCase();
-  const allBases = language === 'de' ? [] : fallbackForms(language, word);
+  const allBases = joined.secondPartAsPrinted ? [] : fallbackForms(language, word);
   const bases = allBases.slice(0, MAX_BASES);
   const endings = longEndings(language);
   const headsAt = (at: number): string[] => {
+    if (joined.verbalNoun?.test(lower.slice(at))) return [];
     const heads = [...bases.filter((base) => base.startsWith(lower.slice(0, at))).map((base) => base.slice(at)), lower.slice(at)];
     // A second part that is only an inflectional ending (buss + ene) is the word's own ending, not a head.
     return [...new Set(heads)].filter((head) => head.length >= MIN_PART && !endings.includes(head)).map((head) => asWritten(language, head));
@@ -179,13 +118,13 @@ export function compoundSplits(language: string, word: string): CompoundSplit[] 
   /** Whether the word is its first `at` letters, one more of the doubled consonant, and an inflectional ending (kat|t|en). */
   const doubledBeforeEnding = (at: number): boolean =>
     insideDouble(at) &&
-    (ENDINGS_AFTER_DOUBLE[language]
-      ? ENDINGS_AFTER_DOUBLE[language].includes(lower.slice(at + 1))
+    (joined.endingsAfterDouble
+      ? joined.endingsAfterDouble.includes(lower.slice(at + 1))
       : allBases.includes(lower.slice(0, at)) || allBases.includes(lower.slice(0, at + 1)));
 
   const linked: { first: string; at: number; linker: string }[] = [];
   for (let end = MIN_PART; end <= lower.length - MIN_PART; end++) {
-    for (const linker of linkers) {
+    for (const linker of joined.linkers) {
       // An ending keeps its own letters: martelaar|schap "-ship", not martelaar + s + chap.
       if (lower.startsWith(linker, end) && end + linker.length <= lower.length - MIN_PART && !isSuffix(language, lower.slice(end))) {
         linked.push({ first: lower.slice(0, end), at: end + linker.length, linker });
@@ -213,7 +152,7 @@ export function compoundSplits(language: string, word: string): CompoundSplit[] 
   for (let at = MIN_PART; at <= lower.length - MIN_PART; at++) add(lower.slice(0, at), at);
   // A Swedish first part drops its last vowel: grädd|tårta is grädde + tårta, kyrk|klocka kyrka + klocka (18 Dec 2026:
   // gräddtårtan had no definition on a page of Harry Potter in Swedish). Tried after every split as printed.
-  for (const vowel of DROPPED_VOWELS[language] ?? []) {
+  for (const vowel of joined.droppedVowels ?? []) {
     for (let at = MIN_PART; at <= lower.length - MIN_PART; at++) {
       if (!VOWELS.includes(lower[at - 1] ?? '')) add(lower.slice(0, at) + vowel, at);
     }
@@ -233,8 +172,7 @@ const MIN_KOREAN_COMPOUND = 3;
  * other languages. A word with a particle is split without it. The second part is tried as written: Korean nouns do not inflect.
  */
 function koreanSplits(word: string): CompoundSplit[] {
-  const withoutIt = withoutParticle(word);
-  const stems = withoutIt.length > 0 ? withoutIt : [word];
+  const stems = [word, ...withoutParticle(word)];
   const ranked: { split: CompoundSplit; stem: number; rank: number; head: number }[] = [];
   for (const [index, stem] of stems.entries()) {
     const syllables = [...stem];
@@ -242,6 +180,7 @@ function koreanSplits(word: string): CompoundSplit[] {
     for (let at = 1; at < syllables.length; at++) {
       const first = syllables.slice(0, at).join('');
       const head = syllables.slice(at).join('');
+      if (!mayBeKoreanParts(first, head)) continue;
       const short = (at < KOREAN_NOUN ? 2 : 0) + (syllables.length - at < KOREAN_NOUN ? 1 : 0);
       ranked.push({ split: { first, heads: [head] }, stem: index, rank: short, head: syllables.length - at });
     }
@@ -257,16 +196,6 @@ function koreanSplits(word: string): CompoundSplit[] {
 }
 
 /**
- * First parts that always take a linking s before a head (Norwegian, Danish and Swedish): forsamling-s-hus,
- * kjærlighet-s-sang, stasjon-s-by, ungdom-s-tid, regjering-s-skifte, vennskap-s-bånd.
- */
-const S_TAKING_ENDINGS: Readonly<Record<string, readonly string[]>> = {
-  nb: ['ing', 'het', 'sjon', 'dom', 'else', 'skap', 'tet', 'nad'],
-  da: ['ing', 'hed', 'tion', 'dom', 'else', 'skab', 'tet'],
-  sv: ['ing', 'het', 'tion', 'dom', 'else', 'skap', 'tet', 'nad'],
-};
-
-/**
  * Where a split reads an s as a linking letter (banan + s + elger, hår + s + trå), the same split with the s kept on
  * the head, when the table knows that head too: banan + selger, hår + strå. Heads that start with s (st, sk, sl, sp,
  * sv) are far more common than a linking s whose head also reads as a word without it, so the kept s wins; a first
@@ -280,7 +209,7 @@ function headKeepingS(
   head: string,
   formOfPart: (part: string) => string | null,
 ): string | null {
-  const endings = S_TAKING_ENDINGS[language];
+  const endings = joinedWordsOf(language)?.linkingSAfter;
   const firstLower = first.toLocaleLowerCase();
   if (!endings || endings.some((ending) => firstLower.endsWith(ending))) return null;
   const rest = word.toLocaleLowerCase().slice(firstLower.length);
@@ -289,23 +218,24 @@ function headKeepingS(
 }
 
 /**
- * Languages whose compounds are read only through the table of forms (tableSplit), never by looking up the splits of
- * compoundSplits one by one: a Finnish word inflects so much that some split of an ordinary form is nearly always two
- * dictionary words (punotti as pun + otti), so only parts the table knows are trusted.
+ * Whether the language's compounds are read only through the table of forms (tableSplit), never by looking up the
+ * splits of compoundSplits one by one.
  */
-export const TABLE_SPLITS_ONLY: ReadonlySet<string> = new Set(['fi']);
+export const readsOnlyPartsInTheTable = (language: string): boolean => joinedWordsOf(language)?.onlyPartsInTheTable === true;
 /** The shortest head a Finnish table split may have, as printed and as its dictionary form: vallan|neet is not valta + ee. */
 const MIN_FINNISH_HEAD = { printed: 3, form: 3 };
 
 /**
  * Whether a Finnish split's parts look like a real compound. The first part is printed as its dictionary form
  * (syksy|päivä) or as its genitive in -n (kaupungin|talo), never as an inflected verb (tuli|puna is not tulla + puna).
- * The head is long enough and starts like its dictionary form, so a split never ends in a bare ending (ottaja|tani).
+ * The head is long enough and starts like its dictionary form, so a split never ends in a bare ending (ottaja|tani),
+ * nor in one that is spelled like a word (tulva|ansa).
  */
 function finnishParts(first: string, firstForm: string, head: string, headForm: string): boolean {
   const firstIsBase = first.toLocaleLowerCase() === firstForm.toLocaleLowerCase() || first.toLocaleLowerCase().endsWith('n');
   return (
     firstIsBase &&
+    !isSuffix('fi', head) &&
     head.length >= MIN_FINNISH_HEAD.printed &&
     headForm.length >= MIN_FINNISH_HEAD.form &&
     headForm.slice(0, 2).toLocaleLowerCase() === head.slice(0, 2).toLocaleLowerCase()
@@ -345,7 +275,7 @@ export function tableSplit(
     const printed = heads.at(-1);
     for (const head of printed === undefined ? heads : [printed, ...heads.slice(0, -1)]) {
       const found = formOfHead(head);
-      if (found && language === 'fi' && !finnishParts(first, firstForm, head, found)) continue;
+      if (found && readsOnlyPartsInTheTable(language) && !finnishParts(first, firstForm, head, found)) continue;
       const headForm = headOf(head, found);
       if (headForm && !mayBeParts(language, firstForm, headForm)) continue;
       if (headForm) return { first: firstForm, head: headKeepingS(language, word, first, head, formOfHead) ?? headForm };

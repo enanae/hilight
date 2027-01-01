@@ -1,8 +1,8 @@
 /** Stories PG3, PG5, PG6 and PG7: the look-up rate, the levels at a book's first opening, and covers compared. */
 import { describe, expect, it } from 'vitest';
-import { BOOK_SPAN, bookRates, countOf, monthCounts, rateSaid, roundTwo, wordsPerLookUp } from '../src/diary/look-ups';
+import { BOOK_SPAN, bookRates, chapterRates, countOf, rateSaid, roundTwo, wordsPerLookUp } from '../src/diary/look-ups';
 import { cleanSitting, withOpened, withRead, type Sitting } from '../src/diary/sittings';
-import { lookUpLine } from '../src/app/components/vocab/KnownNote';
+import { lookUpLine } from '../src/app/components/diary/OverTime';
 import { daysRead, daysReadSaid, levelsThen } from '../src/diary/then-levels';
 import { compareShares, comparisonSaid, shortTitle } from '../src/vocab/compare-books';
 import type { Level } from '../src/types';
@@ -47,7 +47,17 @@ describe('the look-up rate (PG3)', () => {
   it('says nothing under 1,000 words read, and how many words were read with no look-ups', () => {
     expect(rateSaid({ read: 999, looked: 3, walked: 0 })).toBeNull();
     expect(rateSaid({ read: 1000, looked: 40, walked: 0 })).toEqual({ every: 25 });
-    expect(rateSaid({ read: 2412, looked: 0, walked: 0 })).toEqual({ none: 'You read 2,400 words without looking any up.' });
+    expect(rateSaid({ read: 2412, looked: 0, walked: 0 })).toEqual({ none: 2400 });
+  });
+
+  it('gives the words read without a look-up in a rounded number', () => {
+    const none = { read: 2412, looked: 0, walked: 0 };
+    expect(lookUpLine(none, { read: 1000, looked: 40, walked: 0 }, true)).toBe(
+      'Lately in this book you read 2,400 words without looking any up. When you began it, you looked up 1 word in every 25.',
+    );
+    expect(lookUpLine({ read: 1000, looked: 40, walked: 0 }, none, false)).toBe(
+      'In this book you look up about 1 word in every 25 you read. Earlier in this book, you read 2,400 words without looking any up.',
+    );
   });
 
   it('adds words read to a sitting and keeps them through storage', () => {
@@ -96,7 +106,7 @@ describe('only words the reader opened themselves are look-ups (10 Dec)', () => 
   });
 });
 
-describe('the look-up line on Vocabulary (PG4)', () => {
+describe('the look-up line in the Reading log (PG4)', () => {
   it('says "when you began it" only when the counted sittings start with the book', () => {
     const counted = [sitting(START + DAY, 2000, 80), sitting(START + 2 * DAY, 2000, 20)];
     const fromStart = bookRates(counted, 'es', 'reloj')!;
@@ -125,17 +135,43 @@ describe("a book's rate when you began it and now (PG4)", () => {
   });
 });
 
-describe('months (PG5)', () => {
-  it('lists months with at least 1,000 words read, oldest first, with the books read in each', () => {
-    const oct = new Date(2026, 9, 3).getTime();
-    const nov = new Date(2026, 10, 3).getTime();
-    const months = monthCounts(
-      [sitting(START, 1000, 40), sitting(oct, 500, 5), sitting(nov, 1800, 20, { book: 'raton', title: 'El ratón Pérez' }), sitting(nov + DAY, 900, 10)],
-      'es',
-    );
-    expect(months.map((m) => m.month)).toEqual(['2026-09', '2026-11']);
-    expect(months[1]!.books).toEqual(['El ratón Pérez', 'El reloj de la montaña']);
-    expect(wordsPerLookUp(months[1]!)).toBe(90);
+describe('chapters compared (Reading log, version 28)', () => {
+  const inChapter = (chapter: string, section: number): Partial<Sitting> => ({ startChapter: chapter, endChapter: chapter, startSection: section, endSection: section });
+  const rates = (...all: Sitting[]) => chapterRates(all, 'es', 'reloj').map(({ chapter, per100 }) => [chapter, per100]);
+
+  it('gives the words looked up for every 100 read, in the order of the book, each chapter over all its sessions', () => {
+    expect(rates(sitting(START + DAY, 1000, 20, inChapter('II', 2)), sitting(START, 400, 30, inChapter('I', 1)), sitting(START + 2 * DAY, 600, 40, inChapter('I', 1)))).toEqual([['I', 7], ['II', 2]]);
+  });
+
+  it('takes the counts of each chapter from a session that went through several', () => {
+    const chapters = [{ chapter: 'I', section: 1, read: 500, lookUps: 50, walked: 0 }, { chapter: 'II', section: 2, read: 1000, lookUps: 10, walked: 0 }];
+    expect(rates(sitting(START, 1500, 60, { chapters }))).toEqual([['I', 10], ['II', 1]]);
+  });
+
+  it('leaves out an older session through two chapters, a chapter with little read, and one mostly gone through with Next', () => {
+    expect(
+      rates(
+        sitting(START, 1000, 20, { startChapter: 'I', endChapter: 'II', startSection: 1, endSection: 2 }),
+        sitting(START, 499, 20, inChapter('III', 3)),
+        sitting(START, 1000, 20, { ...inChapter('IV', 4), walked: 21 }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('keeps chapter I of one part apart from chapter I of the next', () => {
+    expect(rates(sitting(START, 500, 5, inChapter('I', 1)), sitting(START, 500, 10, inChapter('I', 9)))).toEqual([['I', 1], ['I', 2]]);
+  });
+
+  it('counts a chapter on the session it was read in, and not on one begun before chapters were counted', () => {
+    const place = { chapter: 'I', section: 1 };
+    const now = withOpened(withRead(withRead(sitting(START, 0, 0, { chapters: [] }), 30, place), 20), 'reader', place);
+    expect([now.read, now.lookUps, now.chapters]).toEqual([50, 1, [{ ...place, read: 30, lookUps: 1, walked: 0 }]]);
+    expect(withRead(sitting(START, 10, 0), 30, place).chapters).toBeUndefined();
+  });
+
+  it('reads the chapters of a stored session back, without what HiLight did not write', () => {
+    const chapter = { chapter: 'I', section: 1, read: 5, lookUps: 1, walked: 0 };
+    expect(cleanSitting({ ...sitting(START, 5, 1), chapters: [chapter, { ...chapter, read: -1 }, null, 'I'] })!.chapters).toEqual([chapter]);
   });
 });
 

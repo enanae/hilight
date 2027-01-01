@@ -67,24 +67,18 @@ export async function uploadScreenThenBook(ctx) {
     return area && !area.classList.contains('hidden') && window.__e2e.button('Open a book') !== null;
   }, { message: 'the upload screen with its "Open a book" button' });
   assert.ok(upload);
-  // The bottom bar shows how much is known only when turned on (story PG1).
-  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
-  await page.reload();
   await page.openBook(ctx.books.spanish);
-  await page.waitFor(() => window.__e2e.visible(document.querySelector('#footline .footline-bar')), { timeout: 30_000, message: 'the bar drawn once the book is scanned' });
   const shown = await page.evaluate(() => ({
     upload: window.__e2e.visible(document.querySelector('#upload-area')),
     words: window.__e2e.words().length,
     text: window.__e2e.content().textContent.includes('Marta vivía en una casa pequeña'),
     toolbar: window.__e2e.button('Menu', '#footline') !== null && window.__e2e.visible(document.querySelector('.running-head-title')),
-    bar: window.__e2e.visible(document.querySelector('#footline .footline-bar')),
     counts: window.__e2e.counts(),
   }));
   assert.equal(shown.upload, false, 'the upload screen is hidden once a book is open');
   assert.ok(shown.words > 100, `chapter 1 has word spans (${shown.words})`);
   assert.ok(shown.text, 'chapter 1 text is shown');
   assert.ok(shown.toolbar, 'the book\'s name and the footline are visible');
-  assert.ok(shown.bar, 'the bar of the book\'s words is visible');
   assert.ok(shown.counts.unknown > 100, `the unknown count is set (${shown.counts.unknown})`);
 }
 
@@ -337,12 +331,17 @@ export async function pagingByMarginTaps(ctx) {
   await page.click(nearLine.x, nearLine.y);
   await page.settled({ atLeast: 300 });
   assert.equal(await scrollTop(), start, `a tap just after "${nearLine.word}" at the end of a line does not page`);
+  // That tap opened the word's panel, and the next one beside the text only closes it (card-rules has the rule for every card).
+  // 12 px in: the outer few pixels can be the scroller's overlay scrollbar for a moment after the page was filled, which takes the tap.
+  const margin = { x: Math.min(page.width, geometry.content.right) - 12, y: (geometry.box.top + geometry.box.bottom) / 2 };
+  assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the tap beside the line opened the word');
+  await page.click(margin.x, margin.y);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
+  await page.settled({ atLeast: 300 });
+  assert.equal(await scrollTop(), start, 'the tap that closed the panel does not page');
 
   // In the margin, away from text: the right edge of the screen, mid-height.
-  // 12 px in: the outer few pixels can be the scroller's overlay scrollbar for a moment after the page was filled, which takes the tap.
-  const x = Math.min(page.width, geometry.content.right) - 12;
-  const y = (geometry.box.top + geometry.box.bottom) / 2;
-  await page.click(x, y);
+  await page.click(margin.x, margin.y);
   const after = await page.waitFor((s) => window.__e2e.scroller().scrollTop > s + 100 && window.__e2e.scroller().scrollTop, { message: 'the page moved forward' }, start);
   const screen = await page.evaluate(() => window.__e2e.scroller().clientHeight);
   assert.ok(Math.abs(after - start - (screen - 40)) < 5, `paged one screen less 40 px overlap (moved ${after - start}, screen ${screen})`);

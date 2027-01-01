@@ -1,11 +1,12 @@
 /** The phone's sheet going from one height to another, or away, on a spring; and its height once it stands still. */
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { springFrames } from '../../drag-motion';
+import { springFrames } from '../../../drag-motion';
 import { lowPanelDrawn } from '../../foot-margin';
 import { fixStep, wordTab } from '../../panel-state';
 import { GAP, hasOnlyUsualParts, lowDefinitionGrowth, lowPanelShape, reducedMotion, stateHeight, type SheetHeight } from '../popup-place';
 import type { SheetPose } from '../use-sheet-drag';
 import type { OpenPanel } from './open-panel';
+import type { PanelPlace } from './use-panel-place';
 
 export interface SheetSpring {
   settleSheet(asked: SheetHeight | 'closed', from?: { height: number; shift: number }, speed?: number): void;
@@ -13,11 +14,11 @@ export interface SheetSpring {
   keepWordClear(): void;
 }
 
-export function useSheetSpring({ element, surface, popup, placement, pose, sheetHeight, lowFits, lowShown, memory, liveRect, liveScroller }: OpenPanel, { reveal, setPose, close }: { reveal(): void; setPose(pose: SheetPose | null): void; close(): void }): SheetSpring {
+export function useSheetSpring({ element, surface, popup, placement, pose, sheetHeight, lowFits, lowShown, memory, liveRect, liveScroller }: OpenPanel, { reveal, keepClear, setPose, close }: Pick<PanelPlace, 'reveal' | 'keepClear'> & { setPose(pose: SheetPose | null): void; close(): void }): SheetSpring {
   /** The pose a change of height starts from, animated to the new height once drawn. */
   const settleFrom = useRef<{ height: number; shift: number; speed: number } | null>(null);
   /**
-   * The sheet's height as drawn, low or the whole panel, measured for drags that start at another height and for
+   * The low sheet's height as drawn, measured for drags that start at another height and for
    * scrolling the next word clear of it. Not while it settles, when it is drawn at a height on the way: once it has.
    */
   const measureDrawn = () => {
@@ -29,20 +30,18 @@ export function useSheetSpring({ element, surface, popup, placement, pose, sheet
       page.revealed = true;
       reveal();
     }
-    if (sheetHeight === 'large' || pose || placement.overKeyboard) return;
+    if (!lowShown || pose || placement.overKeyboard) return;
     const height = el.getBoundingClientRect().height;
-    const changed = memory.drawnFor.current !== surface?.anchor || Math.abs(height - memory.shownHeight.current) > 0.5;
-    memory.shownHeight.current = height;
-    if (lowShown) memory.lowHeight.current = height;
-    else memory.restHeight.current = height;
+    const changed = memory.drawnFor.current !== surface?.anchor || Math.abs(height - memory.lowHeight.current) > 0.5;
+    memory.lowHeight.current = height;
     // The foot margin of a vertical page keeps room for the low panel without its state line, with a definition of
     // the most lines it shows (VR1): a longer definition than this word's then covers no text and moves none.
-    const growth = lowShown && surface?.vertical ? lowDefinitionGrowth(el) : null;
+    const growth = surface?.vertical ? lowDefinitionGrowth(el) : null;
     if (growth !== null) keepWordInColumns(liveRect, liveScroller, () => lowPanelDrawn({ height: height - stateHeight(el), growth: hasOnlyUsualParts(el) ? growth : null, shape: lowPanelShape(el) }));
     memory.drawnFor.current = surface?.anchor ?? null;
     // Drawn for a new word, or grown for a longer definition: the word is kept clear of the sheet as drawn, by the
     // least scroll (story RT1); reveal does nothing when it is clear.
-    if (changed) reveal();
+    if (changed) keepClear();
   };
   const latestMeasure = useRef(measureDrawn);
   latestMeasure.current = measureDrawn;
@@ -51,7 +50,7 @@ export function useSheetSpring({ element, surface, popup, placement, pose, sheet
     const el = element.current;
     if (!el || !placement?.sheet || 'settling' in el.dataset || sheetHeight === 'large' || pose || placement.overKeyboard) return;
     if (memory.drawnFor.current !== surface?.anchor) return;
-    reveal();
+    keepClear();
   };
   const latestKeepClear = useRef(keepWordClear);
   latestKeepClear.current = keepWordClear;

@@ -145,7 +145,8 @@ export async function phoneAPatternsOwnWordShowsThePatternAndSavesItAsOnePhrase(
   const second = await page.wordRect('なりませんでした', 0, { scroll: true });
   assert.ok(second, 'なりませんでした is a word of its own');
   await page.click(second.x, second.y);
-  await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the other form names the pattern', timeout: 10_000 });
+  // Marked, it opens whole, as printed there, with its definition (Ane, 26 Dec 2026).
+  await page.waitFor(() => /must/.test(window.__e2e.popup()?.querySelector('.marked-phrase')?.textContent ?? '') && /なりませんでした/.test(window.__e2e.popupLabel() ?? ''), { message: 'the other form opens the pattern', timeout: 10_000 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/ja-pattern-drawn.png`);
   // Saved, it is drawn on the page as a phrase is, with its level, in both of its forms.
   const drawn = await page.evaluate(() => [...window.__e2e.words('ならない'), ...window.__e2e.words('なりませんでした')].map((w) => w.closest('.hl-chunk')?.dataset.level ?? null));
@@ -252,7 +253,8 @@ export async function phoneALevelSavedUnderTheDictionarysVariantSpellingShowsOnT
   let rows = [];
   for (let tries = 0; tries < 20; tries++) {
     rows = await store(null);
-    if (rows.length === 1) break;
+    // Stored a moment after the page shows it; until then the one row is the old one, 閑逛.
+    if (rows.length === 1 && rows[0] === '閒逛:1') break;
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
   assert.deepEqual(rows, ['閒逛:1'], `the level is kept under 閒逛 only (${JSON.stringify(rows)})`);
@@ -368,7 +370,7 @@ export async function phoneAPatternAroundAClauseIsOneCardAndKeepsTheClausesMarks
   await closePanel(page);
   const chen = await page.wordRect('趁', 0);
   await page.click(chen.x, chen.y);
-  await page.waitFor(() => !!window.__e2e.popup()?.querySelector('.pattern-card-head'), { message: 'the pattern opens from its own word', timeout: 10_000 });
+  await page.waitFor(() => /趁.*的時候/.test(window.__e2e.popup()?.querySelector('.marked-phrase')?.textContent ?? ''), { message: 'the pattern opens from its own word', timeout: 10_000 });
 }
 
 /** Saved phrases, written into the phrases' database before the app reads it. */
@@ -480,8 +482,8 @@ export async function laptopASavedPatternIsNamedInPlainWordsWithItsFormsInTheBoo
 
 export async function phoneNextWordGoesIntoTheGapOfASavedPattern(ctx) {
   // Ane, 17 Dec 2026: on 一邊……一邊, saved, Next word went straight on to 找 and never stopped at 閒逛, the word in the
-  // pattern's gap. Since 18 Dec Next and Previous go word by word inside phrases ("word by word inside phrases"): each
-  // 一邊 is a stop, its panel showing the pattern, and 閒逛 between them; Previous walks back the same way.
+  // pattern's gap. Since 26 Dec the pattern is one stop, at its first 一邊, and opens whole ("Stop once on the phrase");
+  // 閒逛 is a stop of its own, and the second 一邊 is passed over. Previous walks back the same way.
   const page = await openWithAnalyser(ctx, ctx.books.chineseBothWhile, 'zh');
   const rect = await page.wordRect('一邊', 0, { scroll: true });
   assert.ok(rect, '一邊 is on the page');
@@ -501,7 +503,7 @@ export async function phoneNextWordGoesIntoTheGapOfASavedPattern(ctx) {
   const showsPattern = () => {
     const popup = window.__e2e.popup()?.cloneNode(true);
     popup?.querySelectorAll('rt').forEach((rt) => rt.remove());
-    return /一邊閒逛一邊/.test((popup?.textContent ?? '').replace(/[\s，]/g, '')) && !!window.__e2e.popup()?.querySelector('.word-panel-low-times, .pattern-card-words');
+    return /一邊閒逛一邊/.test((popup?.textContent ?? '').replace(/[\s，]/g, '')) && !!window.__e2e.popup()?.querySelector('.marked-phrase');
   };
   // The words by their place among the chapter's words, from the pattern's first 一邊.
   const first = await page.evaluate(() => window.__e2e.words().findIndex((s) => s.textContent === '一邊'));
@@ -513,15 +515,13 @@ export async function phoneNextWordGoesIntoTheGapOfASavedPattern(ctx) {
     await page.clickButton(name, { within: '.hl-popup' });
     await onWord(first + offset, what);
   };
-  await stepTo('Next word', 0, 'Next word: the first 一邊');
-  await page.waitFor(showsPattern, { message: "the first 一邊's panel shows the pattern", timeout: 10_000 });
+  await page.clickButton('Next word', { within: '.hl-popup' });
+  await page.waitFor(showsPattern, { message: 'the pattern opened whole', timeout: 10_000 });
   await stepTo('Next word', 1, 'Next word: 閒逛, the word in its gap');
-  await stepTo('Next word', second, 'Next word: the second 一邊');
-  await page.waitFor(showsPattern, { message: "the second 一邊's panel shows the pattern", timeout: 10_000 });
   await stepTo('Next word', second + 1, 'Next word: on past the pattern');
-  await stepTo('Previous word', second, 'Previous: back to the second 一邊');
   await stepTo('Previous word', 1, 'Previous: back to 閒逛');
-  await stepTo('Previous word', 0, 'Previous: back to the first 一邊');
+  await page.clickButton('Previous word', { within: '.hl-popup' });
+  await page.waitFor(showsPattern, { message: 'Previous: back to the whole pattern', timeout: 10_000 });
 }
 
 /**

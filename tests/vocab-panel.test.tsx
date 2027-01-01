@@ -23,7 +23,7 @@ vi.mock('../src/dictionary/lookup', () => ({
 vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
-    reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, revealWord: vi.fn() },
+    reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, screenSpan: () => null, placeInSection: () => 0, revealWord: vi.fn() },
   };
 });
 vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn() }));
@@ -86,9 +86,9 @@ function orders(): { labels: string[]; chosen: string | undefined } {
   return { labels: buttons.map((b) => b.textContent ?? ''), chosen: buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent ?? undefined };
 }
 
-/** Wait for the book's scan, which the share line "54% of this book's text you marked Known" shows. */
+/** Wait until the book is read through: "Listing the words in the book…" is gone. How much of it is Known is not said here (Ane, 30 Dec). */
 async function scanned(): Promise<void> {
-  await waitFor(() => expect(document.querySelector('.vt-share')).toBeTruthy());
+  await waitFor(() => expect(document.querySelector('.vb-empty')?.textContent ?? '').not.toContain('Listing the words'));
 }
 
 function listedWords(): string[] {
@@ -132,9 +132,8 @@ describe('VocabPanel with saved words', () => {
     panel.value = 'vocab';
     await waitFor(() => expect(listedWords().sort()).toEqual(['casa', 'perro']));
     expect(document.getElementById('vocab-panel')?.classList.contains('open')).toBe(true);
-    // Words or Phrases in the title row (VT1); without a book no share of the book and no Most frequent (VT12).
+    // Words or Phrases in the title row (VT1); without a book no Most frequent (VT12).
     expect([...screen.getByRole('group', { name: 'Show' }).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Words', 'Phrases']);
-    expect(document.querySelector('.vt-share')).toBeNull();
     expect(orders()).toEqual({ labels: ['Recent', 'A to Z'], chosen: 'Recent' });
     // Without a book the search looks through the saved words.
     expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search 2 Spanish words');
@@ -143,7 +142,7 @@ describe('VocabPanel with saved words', () => {
     // ⋯ beside the search holds only Choose several and Export your words (SP4); Forget stays on Settings' Data page (VT11).
     // (The second ⋯, in the title row, fades in only once the search has scrolled away: VT17.)
     fireEvent.click(document.querySelector<HTMLElement>('.vt-search-row .action-menu-button')!);
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Select', 'Back up now']);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Select', 'Change levels and colours', 'Back up now']);
   });
 
   it('filters by level', async () => {
@@ -159,8 +158,8 @@ describe('VocabPanel with saved words', () => {
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(screen.getByText(/not saved in your vocabulary list/)).toBeTruthy());
     // Unknown has no total in the language: the words never marked are the book's only.
-    expect(document.querySelector('.vt-showing')?.textContent).toBe('Showing only Unknown wordsShow all');
-    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    expect(document.querySelector('.vt-showing')?.textContent).toBe('Showing only Unknown wordsShow all levels');
+    fireEvent.click(within(document.querySelector<HTMLElement>('.vt-showing')!).getByRole('button', { name: 'Show all levels' }));
     await waitFor(() => expect(listedWords()).toHaveLength(2));
   });
 
@@ -206,7 +205,7 @@ describe('VocabPanel with saved words', () => {
     fireEvent.click(await screen.findByText('el perro viejo', { selector: '.vb-row-word' }));
     const sheet = await screen.findByRole('dialog', { name: 'el perro viejo' });
     expect(within(sheet).getByText('the old dog')).toBeTruthy();
-    expect(within(sheet).getByRole('button', { name: 'Back to Vocabulary' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to Vocabulary' })).toBeTruthy();
     // One sheet: the book's own phrase panel is not opened on top.
     expect(document.querySelectorAll('.vt-word')).toHaveLength(1);
     fireEvent.click(within(sheet).getByRole('button', { name: 'Known' }));
@@ -406,6 +405,26 @@ describe('VocabPanel with a book open', () => {
     expect(listedWords()).toContain('grande');
     expect(listedWords()).not.toContain('lejos');
     expect(rowWord('grande').dataset.level).toBe('0');
+  });
+
+  it('shows every Learning word on Show all, not every word of the book, and goes back to this book (simulated readers, 25 Dec 2026)', async () => {
+    await saveWords([{ word: 'barco', level: 1 }]);
+    await openPanel();
+    await scanned();
+    const showing = () => within(document.querySelector<HTMLElement>('.vt-showing')!);
+    fireEvent.click(filterButton('Learning'));
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    fireEvent.click(await waitFor(() => showing().getByRole('button', { name: 'Show all 2' })));
+    await waitFor(() => expect(listedWords().sort()).toEqual(['barco', 'casa']));
+    expect(filterButton('Learning').getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('.vt-level-total-where')?.textContent).toBe('In all your Spanish books, not only this one');
+    fireEvent.click(showing().getByRole('button', { name: 'Only this book' }));
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    // Another level is this book's again.
+    fireEvent.click(showing().getByRole('button', { name: 'Show all 2' }));
+    fireEvent.click(filterButton('Known'));
+    fireEvent.click(filterButton('Learning'));
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
   });
 
   it('says in the search what it looks through: every word of the book, not only the saved ones (R21)', async () => {

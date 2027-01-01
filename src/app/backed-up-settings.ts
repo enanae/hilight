@@ -4,9 +4,9 @@ import { DIARY_KEY, cleanSittings, mergeSittings, readSittings, writeSittings, t
 import { sittings } from './diary';
 import { BOOK_DIRECTIONS_KEY, cleanDirections, mergeDirections } from './book-direction';
 import { BOOK_READING_KEY, cleanBookReading, mergeBookReading } from './book-reading';
-import { TOP_STRIP_KEY, isTopStrip, topStrip } from './top-strip';
-import { BOTTOM_BAR_KEY, BOTTOM_BAR_KNOWN_KEY, bottomBarKnown, bottomBarShows, isBottomBarKnown, isBottomBarShows, type BottomBarShows } from './bottom-bar';
-import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
+import { TOP_STRIP_KEY, isTopStrip } from './top-strip';
+import { BOTTOM_BAR_KEY, isBottomBarShows } from './bottom-bar';
+import { FETCH_AHEAD_KEY, isFetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
 import { cleanNotForMe, mergeNotForMe, NOT_FOR_ME_KEY } from '../vocab/not-for-me';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, validLevels, type LevelConfig } from '../levels/config';
@@ -14,22 +14,25 @@ import type { Corrections } from '../text/corrections';
 import { READ_AS_KEY, cleanReadings, mergeReadings } from '../phrases/forms';
 import { mergeCorrections, parseAllCorrections } from './corrections';
 import { RECORD_KEYS } from './backup-records';
-import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
-import { definitionShown, DEFINITION_SHOWN_KEY, readingHand, READING_HAND_KEY } from './word-sheet';
-import { chosenStartSteps, cleanStartSteps, storedStartSteps, PRACTICE_MOVES_LEVELS_KEY, PRACTICE_PHRASES_KEY, practiceMovesLevels, practicePhrases, readPhraseOrder, readPracticeSize, readSessionSize, sessionSize, SESSION_SIZE_KEY, SESSION_SIZES, START_STEPS_KEY, type SessionSize } from '../practice/settings';
+import { MOVE_AFTER_MARK_KEY, STOP_AT_KNOWN_KEY } from './word-mode';
+import { DEFINITION_SHOWN_KEY, READING_HAND_KEY } from './word-sheet';
+import { NEW_A_DAY_KEY, PAUSE_ABOVE_KEY, readNewADay, readPauseAbove } from '../practice/new-words';
+import { cleanStartSteps, storedStartSteps, PRACTICE_MOVES_LEVELS_KEY, PRACTICE_PHRASES_KEY, readPhraseOrder, SESSION_SIZE_KEY, SESSION_SIZES, START_STEPS_KEY, type SessionSize } from '../practice/settings';
 import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
-import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
-import { STRONGER_MARKS_KEY, chosenStrongerMarks } from './mark-strength';
-import { BACKUP_NOTES_KEY, BACKUP_REMIND_KEY, BACKUP_TIMES_KEY, backupNotes, backupRemind, backupTimes } from './backup-settings';
+import { TAP_CHANGES_LEVEL_KEY } from './level-ring';
+import { STRONGER_MARKS_KEY } from './mark-strength';
+import { BACKUP_NOTES_KEY, BACKUP_REMIND_KEY, BACKUP_TIMES_KEY } from './backup-settings';
 import { cleanSensePicks, mergeSensePicks, SENSE_PICKS_KEY } from './sense-picks';
 import { BOOK_TITLES_KEY, cleanBookTitles, mergeBookTitles } from './book-titles';
 import { allFormsLeft, cleanFormsLeft, FORMS_LEFT_KEY, mergeFormsLeft } from '../vocab/forms-left';
-import { cleanSorted, mergeSorted, SORT_SIZE_KEY, sortSize, SORTED_KEY } from './sort';
-import { LISTEN_VOICE_KEY, listenVoiceChoice, READ_ALOUD_KEY, readsAloud, SOUNDS_KEY, soundsOn, VIBRATION_KEY, vibrationOn } from '../sound/settings';
-import { GESTURE_SCHEME_KEY, gestureScheme, OFFERED_SCHEMES } from './gesture-scheme';
+import { cleanSorted, mergeSorted, SORT_SIZE_KEY, SORTED_KEY } from './sort';
+import { LISTEN_VOICE_KEY, READ_ALOUD_KEY, SOUNDS_KEY, VIBRATION_KEY } from '../sound/settings';
+import { GESTURE_SCHEME_KEY, OFFERED_SCHEMES } from './gesture-scheme';
 import type { GestureScheme } from '../reader/gestures';
-import { isStoredLevelNames, keepLevelNames, LEVEL_NAMES_KEY, type StoredLevelNames } from './level-names';
-import { READ_PAST_KEY, readPastKnown } from './read-past';
+import { isStoredLevelNames, LEVEL_NAMES_KEY } from './level-names';
+import { WORD_PANEL_KEY } from './own-word-panel';
+import { mergePanels, readPanels, writePanels, type StoredPanels } from '../word-panel/stored-panels';
+import { READ_PAST_KEY } from './read-past';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
 import { cleanWordLists, mergeWordLists, WORD_LISTS_KEY } from '../vocab/word-lists';
@@ -41,38 +44,32 @@ import { setVisitCount, visitCountOn, VISIT_COUNT_KEY } from './visit-count';
 import {
   BOOK_POSITIONS_KEY,
   BOOK_POSITIONS_MAX,
-  chineseReadingStyle,
-  chineseVariant,
   CHINESE_READING_KEY,
   CHINESE_VARIANT_KEY,
-  defaultBookLanguage,
   DEFAULT_BOOK_LANGUAGE_KEY,
-  fontSize,
   FONT_SIZE,
   FONT_SIZE_KEY,
   isBookPosition,
   isJustify,
   isLineSpacing,
   isTheme,
-  justify,
   LANGUAGES,
   levels,
-  lineSpacing,
-  showLastSeen,
-  showsHanja,
   SHOW_HANJA_KEY,
-  showsWordParts,
   WORD_PARTS_KEY,
-  coverLearning,
   COVER_LEARNING_KEY,
-  theme,
   THEME_KEY,
   type BookPosition,
-  type Justify,
-  type LineSpacing,
-  type Theme,
 } from './state';
 import { isObject, isText, isLanguage } from './backup-format';
+
+/** Panels that can be used, or nothing: a backup from another version may hold parts this one does not have. */
+function cleanWordPanel(value: unknown): unknown {
+  const clean = readPanels(value);
+  return Object.keys(clean).length > 0 ? clean : undefined;
+}
+
+const withRestoredPanels = (restored: unknown): string => writePanels(mergePanels(readPanels(readJson(WORD_PANEL_KEY)), restored as StoredPanels));
 
 interface Setting {
   /** Its name in the file. */
@@ -85,7 +82,10 @@ interface Setting {
   format: 'json' | 'text';
   /** The value if it is well formed, else undefined, which drops it. */
   clean(value: unknown): unknown;
-  /** Make the open page show a restored value, where that is cheap. Returns true when only a reload does. */
+  /**
+   * What the open page needs besides taking over the stored value, which every kept setting does by itself
+   * (takeOverStored in kept-setting.ts). Returns true when only opening HiLight again shows the restored value.
+   */
   apply?(value: unknown): boolean | void;
   /** Merge a restored value into the stored one, in place of writing it over it and `apply`. */
   merge?(value: unknown): void;
@@ -156,7 +156,7 @@ export function cleanBookPositions(value: unknown): BookPosition[] | undefined {
     .filter((e) => !seen.has(placeOf(e)) && seen.add(placeOf(e)))
     .map((e) => {
       const entry: BookPosition = { book: e.book, sectionIndex: e.sectionIndex, scrollFraction: e.scrollFraction };
-      for (const field of ['textOffset', 'lineShift', 'edition', 'sentence', 'chapter'] as const) if (e[field] !== undefined) Object.assign(entry, { [field]: e[field] });
+      for (const field of ['textOffset', 'lineShift', 'fragment', 'left', 'edition', 'sentence', 'chapter'] as const) if (e[field] !== undefined) Object.assign(entry, { [field]: e[field] });
       return entry;
     })
     .slice(0, BOOK_POSITIONS_MAX);
@@ -180,6 +180,8 @@ export function readJson(key: string): unknown {
     return undefined;
   }
 }
+
+const onOrOffIn = (value: unknown) => (value === 'on' || value === 'off' ? value : undefined);
 
 /**
  * Every localStorage key a backup holds, and no other: add a setting here and
@@ -289,37 +291,16 @@ export const SETTINGS: Setting[] = [
       const n = typeof v === 'string' ? Number.parseFloat(v) : v;
       return typeof n === 'number' && Number.isFinite(n) ? Math.min(FONT_SIZE.max, Math.max(FONT_SIZE.min, n)) : undefined;
     },
-    apply: (v) => {
-      fontSize.value = v as number;
-    },
   },
-  {
-    name: 'lineSpacing',
-    said: 'line spacing',
-    key: 'hilight-line-spacing',
-    format: 'text',
-    clean: (v) => (isLineSpacing(v) ? v : undefined),
-    apply: (v) => {
-      lineSpacing.value = v as LineSpacing;
-    },
-  },
-  {
-    name: 'justify',
-    said: 'justify text',
-    key: 'hilight-justify',
-    format: 'text',
-    clean: (v) => (isJustify(v) ? v : undefined),
-    apply: (v) => {
-      justify.value = v as Justify;
-    },
-  },
+  { name: 'lineSpacing', said: 'line spacing', key: 'hilight-line-spacing', format: 'text', clean: (v) => (isLineSpacing(v) ? v : undefined) },
+  { name: 'justify', said: 'justify text', key: 'hilight-justify', format: 'text', clean: (v) => (isJustify(v) ? v : undefined) },
   {
     // Still kept in a backup (and written by this version) so that an older version restores the same look; the
     // Unknown level's style says it now, so a restored value is applied to the configuration after the loop below.
     name: 'markUnknown',
     key: MARK_UNKNOWN_KEY,
     format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    clean: onOrOffIn,
   },
   {
     // A preference: a restored configuration replaces this device's. Words keep their ids either way (see levels/config.ts).
@@ -328,78 +309,34 @@ export const SETTINGS: Setting[] = [
     key: LEVELS_KEY,
     format: 'json',
     clean: (v) => validLevels(v) ?? undefined,
+    // As the file has them: read back from storage, an old switch here ("No mark") would change them (restoreUnknownMark).
     apply: (v) => {
       levels.value = v as LevelConfig;
     },
   },
-  {
-    name: 'theme',
-    said: 'colours',
-    key: THEME_KEY,
-    format: 'text',
-    clean: (v) => (isTheme(v) ? v : undefined),
-    apply: (v) => {
-      theme.value = v as Theme;
-    },
-  },
-  {
-    name: 'fetchAhead',
-    said: 'download definitions ahead',
-    key: FETCH_AHEAD_KEY,
-    format: 'text',
-    clean: (v) => (isFetchAheadValue(v) ? v : undefined),
-    apply: (v) => {
-      fetchAheadSetting.value = v as FetchAheadValue;
-    },
-  },
+  { name: 'theme', said: 'colours', key: THEME_KEY, format: 'text', clean: (v) => (isTheme(v) ? v : undefined) },
+  { name: 'fetchAhead', said: 'download definitions ahead', key: FETCH_AHEAD_KEY, format: 'text', clean: (v) => (isFetchAheadValue(v) ? v : undefined) },
   {
     // The open book was read in the current language, so a different one waits for a reload.
     name: 'wordModeAllWords',
     said: 'go to every word, Known words too',
     key: STOP_AT_KNOWN_KEY,
     format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      stopAtKnown.value = v === 'on';
-    },
+    clean: onOrOffIn,
   },
+  { name: 'wordModeMoveOn', said: 'move on to the next word', key: MOVE_AFTER_MARK_KEY, format: 'text', clean: onOrOffIn },
+  { name: 'wordSheetDefinition', said: 'show the definition', key: DEFINITION_SHOWN_KEY, format: 'text', clean: (v) => (v === 'always' || v === 'tap' ? v : undefined) },
+  { name: 'readingHand', said: 'the hand you read with', key: READING_HAND_KEY, format: 'text', clean: (v) => (v === 'right' || v === 'left' ? v : undefined) },
+  { name: 'levelNames', said: 'the names on the level buttons', key: LEVEL_NAMES_KEY, format: 'text', clean: (v) => (isStoredLevelNames(v) ? v : undefined) },
   {
-    name: 'wordModeMoveOn',
-    said: 'move on to the next word',
-    key: MOVE_AFTER_MARK_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      moveAfterMark.value = v === 'on';
-    },
-  },
-  {
-    name: 'wordSheetDefinition',
-    said: 'show the definition',
-    key: DEFINITION_SHOWN_KEY,
-    format: 'text',
-    clean: (v) => (v === 'always' || v === 'tap' ? v : undefined),
-    apply: (v) => {
-      definitionShown.value = v === 'tap' ? 'tap' : 'always';
-    },
-  },
-  {
-    name: 'readingHand',
-    said: 'the hand you read with',
-    key: READING_HAND_KEY,
-    format: 'text',
-    clean: (v) => (v === 'right' || v === 'left' ? v : undefined),
-    apply: (v) => {
-      readingHand.value = v === 'left' ? 'left' : 'right';
-    },
-  },
-  {
-    name: 'levelNames',
-    said: 'the names on the level buttons',
-    key: LEVEL_NAMES_KEY,
-    format: 'text',
-    clean: (v) => (isStoredLevelNames(v) ? v : undefined),
-    apply: (v) => keepLevelNames(v as StoredLevelNames),
+    // A panel made here for a language that the backup has none for stays.
+    name: 'wordPanel',
+    said: 'your word panel',
+    key: WORD_PANEL_KEY,
+    format: 'json',
+    clean: cleanWordPanel,
+    merge: (v) => writeStored(WORD_PANEL_KEY, withRestoredPanels(v)),
+    wouldChange: (v) => withRestoredPanels(v) !== writePanels(readPanels(readJson(WORD_PANEL_KEY))),
   },
   {
     name: 'practiceStartSteps',
@@ -411,121 +348,26 @@ export const SETTINGS: Setting[] = [
       const steps = cleanStartSteps(v);
       return Object.keys(steps).length > 0 ? storedStartSteps(steps) : undefined;
     },
-    apply: (v) => {
-      chosenStartSteps.value = cleanStartSteps(v);
-    },
   },
+  { name: 'practicePhrases', said: 'saved phrases in practice', key: PRACTICE_PHRASES_KEY, format: 'text', clean: (v) => readPhraseOrder(v) },
   {
-    name: 'practicePhrases',
-    said: 'saved phrases in practice',
-    key: PRACTICE_PHRASES_KEY,
+    name: 'newWordsADay',
+    said: 'how many new words are added to Practice each day',
+    key: NEW_A_DAY_KEY,
     format: 'text',
-    clean: (v) => readPhraseOrder(v),
-    apply: (v) => {
-      practicePhrases.value = readPhraseOrder(v) ?? 'mixed';
-    },
+    // Kept as stored: "0" is None.
+    clean: (v) => (readNewADay(v) === undefined ? undefined : v),
   },
-  {
-    name: 'practiceMovesLevels',
-    said: 'let Practice move words between levels',
-    key: PRACTICE_MOVES_LEVELS_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      practiceMovesLevels.value = v !== 'off';
-    },
-  },
-  {
-    name: 'showLastLookup',
-    said: 'the sentence where you last looked a word up',
-    key: 'hilight-last-seen',
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      showLastSeen.value = v === 'on';
-    },
-  },
-  {
-    name: 'wordParts',
-    said: 'the parts of long words',
-    key: WORD_PARTS_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      showsWordParts.value = v === 'on';
-    },
-  },
-  {
-    name: 'showHanja',
-    said: 'Hanja behind Korean words',
-    key: SHOW_HANJA_KEY,
-    format: 'text',
-    clean: (v) => (v === 'yes' || v === 'no' ? v : undefined),
-    apply: (v) => {
-      showsHanja.value = v === 'yes';
-    },
-  },
-  {
-    name: 'bottomBar',
-    said: 'the bottom bar',
-    key: BOTTOM_BAR_KEY,
-    format: 'text',
-    clean: (v) => (isBottomBarShows(v) ? v : undefined),
-    apply: (v) => {
-      bottomBarShows.value = v as BottomBarShows;
-    },
-  },
-  {
-    name: 'bottomBarKnown',
-    // Its own name, as Settings gives it: a change to both bottom bar settings is said as two (D-025).
-    said: 'how much of the book you know in the bottom bar',
-    key: BOTTOM_BAR_KNOWN_KEY,
-    format: 'text',
-    clean: (v) => (isBottomBarKnown(v) ? v : undefined),
-    apply: (v) => {
-      if (isBottomBarKnown(v)) bottomBarKnown.value = v;
-    },
-  },
-  {
-    name: 'topStrip',
-    said: 'the strip at the top of the page',
-    key: TOP_STRIP_KEY,
-    format: 'text',
-    clean: (v) => (isTopStrip(v) ? v : undefined),
-    apply: (v) => {
-      if (isTopStrip(v)) topStrip.value = v;
-    },
-  },
-  {
-    name: 'coverLearning',
-    said: 'cover the definition of Learning words',
-    key: COVER_LEARNING_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      coverLearning.value = v === 'on';
-    },
-  },
-  {
-    name: 'strongerMarks',
-    said: 'thicker underlines',
-    key: STRONGER_MARKS_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      chosenStrongerMarks.value = v === 'on';
-    },
-  },
-  {
-    name: 'tapChangesLevel',
-    said: 'when you click a word',
-    key: TAP_CHANGES_LEVEL_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      clickChangesLevel.value = v === 'on';
-    },
-  },
+  { name: 'newWordsPauseAbove', said: 'when new words are paused in Practice', key: PAUSE_ABOVE_KEY, format: 'text', clean: (v) => (readPauseAbove(v) === undefined ? undefined : v) },
+  { name: 'practiceMovesLevels', said: 'let Practice move words between levels', key: PRACTICE_MOVES_LEVELS_KEY, format: 'text', clean: onOrOffIn },
+  { name: 'showLastLookup', said: 'the sentence where you last looked a word up', key: 'hilight-last-seen', format: 'text', clean: onOrOffIn },
+  { name: 'wordParts', said: 'the parts of long words', key: WORD_PARTS_KEY, format: 'text', clean: onOrOffIn },
+  { name: 'showHanja', said: 'Hanja behind Korean words', key: SHOW_HANJA_KEY, format: 'text', clean: (v) => (v === 'yes' || v === 'no' ? v : undefined) },
+  { name: 'bottomBar', said: 'the bottom bar', key: BOTTOM_BAR_KEY, format: 'text', clean: (v) => (isBottomBarShows(v) ? v : undefined) },
+  { name: 'topStrip', said: 'how much of the book you know in the bottom bar', key: TOP_STRIP_KEY, format: 'text', clean: (v) => (isTopStrip(v) ? v : undefined) },
+  { name: 'coverLearning', said: 'cover the definition of Learning words', key: COVER_LEARNING_KEY, format: 'text', clean: onOrOffIn },
+  { name: 'strongerMarks', said: 'thicker underlines', key: STRONGER_MARKS_KEY, format: 'text', clean: onOrOffIn },
+  { name: 'tapChangesLevel', said: 'when you click a word', key: TAP_CHANGES_LEVEL_KEY, format: 'text', clean: onOrOffIn },
   {
     // Languages whose table of word forms is turned off, { "es": "off" }. A restore turns off the languages it lists and
     // leaves the others as they are on this device. A table in use stops being used when the page is loaded again.
@@ -556,146 +398,20 @@ export const SETTINGS: Setting[] = [
     merge: (v) => mergeFormsLeft(v as Record<string, string[]>),
   },
   { name: 'sortedByHand', key: SORTED_KEY, format: 'json', clean: cleanSorted, merge: (v) => mergeSorted(v as Record<string, string[]>) },
-  {
-    name: 'sounds',
-    said: 'sound',
-    key: SOUNDS_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      soundsOn.value = v === 'on';
-    },
-  },
-  {
-    name: 'vibration',
-    said: 'vibration',
-    key: VIBRATION_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      vibrationOn.value = v === 'on';
-    },
-  },
-  {
-    name: 'readAloud',
-    said: 'reading words aloud when you open them',
-    key: READ_ALOUD_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      readsAloud.value = v === 'on';
-    },
-  },
-  {
-    name: 'listenVoice',
-    said: 'your choice of voice for reading aloud',
-    key: LISTEN_VOICE_KEY,
-    format: 'text',
-    clean: (v) => (v === 'device' || v === 'hilight' ? v : undefined),
-    apply: (v) => {
-      listenVoiceChoice.value = v as 'device' | 'hilight';
-    },
-  },
-  {
-    name: 'chineseVariant',
-    said: 'the characters Chinese is written in',
-    key: CHINESE_VARIANT_KEY,
-    format: 'text',
-    clean: (v) => (v === 'tw' || v === 'cn' ? v : undefined),
-    apply: (v) => {
-      chineseVariant.value = v as 'tw' | 'cn';
-    },
-  },
-  {
-    name: 'chineseReadings',
-    said: 'how Chinese readings are written',
-    key: CHINESE_READING_KEY,
-    format: 'text',
-    clean: (v) => (v === 'pinyin' || v === 'zhuyin' || v === 'both' ? v : undefined),
-    apply: (v) => {
-      chineseReadingStyle.value = v as 'pinyin' | 'zhuyin' | 'both';
-    },
-  },
-  {
-    name: 'defaultBookLanguage',
-    said: 'the language for books whose file does not name one',
-    key: DEFAULT_BOOK_LANGUAGE_KEY,
-    format: 'text',
-    clean: (v) => (isLanguage(v) ? v : undefined),
-    apply: (v) => {
-      defaultBookLanguage.value = v as string;
-    },
-  },
-  {
-    name: 'touchGestures',
-    said: 'when you tap a word',
-    key: GESTURE_SCHEME_KEY,
-    format: 'text',
-    clean: (v) => (OFFERED_SCHEMES.includes(v as GestureScheme) ? v : undefined),
-    apply: (v) => {
-      gestureScheme.value = v as GestureScheme;
-    },
-  },
-  {
-    name: 'practiceSize',
-    said: 'how many words each practice has',
-    key: SESSION_SIZE_KEY,
-    format: 'text',
-    clean: (v) => (v === 'all' || SESSION_SIZES.includes(Number(v) as SessionSize) ? v : undefined),
-    apply: (v) => {
-      sessionSize.value = readPracticeSize(v);
-    },
-  },
-  {
-    name: 'sortSize',
-    said: 'how many words you sort at a time',
-    key: SORT_SIZE_KEY,
-    format: 'text',
-    clean: (v) => (SESSION_SIZES.includes(Number(v) as SessionSize) ? v : undefined),
-    apply: (v) => {
-      sortSize.value = readSessionSize(v);
-    },
-  },
-  {
-    name: 'readPastKnown',
-    said: 'mark the underlined words on a page Known when you turn it',
-    key: READ_PAST_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      readPastKnown.value = v === 'on';
-    },
-  },
-  {
-    name: 'backupReminder',
-    said: 'remind me to back up',
-    key: BACKUP_REMIND_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      backupRemind.value = v === 'on';
-    },
-  },
-  {
-    name: 'backupNotes',
-    said: 'include my notes in backups',
-    key: BACKUP_NOTES_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      backupNotes.value = v === 'on';
-    },
-  },
-  {
-    name: 'backupTimes',
-    said: 'include my reading log in backups',
-    key: BACKUP_TIMES_KEY,
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      backupTimes.value = v === 'on';
-    },
-  },
+  { name: 'sounds', said: 'sound', key: SOUNDS_KEY, format: 'text', clean: onOrOffIn },
+  { name: 'vibration', said: 'vibration', key: VIBRATION_KEY, format: 'text', clean: onOrOffIn },
+  { name: 'readAloud', said: 'reading words aloud when you open them', key: READ_ALOUD_KEY, format: 'text', clean: onOrOffIn },
+  { name: 'listenVoice', said: 'your choice of voice for reading aloud', key: LISTEN_VOICE_KEY, format: 'text', clean: (v) => (v === 'device' || v === 'hilight' ? v : undefined) },
+  { name: 'chineseVariant', said: 'the characters Chinese is written in', key: CHINESE_VARIANT_KEY, format: 'text', clean: (v) => (v === 'tw' || v === 'cn' ? v : undefined) },
+  { name: 'chineseReadings', said: 'how Chinese readings are written', key: CHINESE_READING_KEY, format: 'text', clean: (v) => (v === 'pinyin' || v === 'zhuyin' || v === 'both' ? v : undefined) },
+  { name: 'defaultBookLanguage', said: 'the language for books whose file does not name one', key: DEFAULT_BOOK_LANGUAGE_KEY, format: 'text', clean: (v) => (isLanguage(v) ? v : undefined) },
+  { name: 'touchGestures', said: 'when you tap a word', key: GESTURE_SCHEME_KEY, format: 'text', clean: (v) => (OFFERED_SCHEMES.includes(v as GestureScheme) ? v : undefined) },
+  { name: 'practiceSize', said: 'how many words each practice has', key: SESSION_SIZE_KEY, format: 'text', clean: (v) => (v === 'all' || SESSION_SIZES.includes(Number(v) as SessionSize) ? v : undefined) },
+  { name: 'sortSize', said: 'how many words you sort at a time', key: SORT_SIZE_KEY, format: 'text', clean: (v) => (SESSION_SIZES.includes(Number(v) as SessionSize) ? v : undefined) },
+  { name: 'readPastKnown', said: 'mark the underlined words on a page Known when you turn it', key: READ_PAST_KEY, format: 'text', clean: onOrOffIn },
+  { name: 'backupReminder', said: 'remind me to back up', key: BACKUP_REMIND_KEY, format: 'text', clean: onOrOffIn },
+  { name: 'backupNotes', said: 'include my notes in backups', key: BACKUP_NOTES_KEY, format: 'text', clean: onOrOffIn },
+  { name: 'backupTimes', said: 'include my reading log in backups', key: BACKUP_TIMES_KEY, format: 'text', clean: onOrOffIn },
   {
     // Not applied here: the open book was read in the current language. The summary carries it (see restoreBackupFile).
     name: 'language',

@@ -83,7 +83,7 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   });
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'nothing over the page');
   assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s) && s.textContent === 'Marta')), 'the first chapter on screen');
-  assert.equal(await page.evaluate(() => document.querySelector('.running-head, #running-head')?.textContent.includes('El reloj de la montaña')), true, 'the title from its title page');
+  assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent.includes('El reloj de la montaña')), true, 'the title from its title page');
 
   const change = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-chapter-start-row')?.shadowRoot?.querySelector('.hl-assumed-change')));
   await page.click(change.x, change.y);
@@ -107,14 +107,14 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   await page.click(field.x, field.y);
   await page.evaluate(() => document.querySelector('#book-as-read .as-read-field').select());
   await page.session.send('Input.insertText', { text: 'Mi reloj' });
-  await page.waitFor(() => document.querySelector('.running-head, #running-head')?.textContent.includes('Mi reloj'), { message: 'the new title shown' });
+  await page.waitFor(() => document.querySelector('#book-title')?.textContent.includes('Mi reloj'), { message: 'the new title shown' });
   await page.clickButton('Close', { within: '#book-as-read' });
   await page.waitFor(() => !document.querySelector('#book-as-read.open'), { message: 'the sheet closed' });
 
   // Remembered for this book: opened again, it keeps its title, its language and its place, and the slip does not show again.
   await page.reload();
   await page.waitForBook();
-  assert.equal(await page.evaluate(() => document.querySelector('.running-head, #running-head')?.textContent.includes('Mi reloj')), true, 'the title kept');
+  assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent.includes('Mi reloj')), true, 'the title kept');
   assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s) && s.textContent === 'NOVELA')), 'the place kept');
   await page.settled({ atLeast: 300 });
   assert.equal(await page.evaluate(assumedSlip), null, 'no line the second time');
@@ -210,6 +210,31 @@ export async function phoneWordListQuestionOverAnotherBookNamesTheBookBeingOpene
   assert.equal(frame.place, '', "the bottom bar shows no place or pages left of the book under it");
 }
 
+/** Ane, 29 Dec 2026: the question stood as a white strip on the French page, whose lines were cut off at both its sides. */
+export async function laptopWordListQuestionCoversTheBookUnderIt(ctx) {
+  const page = await ctx.newPage({ width: 1440, height: 900, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 500 });
+  const bookWords = await page.evaluate(() => window.__e2e.words().length);
+  assert.ok(bookWords > 20, `a book is open (${bookWords} words)`);
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.japanese]);
+  await page.waitFor(() => document.querySelector('.word-list-question'), { timeout: 10_000, message: 'the word list question' });
+  await page.settled({ atLeast: 400 });
+  const seen = await page.evaluate(() => {
+    const reading = document.querySelector('.epub-viewer').getBoundingClientRect();
+    const question = document.querySelector('.word-list-question').getBoundingClientRect();
+    return { covers: ['left', 'top', 'right', 'bottom'].map((side) => Math.round(question[side] - reading[side])), waiting: document.querySelector('.footline-wait')?.textContent ?? null };
+  });
+  assert.deepEqual(seen.covers, [0, 0, 0, 0], 'the question covers the whole page, so that the other book is out of sight');
+  assert.equal(seen.waiting, null, 'nothing says that HiLight is working while it waits for an answer');
+
+  // The book asked about is the one opened now: the book before it does not come back while the language pack is fetched.
+  await page.holdRequests('/sudachi/');
+  await page.clickButton('Download and start reading', { within: '.word-list-question' });
+  await page.waitFor(() => document.querySelector('.hl-loading-overlay.first .hl-opening-steps'), { message: 'the loading page once answered' });
+}
+
 /** The failure screen as the reader sees it (story O4). */
 const failureScreen = () => {
   const root = document.querySelector('.open-failure');
@@ -294,7 +319,8 @@ async function asIphone(page, { homeScreen = false, script = '' } = {}) {
   });
 }
 
-export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
+/** The Spanish book at its first chapter's end in an iPhone's Safari, just after the reader saved a fiftieth word. */
+async function atAChapterEndAfterFiftyWords(ctx) {
   const page = await ctx.newPage({});
   // 49 words saved already: the next one is the fiftieth.
   await asIphone(page, { script: `try { if (localStorage.getItem('hilight-home-screen-invite') === null) localStorage.setItem('hilight-home-screen-invite', '{"saved":49,"declined":0,"next":50,"taken":false}'); } catch {}` });
@@ -314,6 +340,11 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'no slip over the page');
   await page.key('Escape');
   await page.evaluate(() => window.__e2e.scroller().scrollTo(0, window.__e2e.scroller().scrollHeight));
+  return page;
+}
+
+export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
+  const page = await atAChapterEndAfterFiftyWords(ctx);
   const card = await page.waitFor(
     () => {
       const c = window.__e2e.root().querySelector('.hl-request');
@@ -338,6 +369,34 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
   });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#home-screen-how.open'), { message: 'the sheet closed' });
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-request-done')), null, 'no empty place is left where the invitation was');
+}
+
+/** A reader marked the rest of a chapter, answered the invitation under it, and found the Undo gone (27 Dec 2026). */
+export async function phoneUndoStaysWhileTheHomeScreenInvitationIsAnswered(ctx) {
+  const page = await atAChapterEndAfterFiftyWords(ctx);
+  const press = async (selector, name) => {
+    await page.waitFor((css, label) => [...window.__e2e.root().querySelectorAll(css)].some((b) => b.textContent.trim().startsWith(label)), { message: `the button ${name || selector}` }, selector, name);
+    // The app takes no second press on new buttons within this moment (press-guard.ts), nor counts a press so soon as a step.
+    await page.settled({ atLeast: 700 });
+    const at = await page.evaluate((css, label) => {
+      const button = [...window.__e2e.root().querySelectorAll(css)].find((b) => b.textContent.trim().startsWith(label));
+      button.scrollIntoView({ block: 'center' });
+      return window.__e2e.rect(button);
+    }, selector, name);
+    await page.click(at.x, at.y);
+  };
+  await press('.hl-mark-rest button', 'Mark them');
+  await press('.hl-mark-rest-yes', '');
+  const undoes = () => page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-undo')?.textContent.trim() ?? null);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-undo'), { message: 'Undo after marking the rest' });
+  const undo = await undoes();
+  await press('.hl-request button', 'Show me how');
+  await page.waitFor(() => document.querySelector('#home-screen-how.open'), { message: 'the How sheet' });
+  await page.settled({ atLeast: 700 });
+  await page.clickButton('Close');
+  await page.waitFor(() => !document.querySelector('#home-screen-how.open'), { message: 'the sheet closed' });
+  assert.equal(await undoes(), undo, 'the Undo is still there');
 }
 
 export async function phoneHomeScreenAppWelcomesWithTheFileFromSafari(ctx) {

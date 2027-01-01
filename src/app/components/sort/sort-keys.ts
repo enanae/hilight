@@ -1,15 +1,15 @@
 /**
- * Sort's keys (story SP12), only while the sort has the focus and whatever the case: ← Not sure, → Know it, I Ignore
+ * Sort's keys (story SP12), only while the sort has the focus and whatever the case: ← or A Unknown, → or D Known, I Ignore
  * (the word panel's key for it: one key for one action everywhere, Ane 17 Dec), N Next word, Z Undo, Enter and Space to go on, 1 2 3… for the levels. Each key presses the button that carries it
  * (data-key, or a level's aria-keyshortcuts), so that every key has a button that does the same, and the button
  * shows it was pressed.
  */
-import { keyOf } from '../../action-keys';
+import { arrowKeyOf } from '../../action-keys';
 
-/** The name a key goes by on its button: a letter in lower case, " " as Space. */
+/** The name a key goes by on its button: a letter in lower case, " " as Space, A and D as the arrows they stand for. */
 export function keyName(event: Pick<KeyboardEvent, 'key'> & { code?: string }): string {
   if (event.key === ' ') return 'Space';
-  const key = keyOf(event);
+  const key = arrowKeyOf(event);
   return key.length === 1 ? key.toLowerCase() : key;
 }
 
@@ -20,7 +20,10 @@ export function buttonFor(root: ParentNode, key: string): HTMLButtonElement | nu
   return button && !button.disabled ? button : null;
 }
 
-/** Press the button a key stands for; true when one was pressed. A focused button keeps its own Enter and Space. */
+/**
+ * Press the button a key stands for; true when it has one. A focused button keeps its own Enter and Space. A key held
+ * down presses once: each answer is saved at once, and the words after it were not read.
+ */
 export function pressFor(root: HTMLElement, event: KeyboardEvent): boolean {
   if (event.ctrlKey || event.metaKey || event.altKey) return false;
   const target = event.target as Element | null;
@@ -32,6 +35,6 @@ export function pressFor(root: HTMLElement, event: KeyboardEvent): boolean {
   if (!button) return false;
   event.preventDefault();
   event.stopPropagation();
-  button.click();
+  if (!event.repeat) button.click();
   return true;
 }

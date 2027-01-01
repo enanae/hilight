@@ -38,7 +38,11 @@ const OTHER_FORMS: Record<string, string> = {
   has: 'have', having: 'have', does: 'do', goes: 'go',
   // -ing forms too short for the rule below: "What are you doing?" must match "to do" (first-page check of 14 Dec).
   doing: 'do', going: 'go', dying: 'die', lying: 'lie', tying: 'tie', eying: 'eye',
+  // Nor -ed ones: Portuguese usavam, "used the money", was "to be used to", not "to use" (starter book, 28 Dec 2026).
+  used: 'use', died: 'die', lied: 'lie', tied: 'tie', owed: 'owe', aged: 'age',
   could: 'can', would: 'will', should: 'shall', might: 'may',
+  // Not forms of "cloth", nor of "to clothe".
+  clothes: 'clothes', clothing: 'clothes',
   men: 'man', women: 'woman', children: 'child', feet: 'foot', teeth: 'tooth', mice: 'mouse', geese: 'goose', people: 'person',
 };
 
@@ -73,6 +77,17 @@ export function englishBase(word: string): string {
   if (w.length > 4 && /(?:ch|sh|ss|x|z)es$/.test(w)) return w.slice(0, -2);
   if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
   return w;
+}
+
+/** Plurals in -ves, which are spelled like a verb's form ("she leaves") or like none: the noun they may be. */
+const NOUNS_IN_F: Record<string, string> = {
+  leaves: 'leaf', lives: 'life', knives: 'knife', wives: 'wife', wolves: 'wolf', loaves: 'loaf', halves: 'half', shelves: 'shelf', calves: 'calf', thieves: 'thief', scarves: 'scarf',
+};
+
+/** Every base form an English word may have, the one its spelling shows first: "leaves" is "leave" or "leaf". */
+export function englishBases(word: string): string[] {
+  const noun = NOUNS_IN_F[word.toLowerCase()];
+  return noun ? [englishBase(word), noun] : [englishBase(word)];
 }
 
 /** Two base forms that are the same word: "liv" (from "lived") and "live". */

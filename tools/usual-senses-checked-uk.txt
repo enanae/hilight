@@ -1009,3 +1009,4 @@
 накласти	Verb	to put on
 накласти	Verb	to impose
 обстріляти	Verb	to fire at, to shell
+готувати	Verb	to prepare; to cook

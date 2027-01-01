@@ -8,13 +8,14 @@
  * no connection open, and an open asked for later waits behind the delete.
  */
 
+import { noteTabBook } from './tab-book';
 import { forgetLaterWrites } from './storage';
 
 /** Kept for one reload, in the tab that asked. */
 const ASKED_KEY = 'hilight-delete-everything';
 
 /** The databases the app opens, for a browser that cannot list them. */
-const DATABASES = ['hilight-vocab', 'hilight-library', 'hilight-notes', 'hilight-phrases', 'hilight-changes', 'hilight-diary', 'hilight-practice', 'hilight-copies'];
+const DATABASES = ['hilight-vocab', 'hilight-library', 'hilight-notes', 'hilight-phrases', 'hilight-changes', 'hilight-diary', 'hilight-practice', 'hilight-copies', 'hilight-backup-under-way'];
 
 /** The app's own files (the offline copy of the app itself): kept. */
 const APP_CACHE_PREFIX = 'hilight-app-';
@@ -36,6 +37,7 @@ export function askToDeleteEverything(): void {
 function clearStoredValues(): void {
   // A store's write that waits would put its key back after the page goes.
   forgetLaterWrites();
+  noteTabBook(null);
   for (const store of [localStorage, sessionStorage]) {
     try {
       for (const key of Object.keys(store)) if (key.startsWith('hilight')) store.removeItem(key);

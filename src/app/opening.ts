@@ -6,6 +6,7 @@
  */
 import { signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
+import { noteTabBook, tabBook } from '../tab-book';
 import { shownBook } from './what-is-open';
 
 /**
@@ -17,7 +18,7 @@ export type OpeningStep = 'unpack' | 'start' | 'mark';
 export const OPENING_STEP_ORDER: readonly OpeningStep[] = ['unpack', 'start', 'mark'];
 
 /** Where the file came from: chosen from the reader's files, kept on this device (the shelf), or HiLight's starter books. */
-export type OpeningFrom = 'files' | 'device' | 'starter';
+export type OpeningFrom = 'files' | 'device' | 'starter' | 'pasted';
 
 export interface Opening {
   title: string | null;
@@ -28,6 +29,8 @@ export interface Opening {
   file?: { name: string; from: OpeningFrom; size: number };
   /** Its language pack splits the book before it is shown (split-first.ts): the last step names the pack. */
   pack?: true;
+  /** When its wait began, where that is not now (performance.now()): 0 for the book open at launch, or the answer to a question. */
+  since?: number;
 }
 
 /** Move an opening on to `step`, keeping what is known of it. */
@@ -39,7 +42,7 @@ export function openingStep(step: OpeningStep, more: Partial<Opening> = {}): voi
 export const opening = signal<Opening | null>(null);
 
 /**
- * The title the screen's frame names (the running head, the page's heading): while a book opens, the book being
+ * The title the screen's frame names (the bottom bar, the page's heading): while a book opens, the book being
  * opened, by its title once read and by its file's name until then, even over the book still on screen; otherwise the
  * book open. The frame and the page in its middle always speak of the same book (guidelines audit, 8 Dec: the Japanese
  * book's language pack question sat under the Spanish book's name).
@@ -52,16 +55,19 @@ export function frameTitle(openTitle: string | null | undefined, now: Opening | 
 /** The title of the book open when the page was last left, kept so that the next start can show it before the book is read. */
 export const LAST_TITLE_KEY = 'hilight-last-title';
 
-/** The title of the book stored from the last visit, or null when that visit ended with no book open. */
+/** The title of the book this tab had open, or in a new tab that of the last visit; null when no book was open. */
 export function lastTitle(): string | null {
-  return readStored(LAST_TITLE_KEY);
+  const inThisTab = tabBook();
+  return inThisTab ? inThisTab.title : readStored(LAST_TITLE_KEY);
 }
 
 export function rememberLastTitle(title: string): void {
   writeStored(LAST_TITLE_KEY, title);
+  noteTabBook({ title, id: tabBook()?.id ?? null });
 }
 
 export function forgetLastTitle(): void {
+  noteTabBook({ title: null, id: null });
   try {
     window.localStorage.removeItem(LAST_TITLE_KEY);
   } catch {
@@ -83,6 +89,6 @@ export function expectShelfBook({ name, title }: { name: string; title?: string 
 /** Show the reading screen with the last book's title at once, before the stored book is read (see restoreLastBook). True when a book is expected. */
 export function expectLastBook(): boolean {
   const title = lastTitle();
-  if (title !== null) opening.value = { title, step: 'unpack', first: true, file: { name: title, from: 'device', size: 0 } };
+  if (title !== null) opening.value = { title, step: 'unpack', first: true, since: 0, file: { name: title, from: 'device', size: 0 } };
   return title !== null;
 }

@@ -7,9 +7,9 @@
  */
 import { reflexiveListLine, verbFacts } from '../text/verbs';
 import { wordKeyOf } from '../text/word-key';
-import { writtenWithoutSpaces } from '../text/script';
+import { capitalisesNouns, writtenWithoutSpaces } from '../languages/writing';
 import { lookupExact } from '../dictionary/lookup';
-import type { DictionaryEntry } from '../types';
+import type { Definition, DictionaryEntry } from '../types';
 import type { PhraseDefinition } from './db';
 import { forms } from './forms';
 import { expressionAt, loadExpressions } from './expressions';
@@ -184,14 +184,11 @@ export function phraseCandidates(
   }
   // More than one word: "s'asseoir" counts, a lone "faim" never does.
   const phrases = out.filter((form) => /[ ']/.test(form));
-  return [...new Set(NOUN_CAPITALS.has(language) ? phrases.map(withNounCapitals(printed, words, formsOf)) : phrases)];
+  return [...new Set(capitalisesNouns(language) ? phrases.map(withNounCapitals(printed, words, formsOf)) : phrases)];
 }
 
-/** Languages that write a noun with a capital, which its phrase's entry keeps: "nach Hause", "Spaß haben" (9 Dec). */
-const NOUN_CAPITALS = new Set(['de', 'lb']);
-
 /**
- * A phrase's form with its nouns written with their capital, as a dictionary titles it; a lookup of "nach hause" finds
+ * A phrase's form with its nouns written with their capital, as a dictionary titles it ("nach Hause", "Spaß haben"); a lookup of "nach hause" finds
  * nothing. A noun is a word printed with a capital after the phrase's first word (the first may have one only because
  * it starts the sentence: "Eines Tages"), or a first word that is a form of nouns only.
  */
@@ -216,9 +213,22 @@ function withNounCapitals(printed: string, words: readonly string[], formsOf: (w
   return (phrase: string) => phrase.split(' ').map(capital).join(' ');
 }
 
-/** The entry's first definition that is its own, not a pointer to another form. */
-function firstDefinition(entry: DictionaryEntry): string | null {
-  return entry.definitions.find((d) => !d.formOf)?.text ?? entry.lemmaDefinitions?.find((d) => !d.formOf)?.text ?? null;
+/**
+ * Whether the phrase begins as a sentence does, with a pronoun and a verb after it ("me gusta", "se dio cuenta"). Its
+ * entry's noun is then another use of the same words: Wiktionary's Spanish "me gusta" is only the "like, thumbs up"
+ * of the internet, so "Me gusta leer" was defined as that (26 Dec 2026).
+ */
+function beginsAsSentence(language: string, words: readonly string[], formsOf: (word: string) => readonly string[]): boolean {
+  const grammar = phraseGrammar(language);
+  const [pronoun, verb] = words;
+  if (!grammar || pronoun === undefined || verb === undefined) return false;
+  return [...grammar.subjects, ...grammar.reflexives].includes(pronoun) && formsOf(verb).some((form) => grammar.infinitive.test(form));
+}
+
+/** The entry's first definition that is its own, not a pointer to another form; of a sentence's beginning, none that is a noun's. */
+function firstDefinition(entry: DictionaryEntry, isSentence: boolean): string | null {
+  const defines = (d: Definition) => !d.formOf && !(isSentence && /\bnoun$/iu.test(d.partOfSpeech.trim()));
+  return entry.definitions.find(defines)?.text ?? entry.lemmaDefinitions?.find(defines)?.text ?? null;
 }
 
 export type PhraseLookup = { kind: 'found'; definition: PhraseDefinition } | { kind: 'missing' } | { kind: 'offline' };
@@ -242,15 +252,10 @@ export function lookUpPhrase(language: string, printed: string, words: readonly 
 
 async function find(language: string, printed: string, words: readonly string[]): Promise<PhraseLookup> {
   await forms.load(language).catch(() => {});
-  const candidates = phraseCandidates(
-    language,
-    printed,
-    words,
-    (word) => forms.formOf(language, word),
-    (word) => [...new Set([forms.formOf(language, word), ...forms.candidates(language, word)])],
-  );
+  const formsOf = (word: string) => [...new Set([forms.formOf(language, word), ...forms.candidates(language, word)])];
+  const candidates = phraseCandidates(language, printed, words, (word) => forms.formOf(language, word), formsOf);
   const result = await lookupExact(language, candidates).catch(() => null);
-  const text = result?.ok ? firstDefinition(result.entry) : null;
+  const text = result?.ok ? firstDefinition(result.entry, beginsAsSentence(language, words, formsOf)) : null;
   if (!result?.ok || !text) {
     // Wiktionary lacks most fixed expressions in a form of their own ("gikk seg vill"); the language's list of them
     // has their definition ("gå seg vill": get lost), and is on this device, so it answers offline too.

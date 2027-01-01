@@ -12,6 +12,7 @@
  * there is nothing left below to scroll to. Then the panel gets room at its foot (`room`), just enough to scroll back
  * to where the button was. That room shrinks as the reader scrolls back up and is gone once it is no longer needed.
  */
+import { isGliding } from '../glide';
 
 /** How long after a press its change may still move the button: a render, a fetch from storage, an animation's start. */
 const WATCH_MS = 600;
@@ -35,9 +36,6 @@ interface Room {
   inline: string;
   base: number;
   px: number;
-  /** Where the scroll the room was made for ends, and where the scroller last was on its way there. */
-  target: number;
-  seen: number;
 }
 
 /** Extra room given at the foot of what a panel scrolls. */
@@ -60,35 +58,44 @@ function setRoom(scroller: HTMLElement, px: number): void {
 function onRoomScroll(event: Event): void {
   const scroller = event.currentTarget as HTMLElement;
   const room = rooms.get(scroller);
-  if (!room) return;
-  const at = scroller.scrollTop;
-  // On its way down to what the room was made for: the room is not in view yet, and still needed.
-  if (at >= room.seen && at < room.target - TOLERANCE_PX) {
-    room.seen = at;
-    return;
-  }
-  room.target = 0;
+  // On its way down to what the room was made for (glide.ts): the room is not in view yet, and still needed.
+  if (!room || isGliding(scroller)) return;
   const ownHeight = scroller.scrollHeight - room.px;
-  const needed = at + scroller.clientHeight - ownHeight;
+  const needed = scroller.scrollTop + scroller.clientHeight - ownHeight;
   if (needed < room.px - TOLERANCE_PX) setRoom(scroller, needed);
 }
 
 /** Lets `scroller` scroll as far as `top`: room at the foot of `box`, if it is not tall enough to get there. */
 export function makeRoomToScrollTo(scroller: HTMLElement, top: number, box: HTMLElement): void {
-  const most = scroller.scrollHeight - scroller.clientHeight;
+  const view = scroller.clientHeight;
+  const most = scroller.scrollHeight - view;
   if (top > most + TOLERANCE_PX) {
     let room = rooms.get(scroller);
     // What had the room is gone from the panel, and its room with it (Practice's next card).
     if (!room?.box.isConnected) {
       scroller.removeEventListener('scroll', onRoomScroll);
-      room = { box, px: 0, inline: box.style.paddingBottom, base: parseFloat(getComputedStyle(box).paddingBottom) || 0, target: 0, seen: 0 };
+      room = { box, px: 0, inline: box.style.paddingBottom, base: parseFloat(getComputedStyle(box).paddingBottom) || 0 };
       rooms.set(scroller, room);
       scroller.addEventListener('scroll', onRoomScroll, { passive: true });
     }
-    room.target = top;
-    room.seen = scroller.scrollTop;
     setRoom(scroller, room.px + top - most);
+    fillEmptySpace(scroller, room, top, view);
   }
+}
+
+/**
+ * A panel that its content does not fill takes up new room without getting taller: more is given until it can scroll to
+ * `top`, and what is over is taken back. A panel whose content makes way for the room (Sort beside the book) can never
+ * scroll there, so a view and a scroll of room is the most it gets, and then all of it is taken back: with no such limit
+ * the panel grew with its room, to millions of pixels, and Sort went blank (28 Dec 2026).
+ */
+function fillEmptySpace(scroller: HTMLElement, room: Room, top: number, view: number): void {
+  const missing = () => top - (scroller.scrollHeight - scroller.clientHeight);
+  // Whole pixels, as setRoom keeps the room: at 1,234.4 px it stopped at 1,234 for ever and the app froze (28 Dec 2026).
+  const mostRoom = Math.floor(view + top);
+  for (let more = top; missing() > TOLERANCE_PX && room.px < mostRoom; more *= 2) setRoom(scroller, Math.min(room.px + more, mostRoom));
+  if (missing() > TOLERANCE_PX) setRoom(scroller, 0);
+  else if (missing() < -TOLERANCE_PX) setRoom(scroller, room.px + missing());
 }
 
 function scrollTo(scroller: HTMLElement, top: number, box: HTMLElement): void {
@@ -201,6 +208,15 @@ function roomAbovePinnedBar(scroller: HTMLElement): HTMLElement | null {
     if (getComputedStyle(last).position === 'sticky') return last.previousElementSibling as HTMLElement | null;
   }
   return null;
+}
+
+/**
+ * Keep `held` where it is while a press inside it changes what stands above it, also in a panel that is not full: the
+ * rule for every panel, above, watches only those that scroll already. `scroller` is the panel's scrolling part.
+ */
+export function holdUnderFinger(held: HTMLElement, scroller: HTMLElement): void {
+  if (scrollerOf(held) !== null) return;
+  holdPlace({ scroller, top: held.getBoundingClientRect().top, find: () => (held.isConnected ? held : null), forMs: WATCH_MS, roomIn: () => roomAbovePinnedBar(scroller) });
 }
 
 /** Start keeping pressed buttons in place in every scrolling panel; called once when the app starts. */

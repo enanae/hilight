@@ -42,7 +42,14 @@ describe('level names', () => {
   it('leave a choice made while the saved words are counted, here or in another tab', async () => {
     const choices: [string, (names: typeof import('../src/app/level-names')) => void][] = [
       ['here', (names) => names.chooseLevelNames(false)],
-      ['in another tab', () => localStorage.setItem('hilight-level-names', 'samples-chosen')],
+      [
+        'in another tab',
+        () => {
+          // As the browser does it: stored, and told to this tab.
+          localStorage.setItem('hilight-level-names', 'samples-chosen');
+          window.dispatchEvent(new StorageEvent('storage', { key: 'hilight-level-names', newValue: 'samples-chosen' }));
+        },
+      ],
     ];
     for (const [where, choose] of choices) {
       localStorage.clear();
@@ -79,10 +86,10 @@ describe('level names', () => {
     expect(names.levelNamesShown()).toBe(true);
   });
 
-  it('fit in a row of three short names only', async () => {
-    const { levelNamesFit } = await visit(null);
-    expect(levelNamesFit(row('Unknown', 'Learning', 'Known'))).toBe(true);
-    expect(levelNamesFit(row('Unknown', 'Learning', 'Nearly known'))).toBe(false);
-    expect(levelNamesFit(row('A', 'B', 'C', 'D'))).toBe(false);
+  it('are in large letters in a row of three short names only', async () => {
+    const { levelNamesLarge } = await visit(null);
+    expect(levelNamesLarge(row('Unknown', 'Learning', 'Known'))).toBe(true);
+    expect(levelNamesLarge(row('Unknown', 'Learning', 'Nearly known'))).toBe(false);
+    expect(levelNamesLarge(row('A', 'B', 'C', 'D'))).toBe(false);
   });
 });

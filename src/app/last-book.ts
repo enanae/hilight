@@ -19,19 +19,22 @@ function lastSincePick(books: readonly ShelfBook[], chosenAt: number): ShelfBook
 /**
  * The book Continue reading opens: the one open last, read in or not. A language picked after that is the reader's newer
  * word (R22 hana-3): the last book in that language then, or null when there is none to go on with. When that book is
- * finished, the start page offers the next one instead of Continue reading (nextBookIsDue).
+ * finished, the start page offers the next one instead of Continue reading (bookToGoOnWith).
  */
 export function bookToContinue(books: readonly ShelfBook[], language: string, chosenAt: number): ShelfBook | null {
-  return lastSincePick(books, chosenAt) ?? books.find((book) => appLanguage(book.language) === language || book.language === language) ?? null;
+  const lastOf = (list: readonly ShelfBook[]) =>
+    lastSincePick(list, chosenAt) ?? list.find((book) => appLanguage(book.language) === language || book.language === language) ?? null;
+  // A pasted text read to its end is over in a minute: the reader goes on with the book they had open before it.
+  return lastOf(books.filter((book) => !(book.pasted && shelfFinished(book)))) ?? lastOf(books);
 }
 
 /**
- * Whether the start page offers the next book in place of Continue reading: the book it would open is finished. An
+ * The book to go on with; null when there is none, or it is finished, and the next book is offered in its place. An
  * unfinished book further down the shelf is not opened instead: the reader did not leave off there (25 Dec 2026).
  */
-export function nextBookIsDue(books: readonly ShelfBook[], language: string, chosenAt: number): boolean {
+export function bookToGoOnWith(books: readonly ShelfBook[], language: string, chosenAt: number): ShelfBook | null {
   const last = bookToContinue(books, language, chosenAt);
-  return last !== null && shelfFinished(last);
+  return last !== null && shelfFinished(last) ? null : last;
 }
 
 /**

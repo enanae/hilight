@@ -33,7 +33,6 @@ thành	Noun	city wall; city (in longer words)
 nằm	Verb	to lie, to be located
 xã	Noun	commune (a small district)
 cơ quan	Noun	office, organisation; organ (of the body)
-mỹ	Noun	beauty (in longer words)
 nay	Noun	now, today
 giờ	Noun	hour, o'clock; now
 khác	Adjective	different, other
@@ -47,8 +46,6 @@ vụ	Noun	case, incident; season (for crops)
 châu	Noun	continent
 giáo	Noun	religion, teaching (in longer words); spear
 tay	Noun	hand, arm
-mất	Verb	to lose; to take (time); to pass away
-ta	Pronoun	we, you and I; I (old-fashioned)
 vốn	Noun	capital, funds
 vốn	Adverb	originally, by nature
 chủ	Noun	owner, boss
@@ -76,10 +73,10 @@ mặt	Noun	face; side, surface
 phương	Noun	direction; method (in longer words)
 đặt	Verb	to put, to place; to order, to book
 chữ	Noun	letter, word, writing
-đứa	Classifier	(counts children and young people)
+đứa	Classifier	used to count children and young people
 liên	Prefix	joins things together: inter-, united
 cây	Noun	tree, plant
-cây	Classifier	(counts plants and long thin things)
+cây	Classifier	used to count plants and long thin things
 dòng	Noun	stream, current; line (of text)
 quán	Noun	café, small restaurant, shop
 điểm	Noun	point, mark, score
@@ -115,7 +112,7 @@ lớp	Noun	class; layer
 cơ sở	Noun	basis, foundation; site, branch
 cha	Noun	father
 đánh	Verb	to hit, to beat; to play (a game, an instrument)
-căn	Classifier	(counts houses, flats and rooms)
+căn	Classifier	used to count houses, flats and rooms
 khách	Noun	guest, visitor, customer
 bắc	Noun	north
 bắc	Adjective	northern
@@ -143,7 +140,6 @@ nghiên cứu	Noun	research, study
 xảy	Verb	to happen (in xảy ra)
 bắt	Verb	to catch, to arrest; to force
 quận	Noun	urban district
-bóng	Noun	ball; shadow
 khai thác	Verb	to exploit, to make use of
 thời	Noun	time, era
 người ta	Pronoun	people, they
@@ -169,8 +165,6 @@ bỏ	Verb	to leave, to give up, to put (into)
 đào	Noun	peach
 kênh	Noun	channel, canal
 trung	Adjective	middle, central (in longer words); loyal
-ban	Noun	committee, department
-ban	Noun	part of the day (ban đêm: at night)
 độ	Noun	degree
 độ	Adverb	about, roughly
 tội	Noun	crime, guilt, sin
@@ -199,8 +193,6 @@ gốc	Noun	origin, base, foot (of a tree)
 gốc	Adjective	original
 hộ	Noun	household
 hộ	Verb	to do something for someone
-khỏi	Verb	to recover; to get away from
-khỏi	Adverb	no need to
 thay	Verb	to change, to replace
 thay	Adverb	instead
 cũ	Adjective	old, former
@@ -222,13 +214,13 @@ nhiệm vụ	Noun	task, duty
 thành công	Adjective	successful
 thành công	Verb	to succeed
 thành công	Noun	success
-cơn	Classifier	(counts storms, rains, pains and fits of anger)
+cơn	Classifier	used to count storms, rains, pains and fits of anger
 hồng	Adjective	pink
 kéo dài	Verb	to last, to go on, to make longer
 phổ biến	Adjective	common, widespread
 giáo hội	Noun	church
 phát	Verb	to hand out, to broadcast, to give off
-phát	Classifier	(counts shots and blows)
+phát	Classifier	used to count shots and blows
 giám	Prefix	overseeing (in longer words, as giám đốc: director)
 xử lý	Verb	to deal with, to handle, to process
 lo	Verb	to worry, to take care of
@@ -243,7 +235,7 @@ tận	Adverb	all the way to, right up to
 tổng	Noun	total, sum
 tổng	Adjective	general, total
 mối	Noun	link, tie; termite
-mối	Classifier	(counts ties, worries and dangers)
+mối	Classifier	used to count ties, worries and dangers
 gần đây	Adverb	recently; near here
 thú	Noun	animal, beast; pleasure
 trở lại	Verb	to come back, to return
@@ -251,7 +243,7 @@ tối	Noun	evening, night
 tối	Adjective	dark
 đơn	Noun	application, form
 đơn	Adjective	single, simple
-báo	Noun	newspaper; leopard
+báo	Noun	newspaper; also: to report, to warn; a leopard
 báo	Verb	to tell, to report
 thực tế	Noun	reality
 thực tế	Adjective	practical, realistic
@@ -261,7 +253,7 @@ phân	Noun	dung, fertiliser; centimetre
 đôi	Adjective	double
 giải	Noun	prize, award
 giải	Verb	to solve, to untie
-tấm	Classifier	(counts flat things: photos, boards, cloths, mirrors)
+tấm	Classifier	used to count flat things, such as photos, boards, cloths and mirrors
 tấm	Noun	broken rice
 nỗi	Noun	feeling (before a sad one: nỗi buồn sadness)
 niềm	Noun	feeling (before a happy one: niềm vui joy)
@@ -271,9 +263,8 @@ tiếp	Adverb	next, further
 động cơ	Noun	engine; motive
 khả năng	Noun	ability; possibility
 xong	Verb	to finish, to be done
-ghi	Verb	to write down, to record
 trận	Noun	battle, match
-trận	Classifier	(counts battles, matches and storms)
+trận	Classifier	used to count battles, matches and storms
 lưới	Noun	net
 chiếm	Verb	to take, to occupy, to make up
 khí	Noun	air, gas
@@ -298,7 +289,7 @@ vàng	Adjective	yellow
 đánh giá	Verb	to judge, to assess
 khoản	Noun	sum of money, item
 bang	Noun	state (of a country)
-viên	Classifier	(counts small round things: pills, sweets, bricks)
+viên	Classifier	used to count small round things, such as pills, sweets and bricks
 viên	Suffix	member, person who does it (nhân viên: employee)
 sai	Adjective	wrong
 sai	Verb	to order about
@@ -324,12 +315,12 @@ nắm	Verb	to hold, to grasp
 hiệu quả	Noun	effect, result
 hiệu quả	Adjective	effective
 nền	Noun	floor, base, background
-nền	Classifier	(before a word such as economy or culture: nền kinh tế)
+nền	Classifier	used before a word such as economy or culture (nền kinh tế: the economy)
 môn	Noun	subject, sport
 trái	Adjective	left; wrong, against
 trái	Noun	fruit
 quả	Noun	fruit
-quả	Classifier	(counts fruit, balls, eggs and hills)
+quả	Classifier	used to count fruit, balls, eggs and hills
 án	Noun	court case, sentence
 tập thể	Noun	group, team
 cảnh sát	Noun	police
@@ -357,3 +348,109 @@ hoá	Noun	chemistry
 thư ký	Noun	secretary
 ủy viên	Noun	member of a committee
 uỷ viên	Noun	member of a committee
+khỏi	Adverb	away from, out of; no need to
+khỏi	Verb	to recover; to get away from
+đỗ	Verb	to park; to pass (an exam)
+reng	Verb	to ring
+vui lòng	Adverb	please (in a polite request)
+vui lòng	Adjective	pleased, glad
+làm ơn	Adverb	please (in a request)
+làm ơn	Verb	to do a favour
+xin chào	Interjection	hello
+báo thức	Noun	alarm (that wakes you up)
+báo thức	Verb	to wake somebody up
+thêm	Adverb	more, in addition
+thêm	Verb	to add
+chú	Noun	uncle (your father's younger brother); also used before animals in stories: chú thỏ (a rabbit)
+ba	Numeral	three; also: father, dad
+năm	Noun	year; also: five
+thỏ	Noun	rabbit, hare
+ngùn ngụt	Adverb	rising fast and thick (of fire and smoke)
+ráng	Verb	to try hard; also: red clouds at sunset
+trả giá	Verb	to pay the price; to bargain
+lá	Noun	leaf
+lá	Classifier	used to count letters, flags, cards and other flat things
+món	Noun	dish; also: an item (món quà: a present)
+làn	Noun	lane; also: a breath or stream (làn gió: a breeze)
+thối	Adjective	rotten, stinking; also, in the south: to give change
+phái	Verb	to send, to dispatch; also: a school, a sect
+đánh bóng	Verb	to polish; to hit a ball
+vali	Noun	suitcase
+tội phạm	Noun	crime; a criminal
+bảo vệ	Verb	to protect; also: a guard
+khoanh	Verb	to fold (your arms), to coil; also: a slice, a round piece
+điều hoà	Noun	air conditioner
+điều hoà	Adjective	mild, temperate
+điều hòa	Noun	air conditioner
+điều hòa	Adjective	mild, temperate
+phi	Prefix	un-, non- (phi đạo đức: unethical)
+phi	Verb	to gallop; to throw (a spear, a knife)
+nhỏ	Adjective	small, little
+nhỏ	Verb	to drip, to let drops fall
+ngọn	Classifier	used to count candles, mountains, flames and lamps
+ngọn	Noun	top, tip
+nhà	Noun	house, home
+nhà	Prefix	a person in a field of work (nhà khoa học: scientist; nhà hoạt động: activist)
+xì	Verb	to leak, to let out (xì hơi: to go flat, to lose air)
+ấn	Verb	to press; also part of ấn phẩm: a publication
+phẩm	Noun	product, work (in words such as ấn phẩm, publication); dye
+chìa	Noun	key
+chìa	Verb	to hold out (a hand)
+phỏng	Verb	to be burnt, to be scalded; to imitate
+trông	Verb	to look (trông khác: to look different); to look at; to look after
+nước lạnh	Noun	cold water; a cold drink
+cuốn chiếu	Noun	millipede
+mái	Noun	roof; female (of birds); used to count heads of hair
+bèn	Adverb	then, so (before what somebody does next)
+lừa	Noun	donkey; to trick, to deceive
+kì	Noun	period, term; strange (kì lạ: strange); until
+chăn	Noun	blanket; to herd (animals)
+nhóm	Noun	group; to light (a fire)
+đá	Noun	stone, rock; to kick
+chắc	Adjective	sure, certain; firm, sturdy
+đồ	Noun	things, stuff
+cuốc	Noun	hoe; to dig with a hoe
+vị	Noun	taste; a respectful word for a person
+bàn	Noun	table; goal (in football)
+cổ	Noun	neck; ancient
+thèm	Verb	to crave, to long for
+cột	Noun	pole, column; to tie
+sườn	Noun	side, slope; rib
+lặn	Verb	to dive; to set (of the sun)
+mỹ	Proper noun	America, American; beauty (in longer words)
+tây	Noun	west, western
+việt	Proper noun	Vietnamese
+chất	Noun	substance, material; to load, to pile up
+kế	Preposition	next to; a plan
+đội	Noun	team; to wear on the head
+thương	Verb	to love, to feel sorry for; wounded
+mật	Noun	honey; bile
+đậu	Noun	bean; to perch, to park
+ban	Noun	committee, department; to grant; part of the day (ban đêm: at night)
+tát	Verb	to slap; to scoop or splash (water)
+trơn	Adjective	smooth, slippery; plain
+nhẹ nhõm	Adjective	relieved, light-hearted
+trèo cây	Verb	to climb trees
+nọ	Determiner	a certain, one (một ngày nọ: one day)
+chó	Noun	dog
+bóng	Noun	ball; shadow, shade
+bác	Pronoun	uncle, aunt (older than your parents); you, he or she (a polite word)
+mất	Verb	to lose; to take (time); gone, away (after a verb)
+vô cùng	Adverb	extremely; endless
+ghi	Verb	to write down, to record; to score
+thuê	Verb	to rent, to hire
+ngang	Adverb	across, past; horizontal
+ta	Pronoun	we, you and I; I (old-fashioned); he or she (after a word for a person)
+chàng	Noun	young man (anh chàng: guy); you (to a beloved man)
+cuối cùng	Adverb	finally, in the end
+cuối cùng	Adjective	last, final
+bác	Verb	to reject, to dismiss
+xin lỗi	Verb	to say sorry (Xin lỗi: I'm sorry, excuse me)
+trời	Noun	sky; weather (trời mưa: it is raining)
+tóc	Noun	hair (on the head)
+học sinh	Noun	pupil, student
+dù	Conjunction	even if, although
+dù	Noun	umbrella
+duy nhất	Adjective	only, single
+quân	Noun	troops, army; a playing card or a piece in a game
+khớp	Verb	to match, to fit; joint (khớp gối: knee joint)

@@ -10,9 +10,10 @@ question mi	turns a sentence into a yes or no question (geliyor musun? are you c
 değil mi	isn't it? don't you? (güzel, değil mi? it's nice, isn't it?)	değil @MI
 -mek istemek	want to (gitmek istiyorum: I want to go)	@MEK =istemek|istiyorum|istiyorsun|istiyor|istiyoruz|istiyorsunuz|istiyorlar|istedim|istedi|istiyordu|ister|isterim
 -mek için	to, in order to (öğrenmek için: to learn)	-mek|-mak|-meye|-maya|-mesi|-ması|-mesini|-masını için
--mış gibi	as if (hiçbir şey olmamış gibi: as if nothing had happened)	-mış|-miş|-muş|-müş|-mışçasına gibi
+-mış gibi	as if, like (hiçbir şey olmamış gibi: as if nothing had happened); with yapmak, to pretend (uyuyormuş gibi yapmak: to pretend to be asleep)	-mış|-miş|-muş|-müş|-mışçasına gibi
 gibi	like, as (bir çocuk gibi: like a child)	… gibi
-kadar	as … as, as much as; until (senin kadar uzun: as tall as you)	… kadar
+-a kadar	until, up to, as far as (sabaha kadar: until morning, eve kadar: as far as the house)	-ana|-ene|-aya|-eye|-ıya|-iye|-uya|-üye|-ına|-ine|-una|-üne|-lara|-lere|sabaha|akşama|eve|bugüne|güne|yaşa|saate kadar
+kadar	as … as, as much as (senin kadar uzun: as tall as you)	!-ana|!o|!bu|!şu|!ne|!her|!-ene|!-aya|!-eye|!-ıya|!-iye|!-uya|!-üye|!-ına|!-ine|!-una|!-üne|!-lara|!-lere|!sabaha|!akşama|!eve|!bugüne|!güne|!yaşa|!saate kadar
 #
 # A2
 -mek zorunda	have to, must (gitmek zorundayım: I have to go)	@MEK zorunda|zorundayım|zorundasın|zorundayız|zorundasınız|zorundalar|zorundaydım|zorundaydı|zorundadır =kalmak?
@@ -39,7 +40,7 @@ ne … ne de	neither … nor	ne …,6 ne de?
 ya … ya da	either … or	ya …,6 ya da
 -e rağmen	despite, although (yağmura rağmen: despite the rain)	… rağmen
 -den beri	since, for (2010'dan beri: since 2010)	… beri
-olarak	as (öğretmen olarak: as a teacher)	… olarak
+olarak	as (öğretmen olarak: as a teacher); in some phrases, -ly (genel olarak: generally)	… olarak
 #
 # B2
 ister … ister	whether … or	ister …,6 ister

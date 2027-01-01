@@ -15,6 +15,7 @@
 ให้	Verb	to give
 ให้	Auxiliary	to let, to have (someone do)
 ให้	Preposition	for, to
+ให้	Conjunction	so as to be, so that it is (ให้พร้อม: so as to be ready)
 แต่	Conjunction	but
 หรือ	Conjunction	or
 เพราะ	Conjunction	because
@@ -28,7 +29,9 @@
 ด้วย	Preposition	with, by means of
 ด้วย	Adverb	too, also
 แก่	Preposition	to (someone)
+แก่	Adjective	old (of a person)
 ต่อ	Preposition	to, toward, per
+ต่อ	Adverb	on, further (พูดต่อ: to go on speaking)
 ไม่	Adverb	not
 จะ	Particle	will, would (marks what is to come)
 ได้	Verb	can, be able to (after a verb)
@@ -64,6 +67,7 @@
 นี้	Determiner	this
 นั้น	Determiner	that
 นี่	Pronoun	this, this one
+นี่	Interjection	hey! (to get attention)
 นั่น	Pronoun	that, that one
 ทุก	Determiner	every, all
 บาง	Determiner	some
@@ -79,16 +83,19 @@
 ครับ	Particle	(polite ending, said by a man)
 นะ	Particle	(softens what is said: okay?, you know)
 คง	Adverb	probably
-ถึง	Preposition	until, up to, to
+ถึง	Preposition	until, up to, to; about (ฝันถึง: to dream about)
 ถึง	Verb	to reach, to arrive
+ถึง	Conjunction	even though, although (ถึงจะ: even if)
+ถึง	Adverb	that is why, so (ทำไมถึง: why is it that)
 หลัง	Preposition	after, behind
+หลัง	Noun	back
 ก่อน	Adverb	before, first
 ทาง	Noun	way, road
 ทาง	Preposition	by way of, via
 อย่าง	Noun	kind, way; (makes an adverb: อย่างช้า slowly)
 เหมือน	Preposition	like, the same as
 ถูก	Particle	(marks the passive: is done to)
-ถูก	Adjective	correct, right
+ถูก	Adjective	correct, right; cheap
 โดน	Particle	(marks the passive, for something unpleasant)
 ระหว่าง	Preposition	between, during
 ตั้งแต่	Preposition	since, from
@@ -121,6 +128,7 @@
 ตัว	Classifier	(counts animals, letters, clothes)
 ตัว	Noun	body, yourself
 อัน	Classifier	(counts things)
+อัน	Pronoun	which is, that is (before a description); also: a thing, a piece (used to count small things)
 จึง	Adverb	so, therefore
 ส่วน	Noun	part, share
 ส่วน	Conjunction	as for

@@ -5,7 +5,7 @@
  * Without the variable no language has a built-in voice, and Listen uses the device's voices only.
  */
 import { currentPlace } from '../home-screen';
-import type { ExpectedFile } from '../translate/files';
+import type { ExpectedFile } from '../downloads/fetch-checked';
 import table from './voices.json';
 import { primaryLanguage } from '../text/word-key';
 
@@ -31,6 +31,8 @@ export interface BuiltInVoice {
 
 const voices = table.voices as Record<string, VoiceEntry>;
 const languages = table.languages as Record<string, string>;
+/** The smaller voice of some languages, for an iPhone or iPad. */
+const onIPhone = table.onIPhone as Record<string, string>;
 
 /** Memory while speaking, per engine, the engine and espeak-ng's data included. */
 const MEMORY_MB: Record<VoiceEngine, number> = { piper: 250, supertonic: 450 };
@@ -50,9 +52,20 @@ export function voiceSites(): string[] {
 
 /** The built-in voice for a language, or null when it has none or its site is not set. */
 export function builtInVoice(lang: string): BuiltInVoice | null {
-  const id = languages[primaryLanguage(lang)];
+  return voiceFrom(voiceForThisDevice(primaryLanguage(lang)));
+}
+
+/**
+ * The voice that read the language before this device's present one (Piper, before Supertonic), or null. A reader who has it
+ * goes on hearing it until the new one is downloaded; it is never downloaded any more.
+ */
+export function earlierVoice(lang: string): BuiltInVoice | null {
+  const language = primaryLanguage(lang);
+  return builtInVoice(language)?.engine === 'supertonic' ? voiceFrom(onIPhone[language]) : null;
+}
+
+function voiceFrom(id: string | undefined): BuiltInVoice | null {
   const entry = id ? voices[id] : undefined;
-  if (entry && !fitsThisDevice(entry.engine)) return null;
   const site = entry ? voiceSites()[entry.site - 1] : undefined;
   if (!id || !entry || !site) return null;
   const files = entry.files.filter((file) => !NOT_LOADED.has(file.name)).map((file) => ({ url: new URL(`${id}/${file.name}`, new URL(site, location.href)).href, size: file.size, sha256: file.sha256 }));
@@ -63,25 +76,30 @@ export function builtInVoice(lang: string): BuiltInVoice | null {
 /**
  * Whether this device has the memory for the engine. Supertonic crashed a Korean book on an iPhone (Ane, 17 Dec 2026),
  * and in the iPhone simulator (18 Dec) it took the page to about 600 MB while it spoke: on an iPhone or iPad those
- * languages use the device's own voice until it is tested there with a language pack running.
+ * languages use a Piper voice (onIPhone) or the device's own until it is tested there with a language pack running.
  */
 function fitsThisDevice(engine: VoiceEngine): boolean {
   return engine !== 'supertonic' || currentPlace() === 'elsewhere';
 }
 
-/** The model of a voice the language has but this device leaves out (Supertonic on an iPhone), or null. */
+/** The id of the language's voice here: its best one, else the smaller one it has for an iPhone or iPad. */
+function voiceForThisDevice(language: string): string | undefined {
+  const best = languages[language];
+  return best && fitsThisDevice(voices[best]!.engine) ? best : onIPhone[language];
+}
+
+/** The model of a voice the language has but this device leaves out (Supertonic on an iPhone), or null when a voice reads it here. */
 export function voiceLeftOut(lang: string): VoiceEngine | null {
-  const id = languages[primaryLanguage(lang)];
-  const entry = id ? voices[id] : undefined;
-  return entry && !fitsThisDevice(entry.engine) ? entry.engine : null;
+  const language = primaryLanguage(lang);
+  const best = languages[language];
+  return best && !voiceForThisDevice(language) ? voices[best]!.engine : null;
 }
 
 /** The voice model's own name, as readers see it (Ane, 18 Dec 2026: name the models, not "HiLight's voice"). */
 export const ENGINE_NAMES: Record<VoiceEngine, string> = { piper: 'Piper', supertonic: 'Supertonic' };
 
 /** "the Supertonic Korean voice": the downloadable voice for a language, by its model's name; null when it has none. */
-export function voiceName(lang: string, languageName: string): string | null {
-  const voice = builtInVoice(lang);
+export function voiceName(lang: string, languageName: string, voice = builtInVoice(lang)): string | null {
   return voice ? `the ${ENGINE_NAMES[voice.engine]} ${languageName} voice` : null;
 }
 

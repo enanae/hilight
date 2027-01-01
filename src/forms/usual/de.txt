@@ -186,7 +186,6 @@ lange lang
 lauf Lauf
 laufe Lauf
 legen legen
-linken link
 manche manche
 manchen manchen
 marke Marke
@@ -212,6 +211,8 @@ näher nah
 orientiert orientieren
 ost Ost
 pflanzen Pflanze
+plumpste plumpsen
+plumpsten plumpsen
 posten posten
 produziert produzieren
 ps Ps
@@ -314,3 +315,9 @@ zustande zustande
 zweier Zweier
 überrascht überraschen
 übersetzt übersetzen
+pläne plan
+gestellt stellen
+linken link
+linke link
+m m
+geboren geboren

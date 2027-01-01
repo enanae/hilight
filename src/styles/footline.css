@@ -1,5 +1,5 @@
-/* --- The footline: where you are, the book's words, ⋯; the desk opens above it, over the page. ---
-   A darker card lying on the page's card, as the word panel does: rounded at its top, with the short shadow of a card
+/* --- The footline: the book's name over where you are, the book's words, ⋯; the desk opens above it, over the page. ---
+   A darker card lying on the page's card, as the word panel does: rounded at its top, with the thin soft line of a card
    on a card, and the page going on under it (Ane, 15 Dec: "the bottom menu bar is a darker card lying on top of the
    light card of the text, not like the text is lying on top of the bottom bar"). Phone and laptop alike. The page's
    last lines are cut cleanly by its edge, with no fade.
@@ -7,7 +7,6 @@
    contents (::before). The page keeps its height: nothing in the text moves or rewraps. */
 .footline {
   --foot-tone: var(--desk);
-  --foot-radius: 20px;
   /* Last on the screen, though second in the document (ReaderArea.tsx). */
   order: 1;
   position: relative;
@@ -20,38 +19,120 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: var(--foot-radius) var(--foot-radius) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--foot-tone);
-  box-shadow: var(--shadow-up);
+  box-shadow: var(--line-up);
   pointer-events: none;
 }
 
-/* While the book's end is in view, the footline takes its darker tone: the end reads as one area (GE1). */
-:root[data-book-end-in-view] .footline {
-  --foot-tone: var(--desk-deep);
+/* On a phone the book's end is as wide as the screen, so its tone also shows round the card's corners. */
+@media (max-width: 600px) {
+  :root[data-book-end-in-view] .footline {
+    background: var(--desk);
+  }
 }
 
 .footline-row {
+  position: relative;
   container-type: inline-size;
   display: flex;
-  align-items: center;
-  gap: var(--gap-rows);
+  align-items: stretch;
   width: 100%;
   height: var(--hl-foot-h);
-  padding: 0 16px env(safe-area-inset-bottom, 0px);
-  border: 0;
-  background: none;
   color: var(--text-muted);
-  font: inherit;
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
+}
+/* The book's name, over how far the reader is in it: as wide as what they say, up to what ⋯ and what is beside it leave.
+   All of it, out to the screen's edges, is the button of Contents (Ane, 29 Dec 2026: "it should be this whole little
+   corner"). */
+.footline-book {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding-inline: 16px var(--space-2);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  line-height: 1.4;
+}
+.footline-contents,
+.footline-menu {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   text-align: start;
   cursor: pointer;
+}
+/* The name's button is the name with a little room round it for the finger, which moves nothing. */
+.footline-contents {
+  --face-room: 6px;
+  align-self: flex-start;
+  min-width: var(--target-min);
+  max-width: calc(100% + 2 * var(--face-room));
+  margin: calc(-1 * var(--face-room));
+  padding: var(--face-room);
+}
+/* What a press or a pointer tints, behind the two lines: a little smaller than the corner that is pressed. */
+.footline-contents::before {
+  content: '';
+  position: absolute;
+  inset: 4px 0 calc(4px + env(safe-area-inset-bottom, 0px));
+  inset-inline-start: 8px;
+  z-index: -1;
+  border-radius: var(--radius);
+}
+/* The corner itself, over the line under the name too. */
+.footline-contents::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.footline-menu {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: var(--target-min);
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  padding-inline: var(--space-3) 16px;
+}
+/* A press anywhere on the bar is a press on ⋯ (Ane, 29 Dec 2026), except on the book's corner and on how much is known. */
+.footline-menu::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.footline-row > .footline-levels {
+  position: relative;
+  z-index: 1;
+}
+/* What stands at the bar's end keeps its place, however short the name is. */
+.footline-book + * {
+  margin-inline-start: auto;
+}
+.footline-name {
+  display: block;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* It keeps its line's height with nothing in it, so that the name never moves. */
+.footline-under-name {
+  position: relative;
+  display: flex;
+  min-height: 1.4em;
 }
 
 /* The bar is as wide as the screen and stands at its foot: the keyboard's ring goes inside it, clear of its edge, all
    round. Outside, all but a 1 px line along its top fell off the screen (R23 daniel-3). */
-.footline-row:focus-visible {
+:is(.footline-contents, .footline-menu):focus-visible {
   outline-offset: var(--focus-inset);
   border-radius: var(--radius);
 }
@@ -62,6 +143,24 @@
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
+}
+
+/* ⋯'s button is a square that ends at the screen's edge and at the card's rounded corner: a press tints the rounded
+   face in it instead (Ane, 28 Dec 2026: "ugly square highlight at the bottom"). The levels' button has a face of its
+   own (book-levels.css), and so has Close. The shadow widens the face; nothing moves. */
+.footline-end-icon {
+  --face-room: 8px;
+  border-radius: var(--radius);
+}
+.footline-contents:is(:active, .under-finger)::before {
+  background-color: var(--surface-hover-strong);
+}
+.footline-menu:is(:active, .under-finger) .footline-end-icon {
+  background-color: var(--surface-hover-strong);
+  box-shadow: 0 0 0 var(--face-room) var(--surface-hover-strong);
+}
+.footline-menu:is(:active, .under-finger) .footline-close {
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
 /* The chapter's name is cut first when space is short; how far the reader is ("1 page left in this chapter") never is (RK2). */
@@ -86,10 +185,16 @@
   }
 }
 
-/* The narrowest phones (320 px): "in this chapter" is never cut (RK2), so the small level bar gives way; "64% known" stays. */
-@container (max-width: 20rem) {
-  .footline-row:has(.footline-place-long) .footline-bar {
-    display: none;
+/* With large text on a narrow phone it still is not cut: the line is a little smaller, and its room goes up to ⋯. */
+@container (max-width: 17rem) {
+  .footline-under-name {
+    font-size: 0.9em;
+  }
+  .footline-book {
+    padding-inline-end: 0;
+  }
+  .footline-menu {
+    padding-inline-start: 0;
   }
 }
 
@@ -98,79 +203,96 @@
   font-weight: 600;
 }
 
-/* The small level bar sits right beside "64% known", apart from the place (RK2). */
-.footline-words {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  margin-inline-start: auto;
-}
-
-.footline-words-waiting {
-  visibility: hidden;
-}
-
-.footline-bar {
-  display: flex;
-  flex: none;
-  width: var(--target-min);
-  height: 5px;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--selected);
-}
-
-/* Each level's part in the colour its mark shows, as the vocabulary panel's band (vocab-panel.css). */
-.footline-bar i {
-  display: block;
-  flex: 1 1 0;
-  height: 100%;
-  background: var(--level-band, var(--level-text));
-}
-
 .footline-end {
   flex: none;
   min-width: 1.5em;
   text-align: end;
 }
 
-/* With "64% known" hidden (story PG1), ⋯ keeps its place at the line's end. */
-.footline-row:not(:has(.footline-words)) .footline-end {
-  margin-inline-start: auto;
-}
-
-.footline:not(.desk-open) .footline-row[aria-expanded='false'] .footline-end {
+.footline:not(.desk-open) .footline-menu[aria-expanded='false'] .footline-end {
   font-size: var(--text-xl);
 }
 
 /* The tools menu (shared parts SP4, drawing 05): a list growing up from ⋯ at the footline's end, ⋯ turned into Close
-   in the same spot. Each row an icon, then the word, 48 px; groups split by a 6 px gap; a hairline between rows
-   starts at the word. The first place (Vocabulary) is at the bottom, nearest the thumb. */
+   in the same spot, on the desk tone of the bar it comes from (Ane, 29 Dec, number 14). Each row an icon, then the word;
+   a hairline between rows starts at the word, and a line parts the groups. The first place (Vocabulary) is at the
+   bottom, nearest the thumb. */
 .desk.tools-menu {
   position: absolute;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + 12px);
   inset-inline: auto 12px;
   z-index: var(--z-menu);
   display: flex;
   flex-direction: column-reverse;
   width: 236px;
   /* In a short window (a phone on its side, a large zoom) it scrolls inside the room above the footline. */
-  max-height: calc(var(--screen-h) - var(--hl-foot-h) - var(--hl-head-h, 0px) - 12px);
+  max-height: calc(var(--screen-h) - var(--hl-foot-h) - var(--hl-head-h) - 16px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 6px;
+  padding: 4px 0;
   border-radius: var(--radius-lg);
-  background: var(--paper);
-  /* A hairline round it as well as the shadow: on a light page the shadow alone lets it melt into the paper. */
-  box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--separator);
+  background: var(--desk);
+  box-shadow: var(--shadow-menu);
 }
 .desk.tools-menu.tools-menu-left {
   inset-inline: 12px auto;
 }
-.tools-menu-gap {
+.tools-menu-group {
+  display: flex;
   flex: none;
-  height: 6px;
+  flex-direction: column-reverse;
+}
+@media (min-width: 600.02px) {
+  /* A line parts the groups. Help and Home go on from the group under them: two rows would be a small group. */
+  .tools-menu-group + .tools-menu-group > .desk-place:first-child::after {
+    content: '';
+  }
+  .tools-menu-group:nth-child(n + 2):not(:last-child) {
+    margin-bottom: var(--space-4);
+  }
+  .tools-menu-group:not(:last-child) > .desk-place:first-child::after {
+    bottom: -4px;
+    height: 1px;
+    inset-inline: 14px;
+  }
+  /* In the dark scheme the desk is darker than the page: there a menu that floats is as light as the page. */
+  :root[data-theme='dark'] .desk.tools-menu {
+    background: var(--paper);
+  }
+}
+/* On a phone the menu is the bar itself, grown: as wide as the screen, in two columns, so that every place is within
+   the thumb's reach, the ones for the reader's words nearest it. */
+@media (max-width: 600px) {
+  .desk.tools-menu,
+  .desk.tools-menu.tools-menu-left {
+    bottom: 100%;
+    inset-inline: 0;
+    display: grid;
+    grid-template-areas:
+      'far text'
+      'place words';
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: var(--gap-rows);
+    width: auto;
+    padding: var(--space-6) var(--space-6) var(--space-4);
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+    box-shadow: var(--shadow-up);
+  }
+  .desk.tools-menu.tools-menu-left {
+    grid-template-areas:
+      'text far'
+      'words place';
+  }
+  .tools-menu-group {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+  }
+  .footline.desk-open::before {
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
 .desk-place {
   position: relative;
@@ -186,14 +308,15 @@
   font: 400 17px / 22px var(--font-ui);
   text-align: start;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 /* The hairline above a row, from the word on: in column-reverse the row above is the next one in the list. */
 .desk-place + .desk-place::after {
   content: '';
+}
+.desk-place::after {
   position: absolute;
   bottom: 0;
-  inset-inline: 54px 0;
+  inset-inline: 54px 14px;
   height: 0.5px;
   background: var(--separator);
   pointer-events: none;
@@ -225,6 +348,21 @@
 .desk-place:is(:active, .under-finger) {
   background: var(--fill);
 }
+@media (max-width: 600px) {
+  .desk-place {
+    gap: var(--gap-rows);
+    padding-inline: 12px 6px;
+  }
+  .desk-place + .desk-place::after {
+    inset-inline: 42px 0;
+  }
+}
+/* On the narrowest phones "Reading log" stays on one line, and "Vocabulary" clear of its card's edge. */
+@media (max-width: 359px) {
+  .desk-place {
+    font-size: 16px;
+  }
+}
 /* With a mouse the rows are a little lower, as a computer's menus are. */
 @media (hover: hover) and (pointer: fine) {
   .desk-place {
@@ -236,35 +374,19 @@
     height: 20px;
   }
 }
-/* Layer look A in the menu (guidelines GB2, lines-compare-menu frame A): the menu is paper, each group a card one
-   tone off it (--layer-card) with the hairlines between its rows kept, the groups parted by a little paper. In
-   column-reverse a group's first row in the list is its bottom row. */
-/* At a class's weight, so that a pressed row's fill (.desk-place:active) still shows; the colour alone, so that the
-   hover wash (hover.css), laid as a background image over it, does too. */
-:where(.desk.tools-menu) > .desk-place {
-  background-color: var(--layer-card);
-}
-.desk.tools-menu > .desk-place:first-child,
-.desk.tools-menu > .tools-menu-gap + .desk-place {
-  border-end-start-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
-}
-.desk.tools-menu > .desk-place:last-child,
-.desk.tools-menu > .desk-place:has(+ .tools-menu-gap) {
-  border-start-start-radius: var(--radius-lg);
-  border-start-end-radius: var(--radius-lg);
-}
-
 @media (hover: hover) {
   .shelf-tile:hover .book-cover {
     background: var(--surface-hover-strong);
   }
-  .footline-row:hover .footline-end,
+  .footline-contents:hover::before {
+    background-color: var(--surface-hover-strong);
+  }
+  .footline-menu:hover .footline-end,
   .running-head-title:hover {
     color: var(--text);
   }
   /* Close, drawn as a small button at the bar's end, takes the wash as every button does (hover.css). */
-  .footline-row:hover .footline-close {
+  .footline-row:has(button:hover) .footline-close {
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
@@ -286,7 +408,7 @@
     top: max(var(--hl-head-h), calc(0.22 * var(--screen-h-small)));
     border: solid var(--border);
     border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
     box-shadow: var(--shadow-up);
     transform: translateY(calc(100% + var(--hl-foot-h)));
     visibility: hidden;
@@ -308,7 +430,7 @@
   width: auto;
   margin: 0;
   border-width: 1px 0 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   /* A short window (a phone's width at 400 % zoom): the sheet keeps below the running head and scrolls. */
   max-height: calc(100% - var(--hl-foot-h) - var(--hl-head-h));
   overflow-y: auto;
@@ -397,13 +519,6 @@
 }
 .as-read-field {
   width: 100%;
-  min-height: var(--control-h);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  font: inherit;
   --field-text: var(--text-lg);
 }
 .as-read-control {

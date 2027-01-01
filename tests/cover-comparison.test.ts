@@ -29,8 +29,7 @@ describe('labelBottoms', () => {
         expect(bottom).toBeGreaterThanOrEqual(0);
         expect(bottom).toBeLessThanOrEqual(84 - 15);
       }
-      // Apart in height, or at the cover's two sides (mine at the spine, the line's number at the far edge).
-      if (overlap(at.mine, at.now)) expect([mine, now].some((s) => s > 0.82 || s < 0.18)).toBe(true);
+      expect(overlap(at.mine, at.now), `${mine} and ${now}`).toBe(false);
     }
   });
 });

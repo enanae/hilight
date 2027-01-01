@@ -21,8 +21,9 @@ export interface PausedRun {
   source: string;
   from: 'book' | 'menu';
   levels: [string, number][];
-  shownSteps: number[];
   firstSteps: [string, number][];
+  /** How often in a row each item had been right at Produce before its first answer; absent in runs kept before. */
+  firstPasses?: [string, number][];
   before: unknown;
   /** The items whose level an answer moved, and the level it moved them to; absent in runs kept before. */
   moved?: [string, number][];
@@ -60,12 +61,7 @@ export function keepPaused(lang: string, run: PausedRun): void {
 
 /** A run with its steps turned to or from their stored codes (steps.ts, storedStep: the same swap both ways). */
 function withSteps(run: PausedRun): PausedRun {
-  const turn = (code: number): number => storedStep(code);
-  return {
-    ...run,
-    shownSteps: (run.shownSteps ?? []).map(turn),
-    firstSteps: (run.firstSteps ?? []).map(([item, step]) => [item, turn(step)]),
-  };
+  return { ...run, firstSteps: (run.firstSteps ?? []).map(([item, step]) => [item, storedStep(step)]) };
 }
 
 /** Forget the session left halfway in `lang` (finished, or a new one started). */

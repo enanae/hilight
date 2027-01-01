@@ -27,9 +27,13 @@
  *   closes it and selects words instead; lifting without sliding closes it
  *   and gives the meaning, as lifting a hold does. The tap gives the meaning.
  */
-import { blockOf } from '../text/blocks';
-import { LONG_PRESS_MS } from './long-press';
+import { classifyDrag, heldSlideKind, slidAfterHold, type GestureScheme } from './gesture-kinds';
+import { LONG_PRESS_MS, startHold, type Hold } from './long-press';
+import { watchPageGlide } from './page-glide';
+import { createTap, isVertical, listenForEdgeTapsBesideBoxes, type TouchDown } from './page-taps';
+import { wordAtPoint, wordNear } from './word-under-finger';
 export { LONG_PRESS_MS };
+export * from './gesture-kinds';
 
 export interface WordGestureHandlers {
   /** Click or short touch on a word; `finger` when a finger made it (the touch gestures apply to it). */
@@ -72,250 +76,8 @@ export interface WordGestureHandlers {
   onRingEnd?(at: { x: number; y: number } | null): void;
 }
 
-/** 'ring': a tap marks the word; 'hold-menu': a tap gives the definition (see the top of this file). */
-export const GESTURE_SCHEMES = ['ring', 'hold-menu'] as const;
-export type GestureScheme = (typeof GESTURE_SCHEMES)[number];
-
-/** A page that scrolled this recently is still gliding after a flick: a finger that comes down then only stops it. */
-const GLIDE_MS = 100;
-const MOVE_TOLERANCE_PX = 10;
-/** How far a finger held still for LONG_PRESS_MS must then slide to open the ring of levels. */
-export const RING_SLIDE_PX = 12;
 /** Marks the word a finger has held for LONG_PRESS_MS, until it lifts or slides (book-words.css). */
 const HELD_CLASS = 'hl-held';
-
-/** What a press that has moved is: still too short to tell, a selecting drag, or not ours (a finger scrolling). */
-export type DragKind = 'undecided' | 'select' | 'scroll';
-
-/**
- * Decide a moving press from how far it has moved (dx, dy) since it came
- * down. Under MOVE_TOLERANCE_PX it is undecided (a tap or a hold). A mouse
- * selects in any direction: it does not scroll by dragging. A finger or pen
- * selects only when it moves mostly along the line (sideways in horizontal
- * text, up or down in vertical text); a move mostly across the line is
- * scrolling, which the browser does (touch-action in book-words.css lets it
- * scroll only across the lines).
- */
-export function classifyDrag(dx: number, dy: number, { vertical, pointer }: { vertical: boolean; pointer: string }): DragKind {
-  if (Math.hypot(dx, dy) <= MOVE_TOLERANCE_PX) return 'undecided';
-  if (pointer === 'mouse') return 'select';
-  const along = Math.abs(vertical ? dy : dx);
-  const across = Math.abs(vertical ? dx : dy);
-  return along > across ? 'select' : 'scroll';
-}
-/** Whether a finger held for LONG_PRESS_MS has slid far enough from where it came down to open the ring. */
-export function slidAfterHold(dx: number, dy: number): boolean {
-  return Math.hypot(dx, dy) > RING_SLIDE_PX;
-}
-
-/**
- * How steeply a held finger in the 'hold-menu' scheme must rise from the line
- * for its slide to go into the menu (tan 20°): the outer sectors of its half
- * ring lie 40° above the line, and a finger following a line drifts less.
- */
-const MENU_RISE = Math.tan((20 * Math.PI) / 180);
-
-/**
- * What a held finger that slid starts: the ring, or a selection of words. In
- * 'hold-menu' the ring only for a slide rising more than 20° from the line,
- * towards the line before (in vertical text: to the right, towards the column
- * before); in 'ring' always the ring.
- */
-export function heldSlideKind(dx: number, dy: number, { scheme, vertical }: { scheme: GestureScheme; vertical: boolean }): 'ring' | 'select' {
-  const before = vertical ? dx : -dy;
-  const along = Math.abs(vertical ? dy : dx);
-  if (scheme === 'hold-menu') return before > along * MENU_RISE ? 'ring' : 'select';
-  return 'ring';
-}
-
-/** What a press on a word is: see classifyGesture. 'held': a finger still down after the hold time, not yet moved. */
-export type Gesture = 'undecided' | 'tap' | 'define' | 'held' | 'ring' | 'select' | 'scroll';
-
-/**
- * The gesture a press makes, from its samples (time in ms and position, the
- * first where it came down) and whether it has lifted at the last one. The
- * table of gestures in one place; the listener below follows it event by event:
- *
- * - moves more than 10 px before 500 ms: a drag (classifyDrag: select or scroll);
- * - a mouse or pen still down at 500 ms: define, at once;
- * - a finger still down at 500 ms is held; then sliding more than 12 px from
- *   where it came down opens the ring, and lifting before that defines;
- * - lifted before 500 ms without moving 10 px: a tap.
- *
- * In the 'hold-menu' scheme a held finger's slide is a ring or a selection by
- * its direction (heldSlideKind; it shows the ring while the finger is held,
- * but what the finger does is the same).
- */
-export function classifyGesture(
-  samples: readonly { t: number; x: number; y: number }[],
-  { lifted, pointer, vertical = false, scheme = 'ring' }: { lifted: boolean; pointer: string; vertical?: boolean; scheme?: GestureScheme },
-): Gesture {
-  const [down, ...rest] = samples;
-  if (!down) return 'undecided';
-  const touch = pointer === 'touch';
-  let held = false;
-  for (const { t, x, y } of rest) {
-    const dx = x - down.x;
-    const dy = y - down.y;
-    if (!held && t - down.t >= LONG_PRESS_MS) {
-      if (!touch) return 'define';
-      held = true;
-    }
-    if (held) {
-      if (slidAfterHold(dx, dy)) return heldSlideKind(dx, dy, { scheme, vertical });
-    } else {
-      const kind = classifyDrag(dx, dy, { vertical, pointer });
-      if (kind !== 'undecided') return kind;
-    }
-  }
-  const last = samples.at(-1)!;
-  if (!held && last.t - down.t >= LONG_PRESS_MS) {
-    if (!touch) return 'define';
-    held = true;
-  }
-  if (lifted) return held ? 'define' : 'tap';
-  return held ? 'held' : 'undecided';
-}
-
-const EDGE_FRACTION = 0.15;
-/** A finger tap this close to the screen's left or right edge turns the page, on a word or not. */
-const SCREEN_EDGE_PX = 12;
-/**
- * Vertical columns run to the screen's edges, so the 15 % zones hold
- * almost no free margin; the outer 8 % pages even beside a column.
- */
-const VERTICAL_EDGE_FRACTION = 0.08;
-/**
- * How far outside a word's box a finger tap still counts for it. The gap
- * between two words is about 4 to 8 px: a tap within this distance of both
- * neighbours could be meant for either and changes neither.
- */
-const TAP_TOLERANCE_PX = 3;
-
-function wordAt(target: EventTarget | null): HTMLElement | null {
-  return target instanceof Element ? target.closest<HTMLElement>('.hl-word') : null;
-}
-
-/**
- * Where to look for a word around a press that missed one, nearest first:
- * along the line (left and right), then across it (up and down, which is
- * along the line in vertical text). Up to 12 px away: in justified text the
- * gap between two words is about 8 px.
- */
-const NEAR_STEPS = [2, 4, 6, 8, 10, 12];
-const NEAR_OFFSETS = [
-  ...NEAR_STEPS.flatMap((d) => [[-d, 0], [d, 0]] as const),
-  ...NEAR_STEPS.flatMap((d) => [[0, -d], [0, d]] as const),
-];
-
-/**
- * The word span under a long press or right-click, or the nearest one when
- * it landed in the gap between words. A tap does not use this: a tap that
- * missed would change a word the reader did not touch.
- */
-function wordNear(content: HTMLElement, target: EventTarget | null, x: number, y: number): HTMLElement | null {
-  const hit = wordAt(target);
-  if (hit) return hit;
-  // The content's shadow root, or the document; it sees only its own tree's elements.
-  const root = content.getRootNode() as Document | ShadowRoot;
-  if (typeof root.elementFromPoint !== 'function') return null;
-  for (const [dx, dy] of NEAR_OFFSETS) {
-    const element = root.elementFromPoint(x + dx, y + dy);
-    const span = element && content.contains(element) ? wordAt(element) : null;
-    if (span) return span;
-  }
-  return null;
-}
-
-/** How far (x, y) is from the nearest of a word's boxes, in px; 0 on it. */
-function distanceTo(span: HTMLElement, x: number, y: number): number {
-  const rects = [...span.getClientRects()];
-  if (rects.length === 0) return 0;
-  return Math.min(...rects.map((r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom))));
-}
-
-/**
- * The word nearest a finger tap that missed every word, within 12 px
- * (NEAR_OFFSETS): of the words found around it, the one whose box is closest.
- * A tap just past the end of a word opens that word, not its neighbour.
- */
-function wordNearestTo(content: HTMLElement, x: number, y: number): HTMLElement | null {
-  const root = content.getRootNode() as Document | ShadowRoot;
-  if (typeof root.elementFromPoint !== 'function') return null;
-  let best: HTMLElement | null = null;
-  let bestDistance = Infinity;
-  for (const [dx, dy] of NEAR_OFFSETS) {
-    const element = root.elementFromPoint(x + dx, y + dy);
-    const span = element && content.contains(element) ? wordAt(element) : null;
-    if (!span || span === best) continue;
-    const distance = distanceTo(span, x, y);
-    if (distance < bestDistance) [best, bestDistance] = [span, distance];
-  }
-  return best;
-}
-
-function inBox(r: DOMRect, x: number, y: number, grow = 0): boolean {
-  return x >= r.left - grow && x <= r.right + grow && y >= r.top - grow && y <= r.bottom + grow;
-}
-
-/**
- * Whether a finger that came down at (x, y) touched the word the browser
- * gave its click to. Touch adjustment moves a tap's click onto a word near
- * the finger; the pointerdown point is not moved. The tap counts when the
- * point is on one of the word's boxes (two when a line break cuts it), or
- * within TAP_TOLERANCE_PX of one and no other word is that close.
- */
-function fingerOnWord(content: HTMLElement, span: HTMLElement, x: number, y: number): boolean {
-  const rects = [...span.getClientRects()];
-  // jsdom lays nothing out.
-  if (rects.length === 0) return true;
-  if (rects.some((r) => inBox(r, x, y))) return true;
-  if (!rects.some((r) => inBox(r, x, y, TAP_TOLERANCE_PX))) return false;
-  const root = content.getRootNode() as Document | ShadowRoot;
-  if (typeof root.elementFromPoint !== 'function') return true;
-  const d = TAP_TOLERANCE_PX;
-  // Words are found by hit testing, which misses the last pixel or so of a word's box, so the
-  // points looked at lie up to twice the tolerance away; a word found counts when its box is within it.
-  for (const step of [d, 2 * d]) {
-    for (const [dx, dy] of [[-step, 0], [step, 0], [0, -step], [0, step]] as const) {
-      const element = root.elementFromPoint(x + dx, y + dy);
-      const other = element && content.contains(element) ? wordAt(element) : null;
-      if (other && other !== span && [...other.getClientRects()].some((r) => inBox(r, x, y, d))) return false;
-    }
-  }
-  return true;
-}
-
-/**
- * Whether the point is on or next to a line of text: within the target's
- * font size of a box of its own text or inline elements (a tap between two
- * words lands on the element that holds them, on the space between). A tap
- * there is aimed at a word, not at the margin.
- */
-function nearText(target: EventTarget | null, x: number, y: number): boolean {
-  if (!(target instanceof Element)) return false;
-  const doc = target.ownerDocument;
-  const range = doc.createRange();
-  // jsdom lays nothing out.
-  if (typeof range.getClientRects !== 'function') return false;
-  const reach = parseFloat(doc.defaultView?.getComputedStyle(target).fontSize ?? '') || 16;
-  for (const child of target.childNodes) {
-    let rects: Iterable<DOMRect>;
-    if (child.nodeType === Node.TEXT_NODE) {
-      range.selectNodeContents(child);
-      rects = range.getClientRects();
-    } else if (child instanceof Element && blockOf(child, target) !== child) {
-      rects = child.getClientRects();
-    } else {
-      // A block's box spans the whole width; its text is the target of taps on it.
-      continue;
-    }
-    for (const r of rects) {
-      if (x > r.left - reach && x < r.right + reach && y > r.top - reach && y < r.bottom + reach) return true;
-    }
-  }
-  return false;
-}
 
 /**
  * The second and third clicks of a double or triple click: the habit of selecting a word on any web page, not two more
@@ -324,45 +86,6 @@ function nearText(target: EventTarget | null, x: number, y: number): boolean {
  */
 function isRepeatClick(event: MouseEvent, finger: boolean): boolean {
   return !finger && event.detail > 1;
-}
-
-/** What a tap beside the text never turns the page from: the controls of HiLight's own boxes. */
-const BOX_CONTROLS = 'button, a[href], input, select, textarea, label, summary, [role="button"]';
-
-/**
- * HiLight's own boxes in the text (the end of a part with its ❦ and buttons, the line under a heading) keep their
- * presses from the word gestures (section-view.ts appBox), and the rows before and after the text (the chapter's end,
- * its title page) lie outside it (chapter-rows.ts), so a tap at the screen's edge beside "End of El
- * puente" did not turn the page, while the same tap beside the text did (red team, 21 Dec 2026). Heard here first, on
- * what holds the content and its rows, in the capture phase: a tap or click on such a box or row, on none of its controls, turns the page by the same
- * zones as beside the text, the outer 15 % of the page or the screen's last 12 px. Not in vertical text, whose boxes
- * sit among the columns.
- */
-function edgeTapBesideBox(event: MouseEvent, content: HTMLElement, visible: () => DOMRect, vertical: boolean): 'left' | 'right' | null {
-  const path = event.composedPath();
-  const inBox = path.some((node) => node instanceof HTMLElement && node.shadowRoot !== null && node.classList.contains('hl-app-text'));
-  // A press on the text itself is the word gestures' own.
-  const words = path.includes(content) && !inBox;
-  const target = path[0];
-  if (words || vertical || event.defaultPrevented || !(target instanceof Element) || target.closest(BOX_CONTROLS)) return null;
-  const box = visible();
-  const width = target.ownerDocument.defaultView?.innerWidth ?? box.right;
-  const at = (event.clientX - box.left) / box.width;
-  if (at < EDGE_FRACTION || event.clientX < SCREEN_EDGE_PX) return 'left';
-  return at > 1 - EDGE_FRACTION || event.clientX > width - SCREEN_EDGE_PX ? 'right' : null;
-}
-
-/** Listen for page turns from taps beside HiLight's own boxes in the text (edgeTapBesideBox); returns the way to stop. */
-function listenForEdgeTapsBesideBoxes(content: HTMLElement, onEdgeTap: (edge: 'left' | 'right') => void, visible: () => DOMRect): () => void {
-  const vertical = () => content.ownerDocument.defaultView?.getComputedStyle(content).writingMode?.startsWith('vertical') ?? false;
-  const onClick = (event: Event): void => {
-    const edge = edgeTapBesideBox(event as MouseEvent, content, visible, vertical());
-    if (edge) onEdgeTap(edge);
-  };
-  // The content's rows are its siblings (chapter-rows.ts): heard on what holds them all.
-  const holder = content.parentNode ?? content;
-  holder.addEventListener('click', onClick, true);
-  return () => holder.removeEventListener('click', onClick, true);
 }
 
 /** The word gestures (listenForWordGestures), and page turns from beside HiLight's own boxes in the text. */
@@ -390,7 +113,7 @@ export function listenForWordGestures(
   scheme: () => GestureScheme = () => 'ring',
 ): () => void {
   // A press not yet decided; `held`: the word a finger has held for LONG_PRESS_MS without moving (it defines on lifting, or opens the ring on sliding).
-  let press: { x: number; y: number; target: EventTarget | null; pointer: string; id: number; timer: ReturnType<typeof setTimeout>; held?: HTMLElement } | null = null;
+  let press: { x: number; y: number; target: EventTarget | null; pointer: string; id: number; hold: Hold; held?: HTMLElement } | null = null;
   // The ring of levels open under a finger.
   // `still`: where the finger came down, while a ring opened by the hold alone ('hold-menu') has not been slid in.
   // `held`: the word a 'hold-menu' finger holds while it has not slid (outlined; a slide along the line selects from it).
@@ -398,31 +121,14 @@ export function listenForWordGestures(
   // A selecting drag under way: the word it started on, the word under the pointer, and whether a finger or pen makes it.
   let drag: { id: number; from: HTMLElement; to: HTMLElement; touch: boolean } | null = null;
   // Where the last finger came down, for the click that follows it (see fingerOnWord).
-  let touchDown: { x: number; y: number; stopsGlide: boolean } | null = null;
-  // While the page moves under a finger's pan and glides on after it: when it last moved, else null. A finger that
-  // comes down while it still glides after a flick stops it, and opens nothing. A scroll the app makes (no pan
-  // before it, or after a pause) is not a glide.
-  let glidedAt: number | null = null;
-  const onPan = (event: PointerEvent): void => {
-    if (event.pointerType === 'touch') glidedAt = performance.now();
-  };
-  const onScroll = (): void => {
-    if (glidedAt === null) return;
-    const now = performance.now();
-    glidedAt = now - glidedAt < GLIDE_MS ? now : null;
-  };
-  /** Whether the page is still gliding after a finger's pan; asking ends the glide. */
-  const stopGlide = (): boolean => {
-    const gliding = glidedAt !== null && performance.now() - glidedAt < GLIDE_MS;
-    glidedAt = null;
-    return gliding;
-  };
-  // Set by a long press or a selecting drag until the next pointerdown: the
-  // click and the touch contextmenu that follow it belong to the same gesture.
+  let touchDown: TouchDown | null = null;
+  const glide = watchPageGlide(content);
+  const tap = createTap(content, handlers, visible);
+  // Set by a long press or a selecting drag until the next pointerdown: the click and contextmenu after it belong to it.
   let longPressed = false;
 
   function cancelPress(): void {
-    if (press) clearTimeout(press.timer);
+    press?.hold.cancel();
     press?.held?.classList.remove(HELD_CLASS);
     press = null;
   }
@@ -471,7 +177,7 @@ export function listenForWordGestures(
       const dy = event.clientY - open.still.y;
       if (slidAfterHold(dx, dy)) {
         const held = open.held;
-        if (held && heldSlideKind(dx, dy, { scheme: 'hold-menu', vertical: isVertical() }) === 'select') {
+        if (held && heldSlideKind(dx, dy, { scheme: 'hold-menu', vertical: isVertical(content) }) === 'select') {
           forgetRing();
           handlers.onRingEnd?.(null);
           selectFromHeld(held, event.pointerId, event);
@@ -499,22 +205,12 @@ export function listenForWordGestures(
     return true;
   }
 
-  const isVertical = () => content.ownerDocument.defaultView?.getComputedStyle(content).writingMode?.startsWith('vertical') ?? false;
-
-  /** The word under a point inside the content, or null. */
-  function wordAtPoint(x: number, y: number): HTMLElement | null {
-    const root = content.getRootNode() as Document | ShadowRoot;
-    if (typeof root.elementFromPoint !== 'function') return null;
-    const element = root.elementFromPoint(x, y);
-    return element && content.contains(element) ? wordAt(element) : null;
-  }
-
   /** A press that has moved past the tolerance: a drag starting on a word along the line selects; anything else is left alone. */
   function startDrag(event: PointerEvent): void {
     const started = press!;
     cancelPress();
     if (!handlers.onSelect) return;
-    const kind = classifyDrag(event.clientX - started.x, event.clientY - started.y, { vertical: isVertical(), pointer: started.pointer });
+    const kind = classifyDrag(event.clientX - started.x, event.clientY - started.y, { vertical: isVertical(content), pointer: started.pointer });
     if (kind !== 'select') return;
     const from = wordNear(content, started.target, started.x, started.y);
     if (!from) return;
@@ -534,7 +230,7 @@ export function listenForWordGestures(
   function moveDrag(event: PointerEvent): void {
     if (!drag) return;
     // In the gap between two words the selection stays where it was.
-    const span = wordAtPoint(event.clientX, event.clientY);
+    const span = wordAtPoint(content, event.clientX, event.clientY);
     if (!span || span === drag.to) return;
     drag.to = span;
     handlers.onSelect?.(drag.from, span, false);
@@ -582,10 +278,10 @@ export function listenForWordGestures(
     longPressed = false;
     if (event.button !== 0) return;
     const { target, clientX: x, clientY: y } = event;
-    touchDown = event.pointerType === 'touch' ? { x, y, stopsGlide: stopGlide() } : null;
+    touchDown = event.pointerType === 'touch' ? { x, y, stopsGlide: glide.stop() } : null;
     const pointer = event.shiftKey ? '' : event.pointerType || 'mouse';
     // The word is looked for when the press has lasted, so a tap costs nothing.
-    const timer = setTimeout(() => {
+    const hold = startHold(event, () => {
       const span = wordNear(content, target, x, y);
       if (!span) cancelPress();
       // A finger is held: the word shows it was taken, and lifting or sliding decides (classifyGesture).
@@ -594,9 +290,9 @@ export function listenForWordGestures(
         span.classList.add(HELD_CLASS);
         if (scheme() === 'hold-menu') startRing(null, true);
       } else define(span);
-    }, LONG_PRESS_MS);
+    });
     // Shift+click extends a selection; it never starts a drag of its own.
-    press = { x, y, target, pointer, id: event.pointerId, timer };
+    press = { x, y, target, pointer, id: event.pointerId, hold };
   }
 
   function onPointerMove(event: PointerEvent): void {
@@ -612,7 +308,7 @@ export function listenForWordGestures(
       const dx = event.clientX - press.x;
       const dy = event.clientY - press.y;
       if (press.id !== event.pointerId || !slidAfterHold(dx, dy)) return;
-      if (heldSlideKind(dx, dy, { scheme: scheme(), vertical: isVertical() }) === 'ring') startRing(event);
+      if (heldSlideKind(dx, dy, { scheme: scheme(), vertical: isVertical(content) }) === 'ring') startRing(event);
       else {
         const from = press.held;
         cancelPress();
@@ -627,6 +323,7 @@ export function listenForWordGestures(
   }
 
   function onPointerEnd(event: PointerEvent): void {
+    if (press && press.id === event.pointerId && event.type === 'pointerup') press.hold.lifted(event);
     if (endRing(event)) return;
     const lifted = press && press.id === event.pointerId && event.type === 'pointerup' && press.held ? { held: press.held, x: press.x, y: press.y } : null;
     cancelPress();
@@ -655,53 +352,9 @@ export function listenForWordGestures(
       event.preventDefault();
       return;
     }
-    const extended = event.shiftKey ? wordAt(event.target) : null;
-    if (extended && handlers.onExtend?.(extended)) {
-      event.preventDefault();
-      return;
-    }
-    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-    // A word of a heading is a word, even where the heading is a link: Project Gutenberg books make each chapter title a
-    // link back to their contents ("LES TROIS OURS"), and its words could not be opened (first-page check, 14 Dec).
-    if (link) {
-      event.preventDefault();
-      if (!(wordAt(event.target) && link.closest('h1, h2, h3, h4, h5, h6'))) {
-        handlers.onLink(link.getAttribute('href') ?? '');
-        return;
-      }
-    }
     const down = touchDown;
     touchDown = null;
-    if (down?.stopsGlide) return;
-    // A finger tap is placed where the finger came down, not where the browser moved its click.
-    const [x, y] = down ? [down.x, down.y] : [event.clientX, event.clientY];
-    // A finger at the screen's very edge means to turn the page, even where a word reaches the edge (five readers opened
-    // the last word of a line, live round 4 Dec). Not in vertical text, whose columns have their own outer zone.
-    const screen = content.ownerDocument.defaultView;
-    if (down && screen && (x < SCREEN_EDGE_PX || x > screen.innerWidth - SCREEN_EDGE_PX) && !isVertical()) {
-      handlers.onEdgeTap(x < SCREEN_EDGE_PX ? 'left' : 'right');
-      return;
-    }
-    const span = wordAt(event.target);
-    if (span && (!down || fingerOnWord(content, span, x, y))) {
-      handlers.onTap(span, down !== null);
-      return;
-    }
-    const near = down ? wordNearestTo(content, x, y) : null;
-    const vertical = isVertical();
-    const box = content.getBoundingClientRect();
-    // A box of no width is not laid out (jsdom): the content's box stands for it.
-    const shown = visible();
-    const view = shown.width > 0 ? shown : box;
-    const left = Math.max(box.left, view.left);
-    const width = Math.min(box.right, view.right) - left;
-    const at = (x - left) / width;
-    const edge = at < EDGE_FRACTION ? 'left' : at > 1 - EDGE_FRACTION ? 'right' : null;
-    // A tap on a word was taken above. In vertical text the outer 8 % pages beside a column too; elsewhere a tap next to text does not page.
-    const outer = at < VERTICAL_EDGE_FRACTION || at > 1 - VERTICAL_EDGE_FRACTION;
-    const pages = edge !== null && vertical && outer;
-    if (!pages && near && handlers.onTapNear?.(near)) return;
-    if (edge && (pages || !nearText(event.target, x, y))) handlers.onEdgeTap(edge);
+    tap(event, down);
   }
 
   function onContextMenu(event: MouseEvent): void {
@@ -724,14 +377,8 @@ export function listenForWordGestures(
   for (const [type, listener] of listeners) content.addEventListener(type, listener as EventListener);
   // Not passive: it cancels the touch's scrolling (see onTouchMove).
   content.addEventListener('touchmove', onTouchMove, { passive: false });
-  // Scroll events do not bubble; a capturing listener on the document hears the scroller's.
-  const page = content.ownerDocument;
-  page.addEventListener('scroll', onScroll, { capture: true, passive: true });
-  // The browser takes a finger that pans the page (pointercancel).
-  content.addEventListener('pointercancel', onPan);
   return () => {
-    page.removeEventListener('scroll', onScroll, { capture: true });
-    content.removeEventListener('pointercancel', onPan);
+    glide.forget();
     cancelPress();
     drag = null;
     if (ring) handlers.onRingEnd?.(null);

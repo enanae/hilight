@@ -120,7 +120,7 @@ export async function colourCircleShowsTheShadeTheStyleDraws(ctx) {
 /**
  * Story M2: every option of every menu can be pressed where it opens, at phone size and held sideways: none sits
  * under the tab bar or past the screen's foot. Each pill is scrolled to the foot of what can be seen first, where the
- * menus used to open under the tab bar. The start page's languages: Settings › Study and Practice settings have no menus since their choices became a
+ * menus used to open under the tab bar. The start page's languages: Settings › Practice and Practice settings have no menus since their choices became a
  * tick box and joined rows (guidelines GB1).
  */
 export async function everyMenuOptionCanBePressedWhereItOpens(ctx) {
@@ -158,4 +158,24 @@ async function assertMenusPressable(page, within, label) {
     await page.key('Escape');
     await page.waitFor(() => !document.querySelector('.ink-menu'), { message: `${label}: menu closed` });
   }
+}
+
+/** Escape pressed in the very moment a menu opens closes it: the menu listens from when it is there to be seen. */
+export async function escapeAsAMenuOpensClosesIt(ctx) {
+  const page = await ctx.newPage({ width: 375, height: 812 });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.ink-pill'), { message: "the start page's language menu" });
+  await page.evaluate(
+    () =>
+      new Promise((pressed) => {
+        new MutationObserver((_, observer) => {
+          if (!document.querySelector('.ink-menu')) return;
+          observer.disconnect();
+          document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+          pressed();
+        }).observe(document.body, { childList: true, subtree: true });
+        document.querySelector('.ink-pill').click();
+      }),
+  );
+  await page.waitFor(() => !document.querySelector('.ink-menu'), { message: 'Escape closes the menu that has just opened' });
 }

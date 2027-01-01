@@ -12,9 +12,24 @@ const escape = (text: string) => text.replace(/[&<>"]/g, (c) => ESCAPES[c]!);
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", nbsp: ' ' };
 const unescape = (text: string) => text.replace(/&(amp|lt|gt|quot|apos|#39|nbsp);/g, (_, name: string) => ENTITIES[name]!);
 
+/** A stretch of a sentence: `own` for the words whose part of the translation is asked for. */
+export interface SentencePiece {
+  text: string;
+  own: boolean;
+}
+
 /** The sentence as HTML, with the word wrapped in the one tag the translation is read for. */
 export function markedSentence(before: string, word: string, after: string): string {
-  return `${escape(before)}<b>${escape(word)}</b>${escape(after)}`;
+  return markedPieces([
+    { text: before, own: false },
+    { text: word, own: true },
+    { text: after, own: false },
+  ]);
+}
+
+/** The sentence as HTML, with each stretch of the words asked for wrapped in the tag: 一邊 … 一邊 …. */
+export function markedPieces(pieces: readonly SentencePiece[]): string {
+  return pieces.map(({ text, own }) => (own ? `<b>${escape(text)}</b>` : escape(text))).join('');
 }
 
 /**

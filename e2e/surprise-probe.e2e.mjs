@@ -237,7 +237,7 @@ export function tasks(phone) {
           .filter((b) => b.getBoundingClientRect().height > 0 && !b.disabled)
           .map((b) => (b.getAttribute('aria-label') || b.textContent).trim()),
       );
-      const answer = ['Know it', 'Known', "Don't know", 'Not sure', 'Unknown'].find((n) => names.some((x) => x.startsWith(n)));
+      const answer = ['Known', 'Unknown'].find((n) => names.some((x) => x.endsWith(n)));
       if (!answer) {
         s.task.notes.push(`sort buttons: ${names.slice(0, 8).join(' | ')}`);
         break;
@@ -249,7 +249,7 @@ export function tasks(phone) {
 
   task('Change a setting', [/./], async (s, page) => {
     await openPlace(page, 'Settings', '.settings-book[open]');
-    await s.press({ name: 'Study', within: '.settings-book[open]' }, { label: 'Study page' });
+    await s.press({ name: 'Practice', within: '.settings-book[open]' }, { label: 'Practice page' });
     const box = '.settings-book[open] .tick-box';
     await s.press({ selector: box }, { label: 'a tick box' });
     await s.press({ selector: box }, { label: 'the tick box again' });

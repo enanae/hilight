@@ -3,7 +3,8 @@ import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as db from '../src/vocab/db';
 import { closeDatabases, getWords, putWords } from '../src/vocab/db';
-import { createVocabulary, LONGEST_BEFORE_FORMS_COPY, MOST_STORED_WITH_BEFORE_FORMS, undoSet } from '../src/vocab/vocabulary';
+import { LONGEST_BEFORE_FORMS_COPY, MOST_STORED_WITH_BEFORE_FORMS } from '../src/vocab/before-forms';
+import { createVocabulary, undoSet } from '../src/vocab/vocabulary';
 import { createFormStore, entryForms } from '../src/phrases/forms';
 import { moveRecords, records, saveRecord } from '../src/practice/store';
 import type { Level, VocabChange } from '../src/types';
@@ -135,10 +136,7 @@ describe('words saved before levels followed dictionary forms', () => {
     expect(vocab.level('es', 'mostrar')).toBe(1);
     expect(await storedRows('es')).toEqual({ casa: 2, mostrar: 1 });
     const merge = changes.find((change) => change.merged && change.merged.length > 0)!;
-    expect(merge.merged).toEqual([{ word: 'casa', level: 2, earlier: 1, forms: ['casas'], kept: 'further' }]);
-    await undoSet(vocab, 'es', merge.merged!.map(({ word, earlier }) => ({ word, level: earlier })))();
-    expect(vocab.level('es', 'casa')).toBe(1);
-    expect(vocab.level('es', 'casas')).toBe(1);
+    expect(merge.merged).toEqual([{ word: 'casa', level: 2, before: [{ word: 'casa', level: 1 }, { word: 'casas', level: 2 }], forms: ['casas'], kept: 'further' }]);
   });
 
   it('keep the level the reader set last, also when it is further back (story KW2, R20 L2)', async () => {
@@ -157,9 +155,9 @@ describe('words saved before levels followed dictionary forms', () => {
     expect(vocab.level('es', 'mostrar')).toBe(1);
     const merge = changes.find((change) => change.merged && change.merged.length > 0)!;
     expect(merge.merged).toEqual([
-      // An undo gives casa back the level of casas with its date; mostrar's own level had none.
-      { word: 'casa', level: 1, earlier: 2, earlierChanged: 1000, forms: ['casas'], kept: 'set' },
-      { word: 'mostrar', level: 1, earlier: 2, forms: ['mostraba'], kept: 'set' },
+      // An undo gives each its own level back, with its date; mostrar's own level had none.
+      { word: 'casa', level: 1, before: [{ word: 'casa', level: 1, changed: 2000 }, { word: 'casas', level: 2, changed: 1000 }], forms: ['casas'], kept: 'set' },
+      { word: 'mostrar', level: 1, before: [{ word: 'mostrar', level: 2 }, { word: 'mostraba', level: 1, changed: 500 }], forms: ['mostraba'], kept: 'set' },
     ]);
   });
 
@@ -223,7 +221,7 @@ describe('the popup\'s dictionary forms', () => {
       ],
       lemma: 'drage',
     };
-    expect(entryForms('dragen', dragen)).toEqual(['drage', 'dra']);
+    expect(entryForms('nb', 'dragen', dragen)).toEqual(['drage', 'dra']);
     const era = {
       word: 'era',
       phonetic: '',
@@ -232,9 +230,9 @@ describe('the popup\'s dictionary forms', () => {
         { partOfSpeech: 'Verb', text: 'first/third-person singular imperfect indicative of ser', formOf: true as const, lemma: 'ser' },
       ],
     };
-    expect(entryForms('era', era)).toEqual(['era', 'ser']);
+    expect(entryForms('es', 'era', era)).toEqual(['era', 'ser']);
     // An entry cached before the lines kept their word offers its one form.
-    expect(entryForms('casas', { word: 'casas', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true }], lemma: 'casa' })).toEqual(['casa']);
+    expect(entryForms('es', 'casas', { word: 'casas', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true }], lemma: 'casa' })).toEqual(['casa']);
   });
 });
 

@@ -15,6 +15,21 @@ E2E_DEBUG=1 node e2e/run.mjs …  # print every DevTools command
 
 It needs Google Chrome or Chromium: the macOS application, `google-chrome`, `chromium` or `chromium-browser` on the PATH, or `CHROME_PATH`. Without one it prints a message and exits with code 77, which CI can treat as skipped. Exit codes: 0 passed, 1 a test failed, 2 the setup failed, 130 interrupted.
 
+## Before you open a pull request
+
+`node tools/tests-for.mjs` runs the tests that your change is most likely to break: every test in the test files you changed, and about five minutes of others. `--list` only names them, `--minutes=20` takes more. It compares your work, committed or not, with where your branch left `dev`.
+
+It knows which functions of the app each test runs, from a record of a full run (`used-code.json.gz`). Most of the app runs in nearly every test, so a changed function that few tests run counts for more. For a changed list of words it takes the tests that mention those words, and for a changed style those that mention the class. How they are chosen is in `lib/affected-tests.mjs`.
+
+Measured on 14 faults that reached `dev` from 23 to 25 December 2026: five minutes found 9 of them, ten minutes 10. In two of these the failing test was in a file that the change itself touched. The others were missed mostly because the changed code is run by nearly every test. All browser tests therefore still run before a merge ([`docs/branches.md`](../docs/branches.md)).
+
+The record still fits when lines have moved, but knows nothing of functions and tests that are newer than it. Renew it about once a month, from the app as it is on `dev` (about an hour and a half):
+
+```bash
+node e2e/run.mjs --used-code=/tmp/used-code --jobs=3
+node tools/tests-for.mjs record /tmp/used-code
+```
+
 ## Measuring drags
 
 `node e2e/run.mjs --files=drag-probe.e2e.mjs` drags every edge, sheet, panel and handle with a 30,000-word chapter open and 3,000 saved words, on a laptop (mouse) and a phone (touch, processor slowed 4×), and prints one `PROBE` line per drag: the main thread's work, layouts and style recalculations per pointer move, the longest gap between frames, and how far the dragged thing still moved after the pointer stopped. `PROBE_PROFILE=1` adds the busiest functions of each drag. It is a measuring run, not a test (`export const onlyWhenNamed = true`), so a full run leaves it out.
@@ -31,7 +46,7 @@ It needs Google Chrome or Chromium: the macOS application, `google-chrome`, `chr
 
 `node e2e/run.mjs --files=step-probe.e2e.mjs` taps the first word of a chapter and presses Next word again and again, reading each definition for a moment, with every dictionary answer held back as on a phone on a mobile network, and prints how long each press waited for its definition and a `PROBE` line with the median, the worst and how many showed at once. `PROBE_LATENCY` (ms per request, default 400), `PROBE_SERVER_MS` (up to this many ms more per answer, spread evenly), `PROBE_READ_MS` (how long each definition is read, default 1500), `PROBE_CHAPTER` (a Contents entry of the German starter) and `PROBE_EVERY_WORD=1` (every word has an entry, for chapters the recorded dictionary does not cover). The run behind the next words looked up ahead (src/app/next-words-ahead.ts): `PROBE_SERVER_MS=1500 PROBE_READ_MS=800 PROBE_CHAPTER="Tingi und die Kühe" PROBE_EVERY_WORD=1`.
 
-`node e2e/run.mjs --files=sort-ahead.e2e.mjs` sorts twelve words as Not sure and gives levels to eight words a tap marked, with every dictionary answer held back (`PROBE_LATENCY`, default 600 ms) and each card read for `PROBE_READ_MS` (default 1500), and prints a `PROBE` line per place with each card's wait for its definition and how many requests were out at once. It is also the test that keeps those definitions ready before their cards come (src/app/sort-ahead.ts). Before the look-ahead (14 Dec 2026) a card's median wait was about 1.3 s; after it, about 0.12 s, which is the test's own polling.
+`node e2e/run.mjs --files=sort-ahead.e2e.mjs` shows the definition of twelve words in a sort and gives levels to eight words a tap marked, with every dictionary answer held back (`PROBE_LATENCY`, default 600 ms) and each card read for `PROBE_READ_MS` (default 1500), and prints a `PROBE` line per place with each card's wait for its definition and how many requests were out at once. It is also the test that keeps those definitions ready before their cards come (src/app/sort-ahead.ts). Before the look-ahead (14 Dec 2026) a card's median wait was about 1.3 s; after it, about 0.12 s, which is the test's own polling.
 
 `PROBE_LANGUAGE=ar node e2e/run.mjs --files=chapter-ahead-probe.e2e.mjs` reads a starter book chapter after chapter as a new reader: it taps a chapter's first word, steps on with Next word, stays at the chapter's end a moment, goes on with the button under the text, and prints how long each word waited for its definition and a `PROBE` line with the median for a chapter's first word and for all words. Answers come from the recorded dictionary, and a request not recorded is answered from Wiktionary's rendered page and kept in `PROBE_RECORD` (default a copy in /tmp), so run it twice for times: the first run waits for Wiktionary. `PROBE_CHAPTERS`, `PROBE_WORDS`, `PROBE_STAY_MS` (at the chapter's end, default 2500), `PROBE_LOOK_MS` (before the first tap, default 800), `PROBE_LOG=1` (every request). The run behind the next chapter's first words looked up at a chapter's end (src/app/next-chapter-words.ts, 18 Dec 2026).
 

@@ -107,6 +107,22 @@
    ]
   }
  ],
+ "afholdelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "holding (of an event)"
+   ]
+  }
+ ],
+ "afhændelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "sale, disposal"
+   ]
+  }
+ ],
  "afkast": [
   {
    "class": "NOUN",
@@ -138,6 +154,15 @@
    "class": "VERB",
    "glosses": [
     "to reflect, mirror"
+   ]
+  }
+ ],
+ "afvigende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "different",
+    "deviating"
    ]
   }
  ],
@@ -189,6 +214,14 @@
    "class": "INTJ",
    "glosses": [
     "alas, oh (a sigh of sorrow)"
+   ]
+  }
+ ],
+ "aktiepost": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "shareholding"
    ]
   }
  ],
@@ -260,6 +293,14 @@
    "class": "ABBR",
    "glosses": [
     "ordinary, usual (almindelig)"
+   ]
+  }
+ ],
+ "almagtsfølelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "feeling of being all-powerful"
    ]
   }
  ],
@@ -350,11 +391,27 @@
    ]
   }
  ],
+ "anmelder": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "reviewer, critic"
+   ]
+  }
+ ],
  "annonce": [
   {
    "class": "NOUN",
    "glosses": [
     "advertisement, ad, notice"
+   ]
+  }
+ ],
+ "ansøger": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "applicant"
    ]
   }
  ],
@@ -379,6 +436,14 @@
    "class": "ADJ",
    "glosses": [
     "Asian"
+   ]
+  }
+ ],
+ "asylansøgning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "application for asylum"
    ]
   }
  ],
@@ -555,6 +620,14 @@
    ]
   }
  ],
+ "beboer": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "resident, inhabitant"
+   ]
+  }
+ ],
  "beføjelse": [
   {
    "class": "NOUN",
@@ -594,6 +667,22 @@
    ]
   }
  ],
+ "benovelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "awe"
+   ]
+  }
+ ],
+ "benyttelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "use"
+   ]
+  }
+ ],
  "beordre": [
   {
    "class": "VERB",
@@ -607,6 +696,14 @@
    "class": "VERB",
    "glosses": [
     "asks, begs (informal spelling of beder)"
+   ]
+  }
+ ],
+ "besigtigelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "inspection, viewing"
    ]
   }
  ],
@@ -634,6 +731,14 @@
    ]
   }
  ],
+ "bestyrelsesformand": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "chairman of the board"
+   ]
+  }
+ ],
  "besætning": [
   {
    "class": "NOUN",
@@ -641,6 +746,14 @@
     "crew",
     "livestock, herd (on a farm)",
     "trimming (on clothes)"
+   ]
+  }
+ ],
+ "besætningsmedlem": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "crew member"
    ]
   }
  ],
@@ -658,6 +771,14 @@
    "glosses": [
     "beta (Greek letter)",
     "beta version (of software)"
+   ]
+  }
+ ],
+ "betalingsstandsning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "suspension of payments"
    ]
   }
  ],
@@ -684,6 +805,14 @@
    "glosses": [
     "report (from a committee)",
     "consideration, time to think"
+   ]
+  }
+ ],
+ "bevisførelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "presentation of evidence"
    ]
   }
  ],
@@ -760,6 +889,14 @@
    ]
   }
  ],
+ "blodtilførelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "blood supply"
+   ]
+  }
+ ],
  "blogindlæg": [
   {
    "class": "NOUN",
@@ -790,6 +927,14 @@
    "glosses": [
     "residential area, housing estate",
     "housing (as an area of policy)"
+   ]
+  }
+ ],
+ "boligydelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "housing benefit"
    ]
   }
  ],
@@ -1283,6 +1428,14 @@
    ]
   }
  ],
+ "deltager": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "participant"
+   ]
+  }
+ ],
  "deluxe": [
   {
    "class": "ADJ",
@@ -1507,6 +1660,14 @@
    "glosses": [
     "to dominate",
     "to control, prevail over"
+   ]
+  }
+ ],
+ "domsafsigelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "judgment (in court)"
    ]
   }
  ],
@@ -1902,6 +2063,14 @@
    ]
   }
  ],
+ "farvand": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "waters, sea near a place"
+   ]
+  }
+ ],
  "fastholde": [
   {
    "class": "VERB",
@@ -1993,6 +2162,14 @@
    ]
   }
  ],
+ "firedages": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "four-day"
+   ]
+  }
+ ],
  "fit": [
   {
    "class": "ADJ",
@@ -2015,6 +2192,14 @@
    "glosses": [
     "fix (dose of a drug)",
     "quick fix, solution"
+   ]
+  }
+ ],
+ "fjerkræ": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "poultry"
    ]
   }
  ],
@@ -2117,6 +2302,14 @@
    ]
   }
  ],
+ "forbitrelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "bitterness, resentment"
+   ]
+  }
+ ],
  "forbløffende": [
   {
    "class": "ADJ",
@@ -2128,6 +2321,14 @@
    "class": "ADV",
    "glosses": [
     "astonishingly"
+   ]
+  }
+ ],
+ "forbyggelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "prevention (another spelling of forebyggelse)"
    ]
   }
  ],
@@ -2250,6 +2451,14 @@
    ]
   }
  ],
+ "fornylig": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "recently"
+   ]
+  }
+ ],
  "fornødne": [
   {
    "class": "ADJ",
@@ -2368,6 +2577,22 @@
    ]
   }
  ],
+ "fremherskende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "prevailing"
+   ]
+  }
+ ],
+ "fremmedsprog": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "foreign language"
+   ]
+  }
+ ],
  "fremmest": [
   {
    "class": "ADJ",
@@ -2400,6 +2625,14 @@
    ]
   }
  ],
+ "fremsættelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "putting forward (of a proposal)"
+   ]
+  }
+ ],
  "frigive": [
   {
    "class": "VERB",
@@ -2410,11 +2643,27 @@
    ]
   }
  ],
+ "frispark": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "free kick"
+   ]
+  }
+ ],
  "frk": [
   {
    "class": "ABBR",
    "glosses": [
     "Miss (frøken)"
+   ]
+  }
+ ],
+ "frostsikring": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "protection against frost"
    ]
   }
  ],
@@ -2440,6 +2689,14 @@
    "class": "NOUN",
    "glosses": [
     "birthday present"
+   ]
+  }
+ ],
+ "følelsesladet": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "emotional"
    ]
   }
  ],
@@ -2508,6 +2765,22 @@
    ]
   }
  ],
+ "genkaldelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "recall"
+   ]
+  }
+ ],
+ "gennemblødt": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "soaking wet"
+   ]
+  }
+ ],
  "gennemskue": [
   {
    "class": "VERB",
@@ -2521,6 +2794,22 @@
    "class": "VERB",
    "glosses": [
     "to resume, to take up again"
+   ]
+  }
+ ],
+ "gensplejset": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "genetically modified"
+   ]
+  }
+ ],
+ "gensplejsning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "genetic engineering"
    ]
   }
  ],
@@ -2943,6 +3232,14 @@
    ]
   }
  ],
+ "hjemsendelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "sending home"
+   ]
+  }
+ ],
  "hjemsted": [
   {
    "class": "NOUN",
@@ -2969,6 +3266,14 @@
    ]
   }
  ],
+ "holdepunkt": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "something to go by, clue"
+   ]
+  }
+ ],
  "holocaust": [
   {
    "class": "NOUN",
@@ -2990,6 +3295,14 @@
    "class": "NOUN",
    "glosses": [
     "horror (film or book genre)"
+   ]
+  }
+ ],
+ "hotelværelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "hotel room"
    ]
   }
  ],
@@ -3337,6 +3650,14 @@
    ]
   }
  ],
+ "indenrigsministerium": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "ministry of the interior"
+   ]
+  }
+ ],
  "inderst": [
   {
    "class": "ADV",
@@ -3353,11 +3674,27 @@
    ]
   }
  ],
+ "indfrielse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "repayment, redemption (of a loan)"
+   ]
+  }
+ ],
  "indførelse": [
   {
    "class": "NOUN",
    "glosses": [
     "introduction, bringing in"
+   ]
+  }
+ ],
+ "indgive": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to submit, to file"
    ]
   }
  ],
@@ -3439,6 +3776,14 @@
    ]
   }
  ],
+ "indskrænke": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to limit, to restrict"
+   ]
+  }
+ ],
  "indslag": [
   {
    "class": "NOUN",
@@ -3472,11 +3817,36 @@
    ]
   }
  ],
+ "indsættelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "insertion",
+    "installation (in an office)"
+   ]
+  }
+ ],
  "indtagelse": [
   {
    "class": "NOUN",
    "glosses": [
     "intake, consumption (of food or drink)"
+   ]
+  }
+ ],
+ "industriminister": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "minister for industry"
+   ]
+  }
+ ],
+ "indvandrer": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "immigrant"
    ]
   }
  ],
@@ -3504,6 +3874,14 @@
    "class": "NOUN",
    "glosses": [
     "info, information"
+   ]
+  }
+ ],
+ "informationschef": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "head of information"
    ]
   }
  ],
@@ -3556,6 +3934,14 @@
    ]
   }
  ],
+ "interagere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to interact"
+   ]
+  }
+ ],
  "interiør": [
   {
    "class": "NOUN",
@@ -3594,6 +3980,14 @@
    "class": "ADV",
    "glosses": [
     "instead (nonstandard spelling of i stedet)"
+   ]
+  }
+ ],
+ "iøjnefaldende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "striking, noticeable"
    ]
   }
  ],
@@ -3654,6 +4048,14 @@
    ]
   }
  ],
+ "jordnær": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "down-to-earth"
+   ]
+  }
+ ],
  "jr": [
   {
    "class": "ABBR",
@@ -3702,6 +4104,14 @@
    "class": "VERB",
    "glosses": [
     "can (informal spelling of kan)"
+   ]
+  }
+ ],
+ "kalorie": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "calorie"
    ]
   }
  ],
@@ -3811,6 +4221,15 @@
     "to click (with a mouse)",
     "to click, to make a clicking sound",
     "to snap, to go wrong (informal)"
+   ]
+  }
+ ],
+ "knast": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "knot (in wood)",
+    "difficulty"
    ]
   }
  ],
@@ -3968,6 +4387,14 @@
    ]
   }
  ],
+ "kontroltårn": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "control tower"
+   ]
+  }
+ ],
  "koordinater": [
   {
    "class": "NOUN",
@@ -4017,6 +4444,14 @@
    ]
   }
  ],
+ "kraniebrud": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "fractured skull"
+   ]
+  }
+ ],
  "kredit": [
   {
    "class": "NOUN",
@@ -4032,6 +4467,14 @@
    "glosses": [
     "crime novel, detective story",
     "crime film or TV series"
+   ]
+  }
+ ],
+ "kriminalinspektør": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "detective inspector"
    ]
   }
  ],
@@ -4056,6 +4499,14 @@
    "class": "NOUN",
    "glosses": [
     "spice, seasoning"
+   ]
+  }
+ ],
+ "kræftform": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "type of cancer"
    ]
   }
  ],
@@ -4122,6 +4573,14 @@
    "class": "NOUN",
    "glosses": [
     "payday loan, quick high-interest loan"
+   ]
+  }
+ ],
+ "kvote": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "quota"
    ]
   }
  ],
@@ -4252,6 +4711,22 @@
    ]
   }
  ],
+ "legemsbeskadigelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "bodily harm"
+   ]
+  }
+ ],
+ "lemlæstelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "mutilation"
+   ]
+  }
+ ],
  "letbane": [
   {
    "class": "NOUN",
@@ -4330,11 +4805,27 @@
    ]
   }
  ],
+ "linoleum": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "linoleum"
+   ]
+  }
+ ],
  "litra": [
   {
    "class": "NOUN",
    "glosses": [
     "letter (used with a number, as in 3a)"
+   ]
+  }
+ ],
+ "livsførelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "way of life"
    ]
   }
  ],
@@ -4464,6 +4955,14 @@
    ]
   }
  ],
+ "løsladelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "release (from prison)"
+   ]
+  }
+ ],
  "løsladt": [
   {
    "class": "VERB",
@@ -4496,6 +4995,30 @@
    "glosses": [
     "Madonna, picture of the Virgin Mary",
     "pure, saintly young woman"
+   ]
+  }
+ ],
+ "magtanvendelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "use of force"
+   ]
+  }
+ ],
+ "magtovertagelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "takeover of power"
+   ]
+  }
+ ],
+ "mahogni": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "mahogany"
    ]
   }
  ],
@@ -4727,6 +5250,14 @@
    ]
   }
  ],
+ "midtbane": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "midfield"
+   ]
+  }
+ ],
  "midte": [
   {
    "class": "NOUN",
@@ -4737,12 +5268,28 @@
    ]
   }
  ],
+ "midtvejsvalg": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "midterm election"
+   ]
+  }
+ ],
  "miks": [
   {
    "class": "NOUN",
    "glosses": [
     "mix, mixture, combination",
     "mix (of music)"
+   ]
+  }
+ ],
+ "mindelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "memory, reminder"
    ]
   }
  ],
@@ -4832,6 +5379,14 @@
     "factor, element, aspect",
     "moment, instant",
     "torque (of an engine)"
+   ]
+  }
+ ],
+ "momentum": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "momentum"
    ]
   }
  ],
@@ -4939,6 +5494,14 @@
    ]
   }
  ],
+ "nedadvendt": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "turned downwards"
+   ]
+  }
+ ],
  "nedenstående": [
   {
    "class": "ADJ",
@@ -5033,6 +5596,22 @@
    ]
   }
  ],
+ "nordvestlig": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "north-western"
+   ]
+  }
+ ],
+ "nordøstlig": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "north-eastern"
+   ]
+  }
+ ],
  "notat": [
   {
    "class": "NOUN",
@@ -5066,11 +5645,27 @@
    ]
   }
  ],
+ "nydannelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "new formation"
+   ]
+  }
+ ],
  "nyhedsbrev": [
   {
    "class": "NOUN",
    "glosses": [
     "newsletter"
+   ]
+  }
+ ],
+ "nyhedsbureau": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "news agency"
    ]
   }
  ],
@@ -5136,6 +5731,14 @@
    "class": "ADV",
    "glosses": [
     "reluctantly, rather not"
+   ]
+  }
+ ],
+ "oberstløjtnant": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "lieutenant colonel"
    ]
   }
  ],
@@ -5246,6 +5849,14 @@
    "class": "NOUN",
    "glosses": [
     "omega (last letter of the Greek alphabet)"
+   ]
+  }
+ ],
+ "omgåelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "getting round (a rule)"
    ]
   }
  ],
@@ -5560,6 +6171,14 @@
    ]
   }
  ],
+ "opsendelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "launch (of a rocket)"
+   ]
+  }
+ ],
  "opsparing": [
   {
    "class": "NOUN",
@@ -5698,12 +6317,28 @@
    ]
   }
  ],
+ "overflødiggørelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "making unnecessary"
+   ]
+  }
+ ],
  "overgreb": [
   {
    "class": "NOUN",
    "glosses": [
     "abuse, assault, violation",
     "encroachment, abuse of power"
+   ]
+  }
+ ],
+ "overholdelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "compliance (with a rule)"
    ]
   }
  ],
@@ -5799,6 +6434,14 @@
    ]
   }
  ],
+ "pengeinstitut": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "bank, financial institution"
+   ]
+  }
+ ],
  "pensionere": [
   {
    "class": "VERB",
@@ -5829,6 +6472,14 @@
    "class": "ABBR",
    "glosses": [
     "because of (på grund af)"
+   ]
+  }
+ ],
+ "pistolmand": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "gunman"
    ]
   }
  ],
@@ -6001,6 +6652,14 @@
    "class": "NOUN",
    "glosses": [
     "press release"
+   ]
+  }
+ ],
+ "pressemøde": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "press conference"
    ]
   }
  ],
@@ -6188,6 +6847,14 @@
    ]
   }
  ],
+ "pågribelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "arrest"
+   ]
+  }
+ ],
  "påvise": [
   {
    "class": "VERB",
@@ -6312,6 +6979,14 @@
    ]
   }
  ],
+ "republikansk": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "republican"
+   ]
+  }
+ ],
  "research": [
   {
    "class": "NOUN",
@@ -6367,6 +7042,14 @@
    ]
   }
  ],
+ "returkamp": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "return match"
+   ]
+  }
+ ],
  "review": [
   {
    "class": "NOUN",
@@ -6415,6 +7098,15 @@
    "class": "NOUN",
    "glosses": [
     "roulette (gambling game)"
+   ]
+  }
+ ],
+ "rystelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "shaking",
+    "shock"
    ]
   }
  ],
@@ -6720,6 +7412,14 @@
    ]
   }
  ],
+ "skramme": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "scratch"
+   ]
+  }
+ ],
  "skribent": [
   {
    "class": "NOUN",
@@ -6761,6 +7461,14 @@
    "class": "VERB",
    "glosses": [
     "to Skype, to video call"
+   ]
+  }
+ ],
+ "skønhedsprodukt": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "beauty product"
    ]
   }
  ],
@@ -6866,6 +7574,14 @@
    "class": "NOUN",
    "glosses": [
     "parish priest, vicar"
+   ]
+  }
+ ],
+ "solcenter": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "tanning salon"
    ]
   }
  ],
@@ -7082,6 +7798,14 @@
    ]
   }
  ],
+ "stempelafgift": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "stamp duty"
+   ]
+  }
+ ],
  "stilart": [
   {
    "class": "NOUN",
@@ -7112,6 +7836,30 @@
    "class": "ABBR",
    "glosses": [
     "piece, pieces, each (stykke, stykker)"
+   ]
+  }
+ ],
+ "stolpe": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "post, pole"
+   ]
+  }
+ ],
+ "storklub": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "big club"
+   ]
+  }
+ ],
+ "stormagasin": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "department store"
    ]
   }
  ],
@@ -7170,6 +7918,14 @@
    "glosses": [
     "management, control, governance",
     "steering (of a vehicle)"
+   ]
+  }
+ ],
+ "stålindustri": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "steel industry"
    ]
   }
  ],
@@ -7255,6 +8011,22 @@
    ]
   }
  ],
+ "sydvestlig": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "south-western"
+   ]
+  }
+ ],
+ "sydøstlig": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "south-eastern"
+   ]
+  }
+ ],
  "symboliserer": [
   {
    "class": "VERB",
@@ -7276,6 +8048,22 @@
    "class": "ADV",
    "glosses": [
     "both ... and, as well as"
+   ]
+  }
+ ],
+ "særvalg": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "special election"
+   ]
+  }
+ ],
+ "sølvske": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "silver spoon"
    ]
   }
  ],
@@ -7419,6 +8207,15 @@
    ]
   }
  ],
+ "tilbageholdelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "detention",
+    "holding back"
+   ]
+  }
+ ],
  "tilbagevendende": [
   {
    "class": "ADJ",
@@ -7467,6 +8264,14 @@
    "class": "NOUN",
    "glosses": [
     "registration, sign-up, enrolment"
+   ]
+  }
+ ],
+ "tilnærmelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "approach, advance"
    ]
   }
  ],
@@ -7521,6 +8326,14 @@
    ]
   }
  ],
+ "tilsynsmyndighed": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "supervisory authority"
+   ]
+  }
+ ],
  "tiltrængt": [
   {
    "class": "ADJ",
@@ -7562,6 +8375,14 @@
    ]
   }
  ],
+ "togskinne": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "railway track"
+   ]
+  }
+ ],
  "tolerance": [
   {
    "class": "NOUN",
@@ -7569,6 +8390,22 @@
     "tolerance, acceptance of others",
     "tolerance, allowed deviation",
     "tolerance (to a drug)"
+   ]
+  }
+ ],
+ "topfart": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "top speed"
+   ]
+  }
+ ],
+ "topmøde": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "summit, summit meeting"
    ]
   }
  ],
@@ -7736,6 +8573,14 @@
    ]
   }
  ],
+ "ubesejret": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "undefeated"
+   ]
+  }
+ ],
  "udbetale": [
   {
    "class": "VERB",
@@ -7773,6 +8618,15 @@
    "class": "ADV",
    "glosses": [
     "around, round (avoiding something)"
+   ]
+  }
+ ],
+ "udfoldelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "activity",
+    "unfolding"
    ]
   }
  ],
@@ -7902,6 +8756,22 @@
    ]
   }
  ],
+ "udmærkelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "distinction, award"
+   ]
+  }
+ ],
+ "udnævnelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "appointment (to a post)"
+   ]
+  }
+ ],
  "udover": [
   {
    "class": "ADP",
@@ -7925,6 +8795,15 @@
    "class": "ADJ",
    "glosses": [
     "marked, pronounced, distinct"
+   ]
+  }
+ ],
+ "udskillelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "separation",
+    "secretion"
    ]
   }
  ],
@@ -7992,6 +8871,14 @@
    "class": "VERB",
    "glosses": [
     "to exhibit, to display (present tense)"
+   ]
+  }
+ ],
+ "udsættelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "postponement"
    ]
   }
  ],
@@ -8189,6 +9076,14 @@
    ]
   }
  ],
+ "varebil": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "van"
+   ]
+  }
+ ],
  "varemærke": [
   {
    "class": "NOUN",
@@ -8203,6 +9098,14 @@
    "class": "ABBR",
    "glosses": [
     "regarding, concerning (vedrørende)"
+   ]
+  }
+ ],
+ "vedtagelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "passing, adoption (of a law)"
    ]
   }
  ],
@@ -8235,6 +9138,14 @@
    "class": "ADJ",
    "glosses": [
     "successful"
+   ]
+  }
+ ],
+ "velmenende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "well-meaning"
    ]
   }
  ],
@@ -8320,6 +9231,14 @@
    ]
   }
  ],
+ "vidneforklaring": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "witness statement"
+   ]
+  }
+ ],
  "vidnesbyrd": [
   {
    "class": "NOUN",
@@ -8381,6 +9300,15 @@
    ]
   }
  ],
+ "vrimle": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to swarm",
+    "to be full (vrimle med: to be full of)"
+   ]
+  }
+ ],
  "vs": [
   {
    "class": "ABBR",
@@ -8394,6 +9322,14 @@
    "class": "NOUN",
    "glosses": [
     "weight loss"
+   ]
+  }
+ ],
+ "vælgermøde": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "election meeting"
    ]
   }
  ],

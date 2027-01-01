@@ -85,7 +85,7 @@ const WATCH = `(() => {
   };
   const gloss = () => {
     const popup = document.querySelector('.hl-popup');
-    return popup ? popup.querySelector('.word-panel-low-gloss:not(.hl-wait-words)') !== null : false;
+    return popup ? popup.querySelector('.word-panel-low-gloss:not(:has(.hl-wait-words))') !== null : false;
   };
   const press = (kind, t) => {
     L.presses.push({ kind, t, before: shown(), was: pressedWord(), shownAt: null, painted: null, lit: null, litPainted: null });

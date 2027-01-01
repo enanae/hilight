@@ -65,9 +65,9 @@ describe('the launch pictures (I3)', () => {
 });
 
 describe('the colours while the app opens (I4)', () => {
-  it("are the light scheme's page in the manifest", () => {
-    expect(MANIFEST.background_color).toBe(SCHEME_COLOURS.light.bg);
-    expect(MANIFEST.theme_color).toBe(SCHEME_COLOURS.light.bg);
+  it("are the light scheme's desk in the manifest, as every page starts", () => {
+    expect(MANIFEST.background_color).toBe(SCHEME_COLOURS.light.desk);
+    expect(MANIFEST.theme_color).toBe(SCHEME_COLOURS.light.desk);
   });
 
   it("keep the iPhone's status bar opaque, so that iOS draws no blur over the book's name below it", () => {
@@ -87,13 +87,21 @@ describe("the band clear of iOS's own blur at the top of a Home Screen app", () 
     // the running head sat in it (Ane, 4 Dec; measured on the simulator). A Safari tab and other browsers keep 0.
     expect(STYLE).toMatch(/:root\s*\{\s*--top-blur:\s*0px;/);
     expect(STYLE).toMatch(/@media \(display-mode: standalone\)\s*\{\s*@supports \(-webkit-touch-callout: none\)\s*\{\s*:root\s*\{\s*--top-blur:\s*24px;/);
-    expect(STYLE).toMatch(/body\s*\{[^}]*padding-top:\s*var\(--top-blur\)/);
-    expect(STYLE).toMatch(/#app\s*\{[^}]*height:\s*calc\(var\(--screen-h\) - var\(--top-blur\)\)/);
+    expect(STYLE).toMatch(/body\s*\{[^}]*padding-top:\s*var\(--app-top\)/);
+    expect(STYLE).toMatch(/#app\s*\{[^}]*height:\s*calc\(var\(--screen-h\) - var\(--app-top\)\)/);
+    expect(STYLE).toMatch(/:root\s*\{\s*--app-top:\s*var\(--top-blur\);/);
   });
 
-  it('draws the launch pictures with the same band, so that nothing moves when the app takes over', () => {
-    const blur = Number(/--top-blur:\s*(\d+)px/.exec(STYLE.slice(STYLE.indexOf('display-mode: standalone')))?.[1]);
-    expect(TOOL).toContain(`const TOP_BLUR = ${blur};`);
+  it('starts the reading screen at the very top, where a fixed strip in one colour keeps the house sharp', () => {
+    // A fixed strip of 12 px stopped the blur on iOS 27.2 (28 Dec); without it the house was blurred there.
+    expect(STYLE).toMatch(/:root:has\(\.reader-area\.open\)\s*\{\s*--app-top:\s*0px;/);
+    expect(STYLE).toMatch(/\.bar-colour\s*\{\s*position:\s*fixed;[^}]*height:\s*12px;/);
+    expect(INDEX).toContain('<div class="bar-colour bar-colour-top" aria-hidden="true"></div>');
+  });
+
+  it("draws the launch pictures as the reading screen's frame, which starts at the very top too", () => {
+    expect(read('src/styles/loading.css')).toMatch(/\[data-boot='book'\] #boot-frame\s*\{\s*inset:\s*0;/);
+    expect(TOOL).not.toContain('--top-blur');
   });
 });
 
@@ -139,7 +147,7 @@ describe('the launch pictures are the first frame of today’s app (launch check
     return new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`).exec(block)?.[1];
   };
 
-  it.each(['light', 'dark'] as const)('in %s: the black status bar, the page colour, the desk band, then the page; the desk again at the bottom', (scheme) => {
+  it.each(['light', 'dark'] as const)('in %s: the desk tone from the top of the screen, also behind the status bar, then the page; the desk again at the bottom', (scheme) => {
     // Before, the tool drew its own copy of the frame, which kept the look of before 15 Dec (design check 17 Dec, I1).
     const picture = decodePng(fs.readFileSync(`public/launch/iphone-16-portrait-${scheme}.png`) as Buffer);
     const middle = picture.width >> 1;
@@ -148,7 +156,8 @@ describe('the launch pictures are the first frame of today’s app (launch check
       const colour = picture.at(middle, y);
       if (runs.at(-1) !== colour) runs.push(colour);
     }
-    expect(runs.slice(0, 4)).toEqual(['#000000', token(scheme, 'bg'), token(scheme, 'desk'), token(scheme, 'bg')]);
+    // The second is the thin soft line between the two (--edge).
+    expect([runs[0], runs[2]]).toEqual([token(scheme, 'desk'), token(scheme, 'bg')]);
     expect(runs.at(-1)).toBe(token(scheme, 'desk'));
   });
 });

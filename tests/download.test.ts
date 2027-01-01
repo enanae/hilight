@@ -1,59 +1,66 @@
-/**
- * A language pack's files are stored only when they arrived whole, and a stored copy of the wrong size is downloaded
- * again (crash red team, 21 Dec 2026: a damaged copy would have failed the same way at every start).
- */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { download, downloadAll } from '../src/text/analysers/download';
+/** The download of the files a build needs (tools/lib/download.mjs): tried again when it fails on the way, not when the answer is final. */
+import { createHash } from 'node:crypto';
+import { createServer, type RequestListener, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+// @ts-expect-error: a plain JavaScript module of the tools, without types
+import { downloadChecked } from '../tools/lib/download.mjs';
 
-/** A Cache API stand-in holding bytes by URL. */
-function fakeCaches() {
-  const stored = new Map<string, Uint8Array>();
-  const cache = {
-    match: async (url: string) => (stored.has(url) ? new Response(stored.get(url)! as BodyInit) : undefined),
-    put: async (url: string, response: Response) => void stored.set(url, new Uint8Array(await response.arrayBuffer())),
-    delete: async (url: string) => stored.delete(url),
-    keys: async () => [...stored.keys()].map((url) => new Request(url)),
-  };
-  return { stored, caches: { open: async () => cache } };
+const FILE = 'the file';
+const SHA256 = createHash('sha256').update(FILE).digest('hex');
+const waitsMs = [1, 1];
+
+let server: Server;
+let asked: number;
+
+/** A server that gives its first answers in turn, and the last one from then on. */
+async function serve(...answers: RequestListener[]): Promise<string> {
+  server = createServer((request, response) => answers[Math.min(asked++, answers.length - 1)]!(request, response));
+  await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
+  return `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
 }
 
-let store: ReturnType<typeof fakeCaches>;
-let served: Uint8Array;
+const file: RequestListener = (_request, response) => response.end(FILE);
+const noAnswer: RequestListener = (request) => request.socket.destroy();
+const cutShort: RequestListener = (request, response) => {
+  response.writeHead(200, { 'content-length': FILE.length });
+  response.write(FILE.slice(0, 3), () => request.socket.destroy());
+};
+const status = (code: number): RequestListener => (_request, response) => response.writeHead(code).end();
 
 beforeEach(() => {
-  store = fakeCaches();
-  vi.stubGlobal('caches', store.caches);
-  served = new Uint8Array(100).fill(7);
-  // A compressed answer: no size stated, so only the app's own size can tell a cut file.
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(served as BodyInit, { headers: { 'Content-Encoding': 'gzip' } })));
+  asked = 0;
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  server.close();
 });
 
-afterEach(() => vi.unstubAllGlobals());
+it.each([
+  ['the server does not answer', noAnswer],
+  ['the file is cut short', cutShort],
+  ['the server says it is out of order', status(503)],
+])('is tried again when %s', async (_what, fault) => {
+  const url = await serve(fault, file);
+  expect(String(await downloadChecked(url, SHA256, { waitsMs }))).toBe(FILE);
+  expect(asked).toBe(2);
+});
 
-const URL_A = 'https://example.test/kiwi/sj.knlm';
+it('gives up after the last wait, with the fault', async () => {
+  const url = await serve(status(503));
+  await expect(downloadChecked(url, SHA256, { waitsMs })).rejects.toThrow('HTTP 503');
+  expect(asked).toBe(3);
+});
 
-describe('download', () => {
-  it('stores a file of the size the app knows', async () => {
-    expect((await download(URL_A, undefined, 100)).length).toBe(100);
-    expect(store.stored.get(URL_A)?.length).toBe(100);
-  });
+it('is not tried again when the file is not there', async () => {
+  const url = await serve(status(404));
+  await expect(downloadChecked(url, SHA256, { waitsMs })).rejects.toThrow('HTTP 404');
+  expect(asked).toBe(1);
+});
 
-  it('throws and stores nothing when fewer bytes arrive than the app knows the file has', async () => {
-    served = served.subarray(0, 60);
-    await expect(download(URL_A, undefined, 100)).rejects.toThrow(/incomplete/);
-    expect(store.stored.has(URL_A)).toBe(false);
-  });
-
-  it('downloads again a stored copy of the wrong size, and keeps the whole one', async () => {
-    store.stored.set(URL_A, new Uint8Array(60));
-    expect((await download(URL_A, undefined, 100)).length).toBe(100);
-    expect(fetch).toHaveBeenCalledTimes(1);
-    expect(store.stored.get(URL_A)?.length).toBe(100);
-  });
-
-  it('checks each file of a pack against its stated size', async () => {
-    served = served.subarray(0, 99);
-    await expect(downloadAll([{ url: URL_A, bytes: 100 }], () => {})).rejects.toThrow(/incomplete/);
-    expect(store.stored.size).toBe(0);
-  });
+it('refuses another file than the one wanted', async () => {
+  const url = await serve((_request, response) => response.end('another file'));
+  await expect(downloadChecked(url, SHA256, { waitsMs })).rejects.toThrow('Unexpected file');
+  expect(asked).toBe(1);
 });

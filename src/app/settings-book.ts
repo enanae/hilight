@@ -1,17 +1,19 @@
 /**
- * Where Settings is (components/settings/): four tabs along its bottom band, Reading, Study, Edits and Data, and a few
- * inner pages one step in from a tab (the Text page, the levels, Storage). An inner page hides the tabs and
+ * Where Settings is (components/settings/): four tabs along its bottom band, Reading, Practice, Edits and Data, and a few
+ * inner pages one step in from a tab (the page and its text, opening a word, the levels, Storage). An inner page hides the tabs and
  * shows "‹ Settings | Close", or the name of the page it was opened from (shared parts SP2, SP3). Settings opens on Reading, unless whatever opens it asks for
- * a page first (Practice asks for Study, a word's Fix tab for Edits). This module holds no app state, so that
+ * a page first (Vocabulary asks for the levels, a word's Fix tab for Edits). This module holds no app state, so that
  * state.ts can import it.
  */
 
-export const SETTINGS_TABS = ['reading', 'study', 'edits', 'data'] as const;
+export const SETTINGS_TABS = ['reading', 'practice', 'edits', 'data'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 /** The pages one or more steps in from a tab, and the page each is opened from. */
 export const INNER_PAGES = {
   text: 'reading',
+  opening: 'reading',
+  marking: 'reading',
   levels: 'reading',
   move: 'data',
   restore: 'data',

@@ -20,21 +20,23 @@
   }
 }
 
+/* Safari on an iPhone makes the letters of wide columns larger when the phone is turned on its side, some of them and
+   not others. The reader's own text size holds instead, whichever way the phone is held. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html, body {
   height: 100%;
   /* The page itself never scrolls (#app holds it): no pull past its edges either, which on iOS dropped the book's
      name and lifted the word's sheet off the bottom while a finger dragged on the sheet (Ane, 4 Dec). */
   overscroll-behavior: none;
   font-family: var(--font-ui);
-  background: var(--bg);
+  /* The desk, on every page: it shows only behind the status bar (--top-blur), over a top that is the desk too. */
+  background: var(--desk);
   color: var(--text);
   line-height: 1.5;
-}
-/* Under the reading screen's desk-toned top (theme.ts sets data-top): the band behind the status bar is the desk too.
-   Background is not inherited: setting it here restyles nothing inside the book (drag-lag rules). */
-html[data-top='desk'],
-html[data-top='desk'] > body {
-  background: var(--desk);
 }
 
 /* The page reaches under a phone's notch and home indicator (viewport-fit=cover); in landscape the sides are kept clear. */
@@ -45,6 +47,29 @@ html[data-top='desk'] > body {
 :root {
   --top-blur: 0px;
 }
+/* === The colour of the browser's bars, on every page ===
+   Safari 26 and later gives its bars, and the clock's strip over an app opened from the Home Screen, the background colour of what is
+   fixed at the middle of the screen's top and foot. For a page that covers the whole screen it keeps the colour from before, whatever that was: a
+   button that slid past the foot turned the bar black for all of a Practice round (30 Dec 2026). A strip as wide as the screen and more
+   than 10 px high is read anew each time (LocalFrameView.cpp in WebKit, fixedContainerEdges; Apple does not describe it).
+   So every page has the desk, the colour of its top and foot, in two such strips: over the page (index.html) and in the
+   last row of each place (FrameParts.tsx), since Vocabulary and every dialog lie over the page's own. Not matched: the darker page behind
+   a card of Sort and behind a definition in Practice, where the bar keeps the desk. They paint nothing: the background fills their content, which has no height.
+   In an app on the Home Screen, a colour at the top also keeps the blur away (seen on iOS 27.2,
+   tools/ios-probe/home-screen-top.js); text still keeps below --top-blur. */
+.bar-colour {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: calc(var(--z-modal) - 1); /* over the page and its bars; the word panel is over it, with a colour of its own */
+  box-sizing: border-box;
+  height: 12px;
+  padding-top: 12px;
+  background: var(--desk) content-box;
+  pointer-events: none;
+}
+.bar-colour-top {
+  inset: 0 0 auto;
+}
 @media (display-mode: standalone) {
   @supports (-webkit-touch-callout: none) {
     :root {
@@ -52,10 +77,19 @@ html[data-top='desk'] > body {
     }
   }
 }
+/* Where the app starts. With a book open that is the very top: only the house stands there, a drawing with no text, and
+   .bar-colour-top keeps it sharp (Ane, 28 Dec: "we can move the header a bit higher up on the home screen app now that
+   it doesn't contain text"). What opens over the book keeps its own text below the blur: panel-frame.css, vocab-layout.css. */
+:root {
+  --app-top: var(--top-blur);
+}
+:root:has(.reader-area.open) {
+  --app-top: 0px;
+}
 
 body {
   box-sizing: border-box;
-  padding-top: var(--top-blur);
+  padding-top: var(--app-top);
 }
 /* Clear of a notch or a rounded corner at the sides (a phone on its side): the book's column, and each place that
    covers the whole window, which the body's padding does not reach (it is drawn in the top layer). The word's card
@@ -96,7 +130,7 @@ input[type='range'] {
 #app {
   display: flex;
   flex-direction: column;
-  height: calc(var(--screen-h) - var(--top-blur));
+  height: calc(var(--screen-h) - var(--app-top));
   /* clip, not hidden, as .main-area: the frame of the app is never scrolled, also not by the browser bringing
      something into view (the start page's links scrolled the header away). */
   overflow: hidden; /* Safari before 16 */
@@ -110,12 +144,10 @@ input[type='range'] {
 
 /* === Bars ===
    The header, the reader's toolbar, the focus bar, the reference pane's
-   toolbar and the bottom bar: the page's own colour, a 1 px line on the side
+   toolbar and the bottom bar: the colour of the page they lie on, a 1 px line on the side
    that faces the text, no shadow. */
-.app-header,
 .ref-toolbar {
   background: var(--bg);
-  box-shadow: none;
 }
 
 .app-header,
@@ -165,12 +197,6 @@ input[type='range'] {
 :focus-visible {
   outline: var(--focus-width) solid var(--focus-ring);
   /* Off the control, with the page between: never on its edge, where a chosen option draws its line (theme-tokens.css). */
-  outline-offset: var(--focus-gap);
-}
-
-.input-full:focus-visible,
-.word-fix-input:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-gap);
 }
 
@@ -291,7 +317,7 @@ input[type='range'] {
 }
 
 /* The fill of the word in focus on a word outside the book (FocusFill.tsx), in the ink of the book's own
-   (book-words.css, .hl-word-fill): Settings' traced sentence and drawings. */
+   (book-words.css, .hl-word-fill): Settings' drawings. */
 .focus-fill {
   position: relative;
   display: inline-block;

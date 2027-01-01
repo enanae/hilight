@@ -54,7 +54,7 @@ export async function phoneClosesStandTheSameSpaceUnderWhatIsAbove(ctx) {
     await page.waitFor((selector) => document.querySelector(selector), { message: `${name} open`, timeout: 10_000 }, shown);
     wrong.push(...(await wrongSpaces(page, name, seen)));
     if (name === 'Settings') {
-      await page.clickButton('Text', { within: '.settings-book', partial: true });
+      await page.clickButton('Page and text', { within: '.settings-book', partial: true });
       await page.waitFor(() => document.querySelector('.settings-book .frame-last .frame-back'), { message: 'a page inside Settings' });
       wrong.push(...(await wrongSpaces(page, 'Settings, Text', seen)));
       await page.key('Escape');

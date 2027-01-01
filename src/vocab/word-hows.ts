@@ -40,10 +40,10 @@ export interface WordHows {
   forget(language: string, word: string): void;
   /**
    * Rows taken from a file (`rows`, under their keys) with what the file held (`given`): each row keeps the file's
-   * `how` when it has one; otherwise a row that changes the level here (`here`, absent: not read) loses it. Puts the
-   * `how` kept on each row too.
+   * `how` when it has one; otherwise a row that changes the level here (`here`, absent: not read) loses it. With
+   * `changedBy`, a row that changes the level gets that instead. Puts the `how` kept on each row too.
    */
-  imported(language: string, rows: VocabRow[], given: readonly VocabRow[], here: ReadonlyMap<string, Level> | undefined): void;
+  imported(language: string, rows: VocabRow[], given: readonly VocabRow[], here: ReadonlyMap<string, Level> | undefined, changedBy?: WordHow): void;
   /** HiLight marked these words, which have these levels now: returns the words whose `how` changed. */
   mark(language: string, words: readonly string[], levels: ReadonlyMap<string, Level>, how: WordHow): { word: string; level: Level }[];
 }
@@ -80,12 +80,12 @@ export function createWordHows(): WordHows {
       for (const [word, { before, after }] of changes) if (before !== after) put(language, word, undefined);
     },
     forget: (language, word) => put(language, word, undefined),
-    imported(language, rows, given, here) {
+    imported(language, rows, given, here, changedBy) {
       const fromFile = new Map(given.map((row) => [row.word, howOfRow(row)]));
       for (const row of rows) {
-        const how = fromFile.get(row.word);
-        if (how !== undefined) put(language, row.word, how);
-        else if (here?.get(row.word) !== row.level) put(language, row.word, undefined);
+        const changesLevel = here?.get(row.word) !== row.level;
+        const how = (changesLevel ? changedBy : undefined) ?? fromFile.get(row.word);
+        if (how !== undefined || changesLevel) put(language, row.word, how);
         const kept = byLanguage.get(language)?.get(row.word);
         if (kept === undefined) delete row.how;
         else row.how = kept;

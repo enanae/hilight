@@ -1,18 +1,21 @@
 /**
- * What can happen to words that are in no backup, said on the start page's Backups card (Ane, 15 Dec: "the words
- * being on the computer sounds very safe, but i'm in safari and the words will be gone in a week"). The card names
- * where the words are and the one real risk for this browser, so that the reader knows why to back up.
+ * What can happen to words that are in no backup (Ane, 15 Dec: "the words being on the computer sounds very safe, but
+ * i'm in safari and the words will be gone in a week"). Home's Backups row says it in one short sentence
+ * (homeSentence); the Backups page says where the words are and explains the rest (whereWordsAre, aboutBackups). Only
+ * where the words will really be deleted is that said as a warning, with what the reader can do about it.
  *
  * - Safari, on a Mac or in an iPhone or iPad tab, deletes a site's stored data after seven days of use without a
  *   visit to the site, whatever the site asks. A web app on the Home Screen or in the Mac's Dock is not affected.
  * - Other browsers on an iPhone or iPad share Safari's engine and its seven-day rule.
- * - Elsewhere, a browser that did not promise to keep the data (navigator.storage.persist) may delete it when the
- *   device runs short of space.
- * - Where the data is kept, the words are still lost with the device.
+ * - Elsewhere, the words are lost with the device, or when the browser's data is deleted: by the reader, or, very
+ *   rarely, by the browser when the device is full (one that did not promise to keep it, navigator.storage.persist).
  */
 import { signal } from '@preact/signals';
 import { deviceHere, deviceKindOf, type DeviceKind } from '../device-kind';
 import { currentPlace, type HomeScreenPlace } from '../home-screen';
+import { daysAgoText } from './days-ago';
+import { changesSinceBackup, countsText, type SavedCounts } from './backup-tally';
+import { backupNotes } from './backup-settings';
 
 /** Whether the browser promised to keep this site's data: undefined until it answered (persist.ts). */
 export const dataKeptByBrowser = signal<boolean | undefined>(undefined);
@@ -32,11 +35,17 @@ export function isSafari(userAgent: string): boolean {
   return /Safari\//.test(userAgent) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|OPiOS|Firefox|Android|SamsungBrowser/.test(userAgent);
 }
 
-/** Where the words are: "Your words are only in Safari on this Mac." */
-export function whereWordsAre({ userAgent, place, device, standalone }: RiskClues): string {
+/** The browser as the reader knows it, inside a sentence: "Safari", or "this browser". */
+function browserHere({ userAgent }: RiskClues): string {
+  return isSafari(userAgent) ? 'Safari' : 'this browser';
+}
+
+/** Where the words are: "Your words are saved only in Safari on this Mac." */
+export function whereWordsAre(clues: RiskClues): string {
+  const { place, device, standalone } = clues;
   const here = deviceHere(device);
-  if (place === 'ios-home-screen' || standalone) return `Your words are only on ${here}.`;
-  return `Your words are only in ${isSafari(userAgent) ? 'Safari' : 'this browser'} on ${here}.`;
+  if (place === 'ios-home-screen' || standalone) return `Your words are saved only on ${here}.`;
+  return `Your words are saved only in ${browserHere(clues)} on ${here}.`;
 }
 
 /** Whether this browser deletes the site's data after seven days without a visit (Safari, and every iPhone browser tab). */
@@ -44,35 +53,65 @@ export function deletesAfterSevenDays({ userAgent, place, device, standalone }: 
   return place === 'ios-browser' || (place === 'elsewhere' && device === 'Mac' && !standalone && isSafari(userAgent));
 }
 
-/** With this many saved words and no backup there is much to lose: the risk is said in red. */
-export const MUCH_TO_LOSE = 100;
-
-/** The line under the risk where the browser deletes the words after a week (Ane, 24 Dec 2026). */
-export const BACKUP_BRINGS_BACK_ANYWAY = 'With a backup, you can get them back if they are deleted.';
-export const BACKUP_BRINGS_BACK = 'With a backup, you can get them back even if you miss a week.';
+/** With this many saved words and no backup there is much to lose: the seven days are said in red. */
+const MUCH_TO_LOSE = 100;
 
 /**
- * Where a few new words are, and what the reader can do about the seven days, for a reader with fewer than
- * MUCH_TO_LOSE words: the red warning at the first saved word frightened new readers away (interviews, 24 Dec 2026).
+ * The seven days, for the browsers that count them (deletesAfterSevenDays): first what to do, then why. "Open HiLight
+ * at least once a week, or Safari will delete them" gave new readers a fright, though the backup was named in the next
+ * line, and told a reader about to travel nothing that they could do.
  */
-export function fewWordsHere(clues: RiskClues, words: number): { where: string; risk: string } {
-  const browser = isSafari(clues.userAgent) ? 'Safari' : 'this browser';
-  const here = deviceHere(clues.device);
-  const one = words === 1;
-  return {
-    where: words === 0 ? `Your words are saved only in ${browser} on ${here}.` : one ? `Your one saved word is only in ${browser} on ${here}.` : `Your ${words} words are saved only in ${browser} on ${here}.`,
-    risk: !deletesAfterSevenDays(clues) ? (riskToWords(clues) ?? '') : `Open HiLight at least once a week, or ${browser} will delete ${one ? 'it' : 'them'}.`,
-  };
+export const BEFORE_A_LONG_BREAK = 'Make a backup before you go more than a week without opening HiLight.';
+
+/** Why: said under BEFORE_A_LONG_BREAK. */
+export function whyBeforeALongBreak(clues: RiskClues): string {
+  return `In ${browserHere(clues)}, data from a website is deleted after seven days without a visit. With a backup, you can get your words back.`;
 }
 
-/** The one risk to words that are in no backup, in this browser. */
-export function riskToWords(clues: RiskClues): string {
-  const { userAgent, place, device, kept } = clues;
-  const here = deviceHere(device);
-  if (deletesAfterSevenDays(clues)) return `${isSafari(userAgent) ? 'Safari deletes' : 'This browser deletes'} them if you don’t open HiLight for seven days.`;
-  if (place === 'elsewhere' && kept !== true) return `This browser may delete them when ${here} runs short of space.`;
-  return `If ${here} is lost or breaks, they are gone.`;
+/** Once every word is in a backup: where to keep the file, and what to do after a long break where the words are deleted. */
+export function onceBackedUp(clues: RiskClues): string {
+  const keep = `Keep a copy of the backup file somewhere else too, such as in an email to yourself, in case ${deviceHere(clues.device)} is lost or breaks.`;
+  return deletesAfterSevenDays(clues) ? `${keep} If your words are gone after a long break, there will be a Restore from backup button on Home.` : keep;
 }
+
+/**
+ * Why a backup is worth making where no seven days are counted. Browsers there hardly ever delete the data of a site
+ * that is visited now and then (MDN, "Storage quotas and eviction criteria"), so what a backup does is said, and not
+ * that the browser "may delete" the words: that frightened six of six new readers on their first evening, though there
+ * was nothing for them to do about it.
+ */
+export function whyBackUp({ device, place, standalone }: RiskClues): string {
+  const here = deviceHere(device);
+  if (place === 'ios-home-screen' || standalone) return `With a backup, you can get them back if ${here} is lost or breaks.`;
+  return `With a backup, you can get them back if ${here} is lost or breaks, or if the data in this browser is deleted.`;
+}
+
+/** What the Backups page explains under the state of the last backup. */
+export function aboutBackups(clues: RiskClues, everyWordInBackup: boolean): string {
+  if (everyWordInBackup) return onceBackedUp(clues);
+  return deletesAfterSevenDays(clues) ? whyBeforeALongBreak(clues) : whyBackUp(clues);
+}
+
+/** Whether many words are in no backup, in a browser that deletes them after seven days without a visit: Home then warns. */
+export const muchToLose = (clues: RiskClues): boolean => changesSinceBackup() >= MUCH_TO_LOSE && deletesAfterSevenDays(clues);
+
+/**
+ * What stands on Home's Backups row. `atRisk`: so much has changed that losing it matters, where the browser deletes it
+ * after seven days; `saved`: when the last backup was made, undefined with none; `changed`: what has changed since.
+ */
+export function homeSentence(atRisk: boolean, saved: number | undefined, changed: SavedCounts): string {
+  const beforeABreak = 'before you go more than a week without opening HiLight';
+  if (saved === undefined) return atRisk ? `Make a backup ${beforeABreak}, so that you don’t lose your words.` : 'You have no backup yet.';
+  return atRisk ? `${haveChanged(changed)} since your last backup. Make a new one ${beforeABreak}.` : `Your last backup was ${daysAgoText(saved)}.`;
+}
+
+/** "Since then, 46 words and 1 phrase have changed.", or that everything counted is in the last backup. */
+export function sinceLastBackup(changed: SavedCounts): string {
+  if (countsText(changed) !== '') return `Since then, ${haveChanged(changed)}.`;
+  return backupNotes.value ? 'All your words, phrases and notes are in it.' : 'All your words and phrases are in it.';
+}
+
+const haveChanged = (changed: SavedCounts): string => `${countsText(changed)} ${changed.words + changed.phrases + changed.notes === 1 ? 'has' : 'have'} changed`;
 
 /** This page's clues. */
 export function riskClues(): RiskClues {

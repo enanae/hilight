@@ -11,7 +11,8 @@ import { signal } from '@preact/signals';
 import type { Book } from '../types';
 import { saveStartPageWords, shelfBookFile, shelfProgress, startPageWords, type ShelfBook } from '../vocab/db';
 import { bookKnownShare } from './known-share';
-import { openOnShelf, shelfFinished } from './shelf';
+import { shelfFinished, shelfIdOf } from './shelf';
+import { shownBook } from './what-is-open';
 import { splittingCode } from './this-version';
 import { whenIdle } from '../browser-turns';
 
@@ -145,15 +146,15 @@ const bookWords = signal<typeof import('./book-words') | null>(null);
 
 /** The current book's words: the open book's when it is the one, else read like any other. */
 export function currentWords(book: ShelfBook): ReadonlyMap<string, number> | null {
-  const open = openOnShelf.value;
-  if (open && open.id === book.id) {
+  const open = shownBook.value;
+  if (open && shelfIdOf(open) === book.id) {
     // The open book's counts need the reader's code: once it is here (it is, while a book is open), they are read from it.
     const counting = bookWords.value;
     if (!counting) {
       void import('./book-words').then((loaded) => (bookWords.value = loaded));
       return null;
     }
-    const counted = counting.openBookWordsOf(open.book);
+    const counted = counting.openBookWordsOf(open);
     if (counted) return counted;
   }
   return wordsOf(`shelf:${book.id}`, book.language, shelfLoader(book));

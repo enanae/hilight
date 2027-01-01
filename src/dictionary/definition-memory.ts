@@ -1,13 +1,13 @@
 /**
  * What this session knows about definitions without waiting: entries read
  * from the cache (IndexedDB) or looked up, kept in memory so that a popup can
- * show a cached entry in its first frame; and how many lookups the reader
- * asked for are running, so that fetch-ahead.ts gives way to them. Apart from
- * lookup.ts so that the components and fetch-ahead can use it while tests
- * replace lookupWord.
+ * show a cached entry in its first frame. Apart from lookup.ts so that the
+ * components and fetch-ahead can use it while tests replace lookupWord.
  */
 import { lettersLast } from './letter-names';
+import { tellOfEntry } from './lookup-events';
 import { onlyPointsToWords } from './meanings';
+import { EARLIER_WIKTIONARY_SOURCES, WIKTIONARY_SOURCE } from '../stored-versions';
 import type { Definition, DictionaryEntry } from '../types';
 import { getDefinitionFrom } from '../vocab/db';
 import { getDictionarySetting } from './settings';
@@ -15,23 +15,6 @@ import { layersSettled, loadLayers, loadLayersOfEntry, withLayers } from './defi
 import { rewordedOrLate, withRewordedTexts } from './reworded-definitions';
 import { withUsualLemma } from './usual-lemma';
 import { withLemmaDefinitionsOfItsKind } from './wiktionary';
-
-/**
- * The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, and when a change to how
- * a page is read changes what a kept entry would say, so that entries kept before are looked up again: a reader's
- * device keeps every word it looked up, and without a new key a fix never reaches the words it already has (Arabic
- * starter check, 18 Dec 2026: the key had stayed the same through a week of fixes to how pages are read).
- */
-export const WIKTIONARY_SOURCE = 'wiktionary:13';
-
-/**
- * Earlier Wiktionary cache keys whose entries are still shown at once, with the fixes cachedEntry makes on reading,
- * while a fresh copy is looked up in the background (lookup.ts). Without them, raising WIKTIONARY_SOURCE made every
- * word the reader had looked up wait on the network again (PR 750, 10 Dec 2026: Ane found lookups very slow). Keys
- * older than these are deleted (lookup.ts OLD_WIKTIONARY_SOURCES). When WIKTIONARY_SOURCE goes up, the key it had
- * joins this list rather than the deleted ones.
- */
-export const EARLIER_WIKTIONARY_SOURCES = ['wiktionary:6', 'wiktionary:7', 'wiktionary:8', 'wiktionary:9', 'wiktionary:10', 'wiktionary:11', 'wiktionary:12'];
 
 /** Entries read from an earlier key (EARLIER_WIKTIONARY_SOURCES): shown, and looked up again in the background. */
 const earlierShape = new WeakSet<DictionaryEntry>();
@@ -117,6 +100,9 @@ interface Remembered {
 
 const remembered = new Map<string, Remembered>();
 
+/** The words this session asked the dictionary for and got nothing for, not even the parts of a compound. */
+const withoutEntry = new Set<string>();
+
 export const memoryKey = (source: string, language: string, word: string) => `${source}\n${language}\n${word}`;
 
 /**
@@ -140,27 +126,13 @@ export function remembers(key: string): DictionaryEntry | null {
   return kept ? madeWhole(key, kept).entry : null;
 }
 
-/** Who hears of every entry read or looked up: the language, the word it was asked for, the entry. */
-const entryListeners = new Set<(language: string, word: string, entry: DictionaryEntry) => void>();
-
 export function remember(key: string, given: DictionaryEntry): void {
   const [, language, word] = key.split('\n');
+  withoutEntry.delete(key);
   remembered.delete(key);
   const { entry } = madeWhole(key, { given, entry: given, whole: false });
   if (remembered.size > REMEMBERED_MAX) remembered.delete(remembered.keys().next().value!);
-  if (language !== undefined && word !== undefined) for (const listener of [...entryListeners]) listener(language, word, entry);
-}
-
-/**
- * Hear of every entry this session reads from the cache or looks up, with the
- * word it was asked for (the saved phrases learn dictionary forms from it,
- * src/phrases/forms.ts). Returns a function that stops listening.
- */
-export function onRemembered(listener: (language: string, word: string, entry: DictionaryEntry) => void): () => void {
-  entryListeners.add(listener);
-  return () => {
-    entryListeners.delete(listener);
-  };
+  if (language !== undefined && word !== undefined) tellOfEntry(language, word, entry);
 }
 
 /**
@@ -200,29 +172,13 @@ export async function keptDefinition(language: string, word: string): Promise<Di
   return withLayers(language, word, kept, isOwnDictionary(source));
 }
 
+export const rememberNoEntry = (key: string): void => void withoutEntry.add(key);
+
+/** Whether the dictionary answered in this session that it has nothing for the word. */
+export const hasNoEntry = (key: string): boolean => withoutEntry.has(key);
+
 /** Forget the memory of definitions, for tests. */
 export function forgetRemembered(): void {
   remembered.clear();
-}
-
-/** Lookups running that the reader asked for (not fetch-ahead's), and who wants to hear when that number changes. */
-let foreground = 0;
-const foregroundListeners = new Set<(running: number) => void>();
-
-export function changeForeground(by: 1 | -1): void {
-  foreground += by;
-  for (const listener of [...foregroundListeners]) listener(foreground);
-}
-
-/** How many lookups the reader asked for are running (popup, vocabulary detail, practice card). */
-export function foregroundLookups(): number {
-  return foreground;
-}
-
-/** Hear when a lookup the reader asked for starts or ends. */
-export function onForegroundLookups(listener: (running: number) => void): () => void {
-  foregroundListeners.add(listener);
-  return () => {
-    foregroundListeners.delete(listener);
-  };
+  withoutEntry.clear();
 }

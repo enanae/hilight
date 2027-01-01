@@ -11,7 +11,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { parsePart, partFor, sectionsFromLines, type DictionaryIndex } from '../../src/dictionary/offline-dictionary';
-import { WIKTIONARY_LANGUAGE_NAMES } from '../../src/dictionary/wiktionary';
+import { nameOnWiktionary } from '../../src/dictionary/wiktionary';
 
 /** How Wiktionary behaves: it answers, it cannot be reached, or it is too busy for one request in four. */
 export type Connection = 'online' | 'offline' | 'busy';
@@ -64,7 +64,7 @@ class DownloadedDictionary {
 
   /** The word's definitions as Wiktionary's definition service answers them, or "not found". */
   answer(word: string): Response {
-    const name = WIKTIONARY_LANGUAGE_NAMES[this.language] ?? '';
+    const name = nameOnWiktionary(this.language) ?? '';
     const sections = sectionsFromLines(this.linesOf(word), name, this.language, this.index.format);
     if (sections.length === 0) return notFound();
     return json({

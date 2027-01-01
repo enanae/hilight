@@ -2,7 +2,8 @@
 // as "be in, be at" in 2.4.0, went back to "in, at, on" after the update).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { followRewordedPicks } from '../src/app/reworded-picks';
-import { cachedEntry, WIKTIONARY_SOURCE } from '../src/dictionary/definition-memory';
+import { cachedEntry } from '../src/dictionary/definition-memory';
+import { WIKTIONARY_SOURCE } from '../src/stored-versions';
 import { putDefinition } from '../src/vocab/db';
 import { forgetPick, mergeSensePicks, pickedSense, pickSense } from '../src/app/sense-picks';
 

@@ -62,7 +62,10 @@ describe('a dictionary', () => {
   it('goes on from where the internet was lost', async () => {
     const app = await load();
     device.site.delete('/es/p5.txt.gz');
-    expect(await app.getDictionary('es')).toBe('failed');
+    expect(await app.getDictionary('es')).toBe('server');
+    // What arrived is said to be there, so that it can be removed too.
+    expect(app.dictionaryBytes.value.es).toBe(0);
+    expect(app.dictionaryLeftovers.value.es).toBeGreaterThan(0);
     device.site.set('/es/p5.txt.gz', part('p5'));
     device.requests.length = 0;
     expect(await app.getDictionary('es')).toBe('done');
@@ -110,7 +113,7 @@ describe('a voice', () => {
   it('counts the engine in how far the download has got', async () => {
     const voices = await import('../src/voice/built-in-voice');
     let furthest = 0;
-    await voices.soundOf('hola', 'es', (fraction) => (furthest = Math.max(furthest, fraction))).catch(() => undefined);
+    await voices.readyVoice('es', (fraction) => (furthest = Math.max(furthest, fraction))).catch(() => undefined);
     // Only the voice's two files arrived.
     expect(furthest).toBeLessThan(1);
   });
@@ -139,8 +142,8 @@ describe('a device without room', () => {
   it('says that a language pack has to be downloaded again', async () => {
     device.site.set('.wasm', new Uint8Array(64));
     device.cache('hilight-word-data').noRoomFor = ['.wasm'];
-    const { download } = await import('../src/text/analysers/download');
-    expect(await told(() => download('https://site.example/pack.wasm'))).toMatch(MESSAGE);
+    const { readPackFiles } = await import('../src/text/analysers/download');
+    expect(await told(() => readPackFiles([{ url: 'https://site.example/pack.wasm', size: 64 }]))).toMatch(MESSAGE);
   });
 
   it('says that a voice has to be downloaded again, which so is not told to be on the device', async () => {
@@ -166,9 +169,18 @@ describe('a device without room', () => {
 });
 
 describe('the engine files of the voices', () => {
+  /** The file behind an address of Vite's. With node_modules linked from another folder, the address is /@fs/ and its whole path. */
+  function fileOf(url: string): string {
+    const { pathname } = new URL(url, location.href);
+    return pathname.startsWith('/@fs/') ? pathname.slice('/@fs'.length) : `.${pathname}`;
+  }
+
   it('have the sizes a download is checked against', async () => {
     const { ENGINE_FILES } = await import('../src/voice/built-in-voice');
-    for (const { url, size } of Object.values(ENGINE_FILES)) expect([url, statSync(`.${new URL(url, location.href).pathname}`).size]).toEqual([url, size]);
+    for (const { url, size } of Object.values(ENGINE_FILES)) {
+      const file = fileOf(url);
+      expect(statSync(file).size, `the size of ${file}: run "npm ci" if its package is older than package.json asks for; after an update of it, correct the size in src/voice/built-in-voice.ts`).toBe(size);
+    }
   });
 });
 
@@ -177,7 +189,7 @@ describe('word forms', () => {
 
   beforeEach(() => {
     const file = { path: 'forms.es.txt.gz', bytes: FORMS.length, sha256: sha256(FORMS).slice(0, 16), forms: 1, pairs: 1, lemmas: 1, source: '', licence: '', licenceUrl: '', credit: '', changes: '' };
-    device.site.set('/forms/index.json', strToU8(JSON.stringify({ format: 1, built: '', notice: '', languages: { es: { files: [file] } } })));
+    device.site.set('/forms/tables.json', strToU8(JSON.stringify({ format: 1, built: '', notice: '', languages: { es: { files: [file] } } })));
     device.site.set(`forms.es.txt.gz?v=${file.sha256}`, FORMS);
   });
 
@@ -196,6 +208,12 @@ describe('word forms', () => {
 
 describe('a language pack', () => {
   const PACK = '.wasm';
+
+  beforeEach(() => {
+    const small = { url: 'https://site.example/pack.wasm', size: 64 };
+    vi.doMock('../src/text/analysers/lindera-urls', () => ({ IPADIC_WASM: small, CEDICT_WASM: small }));
+  });
+  afterEach(() => vi.doUnmock('../src/text/analysers/lindera-urls'));
 
   /** The packs, with a book open that has never been split: only that needs the pack's file. */
   async function packsWithABook() {
@@ -235,8 +253,8 @@ describe('a language pack', () => {
 
   it('gives each of two who ask at once bytes of their own, as each hands them to a worker', async () => {
     device.site.set(PACK, new Uint8Array(64).fill(3));
-    const { download } = await import('../src/text/analysers/download');
-    const ask = () => download('https://site.example/pack.wasm').then((bytes) => structuredClone(bytes.buffer, { transfer: [bytes.buffer as ArrayBuffer] }).byteLength);
+    const { readPackFiles } = await import('../src/text/analysers/download');
+    const ask = () => readPackFiles([{ url: 'https://site.example/pack.wasm', size: 64 }]).then(([bytes]) => structuredClone(bytes!.buffer, { transfer: [bytes!.buffer as ArrayBuffer] }).byteLength);
     expect(await Promise.all([ask(), ask()])).toEqual([64, 64]);
   });
 });

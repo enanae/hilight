@@ -122,23 +122,102 @@ export function spelledNames(single: readonly (string | null)[]): [number, numbe
   return out;
 }
 
+/** The dot between the parts of a foreign name: 海莉‧歐欽加 "Hayley Ohchinga". */
+const NAME_DOT = /[‧·・•]/u;
+/**
+ * More characters foreign names are spelled with, in Simplified spelling. Each is also an everyday word (加 "add") or is
+ * used so in Taiwan only (强森 "Johnson"), and is read as part of a name only beside the dot between its parts.
+ */
+const SPELLING_BESIDE_DOT = new Set([...SPELLING, ...'加可多里西米钦强平区理天大高雪白立士茂蓓崔寇柴庞裴卓叶菈萝妲帝岗芳芙梦思欣珍瑞金文申甫历杭柳切钵果']);
+/** Words spelled with these characters that stand before a name more often than in it: 瑞士罗杰·费德勒 "Switzerland's Roger Federer". */
+const NEVER_IN_A_NAME = new Set('哥哥 瑞士 加拿大 西班牙 墨西哥 荷兰 波兰 芬兰 丹麦 希腊 巴西 秘鲁 古巴 伊朗 伊拉克 俄罗斯 乌克兰 澳大利亚 爱尔兰 苏格兰 英格兰 马来西亚 巴基斯坦 肯尼亚 利比亚 沙特 贝尔法斯特 多伦多 西雅图'.split(' '));
+/** Words that are part of a name only beside a single character: 比爾 "Bill", but 比約翰·史密斯 "than John Smith". */
+const WORDS_BESIDE_A_WHOLE_NAME = new Set('比爱高里可多大'.split(''));
+/** The longest part of a foreign name that is made one word. */
+const LONGEST_PART = 6;
+
+/** Whether the text from `start` to `end` has the dot of a foreign name before it, and after it, with a Chinese character beyond the dot. */
+export function dotsBeside(text: string, start: number, end: number): { before: boolean; after: boolean } {
+  const isDot = (at: number, beyond: number) => NAME_DOT.test(text[at] ?? '') && /\p{Script=Han}/u.test(text[beyond] ?? '');
+  return { before: isDot(start - 1, start - 2), after: isDot(end, end + 1) };
+}
+
+/**
+ * The parts of a foreign name beside its dot, which were cut into characters or everyday words (法蘭 "flange", 強 "strong";
+ * full review, 29 Dec 2026): the [from, to) ranges, over the keys of a run's words. A part that is one word already is left.
+ */
+export function namesBesideDots(words: readonly string[], { before, after }: { before: boolean; after: boolean }): [number, number][] {
+  // `nearer`: the word between this one and the dot, if any.
+  const spelled = (word: string | undefined, nearer = '') =>
+    word !== undefined && !NEVER_IN_A_NAME.has(word) && !(nearer.length > 1 && WORDS_BESIDE_A_WHOLE_NAME.has(word)) && [...word].every((character) => SPELLING_BESIDE_DOT.has(character));
+  const fits = (from: number, to: number) => words.slice(from, to).join('').length <= LONGEST_PART;
+  let to = 0;
+  while (before && spelled(words[to], words[to - 1]) && fits(0, to + 1)) to++;
+  let from = words.length;
+  while (after && from > to && spelled(words[from - 1], words[from]) && fits(from - 1, words.length)) from--;
+  return ([[0, to], [from, words.length]] as [number, number][]).filter(([start, end]) => end - start > 1);
+}
+
 /**
  * Family names a person's name starts with, most used first, in Simplified spelling. Those that begin many other words
  * (高 "tall", 白 "white", 方, 石, 万, 文, 金, 于) are left out.
  */
 const FAMILY_NAMES = new Set(
-  Array.from('王李张刘陈杨赵黄周吴徐孙胡朱林何郭罗梁宋郑谢韩唐冯董萧肖程曹袁邓许傅沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎潘杜戴夏钟汪姜范姚谭廖邹熊陆郝孔崔康邱秦江顾侯邵孟龙段雷钱汤尹黎乔贺赖龚齐霍聂宁裴庄颜俞章鲁葛韦毕倪严牛温芦季樊兰殷施陶洪翟骆谷'),
+  Array.from('王李张刘陈杨赵黄周吴徐孙胡朱林何郭罗梁宋郑谢韩唐冯董萧肖程曹袁邓许傅沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎潘杜戴夏钟汪姜范姚谭廖邹熊陆郝孔崔康邱秦江顾侯邵孟龙段雷钱汤尹黎乔贺赖龚齐霍聂宁裴庄颜俞章鲁葛韦毕倪严牛温芦季樊兰殷施陶洪翟骆谷尤虞柳梅祝霍耿焦庞佟'),
 );
 /** The longest name of a person that starts with a family name: 諸葛 and other family names of two are rare. */
 const LONGEST_PERSON = 3;
 
+/** Family names that begin more phrases than names where they stand alone: 曾任 "once held (a post)", 戴著紅帽 "wearing a red hat". */
+const ALSO_A_VERB = new Set(['曾', '戴']);
+/** What a place's name ends with (龙台镇, 韩浜村) and no person's does. */
+const PLACE_ENDS = new Set(Array.from('村镇乡站屯湾园陵寺第'));
+
+/**
+ * Where a family name and two more single characters are a person's name: the [from, to) ranges, over `single` (as in
+ * spelledNames). Only where no dictionary word covers them and neither is among the characters used most alone, so a
+ * family name that is also a word (何 "what", 谢 "to thank") keeps it. bookNames needs a name five times: one met less
+ * often was cut, and 虞知言 read as "surname Yu", "to participate in", "to write down" (novels, 25 Dec 2026).
+ */
+export function personNames(single: readonly (string | null)[], common: ReadonlySet<string>): [number, number][] {
+  const given = (at: number) => at < single.length && single[at] !== null && !common.has(single[at]!);
+  const out: [number, number][] = [];
+  for (let at = 0; at < single.length; at++) {
+    if (single[at] === null || !FAMILY_NAMES.has(single[at]!) || ALSO_A_VERB.has(single[at]!)) continue;
+    if (!given(at + 1) || !given(at + 2) || PLACE_ENDS.has(single[at + 2]!)) continue;
+    out.push([at, at + LONGEST_PERSON]);
+    at += LONGEST_PERSON - 1;
+  }
+  return out;
+}
+
+/**
+ * Every name among a run's single characters: [from, to) ranges in their order. A foreign name of three characters or
+ * more comes before a person's (雷切尔 "Rachel" also starts with a family name), a person's before a foreign name of
+ * two (杜泽宇 is not 杜泽 and 宇).
+ */
+export function namesAmong(single: readonly (string | null)[], common: ReadonlySet<string>): [number, number][] {
+  const free = [...single];
+  const take = (ranges: [number, number][]) => {
+    for (const [from, to] of ranges) free.fill(null, from, to);
+    return ranges;
+  };
+  const long = take(spelledNames(free).filter(([from, to]) => to - from >= LONGEST_PERSON));
+  const persons = take(personNames(free, common));
+  return [...long, ...persons, ...spelledNames(free)].sort((a, b) => a[0] - b[0]);
+}
+
+const FOREIGN_NAME = 'a foreign name, written as it sounds';
+
 /**
  * What to say of a word no dictionary has, kept whole because it is a name (spelledNames, bookNames); undefined where
  * nothing tells. Its characters' own meanings said "together, complete + lucky + ordinary" of 齐瑞凡 (25 Dec 2026).
+ * `besideDot`: it was found beside the dot of a foreign name.
  */
-export function nameGloss(word: string): string | undefined {
+export function nameGloss(word: string, besideDot = false): string | undefined {
+  if (besideDot) return FOREIGN_NAME;
   const characters = Array.from(keyOf(word));
   if (characters.length < SHORTEST) return undefined;
   if (FAMILY_NAMES.has(characters[0]!) && characters.length <= LONGEST_PERSON) return "probably a person's name";
-  return characters.every((character) => SPELLING.has(character)) ? 'a foreign name, written as it sounds' : undefined;
+  return characters.every((character) => SPELLING.has(character)) ? FOREIGN_NAME : undefined;
 }

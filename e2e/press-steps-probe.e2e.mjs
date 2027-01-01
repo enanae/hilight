@@ -68,7 +68,7 @@ async function split(page) {
 async function textSettings(page) {
   await clear(page);
   await openSettingsAt(page, 'reading');
-  await page.clickButton('Text', { within: '.settings-book', partial: true });
+  await page.clickButton('Page and text', { within: '.settings-book', partial: true });
 }
 
 /** The word of the page printed most often in the chapter: a change to it reaches the most paragraphs. */

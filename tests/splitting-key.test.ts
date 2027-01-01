@@ -74,9 +74,9 @@ const sources = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
 
 /** What a module of the word splitting may hold that is not in the key, and why it changes no split. */
 const CHANGES_NO_SPLIT: Record<string, string> = {
-  'src/forms/registry.ts settled': 'whether the table is still awaited; the table itself is in the key',
-  'src/forms/registry.ts kept': 'what a table said last time, for the levels alone, until the table is in use',
-  'src/forms/registry.ts listeners': 'who hears of a table',
+  'src/forms/tables-in-use.ts settled': 'whether the table is still awaited; the table itself is in the key',
+  'src/forms/tables-in-use.ts kept': 'what a table said last time, for the levels alone, until the table is in use',
+  'src/forms/tables-in-use.ts listeners': 'who hears of a table',
   'src/forms/registry.ts olderBooks': "read by dictionaryForms, not by the word splitting, which asks the table's own forms",
   'src/downloads/no-room.ts notKept': 'whether the reader is told that a download could not be kept',
   'src/text/book-names.ts kept': 'the names of the book, worked out from its read',
@@ -84,10 +84,10 @@ const CHANGES_NO_SPLIT: Record<string, string> = {
 };
 
 /** What holds the things the key describes, by its describing function. */
-const IN_THE_KEY = /^(?:src\/text\/(?:corrections\.ts registry|skipped-words\.ts skippedWords|particle-verbs\.ts known|grammar-lists\.ts files|hyphenated-words\.ts files|vietnamese-words\.ts (?:words|describing)|thai-words\.ts (?:thaiWords|grammarWords|thaiListHash)|chinese-script\.ts current|tokenizer\.ts analysers|analysers\/japanese-marked-words\.ts (?:packInUse|markedWith|marked|otherReading|otherPack|markedKey))|src\/forms\/registry\.ts tables)$/;
+const IN_THE_KEY = /^(?:src\/text\/(?:corrections\.ts registry|skipped-words\.ts skippedWords|particle-verbs\.ts learnedVerbs|grammar-lists\.ts files|hyphenated-words\.ts files|vietnamese-words\.ts (?:words|describing)|thai-words\.ts (?:thaiWords|grammarWords|thaiListHash)|chinese-script\.ts current|tokenizer\.ts analysers|analysers\/japanese-marked-words\.ts (?:packInUse|markedWith|marked|otherReading|otherPack|markedKey))|src\/forms\/tables-in-use\.ts tables)$/;
 
 /** Worked out from the text or the code alone, or a load under way. */
-const WORKED_OUT = /^(?:src\/\S+ (?:made|loading|segmenters|elisions|normalised|primaryLanguages|indexes|letterPatterns))$/;
+const WORKED_OUT = /^(?:src\/\S+ (?:made|loading|segmenters|elisions|proclitics|normalised|primaryLanguages|indexes|letterPatterns))$/;
 
 function resolve(from: string, path: string): string | null {
   const base = new URL(path, `file:///${from}`).pathname.slice(1);

@@ -22,6 +22,8 @@
  * the word that the panel reads the word's part from, as on a device that translates.
  * FIRST_PAGE_ONLY=<file> opens only the words in the file, one a line, in lower case.
  * FIRST_PAGE_TABS=define reads only the tabs named beside Context (define, forms, fix), which is much faster.
+ * FIRST_PAGE_DOWNLOADED=1 reads with the language's dictionary downloaded, as after Settings, Data, Downloads: no answers
+ * need recording, and nothing is asked of Wiktionary.
  * FIRST_PAGE_CHAPTERS=<n> stops after the book's first n chapters, and FIRST_PAGE_EVERY=1 opens every word on those
  * pages, repeats included, as a reader tapping word after word would (Ane, 18 Dec 2026: the Arabic starter's first
  * five stories).
@@ -273,6 +275,16 @@ async function engineAnswerer(lang, dictionary) {
   };
 }
 
+/** With FIRST_PAGE_DOWNLOADED: store the language's dictionary as its download does, the parts first and the index last. */
+const storeDictionary = (page, lang) =>
+  page.evaluate(async (language) => {
+    const folder = new URL(`dictionaries/${language}/`, location.href).href;
+    const cache = await caches.open('hilight-dictionaries');
+    const { parts } = await (await fetch(`${folder}index.json`)).json();
+    await cache.addAll(parts.map(({ file }) => folder + file));
+    await cache.add(`${folder}index.json`);
+  }, lang);
+
 async function checkLanguage(ctx, lang, dictionary, out) {
   const target = Number(process.env.FIRST_PAGE_WORDS ?? 230);
   const page = await ctx.newPage({ width: 1280, height: 800, mobile: false, formTables: 'real' });
@@ -288,6 +300,7 @@ async function checkLanguage(ctx, lang, dictionary, out) {
     if (['ja', 'zh', 'ko', 'th'].includes(l)) localStorage.setItem('hilight-analysers', JSON.stringify({ [l]: 'yes' }));
     if (l === 'ja') localStorage.setItem('hilight-japanese-word-data', 'ipadic');
   }, lang);
+  if (process.env.FIRST_PAGE_DOWNLOADED) await storeDictionary(page, lang);
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(STARTER(lang), { timeout: 60_000 });
@@ -307,7 +320,7 @@ async function checkLanguage(ctx, lang, dictionary, out) {
     const spans = await page.evaluate(() =>
       window.__e2e.words().map((s) => ({ text: s.textContent, key: s.dataset.word, level: s.dataset.level, sentence: (s.closest('p,h1,h2,h3,h4,li,div')?.textContent ?? '').trim().slice(0, 200) })),
     );
-    const chapterTitle = await page.evaluate(() => document.querySelector('#footline')?.innerText.split('\n')[0] ?? '');
+    const chapterTitle = await page.evaluate(() => document.querySelector('#footline .footline-place')?.innerText.split('\n')[0] ?? '');
     // The book opens where its story starts (past a Gutenberg notice and title pages): the check starts there too.
     const opensAt = chapter > 0 ? 0 : await page.evaluate(() => Math.max(0, window.__e2e.words().findIndex((s) => s.getBoundingClientRect().bottom > 0)));
     for (let i = opensAt; i < spans.length && (everyWord || keys.size < target); i++) {

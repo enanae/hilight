@@ -1,0 +1,82 @@
+{
+  "CHINESE_SPLITS_VERSION": {
+    "version": 4,
+    "digests": {
+      "zh": "46f83aebabf9"
+    }
+  },
+  "DEFINITIONS": {
+    "version": "wiktionary:32",
+    "digests": {
+      "ar": "abfda29a77cc",
+      "da": "2104c77a0bde",
+      "de": "31f6adaf2c8c",
+      "en": "05a8329b5bae",
+      "es": "0f892b9845e7",
+      "fi": "8e5321ff3927",
+      "fr": "bd1ef33e964e",
+      "hi": "11881db8ac56",
+      "id": "58ed4bda0b4d",
+      "it": "b03a81cc852a",
+      "ja": "ae6318ec5f56",
+      "ko": "9740dac920b3",
+      "nb": "09dbff0225f2",
+      "nl": "1e4e6c379ab8",
+      "pl": "ed58cfa43229",
+      "pt": "e13abd1e97e3",
+      "ru": "e43111ed5b10",
+      "sv": "09b50549d231",
+      "th": "18aaa75e97b7",
+      "tr": "247c272e2b72",
+      "uk": "da6bc3f7c483",
+      "vi": "7064d6769fb8",
+      "zh": "2d8051acd5fc"
+    }
+  },
+  "IPADIC_SPLITS_VERSION": {
+    "version": 5,
+    "digests": {
+      "ja": "7d6790af2946"
+    }
+  },
+  "KOREAN_SPLITS_VERSION": {
+    "version": 2,
+    "digests": {
+      "ko": "a988ce932123"
+    }
+  },
+  "SUDACHI_SPLITS_VERSION": {
+    "version": 1,
+    "digests": {
+      "ja": "0e605f2b16bb"
+    }
+  },
+  "WORD_KEYS_VERSION": {
+    "version": 4,
+    "digests": {
+      "en": "77faf206570d",
+      "es": "77faf206570d",
+      "fr": "77faf206570d",
+      "de": "77faf206570d",
+      "it": "77faf206570d",
+      "pt": "77faf206570d",
+      "ko": "77faf206570d",
+      "ja": "77faf206570d",
+      "zh": "77faf206570d",
+      "ar": "f2f88de90475",
+      "ru": "20322e7ce8f4",
+      "uk": "20322e7ce8f4",
+      "hi": "77faf206570d",
+      "th": "a09b7f0c6b50",
+      "vi": "77faf206570d",
+      "tr": "1497039cf7e6",
+      "id": "77faf206570d",
+      "pl": "77faf206570d",
+      "nl": "77faf206570d",
+      "sv": "77faf206570d",
+      "nb": "77faf206570d",
+      "da": "77faf206570d",
+      "fi": "77faf206570d"
+    }
+  }
+}

@@ -10,7 +10,7 @@
  *
  * A changed list also needs a line in src/forms/usual-lists.ts: marks readers gave with the list before stay as they are.
  *
- * A language with several tables (Norwegian) gives them in the order of public/forms/index.json: they are read
+ * A language with several tables (Norwegian) gives them in the order of public/forms/tables.json: they are read
  * together, as the app reads them.
  *
  * Counts come from Universal Dependencies treebanks (https://universaldependencies.org), each token's form and lemma:
@@ -57,6 +57,14 @@ const KEEP_OWN_BY_LANGUAGE: Readonly<Record<string, readonly string[]>> = {
   nb: ['sukker', 'lærer', 'ett'],
 };
 let KEEP_OWN: ReadonlySet<string> = new Set();
+/** Spellings that are a word of their own though the treebanks give them to another: "people" is tagged as the plural of person, but is a word a reader learns by itself. */
+const OWN_WORDS_BY_LANGUAGE: Readonly<Record<string, readonly string[]>> = { en: ['people'] };
+/**
+ * How many times more often than as another word a spelling must be used as itself to come before that word. In English
+ * a noun in -ing is spelled as its verb's form ("building", "feeling"), so there the more frequent of the two decides.
+ */
+const OWN_MARGIN_BY_LANGUAGE: Readonly<Record<string, number>> = { en: 1 };
+const DEFAULT_OWN_MARGIN = 2;
 /** A participle used as a noun this often in the treebanks, and more than as the verb, keeps its own word. */
 const MIN_NOUN_COUNT = 2;
 /** Participles that are not the verb's stem + -ado or -ido, by the verb's ending (descubrir: descubierto). */
@@ -147,7 +155,7 @@ function countTokens(language: string, files: readonly string[]): TokenCounts {
 }
 
 /** The spellings whose usual word is another of their table's dictionary forms, with that word, sorted. */
-function usualForms(table: FormTable, counts: TokenCounts): Map<string, string> {
+function usualForms(language: string, table: FormTable, counts: TokenCounts): Map<string, string> {
   const found = new Map<string, string>();
   for (const [spelling, lemmas] of counts.other) {
     const candidates = table.candidates(spelling);
@@ -159,13 +167,15 @@ function usualForms(table: FormTable, counts: TokenCounts): Map<string, string> 
   // The other way round: a spelling the treebanks mostly give itself as its lemma (the possessive "hans"), where the
   // tables put another word first ("han"): itself, so that it keeps its own level (story N7). Only tokens whose lemma
   // is the spelling count here, not the classes that count for it above ("gule" is still gul), and they must be more
-  // than twice the tokens of any other word.
+  // than twice the tokens of any other word (OWN_MARGIN_BY_LANGUAGE).
+  const margin = OWN_MARGIN_BY_LANGUAGE[language] ?? DEFAULT_OWN_MARGIN;
   for (const [spelling, own] of counts.self) {
     const candidates = table.candidates(spelling);
     if (!candidates || candidates.length === 0 || candidates[0] === spelling || !candidates.includes(spelling) || own < MIN_COUNT) continue;
     const other = Math.max(0, ...[...(counts.other.get(spelling) ?? new Map<string, number>()).values()]);
-    if (own > 2 * other) found.set(spelling, spelling);
+    if (own > margin * other) found.set(spelling, spelling);
   }
+  for (const spelling of OWN_WORDS_BY_LANGUAGE[language] ?? []) if (table.candidates(spelling)?.[0] !== spelling) found.set(spelling, spelling);
   return found;
 }
 
@@ -425,7 +435,7 @@ function main(): void {
     ...rareOwnWords(language, table, spellings, counts),
     ...rareOwnAdjectiveForms(language, table, spellings, counts),
     ...usualNounByLemma(table, spellings, counts),
-    ...usualForms(table, counts),
+    ...usualForms(language, table, counts),
     ...participleVerbs(table, verbs, counts),
   ]);
   const pairs = [...usual]

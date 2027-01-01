@@ -1,0 +1,958 @@
+# Arabic spellings whose own page, or the word they are a form of, gives another definition first (سيتم "to be an
+# orphan", بحاجة "pilgrim"), 26 Dec 2026.
+فإن	Conjunction	then, for, so
+فإني	Conjunction	so I
+ووفقا	Preposition	and according to
+سيتم	Verb	will be done, will be carried out
+وسيتم	Verb	and will be done, and will be carried out
+يتمكن	Verb	to be able to
+بحاجة	Noun	in need of
+المؤيدة	Adjective	supporting, in favour of
+بتوفير	Noun	by providing
+المتوقع	Adjective	expected
+مبيعات	Noun	sales
+المؤكد	Adjective	certain, confirmed
+العروض	Noun	offers; shows
+تغييرات	Noun	changes
+التغييرات	Noun	changes
+القوات	Noun	forces, troops
+قوات	Noun	forces, troops
+حققت	Verb	to achieve
+يخطط	Verb	to plan
+المتطورة	Adjective	advanced, developed
+السيدة	Noun	Mrs; lady
+خمس	Numeral	five
+ثلاث	Numeral	three
+غرار	Noun	على غرار: in the manner of, like
+لمسة	Noun	a touch
+فوزا	Noun	a win, a victory
+الأيمن	Adjective	right, right-hand
+خاصة	Adverb	especially
+خاصة	Adjective	special, private
+وكل	Determiner	and every, and all
+أنهما	Conjunction	that both of them
+الافتتاحية	Adjective	opening
+الافتتاحية	Noun	an editorial
+بالإضافة	Noun	in addition
+بالقرب	Noun	near, close to
+الرسوم	Noun	drawings; fees
+الإندونيسية	Adjective	Indonesian
+سان	Proper noun	San, Saint (in names of places, such as San Francisco)
+جيف	Proper noun	Jeff (a name)
+بينهم	Preposition	between them, among them
+القوم	Noun	people, nation
+علمني	Verb	teach me; he taught me
+ذكرني	Verb	remind me; he reminded me
+خبرني	Verb	tell me
+خلني	Verb	let me; leave me
+محمل	Noun	على محمل الجد: seriously
+المكرمة	Adjective	مكة المكرمة: Mecca, the holy city
+المنورة	Adjective	المدينة المنورة: Medina, the city
+النيل	Proper noun	the Nile (a river in Africa)
+برا	Adverb	outside
+صح	Adjective	right, correct
+إني	Conjunction	that I; I certainly
+ماهي	Pronoun	what is, what are
+الأضحى	Noun	عيد الأضحى: Eid al-Adha, the Feast of the Sacrifice
+وش	Pronoun	what (in spoken Arabic)
+شي	Noun	thing, something (in spoken Arabic)
+بس	Adverb	only; but; enough (in spoken Arabic)
+مو	Particle	not (in spoken Arabic)
+وين	Adverb	where (in spoken Arabic)
+مين	Pronoun	who (in spoken Arabic)
+كمان	Adverb	also, too (in spoken Arabic)
+كمان	Noun	violin
+عشان	Conjunction	because; in order to (in spoken Arabic)
+هذي	Pronoun	this (in spoken Arabic; هذه in writing)
+هاذي	Pronoun	this (in spoken Arabic; هذه in writing)
+حقي	Noun	my right; mine (in spoken Arabic)
+حقتي	Noun	mine (in spoken Arabic)
+تكفى	Interjection	please (in spoken Arabic)
+أبغى	Verb	I want (in spoken Arabic)
+اللي	Pronoun	who, which, that (in spoken Arabic)
+الحين	Adverb	now (in spoken Arabic)
+بكرة	Adverb	tomorrow (in spoken Arabic)
+بكره	Adverb	tomorrow (in spoken Arabic)
+الصبح	Noun	the morning
+اني	Conjunction	that I
+فضلك	Noun	من فضلك: please
+احنا	Pronoun	we (in spoken Arabic)
+أرني	Verb	show me
+اش	Pronoun	what (in spoken Arabic)
+آبل	Proper noun	Apple (a company)
+مناشدات	Noun	appeals, pleas
+البابا	Noun	the Pope; daddy
+هاذ	Pronoun	this (in spoken Arabic)
+سوي	Verb	to do, to make (in spoken Arabic)
+اعدادات	Noun	settings
+الاعدادات	Noun	the settings
+أولت	Verb	gave, paid; أولت اهتماما: she paid attention
+منظمو	Noun	organisers
+منظمي	Noun	organisers
+المنظمون	Noun	organisers
+المنظمين	Noun	organisers
+تفضل	Verb	go ahead, please; to prefer
+شعرها	Noun	her hair
+قل	Verb	to say (قل لي: tell me); to be less
+تعال	Verb	come here
+أسناني	Noun	my teeth
+أسنانك	Noun	your teeth
+أسنانه	Noun	his teeth
+أسنانها	Noun	her teeth
+دع	Verb	to let, to leave
+شعري	Noun	my hair
+شعرك	Noun	your hair
+شعره	Noun	his hair
+رجلي	Noun	my leg
+قدمي	Noun	my foot
+أولادي	Noun	my children
+أولادك	Noun	your children
+وحدي	Adverb	alone, by myself
+وحدك	Adverb	alone, by yourself
+لديك	Preposition	you have
+تفضلي	Verb	go ahead, please
+مشرقة	Adjective	shining, bright
+ضع	Verb	to put, to place
+أريني	Verb	show me
+سأراك	Verb	I will see you
+أراك	Verb	I see you, I will see you
+قلته	Verb	I said it; to say
+سأخرج	Verb	I will go out, I will leave
+أقلق	Verb	to worry
+تقلق	Verb	to worry
+و	Conjunction	and
+جدة	Noun	grandmother; Jeddah (a city in Saudi Arabia)
+طفي	Verb	to turn off, to put out (in spoken Arabic)
+مره	Adverb	once, one time; very (in spoken Arabic)
+أبي	Noun	my father; I want (in spoken Arabic)
+أبيك	Noun	your father; I want you (in spoken Arabic)
+المسا	Noun	the evening (in spoken Arabic)
+ودي	Adjective	friendly; I would like (in spoken Arabic)
+توقعات	Noun	forecast, expectations
+وريني	Verb	show me (in spoken Arabic)
+أسوي	Verb	I do, I make (in spoken Arabic)
+اسويه	Verb	I do it, I make it (in spoken Arabic)
+تسوي	Verb	you do, you make; she does, she makes (in spoken Arabic)
+تسويه	Verb	you do it, you make it (in spoken Arabic)
+تسويها	Verb	you do it, you make it (in spoken Arabic)
+يسوي	Verb	he does, he makes (in spoken Arabic)
+لتسوي	Verb	to do, to make (in spoken Arabic)
+شيل	Verb	to remove, to take away; to carry (in spoken Arabic)
+خلي	Verb	to let, to make; to leave, to keep (in spoken Arabic)
+خليني	Verb	let me (in spoken Arabic)
+خل	Noun	vinegar; let (in spoken Arabic)
+بيكون	Verb	will be (in spoken Arabic)
+شوية	Adverb	a little, a bit (in spoken Arabic)
+شويه	Adverb	a little, a bit (in spoken Arabic)
+الليلة	Adverb	tonight; the night
+حبيت	Verb	I liked, I loved (in spoken Arabic)
+لبكره	Adverb	for tomorrow, until tomorrow (in spoken Arabic)
+بكرا	Adverb	tomorrow (in spoken Arabic)
+بعدين	Adverb	later, then (in spoken Arabic)
+لبعدين	Adverb	for later (in spoken Arabic)
+ثمنية	Numeral	eight (in spoken Arabic)
+باراك	Proper noun	Barack (a first name)
+أمازون	Proper noun	Amazon (a company; a river in South America)
+ونص	Noun	and a half (in spoken Arabic); and a text
+أجدد	Adjective	newest, latest
+الغدا	Noun	lunch (in spoken Arabic)
+العشا	Noun	dinner (in spoken Arabic)
+يوجد	Verb	there is, there are
+توجد	Verb	there is, there are
+أحسن	Adjective	better; best
+صفر	Numeral	zero
+العب	Verb	to play
+الإثنين	Noun	Monday
+تهتم	Verb	to be interested, to care about
+المنزل	Noun	house, home
+الصباح	Noun	the morning
+لزوجتي	Noun	for my wife, to my wife
+فاضي	Adjective	empty; free, not busy (in spoken Arabic)
+فاضية	Adjective	empty; free, not busy (in spoken Arabic)
+الحر	Noun	the heat
+الحر	Adjective	free
+أجازة	Noun	holiday, leave
+التراكم	Noun	accumulation, piling up
+إغلاق	Noun	closing, shutting
+إثارة	Noun	excitement; stirring up
+التخرج	Noun	graduation
+النقر	Noun	clicking, tapping
+الشي	Noun	the thing (in spoken Arabic)
+الدوام	Noun	working hours; على الدوام: always
+تقلي	Verb	to fry
+خافتة	Adjective	dim, faint
+رياضية	Adjective	sports, of sport
+رياضية	Noun	athlete (a woman)
+المواصلات	Noun	transport
+الغسيل	Noun	laundry, washing
+للغسيل	Noun	for the laundry, for washing
+بكم	Adverb	how much (asking the price); with you, to you
+معاي	Adverb	with me (in spoken Arabic)
+اضغطي	Verb	press (said to a woman)
+اطبخي	Verb	cook (said to a woman)
+زر	Noun	button
+يكلف	Verb	to cost; to give a task to
+يعجبني	Verb	I like it, it pleases me
+علميني	Verb	teach me (said to a woman)
+كبسة	Noun	kabsa (a dish of rice and meat); press
+منسف	Noun	mansaf (a dish of lamb and rice)
+واش	Pronoun	what (in spoken Arabic)
+أدري	Verb	I know (ما أدري: I don't know)
+ادري	Verb	I know (ما ادري: I don't know)
+تدري	Verb	you know; she knows
+يدري	Verb	he knows; to know
+أدور	Verb	I look for (in spoken Arabic); to turn, to go round
+أهواك	Verb	I love you
+لوحده	Adverb	alone, by himself, by itself
+لوحدي	Adverb	alone, by myself
+لوحدها	Adverb	alone, by herself, by itself
+انك	Conjunction	that you
+ايه	Adverb	yes; what (in spoken Arabic)
+الين	Preposition	until (in spoken Arabic); yen (the currency of Japan)
+الفين	Numeral	two thousand
+ألفين	Numeral	two thousand
+دافي	Adjective	warm (in spoken Arabic)
+هادي	Adjective	calm, quiet (in spoken Arabic); المحيط الهادي: the Pacific Ocean
+هاد	Determiner	this (in spoken Arabic)
+هاي	Determiner	this (in spoken Arabic); hi
+وطي	Verb	to turn down, to lower (in spoken Arabic)
+حيل	Adverb	very, a lot (in spoken Arabic); tricks
+الرملية	Adjective	sandy, of sand
+بستناك	Verb	I am waiting for you (in spoken Arabic)
+جيزان	Proper noun	Jazan (a city in Saudi Arabia)
+ترا	Adverb	you know, by the way (in spoken Arabic)
+ترى	Adverb	you see; she sees; يا ترى: I wonder
+غيري	Pronoun	other than me, someone else
+ريم	Proper noun	Reem (a first name)
+نانسي	Proper noun	Nancy (a first name)
+كريم	Adjective	generous, kind
+كريم	Noun	cream
+بتبدا	Verb	will begin (in spoken Arabic)
+تبدا	Verb	you begin, she begins; to begin
+بعطيها	Verb	I will give her (in spoken Arabic)
+صحاب	Noun	friends (in spoken Arabic)
+صحيني	Verb	wake me up (in spoken Arabic)
+عندك	Preposition	you have; with you, at your place
+عنده	Preposition	he has; with him, at his place
+عندنا	Preposition	we have; with us, at our place
+عندهم	Preposition	they have; with them, at their place
+قول	Noun	saying, statement
+قول	Verb	to say, to tell
+قولي	Verb	say, tell (said to a woman)
+قولي	Noun	my words, what I say
+سلق	Noun	boiling (of food)
+سلق	Verb	to boil (food)
+منى	Proper noun	Mona (a first name)
+العربية	Adjective	Arab, Arabic
+بتشجيع	Noun	with the encouragement of
+باسمه	Noun	in his name, in its name
+التفخيم	Noun	praise that makes something sound grand
+المتقنة	Adjective	skilful, well made
+الأخضر	Adjective	green
+التواجد	Noun	being present, being there
+سألتني	Verb	she asked me, you asked me
+الهزة	Noun	tremor, shake
+الهزات	Noun	tremors, shakes
+والهزات	Noun	and tremors, and shakes
+أقاربها	Noun	her relatives
+أقاربه	Noun	his relatives
+لمطوري	Noun	for the developers of
+مطوري	Noun	developers
+لمطالب	Noun	to the demands of
+مطالب	Noun	demands
+واعدة	Adjective	promising
+للقاء	Noun	to meet; for a meeting
+لعقود	Noun	for decades; for contracts
+تعلن	Verb	to announce, to declare
+يعلن	Verb	to announce, to declare
+لتعلن	Verb	to announce, to declare
+ويعلن	Verb	and announces, and declares
+أربعين	Numeral	forty
+للقطع	Noun	for cutting; for the pieces
+سارع	Verb	to hurry, to be quick to do
+ليحرز	Verb	to score, to achieve
+يحرز	Verb	to score, to achieve
+المطلوب	Adjective	required, wanted
+المطلوبة	Adjective	required, wanted
+نبوءة	Noun	prophecy
+التعذيب	Noun	torture
+الرشاقة	Noun	agility, being light and quick
+تحويها	Verb	contains them, contains it
+الهبوط	Noun	landing; going down, decline
+حيال	Preposition	about, towards
+سحب	Verb	to pull; to withdraw
+المبنية	Adjective	built; based
+الأكفاء	Adjective	capable, good at their work
+الشمل	Noun	togetherness (لمّ الشمل: bringing a family back together)
+المنزلية	Adjective	household, home
+المنزلي	Adjective	household, home
+التسلط	Noun	domination, bossing others about
+للتأجير	Noun	for rent, for hire
+تحدد	Verb	to determine, to decide; to set
+يحدد	Verb	to determine, to decide; to set
+التراشق	Noun	throwing things or insults at each other
+النوعية	Noun	quality; kind
+النوعية	Adjective	specific; of high quality
+البالغين	Noun	adults
+البالغون	Noun	adults
+يسير	Verb	to go, to walk, to move
+هائلة	Adjective	huge, enormous
+جارفة	Adjective	sweeping, very strong
+المراكب	Noun	boats
+التحكم	Noun	control, controlling
+الفيدرالية	Adjective	federal
+وسكانها	Noun	and its inhabitants, and its people
+سكانها	Noun	its inhabitants, its people
+مطرب	Noun	singer
+المستورد	Adjective	imported; the importer
+لتكون	Verb	to be, so as to be
+ليكون	Verb	to be, so as to be
+حلفاء	Noun	allies
+معتقدات	Noun	beliefs
+راسخة	Adjective	firm, deeply rooted
+راسخ	Adjective	firm, deeply rooted
+النصية	Adjective	text, written
+المدونين	Noun	bloggers
+لهواة	Noun	for lovers of, for people who enjoy
+المجازر	Noun	massacres; slaughterhouses
+تلتها	Verb	followed it, came after it
+استحواذ	Noun	takeover, taking control; possession of the ball
+تدفقات	Noun	flows
+الاصطدام	Noun	collision, crash
+يقام	Verb	to be held, to take place
+تقام	Verb	to be held, to take place
+الوافدين	Noun	newcomers, people arriving from abroad
+إبقاء	Noun	keeping
+التصورات	Noun	ideas, ways of imagining something
+مدنية	Adjective	civil, civilian
+مفاجئة	Adjective	sudden, surprising
+مفاجئ	Adjective	sudden, surprising
+لكأس	Noun	for the cup, to the cup
+دفعة	Noun	payment; batch, group; push
+وحقنة	Noun	and an injection
+حقنة	Noun	injection
+الأجل	Noun	term, length of time; the time set for something
+القوى	Noun	forces, powers
+المكالمات	Noun	phone calls
+كنت	Verb	I was, you were
+كتبت	Verb	I wrote, you wrote, she wrote
+أني	Conjunction	that I
+عشر	Numeral	ten
+يعتدون	Verb	they attack, they assault (يعتدون على: they attack someone)
+يعلمنا	Verb	he teaches us, it teaches us; he tells us
+وكون	Noun	and the fact that, and being
+يوفرون	Verb	they provide
+ويوفرون	Verb	and they provide
+ونوفر	Verb	and we provide
+تجبر	Verb	she forces, you force; is forced
+يجبر	Verb	he forces, it forces
+القربى	Noun	family relationship, kinship
+يحاضرون	Verb	they lecture, they give lectures
+كساحة	Noun	as a field, as an arena
+لهوية	Noun	for an identity
+بمفردهم	Adverb	by themselves, alone
+بمفرده	Adverb	by himself, by itself, alone
+بمفردها	Adverb	by herself, by itself, alone
+تملك	Verb	she owns, you own; she has, you have
+الطلق	Adjective	open (الهواء الطلق: the open air)
+السام	Adjective	poisonous, toxic
+تديرها	Verb	she runs it, you run it
+يديرها	Verb	he runs it
+تديره	Verb	she runs it, you run it
+يديره	Verb	he runs it
+مقعدي	Noun	my seat
+معرضة	Adjective	exposed, at risk
+المعرضة	Adjective	exposed, at risk
+للإمساك	Noun	to catch, to hold
+يناضل	Verb	he struggles, he fights
+اليسرى	Adjective	left (not right)
+ثمان	Numeral	eight
+العالي	Adjective	high (التعليم العالي: higher education)
+وستمئة	Numeral	and six hundred
+سيقول	Verb	he will say
+تؤهلك	Verb	it qualifies you, she qualifies you
+برمته	Adverb	entirely, as a whole
+برمتها	Adverb	entirely, as a whole
+وسياقات	Noun	and contexts
+وممولة	Adjective	and funded
+وموحدة	Adjective	and united
+فصلها	Noun	her class, her classroom; separating her, separating it
+يسهم	Verb	he contributes, it contributes
+تسهم	Verb	she contributes, it contributes, you contribute
+يبرر	Verb	he justifies, it justifies
+تبرر	Verb	she justifies, it justifies, you justify
+يكونوا	Verb	they are, they will be
+أجرت	Verb	she carried out, she conducted
+تقيهم	Verb	she protects them, it protects them
+توضح	Verb	she explains, it shows, you explain
+يوضح	Verb	he explains, it shows
+الحجاب	Noun	headscarf, hijab
+والحجاب	Noun	and the headscarf, and the hijab
+مكنهم	Verb	he enabled them, it enabled them
+المسلمين	Noun	Muslims
+مسلمين	Noun	Muslims
+للمسلمين	Noun	Muslims
+والمسلمين	Noun	and Muslims
+أثير	Verb	was raised (of a question or an issue); the airwaves
+الأثناء	Noun	meantime (في هذه الأثناء: meanwhile)
+فهمها	Noun	understanding (her, it)
+فهمه	Noun	understanding (him, it)
+خلالها	Preposition	during it, through it
+خلاله	Preposition	during it, through it
+خلالهما	Preposition	during them, through them
+يدونون	Verb	they write down; they blog
+لتدني	Noun	because of the low level of
+الخرطوم	Proper noun	Khartoum (the capital of Sudan); hose
+كالخرطوم	Proper noun	like Khartoum (the capital of Sudan)
+المدفوعة	Adjective	paid; driven (by)
+العاملين	Noun	workers, people working
+والعاملين	Noun	and workers, and people working
+شح	Noun	shortage, scarcity
+المميت	Adjective	deadly
+وأجرب	Verb	and I try, and I try out
+تشهده	Verb	she sees it, it sees
+يعانون	Verb	they suffer, they suffer from
+تعانون	Verb	you suffer (to more than one person)
+وبحكم	Preposition	and because of, and by virtue of
+بحكم	Preposition	because of, by virtue of
+أنصح	Verb	I advise
+الرامية	Adjective	aimed (الرامية إلى: aimed at)
+فرصها	Noun	her chances
+وقتك	Noun	your time
+سأكمل	Verb	I will finish, I will complete
+الحماس	Noun	enthusiasm
+بحماس	Noun	with enthusiasm
+بقوا	Verb	they stayed, they remained
+كردفان	Proper noun	Kordofan (a region in Sudan)
+بإحكام	Adverb	tightly, firmly
+انقر	Verb	click (on)
+مشروعة	Adjective	lawful, legitimate
+تلهم	Verb	she inspires, it inspires, you inspire
+يلهم	Verb	he inspires, it inspires
+أجلنا	Preposition	for our sake (من أجلنا: for us)
+وساعدونا	Verb	and they helped us; and help us (to more than one person)
+يدرب	Verb	he trains
+تدرب	Verb	she trains, you train
+بهن	Preposition	with them, of them (said of women)
+تحدده	Verb	she sets it, it decides it
+يحدده	Verb	he sets it, it decides it
+المحيطة	Adjective	surrounding
+بصوتين	Noun	with two votes; with two voices
+هرات	Proper noun	Herat (a city in Afghanistan)
+مكلف	Adjective	costly, expensive; in charge (of)
+عامي	Noun	colloquial, everyday (of language); years (بين عامي 2015 و2020: between 2015 and 2020)
+الخفاء	Noun	secrecy (في الخفاء: in secret)
+ومنفذة	Adjective	and carried out
+المنقبون	Noun	prospectors, people who search for minerals
+يطال	Verb	he reaches, it reaches, it affects
+ربة	Noun	lady, mistress (ربة منزل: housewife)
+وتطوير	Noun	and development
+بعينها	Adverb	in particular, specific
+بعينه	Adverb	in particular, specific
+بشأن	Preposition	about, concerning
+وبشأن	Preposition	and about, and concerning
+إسرائيل	Proper noun	Israel
+كرد	Noun	as a response; Kurds
+مرسلة	Adjective	sent
+إلحاق	Noun	causing (harm); joining, attaching
+وتنشر	Verb	and she publishes, and it is published
+وعدة	Determiner	and several
+بنصر	Noun	with a victory
+وصمت	Noun	and silence
+فما	Pronoun	so what, then what
+بالصين	Proper noun	in China, with China
+للصين	Proper noun	for China, to China
+ستكون	Verb	she will be, it will be, you will be
+وستكون	Verb	and she will be, and it will be
+للاعبي	Noun	for the players (of)
+بكرات	Noun	with balls
+بطريق	Noun	by way of (بطريق الخطأ: by mistake)
+حياتي	Noun	my life
+وحياتي	Noun	and my life
+بحياتي	Noun	in my life
+وهل	Particle	and (used to begin a yes or no question)
+وتقول	Verb	and she says, and you say
+للجنة	Noun	for the committee
+كنا	Verb	we were
+وكنا	Verb	and we were
+بسن	Noun	at the age of
+لتصل	Verb	to arrive, to reach
+بعام	Noun	in the year, by a year
+بليلة	Noun	in a night
+لزوجها	Noun	for her husband
+لترك	Noun	to leave, for leaving
+تنفسية	Adjective	of breathing, respiratory
+أواني	Noun	pots, dishes
+وصفوه	Verb	they described it, what they called
+حولهم	Preposition	around them
+حوله	Preposition	around him, around it; about it
+تحقيق	Noun	achieving, carrying out; investigation
+محامين	Noun	lawyers
+توك	Proper noun	TikTok (تيك توك)
+تيك	Proper noun	TikTok (تيك توك)
+وتيك	Proper noun	and TikTok (وتيك توك)
+تجميد	Noun	freezing
+لتحقيق	Noun	to achieve, for achieving
+وتحقيق	Noun	and achieving; and investigation
+قوض	Verb	he undermined, it undermined, it weakened
+بحث	Noun	research; search; he searched
+نظم	Verb	organised, arranged; systems; verse
+وجدي	Noun	and my grandfather; also: Wagdi (a first name)
+رائعة	Adjective	wonderful, magnificent
+أغني	Verb	I sing
+لنعد	Verb	let's count; let's go back
+قدمه	Noun	his foot; also: he presented it
+سأفعل	Verb	I will do
+واحرقي	Verb	and burn! (a command)
+قط	Adverb	never, not at all; also: cat
+والديهم	Noun	their parents
+وهدوء	Noun	and calm, quietness
+برية	Adjective	wild; also: wilderness
+أعمال	Noun	works, tasks; business
+فرح	Verb	he was glad, he rejoiced; also: joy
+يسيرون	Verb	they walk, they go
+تمكننا	Verb	it enables us, she enables us, you enable us
+اندلعت	Verb	it broke out, it flared up (of a fire or a war)
+أفراس	Noun	horses, mares (أفراس النهر: hippopotamuses)
+فرس	Noun	horse, mare (فرس النهر: hippopotamus)
+سامحني	Verb	forgive me
+احرقي	Verb	burn (said to a woman)
+العاملات	Noun	the women who work, the female workers
+المحرر	Noun	the editor; also: edited; freed
+مطلوبة	Adjective	wanted, in demand; required
+راديكالية	Adjective	radical
+متسارعا	Adjective	speeding up, getting faster
+راخين	Proper noun	Rakhine (a state in Myanmar)
+الفاعل	Noun	the one who did it, the doer; subject (in grammar)
+مطلقي	Noun	those who shoot (مطلقي النار: the gunmen); those who set free
+تحلل	Verb	she analyses, you analyse; it breaks down, it decays
+تضلل	Verb	she misleads, it misleads, you mislead
+يخلف	Verb	he or it leaves behind; he or it follows, he replaces
+سنا	Noun	in age, in years (أكبرهم سنا: the oldest of them)
+والداه	Noun	his parents
+يقدم	Verb	he offers, he gives, he presents
+رثة	Adjective	shabby, worn out
+رثا	Adjective	shabby, worn out
+حالما	Adverb	as soon as; also: dreaming
+أهلا	Interjection	hello, welcome
+أهلا	Noun	hello, welcome
+ذي	Pronoun	having, with (ذي سقف أزرق: with a blue roof); also: this
+سيسي	Proper noun	Cissy (a first name)
+يملكها	Verb	he owns it, he has it
+ثري	Adjective	rich, wealthy
+الثري	Adjective	rich, wealthy; the rich man
+وفقد	Verb	and he lost
+صبيا	Noun	a boy
+الست	Numeral	six; also: lady (in spoken Arabic)
+أسمعها	Verb	I hear it, I hear them, I hear her
+فأغنيها	Verb	so I sing it, so I sing them
+هلا	Particle	would you, could you (in a request); also: hello
+أعدت	Verb	I repeated, I returned (something); she prepared
+يلبي	Verb	he grants, he fulfils (a request)
+ولزما	Verb	and they both kept to (ولزما الصمت: and they both stayed silent)
+خطبكما	Noun	the matter with you both (ما خطبكما؟: what is wrong?)
+بالوحدة	Noun	loneliness, being alone; also: unity
+نهراه	Verb	they both scolded him
+تعدو	Verb	she runs, you run (لا تعدو أن تكون: it is no more than)
+الموالي	Adjective	following, next; also: loyal
+ينشد	Verb	he sings, he recites; he seeks
+يطل	Verb	he looks out, it overlooks
+ويطل	Verb	and he looks out, and it overlooks
+وأخذوا	Verb	and they took; and they began to
+غن	Verb	sing! (a command)
+بالذات	Adverb	exactly, that very (في تلك اللحظة بالذات: at that very moment); especially
+وجداه	Verb	they both found him, they both found it
+الي	Preposition	to, towards (إلى); also: who, which (in spoken Arabic)
+اليها	Preposition	to it, to her
+خفا	Noun	a slipper, a light shoe
+بدي	Verb	it seemed, he seemed; also: I want (in spoken Arabic)
+بنظري	Noun	with my eyes, my gaze; in my view
+الباعة	Noun	sellers, vendors
+الجائلين	Adjective	travelling, moving from place to place (الباعة الجائلين: street sellers)
+كلا	Pronoun	each, both; also: no, not at all
+قاطع	Verb	he interrupted, it interrupted; he boycotted
+قاطع	Adjective	sharp, definite
+همت	Verb	I wandered; she was about to
+اردده	Verb	I repeat it, I keep saying it
+خلدت	Verb	I went (to sleep or to rest); she made lasting (in memory)
+وخلد	Verb	and he went (to sleep or to rest)
+خلد	Verb	he went (to sleep or to rest); he made lasting (in memory)
+قرع	Noun	knocking, beating; also: pumpkin, gourd
+العائدين	Noun	those who return, returning
+صفا	Noun	a row, a line, a queue; also: it became clear, it became pure
+الصغيرات	Adjective	small, young (of girls or women)
+الصغيرة	Adjective	small, little, young
+صغيرتي	Noun	my little one, my little girl
+يعملن	Verb	they work (of women)
+القرى	Noun	the villages
+مخلفات	Noun	waste, remains, litter
+وأصبحت	Verb	and she became, and it became, and I became
+دار	Noun	house, home
+دار	Verb	he went round, it turned
+جوما	Proper noun	Juma (a first name)
+أبدا	Adverb	never (after "not"); ever, at all
+القامة	Noun	height, build of the body
+الطويلة	Adjective	long, tall
+سنين	Noun	years
+سنينا	Noun	years
+حزنا	Noun	sadness, grief
+أبيها	Noun	her father
+لأبيها	Noun	to her father, for her father
+أبيهما	Noun	their father (of two people)
+أنيتا	Proper noun	Anita (a first name)
+تكلفها	Verb	she gives her (a task); it costs her
+تكلفه	Verb	she gives him (a task); it costs him
+كلفتها	Verb	she gave her (a task), I gave her (a task); it cost her
+وتمنعها	Verb	and she prevents her, and it prevents her
+عزاءها	Noun	her comfort, her consolation
+فلم	Particle	so did not (before a verb); also: film
+لنفسها	Pronoun	for herself, to herself
+لنفسه	Pronoun	for himself, to himself
+لأنفسهم	Pronoun	for themselves, to themselves
+لنفسيهما	Pronoun	for themselves (of two people)
+وبنفسها	Pronoun	and with herself, and by herself
+سلكها	Verb	he took it, he followed it (a road)
+باسقة	Adjective	very tall, towering (of a tree)
+يحبني	Verb	he loves me, he likes me
+وشوشة	Noun	whispering, rustling
+غسل	Noun	washing
+غسل	Verb	he washed
+النزول	Noun	going down, coming down, getting off
+بالنزول	Noun	going down, coming down, getting off
+وقدمت	Verb	and she offered, and I offered; and she presented
+ساخنا	Adjective	hot, warm
+ووضعتها	Verb	and she put her, and I put it
+مضيفة	Noun	hostess
+مضيفة	Verb	adding (saying more)
+سامحيني	Verb	forgive me (said to a woman)
+حد	Noun	limit, border (إلى حد: to the point of, to a degree)
+الحديث	Noun	talk, conversation
+الحديث	Adjective	modern, recent
+قالته	Verb	she said it, I said it
+بيدك	Noun	in your hand, with your hand
+البناءان	Noun	the two builders
+المزارع	Noun	the farms; the farmer
+ومزارع	Noun	and farms; and a farmer
+ووصل	Verb	and he arrived, and it arrived
+منحني	Verb	he gave me, he granted me; also: bent, curved
+منحتني	Verb	you gave me, she gave me
+منحتها	Verb	she gave her, I gave her; she gave it
+تهمني	Verb	it matters to me, they matter to me; it concerns me
+والبس	Verb	and put on, and wear (a command); and I wear
+الدجاجة	Noun	the hen, the chicken
+لنقم	Verb	let's do; let's get up
+الخاص	Adjective	private, own (بيتي الخاص: my own house); special
+تعيرهم	Verb	she lends them, you lend them
+تعثر	Verb	she stumbles, he stumbled (تعثر على: she finds, he found)
+يوما	Noun	a day; one day, once
+ستعطيني	Verb	you will give me, she will give me
+خلاي	Proper noun	Khalai (a first name)
+واعطنا	Verb	and give us (a command)
+خضراء	Adjective	green
+تجفي	Verb	you dry up, you become dry (said to a woman)
+مزهرة	Adjective	in bloom, flowering
+أيتها	Particle	O (calling a woman, a girl or something: أيتها الشجرة)
+مدي	Verb	stretch out, hold out (a command to a woman)
+وكوني	Verb	and be (a command to a woman)
+ألم	Noun	pain
+ألم	Particle	didn't (in a question: ألم تره؟: didn't you see him?); also: pain
+ألن	Particle	won't (in a question: ألن تأتي؟: won't you come?); also: Allen (a name)
+لازال	Verb	he is still, it is still
+لازالت	Verb	she is still, it is still
+لازلت	Verb	I am still, you are still
+زاما	Proper noun	Zama (a first name)
+تذكرني	Verb	she reminds me, it reminds me; remember me (a command)
+جدي	Noun	my grandfather
+جدي	Adjective	serious
+ألبس	Verb	I wear, I put on
+أحمرة	Noun	donkeys (أحمرة وحشية: zebras)
+الأوراق	Noun	the leaves (of a tree); the papers
+أوراقي	Noun	my leaves, my papers
+دليل	Noun	guide; proof, evidence
+نجيد	Proper noun	Ngede (a name)
+بنجيد	Proper noun	Ngede (a name)
+ذكره	Verb	he reminded him, it reminded him; he mentioned it
+يتبعه	Verb	he follows him, he follows it
+حاملا	Adjective	carrying, holding; also: pregnant
+الخلية	Noun	the cell (خلية النحل: the beehive)
+بطرف	Noun	with the end, with the tip, by the edge
+المدخن	Adjective	smoking, smoked; the smoker
+يديه	Noun	his hands
+حفنات	Noun	handfuls
+المخضبة	Adjective	stained, dyed, coated
+الشهد	Noun	honey in the comb, honeycomb
+أطفا	Verb	he put out (a fire), he switched off
+أدراجه	Noun	the way he came (عاد أدراجه: he went back)
+وحدق	Verb	and he stared
+محدقا	Verb	staring
+يبشر	Verb	he brings good news, it promises something good
+وعود	Noun	promises; also: and a stick
+وكشرت	Verb	and she bared (her teeth), and she frowned
+تنقض	Verb	she pounces, it swoops down
+تلحق	Verb	she catches up with, she follows; she causes (harm)
+ولقن	Verb	and he taught (a lesson)
+وعدنها	Verb	they promised her (of women)
+يكونا	Verb	they are, they will be (of two people)
+تفعله	Verb	she does it, you do it
+يكبر	Verb	he grows, he gets bigger, he gets older
+ويكبر	Verb	and he grows, and he gets bigger
+بدر	Verb	it came from someone (بدر منه: he did it, it came from him)
+بدر	Noun	full moon; also: Badr (a first name)
+وانبرى	Verb	and he set about, and he began
+فعلمه	Verb	so he taught him; so his knowledge
+السحب	Noun	the clouds; also: withdrawal, pulling
+وكذا	Adverb	and also, and likewise
+ولدى	Preposition	and at, and upon; and with
+ترثي	Verb	she mourns, she grieves for; also: she inherits
+قصدن	Verb	they headed for; they meant (of women)
+عقدها	Noun	her necklace; her contract; holding it (a meeting)
+وقفلت	Verb	and she went back; and she locked
+بعضك	Noun	some of you; also: biting you
+فراشا	Noun	a bed, a mattress; also: butterflies
+حضري	Adjective	urban, of the city
+حضري	Verb	prepare, get ready (a command to a woman)
+وتكنس	Verb	and she sweeps
+تكنسي	Verb	you sweep (said to a woman)
+وجرت	Verb	and she ran; and it happened, and it flowed
+وبأيديهم	Noun	and in their hands
+ذهبوا	Verb	they went
+دفعت	Verb	she paid, I paid; she pushed
+دفع	Verb	to pay; to push
+دفع	Noun	payment, paying; pushing
+تدفع	Verb	she pays, you pay; she pushes
+أخذ	Verb	he took; he began to (before another verb); taking
+وقتها	Noun	her time; at that time
+السوق	Noun	the market
+حزمة	Noun	bunch, bundle, packet
+وقصدا	Verb	and they both headed for; also: and on purpose
+كنيادا	Proper noun	Kanyada (a name)
+الليو	Proper noun	Luo (a people of East Africa and their language); also: Leo (a first name)
+فلاحقا	Verb	so they both chased; also: and later
+جوز	Noun	nuts, walnuts (جوز الهند: coconut)
+يلف	Verb	he wraps, he winds; it goes round
+تشاي	Noun	chai, tea with spices
+وودعاها	Verb	and they both said goodbye to her
+الذرة	Noun	maize, corn; also: the atom
+فيما	Conjunction	while; in what, for what
+لقضاء	Noun	to spend (time), for spending (time); to carry out
+دعيني	Verb	let me (said to a woman)
+تحضرين	Verb	you prepare; you attend, you come (said to a woman)
+قاطعتني	Verb	she interrupted me
+تكوني	Verb	you are, you will be (said to a woman)
+أمرتك	Verb	I ordered you, I told you to
+وأين	Adverb	and where
+نادتني	Verb	she called me
+تفعلين	Verb	you do (said to a woman)
+خلف	Preposition	behind, after
+خلف	Verb	he left behind, it caused
+واسترقت	Verb	and I stole (a look), and she stole (a look)
+سمبقواير	Proper noun	Simbegwire (a first name)
+لسمبقواير	Proper noun	Simbegwire (a first name)
+جنجيل	Proper noun	Gingile (a first name)
+لجنجيل	Proper noun	Gingile (a first name)
+ماقزوي	Proper noun	Magozwe (a first name)
+لماقزوي	Proper noun	Magozwe (a first name)
+سكيما	Proper noun	Sakima (a first name)
+نوزيبال	Proper noun	Nozibele (a first name)
+لنوزيبال	Proper noun	Nozibele (a first name)
+فوسي	Proper noun	Vusi (a first name)
+لفوسي	Proper noun	Vusi (a first name)
+رهيم	Proper noun	Rahim (a first name)
+أودنقو	Proper noun	Odongo (a first name)
+لأودنقو	Proper noun	Odongo (a first name)
+وأبيو	Proper noun	and Apiyo (a first name)
+أبيو	Proper noun	Apiyo (a first name)
+أنانسي	Proper noun	Anansi (the spider in West African stories)
+تينغي	Proper noun	Tingi (a first name)
+ونقاري	Proper noun	Wangari (a first name)
+وتعود	Verb	and she returns, and you return; and he got used to (with على)
+تأكله	Verb	you eat it, she eats it
+أحياء	Noun	neighbourhoods, districts; also: living things
+أحياء	Adjective	alive, living
+محدثا	Verb	speaking to, talking to (محدثا نفسه: saying to himself)
+أما	Conjunction	as for; also: a mother
+أما	Noun	a mother
+ولو	Conjunction	and if, even if
+فإذا	Conjunction	so if, so when (فإذا بـ: and suddenly there was)
+وإذا	Conjunction	and if, and when (وإذا بـ: and suddenly there was)
+باهرة	Adjective	brilliant, dazzling
+أراها	Verb	I see her, I see it
+أديم	Noun	surface (أديم الأرض: the surface of the earth)
+ويحل	Verb	and it falls, and it comes (of night or a season); and he solves
+فعلمت	Verb	so she taught; so I knew
+نوبل	Proper noun	Nobel (جائزة نوبل: the Nobel Prize)
+الترجيح	Noun	preference (ركلات الترجيح: penalty kicks)
+دور	Noun	role, part; turn (in a game)
+الخاصة	Adjective	private, own (سيارتي الخاصة: my own car); special
+نيام	Adjective	asleep (of several people)
+حصل	Verb	it happened; he got, he obtained
+ثانية	Adverb	again, a second time; also: a second (of time)
+ها	Interjection	here is, look (ها هي: here she is); also: her
+وذات	Pronoun	and having, and with (وذات يوم: and one day)
+كبيرة	Adjective	big, large; grown up
+أطراف	Noun	ends, tips, edges; sides, parties
+اليوم	Adverb	today; the day (اليوم التالي: the next day)
+اليوم	Noun	today; the day (اليوم التالي: the next day)
+يتواجدون	Verb	they are present, they are (in a place)
+وقع	Verb	to fall; to happen, to take place
+تقع	Verb	it happens, it takes place; it is located; she falls
+اشرفت	Verb	she supervised, she oversaw; it was nearly (أشرفت على الاكتمال: it was nearly complete)
+سددت	Verb	she aimed, she shot (a ball); she paid off (a debt)
+تقلبها	Verb	she turns it over, she turns them over
+مثقل	Adjective	weighed down, burdened
+فعلق	Verb	and he commented, so he commented; and it got caught (on something)
+لعمل	Noun	for work; to make, for making
+بعضهما	Noun	each other (of two people or things)
+الأرض	Noun	the ground, the land; the Earth
+وما	Particle	and what; and not (before a past verb)
+وإلا	Conjunction	or else, otherwise; and except
+أقراص	Noun	tablets, pills; discs, round pieces (أقراص العسل: honeycombs)
+النمرة	Noun	the leopard, the tigress (a female animal)
+نمرة	Noun	a leopard, a tigress (a female animal); also: a number (in spoken Arabic)
+أباها	Noun	her father
+وأباها	Noun	and her father
+ووضعها	Verb	and he put it, and he put her; and her situation
+ووضع	Verb	and he put, and he placed; and the situation
+وضع	Verb	to put, to place; situation, condition
+أضعك	Verb	I put you
+سألتها	Verb	I asked her, she asked her
+وسألتها	Verb	and I asked her, and she asked her
+فسألته	Verb	so she asked him, so I asked him
+بطنه	Noun	his belly, his stomach
+بطنها	Noun	her belly, her stomach
+بطنك	Noun	your belly, your stomach
+تعود	Verb	she returns, she goes back; he got used to (with على)
+يملك	Verb	he has, he owns
+صناعة	Noun	making, manufacture; industry
+لصناعة	Noun	for making, to make; for the industry
+يعرض	Verb	he shows, he offers; it is shown
+مثيرا	Adjective	causing, arousing (a feeling); exciting
+خاف	Verb	to be afraid, to fear
+المدعوين	Noun	the guests, the people who are invited
+طرفها	Noun	the end of it, the edge of it, the tip of it
+حط	Verb	to land, to settle (of a bird); to put down
+سرا	Adverb	secretly; a secret
+أسارع	Verb	I hurry, I rush
+المدرسية	Adjective	school, of the school (الحقيبة المدرسية: the school bag)
+تلقي	Verb	she throws; she gives (a speech); receiving, getting
+تقدمت	Verb	she stepped forward, she moved ahead
+تقدم	Verb	to step forward, to move ahead; progress
+قدم	Noun	foot (كرة القدم: football); to offer, to present
+أجرة	Noun	fare, fee; rent
+تبينت	Verb	she realised, she made out; it became clear
+تجاوزت	Verb	she went past, I went past; it went beyond
+عما	Preposition	about what, from what
+الصغيران	Noun	the two little ones, the two children
+الصغيرين	Noun	the two little ones, the two children
+الأطباق	Noun	the plates, the dishes
+الطبق	Noun	the plate, the dish
+العشب	Noun	the grass
+المولود	Noun	the newborn baby; born
+الطيران	Noun	flying; aviation
+والديه	Noun	his parents
+والدا	Noun	the parents (of someone); a father
+طير	Noun	bird, birds
+حبات	Noun	pieces, single ones (of fruit); grains
+إياها	Pronoun	it, her, them (as the object)
+إما	Conjunction	either
+أنهن	Conjunction	that they (women)
+كتبها	Verb	he wrote it
+عائدة	Adjective	returning, coming back
+الارتباك	Noun	confusion, embarrassment
+بالحزن	Noun	with sadness, sadly
+المنصهر	Adjective	melted, molten
+ييأس	Verb	to despair, to give up hope
+شغوفة	Adjective	passionate, very fond
+مدويا	Adjective	loud, ringing out
+بفضل	Preposition	thanks to
+شيئا	Noun	something, anything
+بشيء	Noun	something, anything
+الإنجليزية	Noun	English (language)
+الإنجليزية	Adjective	English
+الجميع	Noun	everyone, everybody
+البارحة	Adverb	yesterday, last night
+الحقيقة	Noun	the truth, the fact
+بالحقيقة	Noun	the truth, the fact
+التلفاز	Noun	television, TV
+تنس	Noun	tennis
+الجامعة	Noun	the university
+بالأمس	Adverb	yesterday
+واحدة	Adjective	one, a single
+الحي	Noun	neighbourhood
+الحي	Adjective	alive, living
+الرسالة	Noun	the letter, the message
+رسائل	Noun	letters, messages
+الرسائل	Noun	letters, messages
+لمدة	Preposition	for (a length of time)
+المفاتيح	Noun	the keys (لوحة المفاتيح: keyboard)
+البعض	Noun	some people (بعضنا البعض: each other)
+السادسة	Adjective	sixth; six o'clock
+الخامسة	Adjective	fifth; five o'clock
+العاشرة	Adjective	tenth; ten o'clock
+دعونا	Verb	let us, let's
+دعنا	Verb	let us, let's
+دعني	Verb	let me, leave me
+دعى	Verb	to invite; to call
+وماري	Proper noun	and Mary
+كلاب	Noun	dogs
+المحتمل	Adjective	likely, probable (من المحتمل: probably)
+الغربية	Adjective	western, west
+بأني	Conjunction	that I
+بأنك	Conjunction	that you
+أنك	Conjunction	that you
+إنك	Conjunction	you are, that you are
+يوميا	Adverb	every day, daily
+مهمة	Adjective	important
+مهمة	Noun	task, mission
+بجد	Adverb	hard, seriously (يعمل بجد: he works hard)
+أطول	Adjective	taller, longer; tallest, longest
+نوم	Noun	sleep (غرفة النوم: bedroom)
+الدرس	Noun	the lesson
+دروسا	Noun	lessons
+العربيه	Noun	Arabic (language)
+العربية	Noun	Arabic (language)
+العربي	Adjective	Arab, Arabic
+باللغة	Noun	in the language (باللغة العربية: in Arabic)
+قابلته	Verb	I met him
+الثانوية	Adjective	secondary (المدرسة الثانوية: high school)
+الراحة	Noun	rest, comfort
+بنفسه	Noun	by himself
+نفسك	Noun	yourself
+مثالية	Adjective	perfect, ideal
+القسم	Noun	the department, the section, the class
+متن	Noun	board (على متن: on board)
+مدى	Noun	extent, range (مدى الحياة: for life)
+رأيته	Verb	I saw him, I saw it
+رأيتها	Verb	I saw her, I saw it
+سألته	Verb	I asked him
+ممتع	Adjective	fun, enjoyable
+الفطور	Noun	breakfast
+الدرجة	Noun	degree, grade (لهذه الدرجة: so much)
+أحدهم	Pronoun	someone, one of them
+ربطة	Noun	tie (ربطة عنق: necktie); bundle
+رفاق	Noun	friends, mates
+تراه	Verb	you see him, you see it
+بالدخول	Noun	to enter, entering
+حل	Noun	solution
+حل	Verb	to solve
+نقل	Verb	to move, to take to
+الأقراص	Noun	the pills, the discs
+آن	Noun	time (الآن: now)
+المفضلة	Adjective	favourite
+العشرين	Numeral	twenty, twentieth
+كف	Verb	to stop (كف عن: to stop doing)
+رجاء	Adverb	please
+رجاء	Noun	hope; request
+درس	Verb	to study, to learn
+درس	Noun	lesson
+جدتي	Noun	my grandmother
+جدته	Noun	his grandmother
+جدتها	Noun	her grandmother
+جدتنا	Noun	our grandmother
+تطعيم	Noun	vaccination
+المصمم	Noun	the designer
+موجهة	Adjective	directed at, aimed at
+الجدد	Adjective	new, said of several people
+كيلو	Noun	kilo, kilogram; kilometre
+سيدي	Noun	sir, my lord
+المحلفين	Noun	the jurors, the jury

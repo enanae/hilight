@@ -79,7 +79,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
       'app/moved-on-reopening.ts': ["place: 'what-changed'"],
       'app/components/practice/DefinitionsSheet.tsx': ["place: 'practice-card'"],
       'app/analysers.ts': ["place: 'setting'"],
-      'app/restore-backup.ts': ['showUndo(said.message, async () => {', '}, at, undefined, undefined, said.detail);'],
+      'app/restore-backup.ts': ['showUndo(said.message, undo, at, undefined, undefined, said.detail);'],
       'app/corrections.ts': ["place: 'corrections'"],
       'app/chapter-end.tsx': ["place: 'mark-rest'"],
       'app/forget-words.ts': ["{ place: 'data', key: "],

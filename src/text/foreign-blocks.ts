@@ -3,6 +3,7 @@
  * publisher's advertisements, an English glossary. Mark the rest known leaves such a block alone, so that it does
  * not mark "produced", "by" and "company" as known words of a Japanese or French book (live round, 4 Dec).
  */
+import { descriptionOf } from '../languages/all';
 import { primaryLanguage } from './word-key';
 
 /** Fewer words than this say too little about a block's language. */
@@ -28,8 +29,6 @@ const GUTENBERG = /project gutenberg|gutenberg\.org/iu;
 const GUTENBERG_LINE_WORDS = 40;
 
 
-/** Languages not written in Latin letters (the app's, and their usual neighbours). */
-const NOT_LATIN = new Set(['ja', 'zh', 'ko', 'ar', 'fa', 'he', 'ru', 'uk', 'bg', 'sr', 'el', 'th', 'hi']);
 const LETTER = /\p{L}/u;
 const LATIN_LETTER = /(?=\p{Script=Latin})\p{L}/u;
 const OTHER_LETTER = /(?!\p{Script=Latin})\p{L}/u;
@@ -41,11 +40,16 @@ const OTHER_LETTER = /(?!\p{Script=Latin})\p{L}/u;
  */
 export function isForeignBlock(text: string, language: string): boolean {
   const code = primaryLanguage(language);
-  if (NOT_LATIN.has(code)) return LETTER.test(text) && !OTHER_LETTER.test(text);
+  const alphabet = descriptionOf(code)?.writing?.alphabet;
+  if (alphabet !== undefined && alphabet !== 'Latin') return LETTER.test(text) && !OTHER_LETTER.test(text);
   // A book in Latin letters: a block with letters and none of them Latin is in another script, so another language
   // (red team 21 Dec, F4: a Chinese, Arabic or Korean chapter of a book labelled English was sorted and marked as English).
   if (code !== '' && !LATIN_LETTER.test(text) && LETTER.test(text)) return true;
-  if (code === 'en') return false;
+  return code !== 'en' && readsAsEnglish(text);
+}
+
+/** Whether a text reads as English: by its little words, which are told from four words on, or as Project Gutenberg's own. */
+export function readsAsEnglish(text: string): boolean {
   // Project Gutenberg's own lines around a book (its title line, "*** START OF THE PROJECT GUTENBERG EBOOK …",
   // "Other information and formats: www.gutenberg.org…") are always English, but have too few little words to tell.
   // A long block naming Gutenberg is one of them (its licence) only if it reads as English at all: otherwise it is the

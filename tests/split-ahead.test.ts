@@ -66,6 +66,27 @@ async function open(shelf: SplitShelf) {
 }
 
 describe('splitting a very long book before the app opens it', () => {
+  it('leaves the book alone when another tab split it all while this one was put away', async () => {
+    const shelf = memoryShelf();
+    const first = visit(shelf);
+    const { worker } = first.splitter;
+    // Put away in the middle; by the time the page is seen again, the reader has had the book split in another tab.
+    const analyse = worker.analyse.bind(worker);
+    let batches = 0;
+    worker.analyse = async (texts) => {
+      if (++batches === 3) {
+        await splitAhead(visit(shelf).splitter, BOOK, [], () => {});
+        worker.timesPutAway++;
+      }
+      return analyse(texts);
+    };
+    await splitAhead(first.splitter, BOOK, [], () => {});
+    expect(batches).toBe(3);
+    const opened = await open(shelf);
+    expect(opened.asked).toEqual([]);
+    expect(opened.words).toEqual((await open(memoryShelf())).words);
+  });
+
   it('gives the app the same words as splitting it as it opens, and nothing left to ask the pack', async () => {
     const asBefore = await open(memoryShelf());
     const shelf = memoryShelf();

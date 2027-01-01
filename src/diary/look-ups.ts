@@ -1,21 +1,19 @@
 /**
- * How often the reader looks words up, against the words they read (story PG3): a number that follows how reading
- * feels. Worked out from the diary's sittings: each sitting holds the running words read (`read`), the words the reader
- * opened themselves (`lookUps`, each word once per sitting) and the words the panel went on to by itself (`walked`:
- * Next, Previous, or after a mark). Sittings kept before both were noted are left out.
+ * How often the reader looks words up, against the words they read: a number that follows how reading feels. Worked out
+ * from the diary's sittings: each sitting holds the running words read (`read`), the words the reader opened themselves
+ * (`lookUps`, each word once per sitting) and the words the panel went on to by itself (`walked`: Next, Previous, or
+ * after a mark). Sittings kept before both were noted are left out.
  *
  * Only a word the reader opened themselves is a look-up: it is the reader asking for help. A word the panel went on to
- * is shown whether or not the reader needed it. Counting those too, or some of them, made the number follow how the
- * reader moved through the words instead of how much help they needed: before 10 Dec 2026 a word reached by Next
- * counted and one reached after a mark did not, so a reader who marked their way through the words at the start of a
- * book seemed to look up 1 word in 80 then and 1 in 9 later. Over a span where the panel went on to more words than the
- * reader opened, how much help the reader needed cannot be told, and the rate says nothing.
+ * is shown whether or not the reader needed it. Counting those too, or some of them, would make the number follow how
+ * the reader moves through the words instead of how much help they need. Over a span where the panel went on to more
+ * words than the reader opened, how much help the reader needed cannot be told, and the rate says nothing.
  *
  * Said as "1 word in every N you read", N rounded to two significant figures (25, 90, 250, 1,200). Never per page or
  * per letter: it counts the analyser's words, so it works the same in Korean, Japanese and Chinese. A span with fewer
  * than MIN_READ words read says nothing.
  */
-import type { Sitting } from './sittings';
+import { chapterKey, chaptersOf, type ChapterCount, type Sitting } from './sittings';
 
 /** Fewer words read than this in a span, and its rate is not shown. */
 export const MIN_READ = 1000;
@@ -66,15 +64,13 @@ export function wordsPerLookUp(count: ReadCount): number | null {
   return roundTwo(count.read / count.looked);
 }
 
-const formatted = (n: number): string => n.toLocaleString('en-GB');
-
 /**
- * "1 word in every 90 you read", or "You read 2,400 words without looking any up." in the sentence's place when none
- * were looked up; null when the rate cannot be told (measurable).
+ * The rounded number a screen shows: how many words are read for each one looked up (`every`), or how many were read
+ * when none were looked up (`none`). Null when the rate cannot be told (measurable).
  */
-export function rateSaid(count: ReadCount): { every: number } | { none: string } | null {
+export function rateSaid(count: ReadCount): { every: number } | { none: number } | null {
   if (!measurable(count)) return null;
-  if (count.looked === 0) return { none: `You read ${formatted(roundTwo(count.read))} words without looking any up.` };
+  if (count.looked === 0) return { none: roundTwo(count.read) };
   return { every: wordsPerLookUp(count)! };
 }
 
@@ -111,38 +107,31 @@ function upTo(sittings: readonly Sitting[], words: number): number | null {
   return null;
 }
 
-/** One month of reading in a language: "2026-09", words read and looked up, and the books read in it, by title. */
-export interface MonthCount extends ReadCount {
-  month: string;
-  books: string[];
-}
+/** Fewer words read than this in a chapter, and it has no bar: a word looked up more or less would change it by much. */
+export const MIN_CHAPTER_READ = 500;
 
-/** The local month of a time, as "2026-09". */
-export function monthOf(at: number): string {
-  const d = new Date(at);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+/** A chapter of a book with enough read of it, and how many words were looked up for every 100 read. */
+export interface ChapterRate {
+  chapter: string;
+  per100: number;
 }
 
 /**
- * The language's months whose rate can be told (measurable), oldest first (story PG5); other months are left out, with
- * no gap. A sitting belongs to the month it began in.
+ * The chapters of a book, in the order they stand in it, each over all sessions that read it; those with too little
+ * read, or where the panel went on to more words than the reader opened (see above), are left out.
  */
-export function monthCounts(all: readonly Sitting[], language: string): MonthCount[] {
-  const months = new Map<string, MonthCount>();
-  for (const s of counted(all)) {
-    if (s.language !== language) continue;
-    const month = monthOf(s.start);
-    const entry = months.get(month) ?? months.set(month, { month, read: 0, looked: 0, walked: 0, books: [] }).get(month)!;
-    entry.read += s.read ?? 0;
-    entry.looked += s.lookUps ?? 0;
-    entry.walked += s.walked ?? 0;
-    if (!entry.books.includes(s.title)) entry.books.push(s.title);
+export function chapterRates(all: readonly Sitting[], language: string, book: string): ChapterRate[] {
+  const chapters = new Map<string, ChapterCount>();
+  for (const sitting of all) {
+    if (sitting.language !== language || sitting.book !== book) continue;
+    for (const part of chaptersOf(sitting)) {
+      const key = chapterKey(part);
+      const { read = 0, lookUps = 0, walked = 0 } = chapters.get(key) ?? {};
+      chapters.set(key, { ...part, read: read + part.read, lookUps: lookUps + part.lookUps, walked: walked + part.walked });
+    }
   }
-  return [...months.values()].filter(measurable).sort((a, b) => a.month.localeCompare(b.month));
-}
-
-/** "September", from "2026-09". */
-export function monthName(month: string): string {
-  const [year, number] = month.split('-').map(Number);
-  return new Date(year!, number! - 1, 1).toLocaleDateString('en-GB', { month: 'long' });
+  return [...chapters.values()]
+    .filter(({ read, lookUps, walked }) => read >= MIN_CHAPTER_READ && walked <= lookUps)
+    .sort((a, b) => a.section - b.section)
+    .map(({ chapter, read, lookUps }) => ({ chapter, per100: (100 * lookUps) / read }));
 }

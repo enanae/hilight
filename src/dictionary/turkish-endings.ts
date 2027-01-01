@@ -2,7 +2,7 @@
  * What is written onto Turkish words, taken off again: the words a form may belong to where the table of forms does not
  * know it (fallback-forms.ts, word-glosses.ts).
  */
-import { tableForm } from '../forms/registry';
+import { formTable, tableForm } from '../forms/registry';
 
 /**
  * Turkish endings written onto a noun or adjective, longest first: plural, then "my", "your", "our", "its" (first-page
@@ -117,6 +117,13 @@ function asNameWritten(word: string): string[] {
   return form === null || form === name ? [name.charAt(0).toLocaleUpperCase('tr') + name.slice(1)] : [];
 }
 
+/**
+ * The dictionary word with a capital, for a name that only HiLight's own list of usual words has, in lower case: the
+ * page of ermeniler "Armenians" is Ermeni. An everyday word is in the table itself: ülkeler "countries" is no Ülke.
+ */
+const asNationWritten = (listed: string): string[] =>
+  formTable('tr')?.withoutUsual?.candidates(listed) === null ? [listed.charAt(0).toLocaleUpperCase('tr') + listed.slice(1)] : [];
+
 /** Each stem, with its hard end first where it may have one. */
 function withHardEnds(stems: readonly string[]): string[] {
   const both = stems.flatMap((stem) => {
@@ -140,10 +147,19 @@ function withCircumflex(word: string): string[] {
   });
 }
 
-/** The words a Turkish word may be a form of: for one the table of forms lacks, those the table knows. */
+/** Whether the spelling is the longer word with an ending, so that the shorter one is only its beginning. */
+const isOnlyTheBeginning = (shorter: string, longer: string, spelling: string): boolean =>
+  spelling.startsWith(longer) && longer.startsWith(shorter) && longer !== shorter;
+
+/**
+ * The words a Turkish word may be a form of: for one the table of forms lacks, those the table knows. For one it
+ * lists, none that is only the beginning of the word it names: servisi is servis "service" + its, no form of servi
+ * "cypress".
+ */
 export function turkishForms(word: string): string[] {
   const cut = withoutTurkishEnding(word);
-  if (tableForm('tr', word) !== null) return cut;
+  const listed = tableForm('tr', word);
+  if (listed !== null) return [...cut.filter((form) => !isOnlyTheBeginning(form, listed, word)), ...asNationWritten(listed)];
   const spelled = withCircumflex(word.toLocaleLowerCase('tr'));
   if (spelled.length > 0) return spelled;
   if (TURKISH_AFTER_NAME.test(word)) return [...turkishStems(word), ...asNameWritten(word)];

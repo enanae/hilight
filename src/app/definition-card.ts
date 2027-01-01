@@ -2,6 +2,7 @@
 import { effect, signal } from '@preact/signals';
 import type { Encounter } from './encounters';
 import type { DictionaryEntry, LookupResult } from '../types';
+import type { Phrase } from './phrase-selection';
 import type { SavedPhrase } from '../phrases/db';
 import { language } from './language-settings';
 
@@ -11,18 +12,21 @@ export interface CameFrom {
   tab: 'family' | 'history';
 }
 
+/**
+ * How a word came to be opened: by the reader (`reader`), or with a click on it while another word's card was open
+ * (`click`); with Next, Previous or a line up or down (`step`); by the panel, which goes on after a mark (`move-on`);
+ * or only to show the tip beside the first word a click marked (`tip`, tips.ts), or the panel that the reader arranges
+ * (`arrange`).
+ */
+export type OpenedBy = 'reader' | 'click' | 'step' | 'move-on' | 'tip' | 'arrange';
+
 export interface DefinitionPopup {
   /** What is looked up: the word as saved, its dictionary form when the analyser knows it. */
   word: string;
   /** Where this word's definition was opened the time before, when that was another sentence. */
   lastSeen?: Encounter;
-  /** Opened by the panel moving on by itself after a mark, not asked for by the reader (nextOpenMovesOn). */
-  movedOn?: boolean;
-  /**
-   * Opened only to show the first-click tip beside a word the click marked (tips.ts): not asked for, so not a look-up
-   * and not the word Vocabulary opens on, until the reader uses the card (cardUsed).
-   */
-  unasked?: boolean;
+  /** How it came to be opened; absent: by the reader. */
+  openedBy?: OpenedBy;
   /** The word as printed, when it differs from `word`. */
   printed?: string;
   /** The printed form's reading, from the analyser. */
@@ -63,7 +67,20 @@ export interface DefinitionPopup {
   /** Null while the lookup is running. */
   result: LookupResult | null;
 }
+const UNASKED: readonly OpenedBy[] = ['move-on', 'tip', 'arrange'];
+
+/** Whether the reader asked for the word: one the panel went on to, or opened for a tip or to arrange the panel, is not looked up. */
+export const isAskedFor = (openedBy: OpenedBy = 'reader'): boolean => !UNASKED.includes(openedBy);
+
 export const definition = signal<DefinitionPopup | null>(null);
+
+/** The phrase whose sheet is open, or null. */
+export const phrase = signal<Phrase | null>(null);
+
+/** The phrase whose sheet is shown. */
+export function shownPhrase(): Phrase | null {
+  return phrase.value;
+}
 
 /**
  * The word looked at last in the open book, in the book (its definition opened) or in the word list (its sentence
@@ -74,7 +91,7 @@ effect(() => {
   const shown = definition.value;
   // A word the panel moved on to by itself after a mark is not one the reader looked at: the word marked stays the
   // one Vocabulary opens on (R21: the list opened deep down, on an old word the reader had never chosen).
-  if (shown?.word && !shown.movedOn && !shown.unasked) lastLooked.value = { language: language.peek(), word: shown.word };
+  if (shown?.word && isAskedFor(shown.openedBy)) lastLooked.value = { language: language.peek(), word: shown.word };
 });
 
 /**
@@ -84,7 +101,7 @@ effect(() => {
  */
 export function cardUsed(): void {
   const shown = definition.peek();
-  if (shown?.unasked) lastLooked.value = { language: language.peek(), word: shown.word };
+  if (shown?.openedBy === 'tip') lastLooked.value = { language: language.peek(), word: shown.word };
 }
 
 /**

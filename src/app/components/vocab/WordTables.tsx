@@ -7,9 +7,12 @@
  * Every word in them opens its own page, and one the reader has marked or that is in the open book wears its highlight
  * and answers a hold and a click as in the book (PanelWord); the rest are grey, as forms not seen yet are.
  */
+import { readingDescriptionOf } from '../../../languages/reading/all';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { ADDRESS_GROUPS, isAddressWord, spellingsOf, type AddressWord } from '../../../vocab/address-words';
+import { useStartAgain } from '../../use-start-again';
+import type { AddressGroup, AddressWord } from '../../../languages/shape';
+import { familyWordsWith, spellingsOf } from '../../../vocab/address-words';
 import { countedNouns, hasCountingWords, loadCountingWords, type CountedNoun, type CountingWords } from '../../../vocab/counting-words';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { normalizeWord } from '../../../text/tokenizer';
@@ -19,7 +22,6 @@ import { loadVietnameseWords, softerDoubleBase } from '../../../text/vietnamese-
 import { UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
 import { PanelWord } from './PanelWord';
-import { primaryLanguage } from '../../../text/word-key';
 
 /** How many nouns a counting word shows before "Show all": a screen's worth at 320 px. */
 const FIRST_NOUNS = 12;
@@ -43,13 +45,13 @@ export function WordTables(props: Shared & { word: string; definition: string | 
   const lists = useCountingWords(props.language);
   const doubled = useDoubled(props.language, props.word, props.definition);
   const nouns = lists ? countedNouns(lists, props.word, props.language) : [];
-  const address = isAddressWord(props.word, props.language);
-  if (nouns.length === 0 && !address && !doubled) return null;
+  const address = familyWordsWith(props.word, props.language);
+  if (nouns.length === 0 && address.length === 0 && !doubled) return null;
   const shared: Shared = { language: props.language, inBook: props.inBook, onOpenWord: props.onOpenWord };
   return (
     <>
       {doubled && <DoubledLine {...shared} word={props.word} base={doubled.base} meaning={doubled.meaning} />}
-      {address && <AddressTable {...shared} current={props.word} />}
+      {address.length > 0 && <AddressTable {...shared} groups={address} current={props.word} />}
       {nouns.length > 0 && <CountedNouns {...shared} counter={props.word} nouns={nouns} />}
     </>
   );
@@ -68,18 +70,18 @@ function useCountingWords(language: string): CountingWords | null {
 
 /** The word a doubled word doubles, and what the doubling adds: 看看 is 看; đo đỏ is đỏ. Null for any other word. */
 function useDoubled(language: string, word: string, definition: string | null): { base: string; meaning: string } | null {
-  const lang = primaryLanguage(language);
+  const saidTwice = readingDescriptionOf(language)?.wordPage?.saidTwice;
   const [, setLoaded] = useState(0);
   useEffect(() => {
-    if (lang === 'vi') void loadVietnameseWords().then((fresh) => fresh && setLoaded((n) => n + 1));
-  }, [lang]);
-  if (lang === 'zh') {
+    if (saidTwice === 'softer') void loadVietnameseWords().then((fresh) => fresh && setLoaded((n) => n + 1));
+  }, [saidTwice]);
+  if (saidTwice === 'a little') {
     const ending = doubledWord(word, definition ?? undefined);
     if (!ending) return null;
     const [base, tag] = ending.split('/') as [string, string];
     return { base, meaning: doubledMeaning(tag) };
   }
-  if (lang === 'vi') {
+  if (saidTwice === 'softer') {
     const base = softerDoubleBase(word);
     return base ? { base, meaning: doubledMeaning('TWD') } : null;
   }
@@ -122,10 +124,10 @@ function DoubledLine({ word, base, meaning, ...shared }: Shared & { word: string
  * (anh ⇄ em), with who it is said to under it. Then all of them, older people at the top and the reader's place between
  * those older and those younger (design guideline 6, the body's sense of space), the page's own word marked.
  */
-function AddressTable({ current, ...shared }: Shared & { current: string }): JSX.Element {
+function AddressTable({ groups, current, ...shared }: Shared & { groups: readonly AddressGroup[]; current: string }): JSX.Element {
   const key = current.normalize('NFC').toLowerCase();
   const isCurrent = (row: AddressWord) => spellingsOf(row).includes(key);
-  const own = ADDRESS_GROUPS.flatMap((group) => group.words).find(isCurrent);
+  const own = groups.flatMap((group) => group.words).find(isCurrent);
   return (
     <section class="vt-tense vt-address" aria-label="Family words for you and I">
       <h4 class="vt-tense-head">
@@ -144,8 +146,8 @@ function AddressTable({ current, ...shared }: Shared & { current: string }): JSX
         You say <span class="vt-address-arrow">⇄</span> they say
       </p>
       <ul class="vt-address-list">
-        {ADDRESS_GROUPS.map((group, g) => [
-          !group.older && ADDRESS_GROUPS[g - 1]?.older ? (
+        {groups.map((group, g) => [
+          !group.older && groups[g - 1]?.older ? (
             <li key="you" class="vt-address-you">
               <span>You</span>
             </li>
@@ -185,7 +187,7 @@ function AddressPair({ row, current, ...shared }: Shared & { row: AddressWord; c
 /** "Nouns counted with 本": those in the open book or marked first, then the most used; a dozen until "Show all". */
 function CountedNouns({ counter, nouns, ...shared }: Shared & { counter: string; nouns: CountedNoun[] }): JSX.Element {
   const [all, setAll] = useState(false);
-  useEffect(() => setAll(false), [counter]);
+  useStartAgain(() => setAll(false), [counter]);
   const { language, inBook } = shared;
   const times = (noun: CountedNoun) => inBook(normalizeWord(noun.word, language));
   const marked = (noun: CountedNoun) => vocabulary.level(language, noun.word) !== UNKNOWN;

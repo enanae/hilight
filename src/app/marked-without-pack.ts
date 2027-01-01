@@ -17,13 +17,15 @@ import { hasAnalyser, normalizeWord, tokenize, wordKey } from '../text/tokenizer
 import type { Level, WordLevel } from '../types';
 import { planConversion } from '../vocab/convert';
 import { vocabulary } from '../vocab/vocabulary';
+import { OFFERED } from '../languages/all';
+import { needsLanguagePack } from '../languages/words';
 
 /** localStorage: per language, when the first word was marked without the pack since saved words were last moved, { "ko": 1797950000000 }. */
 export const MARKED_WITHOUT_PACK_KEY = 'hilight-marked-without-pack';
 /** localStorage: the languages whose saved words were moved to the pack's dictionary forms; Chinese by script (zh-tw, zh-cn). */
 export const CONVERTED_KEY = 'hilight-analysers-converted';
 
-const PACKED = ['ja', 'ko', 'zh'];
+const PACKED = OFFERED.map(({ code }) => code).filter(needsLanguagePack);
 
 /** The language of an entry in the list of languages moved (zh-tw is zh). */
 const languageOf = (entry: string): string => entry.split('-')[0]!;

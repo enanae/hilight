@@ -25,3 +25,277 @@
 ใน ขณะ ที่	while, whereas
 ด้วย เหตุ นี้	for this reason, therefore
 อย่างไร ก็ ตาม	however
+ครับ ผม	yes, sir (said by a man)
+โปรด ติดตาม ตอน ต่อไป	to be continued
+ไว้ เจอ กัน ใหม่	see you again
+ขวัญ เอย ขวัญ มา	^ there, there (to comfort someone)
+ดู ก่อน	^ listen, look here (in old texts)
+ปัด โธ่	^ oh no, for goodness' sake
+ฝัน ดี	^ sweet dreams
+เจอ กัน	^ see you, see you later
+# Everyday phrases added 27 Dec 2026, each found at least twice in real text. A second reader defined every one from
+# real sentences alone; a phrase the two readings disagreed on is left out.
+กลับ มา	to come back, to return
+กลับ ไป	to go back, to return
+กล่าว ว่า	to say that
+กำลัง จะ	about to, going to
+กี่ คน	how many people
+กี่ โมง แล้ว	what time is it
+ก็ คือ	is, that is
+ก่อน ที่ จะ	before
+ขอ ให้	to ask that, to hope that (ขอให้โชคดี: good luck)
+คน ส่วนใหญ่	most people
+คน หนึ่ง	a person, one person
+คน อื่น	other people, someone else
+ครั้ง ต่อไป	next time
+ครั้ง ที่ แล้ว	last time
+ครั้ง นี้	this time
+คล้าย กับ	similar to, like
+ควร จะ	should
+คิด ว่า	to think that
+คือ อะไร	what is, what is it
+จนถึง ตอนนี้	so far, until now
+จริง แล้ว	actually, in fact
+จะ ต้อง	must, will have to
+จาก นั้น	then, after that
+จาก นี้	from now (สองอาทิตย์จากนี้: two weeks from now)
+จำนวน มาก	a lot of, many, a large number of
+จำเป็น ต้อง	to have to, to need to
+ช่วง บ่าย	the afternoon, in the afternoon
+ซึ่ง กันและกัน	each other
+ดี กว่า	better; better than
+ดี ที่สุด	the best
+ดูเหมือน ว่า	it seems that
+ด้วย การ	by (ด้วยการใช้: by using)
+ด้วย ความ	with (ด้วยความรัก: with love)
+ตลอด ทั้ง วัน	all day
+ตอน ที่	when; episode (ตอนที่เจ็ด: episode seven)
+ตาม ธรรมชาติ	natural, by nature
+ต่อ จาก นี้	from now on
+ทันที ที่	as soon as
+ทั่ว โลก	worldwide, around the world
+ทั้ง คืน	all night
+ทั้ง สอง	both
+ทำ ตาม	to follow, to do as told
+ทำ อะไร อยู่	what are you doing
+ที่ จริง	actually, in fact
+ที่ ทำงาน	at work, the workplace
+ที่ บ้าน	at home
+ที่ อื่น	elsewhere, other places
+ที่ แล้ว	last (คืนที่แล้ว: last night); ago (สองวันที่แล้ว: two days ago)
+ที่สุด ใน โลก	the most in the world (ยาวที่สุดในโลก: the longest in the world)
+ทุก ที่	everywhere
+ทุก ปี	every year
+ทุก สัปดาห์	every week
+ทุก เช้า	every morning
+ทุก เดือน	every month
+นอกเหนือ จาก	besides, apart from
+นาน เท่าไหร่	how long
+นาน แค่ ไหน	how long
+น่า จะ	probably, should
+น้อย กว่า	less than
+น้อย ที่สุด	the least
+บอก ว่า	to say that
+บาง ส่วน	some, part
+บาง อย่าง	something, some
+บ่อย แค่ ไหน	how often
+บ่าย นี้	this afternoon
+ปี ที่ แล้ว	last year; years ago (สองปีที่แล้ว: two years ago)
+ปี นี้	this year
+พยายาม ที่ จะ	to try to
+พรุ่งนี้ เช้า	tomorrow morning
+มา จาก	to come from, to be from
+มา ถึง	to arrive
+มาก ขึ้น	more, increasingly
+มาก เกินไป	too much, too
+มี คน	someone; there are people who
+มี ความสุข	to be happy; happy
+มี ประโยชน์	useful
+มี ปัญหา	to have a problem
+มี สิทธิ์	to have the right
+มี ส่วน	to play a part, to be involved
+มี ส่วนร่วม	to take part
+มี อยู่	there is, there are; to exist
+มี เวลา	to have time
+มี แนวโน้ม ที่ จะ	to be likely to, to tend to
+มี โอกาส	to have a chance
+มี ใคร	is there anyone; someone
+ยัง มี	there is still; still have
+ยัง ไม่	not yet
+ยัง ไม่ มี	there is still no, not yet
+ยัง ไม่ ได้	not yet (ยังไม่ได้อ่าน: not read yet)
+รวม ถึง	including
+รอบ โลก	around the world
+ราคา เท่าไหร่	how much does it cost
+รู้ ว่า	to know that
+รู้สึก ว่า	to feel that
+วัน ต่อมา	the next day
+วัน ไหน	which day, what day
+วันหยุด สุดสัปดาห์	the weekend
+สัก คน	someone (ใครสักคน: someone)
+สัปดาห์ ที่ แล้ว	last week; weeks ago (สองสัปดาห์ที่แล้ว: two weeks ago)
+สัปดาห์ นี้	this week
+สำหรับ ฉัน	for me
+สิ่ง ที่	what, the thing that
+สิ่ง นี้	this, this thing
+ส่วน หนึ่ง	a part; partly
+หนึ่ง ใน	one of
+หมายความ ว่า	to mean, it means that
+หรือ ไม่	or not; whether
+หลังจาก ที่	after
+หลังจาก นี้	after this, from now on
+หลาย คน	many people
+หลาย อย่าง	many things
+หวัง ว่า	to hope that
+หาย ไป	to disappear, to be gone
+อยาก จะ	to want to, would like to
+อยู่ ที่ไหน	where is, where is it
+อยู่ บ้าน	to be at home, to stay at home
+อยู่ แล้ว	already, anyway
+อยู่ ใกล้	to be near, near
+อย่าง ชัดเจน	clearly
+อย่าง ต่อเนื่อง	continuously, steadily
+อย่าง มาก	greatly, very much
+อย่าง รวดเร็ว	quickly, rapidly
+อย่าง อื่น	something else, other things
+อย่าง เป็น ทางการ	officially
+ออก จาก บ้าน	to leave home, to leave the house
+ออก มา	to come out
+ออก ไป	to go out
+อะไร ก็ตาม	whatever, anything
+อะไร ก็ได้	anything, whatever you like
+อะไร บ้าง	what (more than one thing)
+อาจ จะ	may, perhaps
+อาจ เป็น	may be, might be
+อาทิตย์ ที่ แล้ว	last week; weeks ago (สองอาทิตย์ที่แล้ว: two weeks ago)
+อาทิตย์ นี้	this week
+อายุ เท่าไหร่	how old
+อีก คน	another person (ผู้ช่วยอีกคน: another assistant)
+อีก ครั้งหนึ่ง	once again
+อีก ด้วย	also, as well
+อีก ต่อไป	any longer, any more; with a negative: no longer
+อีก หนึ่ง	another, one more; in (อีกหนึ่งสัปดาห์: in a week)
+อีก อย่าง	another thing; besides
+เกิด อะไร ขึ้น	what happened, what is happening
+เกี่ยวข้อง กับ	related to, about
+เกือบ จะ	almost, nearly
+เข้า มา	to come in
+เชื่อ ว่า	to believe that
+เช่น กัน	also, as well, too
+เช่น เดียวกัน	likewise, the same, also
+เช้า นี้	this morning
+เดือน ที่ แล้ว	last month; months ago (สามเดือนที่แล้ว: three months ago)
+เดือน นี้	this month
+เท่า ที่	as far as, as much as (ถูกที่สุดเท่าที่หาได้: the cheapest you can find)
+เป็น ของ	to belong to (เป็นของฉัน: mine)
+เป็น คน	to be someone (อยากเป็นคนที่ถูกรัก: to want to be loved)
+เป็น ครั้งแรก	for the first time
+เป็น จำนวน มาก	in large numbers, a lot
+เป็น ประจำ	regularly
+เป็น พิเศษ	especially, particularly
+เป็น ยังไง	how is it, what is it like
+เป็น ยังไง บ้าง	how is it, how are things
+เป็น ส่วนใหญ่	mostly
+เป็น ห่วง	to worry, to be worried
+เป็น อย่าง ดี	very well
+เป็น อย่าง มาก	very much, greatly
+เป็น อย่างยิ่ง	extremely
+เป็น อย่างไร	how is it, what is it like
+เป็น อย่างไร บ้าง	how is it, how are things
+เป็น เพื่อน	to be friends (เป็นเพื่อนกับ: to be friends with)
+เป็น เรื่อง	to be a matter of; it is (เป็นเรื่องยาก: it is hard)
+เป็น ไง	how is it, how are things
+เป็น ไป ได้	possible
+เป็น ไป ไม่ ได้	impossible
+เพิ่ง จะ	just (เพิ่งจะตั้ง: have just set)
+เมื่อ คืน นี้	last night
+เมื่อ ปี ที่ แล้ว	last year
+เมื่อ เทียบ กับ	compared with
+เย็น นี้	this evening
+เรียก ว่า	to be called
+เรื่อง นี้	this matter, this
+เรื่อง อะไร	what, which (หนังเรื่องอะไร: which film); about what
+เร็ว ที่สุด	the fastest; as fast as possible
+เร็ว นี้	soon; recently (เมื่อเร็วๆ นี้: recently)
+เวลา ที่	the time when, when
+แค่ ไหน	how much, how far, how
+แตกต่าง จาก	different from
+แต่ ก็	but, but still
+แต่งงาน กับ	to marry, married to
+แทนที่ จะ	instead of
+แทบ จะ ไม่	hardly, barely
+แปล ว่า อะไร	what does it mean
+โดย ประมาณ	about, roughly
+โดย รวม	overall
+โดย ไม่	without
+โดย ไม่ ต้อง	without having to
+โดยทั่วไป แล้ว	in general, generally
+โดยเฉพาะ อย่างยิ่ง	especially
+ใคร ก็ตาม	anyone, whoever
+ใช่ ไหม	right, isn't it (at the end of a question)
+ใน กรณี ที่	in case
+ใน กรณี นี้	in this case
+ใน การ	in, in doing
+ใน ขณะนี้	at the moment, now
+ใน ชีวิต	in life
+ใน ช่วง	during
+ใน ด้าน	in terms of, in the field of
+ใน ตอนนี้	now, at the moment
+ใน ทันที	immediately, at once
+ใน ทาง ตรงกันข้าม	on the contrary, in contrast
+ใน ทุก	in every, in all
+ใน ประเทศ	in the country
+ใน ปัจจุบัน	at present, nowadays
+ใน ระหว่าง	during
+ใน รูปแบบ	in the form of
+ใน วัน นั้น	on that day
+ใน วันนี้	today, on this day
+ใน หมู่	among
+ใน อดีต	in the past
+ใน อนาคต	in the future
+ใน เรื่อง	on the matter of, about
+ใน เวลา นั้น	at that time
+ใน เวลา นี้	at this time, now
+ใน แง่	in terms of
+ใน โลก	in the world
+ใน ใจ	in your mind, in your heart (แผลในใจ: an emotional wound)
+ใน ไม่ ช้า	soon
+ให้ กับ	for, to
+ให้ ความสนใจ	to pay attention
+ได้ หรือ ไม่	can you, is it possible (at the end of a question)
+ได้ โปรด	please
+ได้ ไหม	can you, could you (at the end of a request)
+ไป ซื้อ ของ	to go shopping
+ไป ถึง	to reach, to arrive
+ไป ทำงาน	to go to work
+ไป เที่ยว	to go on a trip, to travel; to go out
+ไม่ ควร	should not
+ไม่ ชอบ	do not like
+ไม่ ต้อง	do not need to; do not
+ไม่ นาน	not long, soon
+ไม่ มี	there is no, do not have; without
+ไม่ มี ทาง	no way, never
+ไม่ มี อะไร	nothing
+ไม่ มี ใคร	nobody, no one
+ไม่ รู้	do not know
+ไม่ ว่า	no matter, regardless of
+ไม่ ว่า จะ	whether, no matter (ไม่ว่าจะเลือกทางไหน: whichever way you choose)
+ไม่ สามารถ	cannot
+ไม่ อยาก	do not want to
+ไม่ อย่าง นั้น	otherwise, or else
+ไม่ เพียง	not only
+ไม่ เพียงแต่	not only
+ไม่ ใช่	not, it is not
+ไม่ ได้	not, did not; cannot
+ไม่ค่อย ดี	not very good
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+ทั้ง ที่	even though; while
+ว่า ด้วย	about, concerning
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+ตาม ที่	as, according to what
+หรือ เปล่า	or not? (at the end of a question)
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+ทุก ท่าน	all of you, everybody (polite)
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+ใคร ขาย ไข่ไก่	who sells chicken eggs?
+เหนือ เกล้า เหนือ กระหม่อม	most graciously, most humbly (of a king or queen)

@@ -24,8 +24,6 @@
 แต่ง	Verb	to write, to compose
 โต	Adjective	big
 โต	Verb	to grow, to grow up
-นาย	Noun	Mr (before a man's name)
-นาย	Noun	boss, master
 งาน	Noun	work, job
 งาน	Noun	event, party
 ราว	Adverb	about, around (a number)
@@ -33,7 +31,6 @@
 ประจำ	Adverb	regularly
 ผลงาน	Noun	work (what someone has made), achievement
 สูญ	Verb	to be lost, to disappear
-ถ่าย	Verb	to take (a photo), to film
 ชวน	Verb	to invite
 จด	Verb	to note down
 ตำรา	Noun	textbook
@@ -48,8 +45,6 @@
 ทุ่ม	Noun	an hour of the evening, counted from 7 pm (หนึ่งทุ่ม: 7 pm)
 ทุ่ม	Verb	to put (money, effort) into
 โมง	Noun	o'clock (in the daytime)
-สัก	Adverb	just, about (before a number)
-สัก	Verb	to tattoo
 น้ำใจ	Noun	kindness, thoughtfulness
 ข้า	Pronoun	I, me (in old stories, or between close friends)
 นับถือ	Verb	to respect
@@ -57,36 +52,29 @@
 ผู้	Noun	person who, someone who (before a verb or adjective)
 แห่ง	Preposition	of
 แห่ง	Classifier	(counts places: สามแห่ง, three places)
-เสีย	Verb	to lose, to pay
-เสีย	Verb	to break down, to go bad
-เสีย	Particle	(after a verb: completely, and be done with it)
 ทรง	Verb	(royal: before a verb, for what a king, queen or god does)
 ทรง	Noun	shape, style
 พระองค์	Pronoun	he, she, you (of a king, queen or god)
 ไม่ใช่	Verb	is not, are not
 ณ	Preposition	at, in, on (formal)
-ขวาง	Verb	to block, to be in the way
 หนึ่ง	Numeral	one
 หนึ่ง	Determiner	a, a certain (after a noun and its counting word)
 เห็น	Verb	to see
-รอบ	Noun	round, turn
-รอบ	Preposition	around
-นัก	Prefix	(makes a person who does it: นักร้อง singer)
 นัก	Adverb	very, so much
+นัก	Prefix	a person who does (นักเรียน: student)
 คืน	Noun	night
 คืน	Verb	to return, to give back
 บริเวณ	Noun	area
 พรรค	Noun	political party
-เกิด	Verb	to happen
-เกิด	Verb	to be born
+เกิด	Verb	to happen; to be born
 สหราชอาณาจักร	Noun	United Kingdom
 ต่าง	Adjective	different
 สงบ	Adjective	calm, peaceful
 อายุ	Noun	age
 อายุ	Verb	to be … years old
 พัก	Verb	to rest, to stay
-พอ	Adverb	enough
 พอ	Conjunction	as soon as, when
+พอ	Adverb	enough
 หมด	Verb	to run out, to be used up
 หมด	Adverb	completely, all
 ชาว	Noun	people (of a place or group: ชาวไทย Thai people)
@@ -102,7 +90,6 @@
 ลูก	Noun	child (son or daughter)
 พร้อม	Adjective	ready
 พร้อม	Adverb	together, at the same time
-เชิง	Prefix	(makes a describing word: เชิงบวก positive)
 กริ่ง	Noun	bell
 ตรง	Adjective	straight, direct
 ตรง	Preposition	at, right at
@@ -379,7 +366,6 @@
 ถือ	Verb	to hold, to carry, to consider
 ทั่ว	Preposition	all over, throughout
 ฝ่าย	Noun	side, party, department
-ตั้ง	Verb	to set up, to place, to be located
 ตอน	Noun	time, part, episode
 ระบุ	Verb	to state, to specify, to identify
 ปฏิบัติ	Verb	to carry out, to practise, to treat
@@ -403,7 +389,7 @@
 แยก	Verb	to separate, to split
 ฉนวน	Noun	insulation; a strip of land, as in the Gaza Strip
 เกิน	Verb	to go over, to exceed
-เกิน	Adverb	too, more than
+เกิน	Adverb	too, too much; over
 เล็กน้อย	Adjective	small, slight
 เล็กน้อย	Adverb	a little, slightly
 พื้นฐาน	Noun	basis, foundation
@@ -433,14 +419,12 @@
 ที่รัก	Noun	darling, dear
 ที่รัก	Adjective	beloved
 สะสม	Verb	to collect, to save up
-รูป	Noun	picture, photo, shape
 ปกครอง	Verb	to rule, to govern
 สอบสวน	Verb	to investigate, to question
 บริหาร	Verb	to manage, to run
 ตรา	Noun	seal, mark, brand
 ร้อง	Verb	to cry out, to sing
 ขั้น	Noun	step, stage, level
-ชม	Verb	to watch, to visit, to praise
 เสด็จ	Verb	to go, to come (of royalty)
 ทั้งหลาย	Adjective	all
 ธรรมดา	Adjective	ordinary, normal
@@ -460,7 +444,6 @@
 ล่ม	Verb	to sink, to collapse, to crash
 วาง	Verb	to put, to lay
 ตัวเลข	Noun	number, figure
-ลุก	Verb	to get up, to rise
 คนร้าย	Noun	criminal, culprit
 ท้อง	Noun	belly, stomach
 รอย	Noun	mark, trace
@@ -472,7 +455,6 @@
 ด่าน	Noun	checkpoint, barrier
 วิเศษ	Adjective	wonderful, magic
 กวน	Verb	to stir, to bother
-ยื่น	Verb	to hand over, to submit
 ออกเสียง	Verb	to pronounce, to vote
 ลำบาก	Adjective	hard, difficult
 ถอย	Verb	to move back, to retreat
@@ -524,7 +506,6 @@
 วันที่	Noun	date
 พระ	Noun	Buddhist monk, holy image; also a title before holy or royal names
 ตนเอง	Pronoun	yourself, your own (myself, himself …)
-ตน	Pronoun	yourself (myself, himself …)
 สู่	Preposition	to, towards
 ร่วม	Verb	to join, to take part, to share
 ร่วม	Adverb	together, jointly
@@ -553,7 +534,6 @@
 ยอดขาย	Noun	sales, sales total
 บรรดา	Adjective	all, all the
 ดัง	Adjective	loud, famous
-คอย	Verb	to wait
 สติ	Noun	awareness, consciousness, presence of mind
 การเงิน	Noun	finance, money matters
 ทั้งนี้	Adverb	in this matter, on this point
@@ -573,10 +553,6 @@
 ได้แก่	Conjunction	namely, such as
 เรื่อย	Adverb	all the time, on and on
 เมตร	Noun	metre
-ชา	Noun	tea
-ชา	Adjective	numb
-เจ้า	Noun	prince, lord, spirit
-เจ้า	Pronoun	you (old-fashioned)
 ทัพ	Noun	army
 หลากหลาย	Adjective	varied, diverse
 กษัตริย์	Noun	king
@@ -615,7 +591,6 @@
 กิโลเมตร	Noun	kilometre
 แถบ	Noun	area, strip, band
 หลักสูตร	Noun	course, curriculum
-ค่อย	Adverb	gradually, then
 ลับ	Adjective	secret
 เพื่อนบ้าน	Noun	neighbour
 ถดถอย	Verb	to decline
@@ -640,8 +615,6 @@
 มั่น	Adjective	firm, sure
 เบาะ	Noun	cushion, seat
 ใช้งาน	Verb	to use, to be in use
-เกาะ	Noun	island
-เกาะ	Verb	to hold on to, to cling to
 ช้าง	Noun	elephant
 หัวล้าน	Adjective	bald
 เทียม	Adjective	artificial, false
@@ -654,3 +627,186 @@
 แรง	Adjective	strong
 แรง	Noun	force, strength
 เชน	Noun	chain (of shops); also Jain
+จัง	Adverb	very, so much
+จับมือ	Verb	to take someone's hand; to shake hands
+ชัก	Verb	to pull; also: to begin to (ชักจะ)
+ชักกะเย่อ	Noun	tug of war
+พาย	Verb	to row, to paddle; also: a paddle; pie
+เบ่ง	Verb	to show off, to act big; to push hard
+จอม	Noun	chief, master; the greatest at something; top, peak
+จ้วง	Verb	to dip deep and pull (when rowing); to stab
+ลำ	Classifier	used to count boats and planes; also: trunk, stalk
+ขัน	Verb	to crow (of a cock); to tighten, to screw; also: a bowl for water
+ตัวผู้	Noun	a male animal
+สนิท	Adverb	completely, soundly (หลับสนิท: sound asleep); also: close, intimate
+กล่าว	Verb	to say, to state
+พา	Verb	to take or bring someone; พากัน: to do something together
+แสน	Adverb	very, so very; also: hundred thousand
+เนปาลี	Proper noun	Nepali (the language)
+ลักกี้	Proper noun	Lucky (a name)
+ผม	Pronoun	I, me (said by a man)
+ผม	Noun	hair (on the head)
+กันเอง	Adjective	friendly, informal
+กันเอง	Adverb	among themselves
+ยัง	Adverb	still, yet
+ยัง	Preposition	to, towards (ไปยัง: go to)
+ไกล่เกลี่ย	Verb	to mediate, to settle a dispute
+ปฏิเสธ	Verb	to refuse, to deny
+ของ	Noun	thing, things
+เจ้า	Noun	a friendly word before an animal or a child (เจ้าลิง: the little monkey); prince, lord
+เจ้า	Pronoun	you (old-fashioned)
+ใส่	Verb	to put on, to wear; to put in
+เบา	Adjective	light; soft, low (of a voice)
+ไง	Particle	you see, of course (at the end of a sentence); how
+คอย	Verb	to wait; to keep doing, to always be there to (คอยช่วย: always there to help)
+ค่อย	Adverb	gradually; then, only then
+ยื่น	Verb	to reach out, to stretch out; to hand over, to submit
+นาย	Noun	you (between boys or men); Mr (before a man's name)
+นาย	Noun	boss, master
+ตั้ง	Verb	to set up, to place, to stand; as much as (before an amount)
+ดอก	Classifier	used to count flowers
+ดอก	Noun	flower
+คัน	Classifier	used to count vehicles, umbrellas and other things with a handle
+คัน	Adjective	itchy
+ตน	Pronoun	yourself, himself, herself; self
+ตน	Classifier	used to count witches, giants and ghosts
+หอม	Adjective	fragrant, sweet-smelling
+หอม	Verb	to sniff, to kiss on the cheek
+หึ่ง	Adverb	buzzing
+เอ่ย	Verb	to speak, to say
+เอ่ย	Particle	I wonder (at the end of a question)
+ขี้	Noun	dung; shavings, dust (ขี้ดินสอ: pencil shavings); also before a word: often, given to (ขี้อาย: shy)
+โดน	Verb	to be hit by, to touch; to have something unpleasant done to you (โดนดุ: to get scolded)
+ต่างหาก	Adverb	rather, instead; separately
+โปรด	Adjective	favourite
+โปรด	Verb	please (in a polite request); to be fond of
+ดัน	Verb	to push; to do something contrary to what was wanted
+เอ	Interjection	hmm (wondering)
+แบน	Adjective	flat
+ปุ๋ย	Noun	fertiliser
+ปุ๋ย	Adverb	soundly (หลับปุ๋ย: fast asleep)
+ไหว	Verb	to be able to bear, to be strong enough (after a verb); to move, to sway
+ท่า	Noun	posture, position; pier
+ซ้อน	Verb	to stack, to pile up; to lie one upon another
+ดุ	Verb	to scold
+ดุ	Adjective	fierce
+ส้ม	Noun	orange (the fruit and the colour)
+แหวะ	Interjection	yuck!
+ปิดปาก	Verb	to cover your mouth; to silence
+ระเบียบ	Noun	order, tidiness; rule, regulation
+กรุ่น	Adjective	gently fragrant; smouldering
+รก	Adjective	messy, overgrown
+รก	Noun	placenta
+ปลอก	Noun	cap, case; collar
+เชิง	Noun	foot, base (of a mountain); in the manner of (เชิงบวก: in a positive way)
+ทอด	Verb	to fry; to stretch, to lie across
+หัก	Verb	to break; to swerve
+มุง	Verb	to crowd round; to roof, to thatch
+ชา	Adjective	numb
+ชา	Noun	tea
+มัว	Verb	to be busy only with (มัวแต่ดู: to do nothing but watch)
+มัว	Adjective	dim, blurred
+ปัดฝุ่น	Verb	to dust, to dust off
+จุด	Noun	spot, dot, point
+จุด	Verb	to light (a fire)
+เจ้าตัว	Noun	little one (เจ้าตัวน้อย: the little one); the person concerned
+ฉายา	Noun	nickname
+พัด	Verb	to blow (of the wind); to fan
+พัด	Noun	fan
+ขวาง	Verb	to block, to be in the way; crosswise
+ขัด	Verb	to scrub, to polish; to interrupt, to go against
+ถ่าย	Verb	to take (a photo), to film; to go to the toilet
+ละเอียด	Adjective	fine (of powder or sand); detailed, thorough
+เจียม	Verb	to be modest, to know your place
+เกาะ	Noun	island
+เกาะ	Verb	to perch, to cling to, to hold on to
+แฟน	Noun	boyfriend or girlfriend; fan
+สัก	Adverb	just, about, some (สักครั้ง: just once)
+สัก	Verb	to tattoo
+รังผึ้ง	Noun	beehive, honeycomb
+เสีย	Verb	to lose, to pay; to break down, to go bad
+เสีย	Adverb	a word for emphasis (เสียอีก: even more; เสียเลย: just, simply)
+ชม	Verb	to praise; to watch, to visit
+หนู	Pronoun	I, me (said by a child or a young woman); you (to a child); a friendly word before a child's name
+หนู	Noun	mouse, rat
+ออก	Verb	to go out, to leave; out (เดินออก: to walk out)
+ออก	Adverb	able to (นึกไม่ออก: cannot think of it)
+ข้าง	Noun	side; one of a pair
+ข้าง	Preposition	beside
+เดี๋ยว	Adverb	in a moment, soon; wait
+บ้าง	Adverb	some, a little; too, in turn
+ดูด	Verb	to suck; to attract, to stick to (of a magnet)
+ตา	Noun	eye; grandfather (mother's father)
+กอง	Noun	pile, heap; troop, division
+เท่า	Adjective	equal, the same size as; times (สองเท่า: twice as much)
+เย็บ	Verb	to sew; to staple
+สุด	Adverb	the most, furthest
+เม็ด	Noun	grain, seed, drop (of rain); used to count small round things
+แถม	Conjunction	besides, on top of that
+แถม	Verb	to give as an extra
+เสียใจ	Verb	to be sad, to be sorry
+เส้น	Noun	line, thread; used to count long thin things
+ลุก	Verb	to get up, to rise; to flare up, to blaze
+ชั้น	Noun	floor, level; class, school year
+ซอง	Noun	packet, wrapper, envelope
+สู้	Verb	to fight; to stand up to
+จับ	Verb	to hold, to catch; to touch
+เมา	Adjective	drunk; travel-sick (เมารถ: carsick)
+บาดเจ็บ	Verb	to be hurt, to be injured
+บ่น	Verb	to complain, to grumble
+หุบ	Verb	to close, to fold up (of petals, an umbrella)
+ขบวน	Noun	procession; used to count trains
+ตื่น	Verb	to wake up, to be awake
+เปิด	Verb	to open, to turn on
+ที	Noun	time, occasion; turn
+ซุก	Verb	to tuck away, to snuggle up
+กล่อม	Verb	to lull to sleep, to soothe
+กำหนด	Verb	to fix, to set, to decide
+กำหนด	Noun	schedule, date set
+ก้น	Noun	bottom
+ตาย	Verb	to die, to be dead
+ตาย	Interjection	oh no! (ตายแล้ว: oh no!, oh dear!)
+ไข	Verb	to unlock; to wind (a clock)
+โชย	Verb	to blow gently, to waft
+สด	Adjective	fresh; bright (of a colour)
+กว้างขวาง	Adjective	spacious, wide; generous
+รูป	Noun	picture, photo; shape
+ใด	Determiner	which, any
+รอบ	Noun	round, turn; around (รอบบ้าน: around the house)
+ละมุด	Noun	sapodilla (a sweet brown fruit); also a name
+นิล	Noun	a black gemstone; also a name
+ตรัง	Proper noun	Trang (a province in southern Thailand); also a name
+มะพร้าว	Noun	coconut; also a name
+พุทรา	Noun	jujube (a small sweet fruit); also a name
+ต่อไป	Adverb	next, later; on, still (ทำต่อไป: to go on doing)
+สี	Noun	colour; paint
+สี	Verb	to rub; to play (a violin)
+กิน	Verb	to eat; to use up (กินไฟ: to use a lot of electricity)
+ผลอย	Adverb	without meaning to (ผลอยหลับ: to doze off)
+หล้า	Noun	earth, land; also a name
+พุดซ้อน	Noun	gardenia (a white flower); also a name
+ฮัมซา	Proper noun	Hamza (a first name)
+โรมิโอ	Proper noun	Romeo (a first name)
+เอื้อก	Interjection	the sound of a gulp
+หรือเปล่า	Adverb	or not, at the end of a question (ใช่หรือเปล่า: is it so?)
+เช่นกัน	Adverb	too, also, likewise
+เมื่อวาน	Adverb	yesterday
+รวมถึง	Preposition	including, as well as
+มัวแต่	Adverb	too busy with one thing to do another (มัวแต่เล่น: to do nothing but play)
+ด้วยซ้ำ	Adverb	even (at the end of what is said)
+ก่อนอื่น	Adverb	first of all
+ผู้ต้องหา	Noun	suspect, a person accused of a crime
+เถอะ	Particle	let's, do (ไปกันเถอะ: let's go)
+น่ะ	Particle	you know (added to soften what is said)
+ละ	Particle	then, now (added to soften what is said)
+จ้ะ	Particle	yes, all right (friendly)
+ก็ได้	Adverb	all right, fine; any will do (อะไรก็ได้: anything)
+จง	Auxiliary	added to give an order (จงฟัง: listen!)
+ซิ	Particle	added to make a request stronger (ดูซิ: look!)
+ซี	Particle	added to make a request stronger (ดูซี: look!)
+เนี่ย	Particle	this, right here (added for emphasis)
+ซะ	Particle	added for emphasis (ไปซะ: go away!)
+มิ	Adverb	not (in formal writing)
+ฝรั่งเศส	Proper noun	France; French
+ตก	Verb	to fall (ฝนตก: it is raining); to drop
+ปาก	Noun	mouth

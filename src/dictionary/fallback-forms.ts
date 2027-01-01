@@ -442,11 +442,13 @@ export function longEndings(language: string): string[] {
 /**
  * Portuguese infinitives lose their final r before a pronoun joined with a hyphen, and take an accent: pegá-los,
  * mantê-la, perseguí-lo, compô-lo. The page splits the word at the hyphen, and the dictionary seldom has "pegá" or
- * "mantê", so the infinitive is tried: the accented vowel unaccented, then r.
+ * "mantê", so the infinitive is tried: the accented vowel unaccented, then r. The form for "we" loses its s before -nos
+ * and -lo: encontramo-nos is encontramos.
  */
 const PORTUGUESE_CLIPPED: Record<string, string> = { á: 'ar', ê: 'er', í: 'ir', ô: 'or' };
 
 function portugueseForms(word: string): string[] {
+  if (word.endsWith('mo')) return [`${word}s`];
   const last = word.slice(-1);
   const stem = word.slice(0, -1);
   const ending = PORTUGUESE_CLIPPED[last];
@@ -501,8 +503,7 @@ function finnishForms(word: string): string[] {
       forms.push(rest);
     }
   }
-  const owner = withoutFinnishOwner(rest);
-  if (owner) forms.push(owner);
+  forms.push(...withoutFinnishOwner(rest));
   forms.push(...withoutOldThirdPerson(rest));
   return forms;
 }
@@ -523,15 +524,21 @@ function withoutOldThirdPerson(word: string): string[] {
 const FINNISH_OWNERS = ['nsa', 'nsä', 'mme', 'nne', 'ni', 'si'];
 
 /**
- * The word without its ending for whose it is: aittansa is aitta. After a case ending the ending is a long vowel and n
- * (kolinallaan "with its clatter" is kolinalla, aittaansa "into his storehouse" is aittaan), so that is taken off too.
+ * The word without its ending for whose it is: aittansa is aitta. The n of a case ending is dropped before it, so the
+ * word is tried with an n too: puhuneensa "that they had spoken" is puhuneen, talouteensa "into their economy" is
+ * talouteen (27 Dec 2026: that n finds 118 more words of UD Finnish TDT and FTB, read by eye). After a case ending
+ * the ending is a long vowel and n (kolinallaan "with its clatter" is kolinalla, aittaansa "into his storehouse" is
+ * aittaan), so that is taken off too.
  */
-function withoutFinnishOwner(word: string): string | null {
+function withoutFinnishOwner(word: string): string[] {
   // -ksi is the case ending "into, as" (rankaisuksi "as punishment"), not "your".
   const owner = FINNISH_OWNERS.find((ending) => word.endsWith(ending) && !word.endsWith('ksi') && word.length - ending.length >= MIN_FINNISH_STEM);
-  if (owner) return word.slice(0, -owner.length);
-  const longVowel = /^(.{3,}([aeiouyäö]))\2n$/u.exec(word);
-  return longVowel ? (longVowel[1] ?? null) : null;
+  if (owner) {
+    const owned = word.slice(0, -owner.length);
+    return [owned, `${owned}n`];
+  }
+  const longVowel = /^(.{3,}([aeiouyäö]))\2n$/u.exec(word)?.[1];
+  return longVowel ? [longVowel] : [];
 }
 
 /** The 's of an English possessive ("the bank's closure"), with either apostrophe. */
@@ -611,15 +618,27 @@ const FORMS: Record<string, (word: string) => string[]> = {
   tr: turkishForms,
 };
 
-/** The forms to try after `word` itself, without repeats and without the word itself. Empty for a language without rules. */
+/**
+ * A word joined by a hyphen is in its dictionary form when its last word is: Russian юго-восточной is юго-восточный
+ * "south-eastern". The tables of forms have the last word, not the whole, which was shown as its parts (27 Dec 2026).
+ */
+function hyphenatedDictionaryForm(language: string, word: string): string | null {
+  const lastStart = word.lastIndexOf('-') + 1;
+  const last = word.slice(lastStart);
+  const form = lastStart > 1 && last ? tableForm(language, last) : null;
+  return form ? word.slice(0, lastStart) + form : null;
+}
+
 /** The most other forms to look up for a word; Arabic writes up to five things onto a word, each taken off in turn, and some have two dictionary forms to try. */
 export function fallbackLimit(language: string): number {
   return language === 'ar' ? 8 : 3;
 }
 
+/** The forms to try after `word` itself, without repeats and without the word itself. Empty for a language without rules. */
 export function fallbackForms(language: string, word: string): string[] {
   // The analyser's own reading of the word comes first: it knows 해님 is 해 + 님, where a list of endings guesses.
   const head = analysedHead(word, language);
-  const forms = [...(head ? [head] : []), ...(FORMS[language]?.(word) ?? [])];
+  const joined = hyphenatedDictionaryForm(language, word);
+  const forms = [...(head ? [head] : []), ...(joined ? [joined] : []), ...(FORMS[language]?.(word) ?? [])];
   return [...new Set(forms)].filter((form) => form !== word);
 }

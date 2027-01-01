@@ -54,20 +54,12 @@ async function readContents(page) {
 }
 
 /** Bottom bar in one of its settings (Settings, Page), as the app keeps it; the page is reloaded to show it. */
-async function bottomBarShowing(page, shows, known = 'hide') {
-  await page.evaluate(
-    (s, k) => {
-      localStorage.setItem('hilight-bottom-bar', s);
-      localStorage.setItem('hilight-bottom-bar-known', k);
-    },
-    shows,
-    known,
-  );
+async function bottomBarShowing(page, shows) {
+  await page.evaluate((s) => localStorage.setItem('hilight-bottom-bar', s), shows);
   await page.reload();
   await page.waitForBook({ timeout: 30_000 });
   await page.waitFor(() => document.querySelector('#footline .footline-how') || null, { timeout: 15_000, message: `the bottom bar with ${shows}` });
-  // The known share keeps its room, hidden, with a stand-in "0% known" while the book is counted (PR 1172): read it once counted.
-  await page.waitFor(() => !document.querySelector('#footline .footline-words-waiting'), { timeout: 30_000, message: 'the known share counted' });
+  // How much is known comes once the book is counted; not at all while little of it is known.
   await settle(page, 1000);
   return bottomBar(page);
 }
@@ -132,9 +124,9 @@ async function readPractice(page) {
 /** The start page, reached from the book's name (the shelf, then Start page): "44% read" beside the book. */
 async function readStartPage(page) {
   await page.moreBooks();
-  await page.waitFor(() => document.querySelector('.start-recent-book') || null, { message: 'the start page with the recent books', timeout: 10_000 });
+  await page.waitFor(() => document.querySelector('.home-first') || null, { message: 'the start page with the recent books', timeout: 10_000 });
   await settle(page, 800);
-  const text = flat(await page.evaluate(() => document.querySelector('.start-recent-book')?.textContent ?? ''));
+  const text = flat(await page.evaluate(() => document.querySelector('.home-first')?.textContent ?? ''));
   return { read: text.match(/(\d+)% read/)?.[1] ?? null, text: text.slice(0, 200) };
 }
 
@@ -216,7 +208,7 @@ async function screensAgree(ctx, size) {
   const chapterOf = of.how?.match(/Chapter ([\d,]+) of ([\d,]+)/);
   differ('the bottom bar\'s "Chapter N of M": N, and Contents\' "You are here"', number(chapterOf?.[1]), hereAt + 1);
   differ('the bottom bar\'s "Chapter N of M": M, and Contents\' chapters', number(chapterOf?.[2]), contents.length);
-  const book = await bottomBarShowing(page, 'book', 'show');
+  const book = await bottomBarShowing(page, 'book');
   const bookShare = number(book.all.match(/([\d,]+)% of the book/)?.[1]);
   const barKnown = number(book.all.match(/([\d,]+)% known/)?.[1]);
   if (barKnown !== null) differ('known share of the book: the bottom bar and Vocabulary', barKnown, number(vocabulary.known));
@@ -225,7 +217,7 @@ async function screensAgree(ctx, size) {
   const start = await readStartPage(page);
   differ('how far through the book: the bottom bar ("% of the book") and the start page ("% read")', bookShare, number(start.read));
   // Back to the book by its row in Recent books.
-  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('.start-recent-open')));
+  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('.home-first')));
   await page.click(row.x, row.y);
   await settle(page, 1500);
   await page.waitForBook({ timeout: 30_000 });
@@ -326,7 +318,7 @@ export async function laptopBookPercentAgreesAndNeverGoesDown(ctx) {
   await page.waitFor(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup') || null, { timeout: 30_000, message: 'the backup added' });
   await page.escapeOut({ message: 'Backups closed' });
   await settle(page, 600);
-  const startText = () => page.evaluate(() => [...document.querySelectorAll('.start-book, .start-current')].map((e) => e.textContent).join(' '));
+  const startText = () => page.evaluate(() => [...document.querySelectorAll('.home')].map((e) => e.textContent).join(' '));
   // Before the book is opened here its text was never measured: no guess from its files.
   const before = (await startText()).match(/(\d+)% read/)?.[1] ?? null;
   await page.clickButton('Continue reading', { timeout: 10_000 });
@@ -355,8 +347,8 @@ export async function laptopBookPercentAgreesAndNeverGoesDown(ctx) {
 }
 
 /**
- * The chapter end and Practice's start say the same figures for the next chapter (R21 B, lucia-8: 79% at the chapter
- * end and 78% "next 28 pages" in Practice a minute later). The reader reaches the chapter end, opens what they marked,
+ * The chapter end and Practice's start warm up for the same chapter (R21 B, lucia-8: the next chapter at the chapter end,
+ * and "next 28 pages" in Practice a minute later). The reader reaches the chapter end, opens what they marked,
  * and opens Practice with the chapter end on screen.
  */
 async function chapterEndAndPracticeAgree(ctx, size) {
@@ -371,24 +363,18 @@ async function chapterEndAndPracticeAgree(ctx, size) {
   // The reader stops where the chapter's end title is at the top of the screen, its cards below.
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-title').scrollIntoView({ block: 'start' }));
   await settle(page, 800);
-  const atEnd = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-warmup .known-share-key b')].map((b) => b.textContent));
-  await openPlace(page, 'Practice', '.practice-content[open]');
-  await page.waitFor(() => document.querySelector('.practice-source .known-share-key'), { timeout: 15_000, message: "Practice's warm-up" });
-  const practice = await page.evaluate(() => ({
-    where: document.querySelector('.practice-source-where')?.textContent ?? '',
-    figures: [...document.querySelectorAll('.practice-source .known-share-key b')].map((b) => b.textContent),
-  }));
-  assert.ok(practice.where.includes(NEXT_CHAPTER), `Practice warms up for ${NEXT_CHAPTER}, as the chapter end does: "${practice.where}"`);
-  assert.deepEqual(practice.figures, atEnd, 'the same figures at the chapter end and in Practice');
-  // Gone on to that chapter, on its first page: Practice still says what the chapter end said.
+  const whereInPractice = async () => {
+    await openPlace(page, 'Practice', '.practice-content[open]');
+    return page.waitFor(() => document.querySelector('.practice-source-where')?.textContent, { timeout: 15_000, message: "Practice's warm-up" });
+  };
+  assert.ok((await whereInPractice()).includes(NEXT_CHAPTER), `Practice warms up for ${NEXT_CHAPTER}, as the chapter end does`);
+  // Gone on to that chapter, on its first page: Practice still warms up for it.
   await closeAll(page);
   await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => /^Go on to/.test(b.textContent.trim()))?.click());
   await page.waitFor((name) => document.querySelector('#footline')?.textContent.includes(name) || null, { timeout: 15_000, message: `${NEXT_CHAPTER} open` }, NEXT_CHAPTER);
   await settle(page, 1200);
-  await openPlace(page, 'Practice', '.practice-content[open]');
-  await page.waitFor(() => document.querySelector('.practice-source .known-share-key'), { timeout: 15_000, message: "Practice's warm-up" });
-  const onIt = await page.evaluate(() => [...document.querySelectorAll('.practice-source .known-share-key b')].map((b) => b.textContent));
-  assert.deepEqual(onIt, atEnd, `the same figures on ${NEXT_CHAPTER}'s first page as at the end of the chapter before`);
+  const where = await whereInPractice();
+  assert.ok(where.includes(NEXT_CHAPTER) || where.includes('next'), `the same pages on ${NEXT_CHAPTER}'s first page: "${where}"`);
   await page.close();
 }
 

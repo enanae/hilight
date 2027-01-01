@@ -33,6 +33,7 @@ import { analyserBookText, type LoadedAnalyser } from './index';
 import { everySlice } from './every-slice';
 import { isWhole, type KeptBook, type KeptPart, type KeptSplits, type ReadPart } from './kept-splits';
 import { tokensBetween } from './tokens-between';
+import { heavyWorkWaits, untilHeavyWorkMayGoOn } from '../../out-of-sight';
 import { whileItMoves } from '../../while-it-moves';
 
 /** A request to the worker to split texts. */
@@ -634,6 +635,9 @@ export function ownBuffer(bytes: Uint8Array): ArrayBuffer {
 /** How long a worker may go unasked before it is ended, which gives its memory back (see SleepingWorker). */
 export const SLEEP_AFTER_MS = 20_000;
 
+/** What a request to a worker comes to when the worker was ended with the page out of sight. */
+const PUT_AWAY = Symbol('put away');
+
 /** A worker that splits texts, as startAnalyserWorker gives it. */
 export interface StartedWorker<Piece> {
   worker: Worker;
@@ -647,6 +651,9 @@ export interface StartedWorker<Piece> {
  * way to give it back. The page holding Kiwi's 650 MB the whole time it was
  * open was closed by the iPhone mid-read (Ane, 14 Dec 2026). Without `first`,
  * it starts asleep: a book whose splits were kept opens without it.
+ *
+ * Out of sight, it is ended as soon as it is idle. On a phone or tablet it is ended then even in the middle of a book: the
+ * texts it was at are asked for again once the reader sees the page, and the split goes on from there.
  */
 export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
   /** The language pack it runs, for crash-guard.ts (set by the pack's loader). */
@@ -655,6 +662,12 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
   private asking = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
+  /** Whether the worker has started: until then its files may still be downloading, which goes on out of sight. */
+  private started: boolean;
+  /** How many times the worker was ended at work because the page went out of sight: another tab may have gone on since. */
+  timesPutAway = 0;
+  /** Tells each request the worker is at that it was put away, and is to be made again (putAway). */
+  private readonly atWork = new Set<() => void>();
   /** Counts ends, so that a start that waited for the turn while the worker was ended gives the turn back. */
   private ends = 0;
 
@@ -664,11 +677,13 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
     private readonly sleepAfterMs: number = SLEEP_AFTER_MS,
   ) {
     this.current = first ? Promise.resolve(first) : null;
+    this.started = first !== null;
     this.sleepLater();
   }
 
   /** Start the worker now if it is not running, telling how far the start has got; rejects when it fails to start. */
   async wake(onProgress?: (fraction: number) => void): Promise<void> {
+    await untilHeavyWorkMayGoOn();
     if (this.stopped) throw new Error('The analyser was released');
     this.cancelSleep();
     const started = (this.current ??= this.startMakingRoom(onProgress));
@@ -692,20 +707,34 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
   }
 
   async analyse(texts: string[]): Promise<Piece[][]> {
+    for (;;) {
+      await untilHeavyWorkMayGoOn();
+      const answer = await this.ask(texts);
+      if (answer !== PUT_AWAY) return answer;
+    }
+  }
+
+  private async ask(texts: string[]): Promise<Piece[][] | typeof PUT_AWAY> {
     if (this.stopped) throw new Error('The analyser was released');
     this.asking++;
+    let tellPutAway = () => {};
+    const putAway = new Promise<typeof PUT_AWAY>((resolve) => (tellPutAway = () => resolve(PUT_AWAY)));
+    this.atWork.add(tellPutAway);
     this.cancelSleep();
     try {
       const started = (this.current ??= this.startMakingRoom());
       try {
         const { backend } = await started;
-        return await whileItMoves(ANSWER_SECONDS, () => backend.analyse(texts));
+        // Out of sight since it was asked to start: ended below, and asked again later.
+        if (heavyWorkWaits()) return PUT_AWAY;
+        return await Promise.race([putAway, whileItMoves(ANSWER_SECONDS, () => backend.analyse(texts))]);
       } catch (error) {
         // A worker that failed or stopped is started afresh at the next request.
         if (this.current === started) this.end();
         throw error;
       }
     } finally {
+      this.atWork.delete(tellPutAway);
       this.asking--;
       this.afterAnswer();
     }
@@ -724,6 +753,15 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
     this.end();
   }
 
+  putAway(): void {
+    if (!this.started) return;
+    if (!heavyWorkWaits()) return this.sleepNow();
+    this.cancelSleep();
+    if (this.atWork.size > 0) this.timesPutAway++;
+    for (const tellPutAway of this.atWork) tellPutAway();
+    this.end();
+  }
+
   /** Start the worker once it holds the turn among the big workers: a built-in voice has ended (big-workers.ts). */
   private async startMakingRoom(onProgress?: (fraction: number) => void): Promise<StartedWorker<Piece>> {
     const ends = this.ends;
@@ -732,17 +770,19 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
       endTurn(this);
       throw new Error('The analyser was put to sleep before it started');
     }
-    return whileItMoves(ANSWER_SECONDS, (moved) =>
+    const worker = await whileItMoves(ANSWER_SECONDS, (moved) =>
       this.start((fraction) => {
         moved();
         onProgress?.(fraction);
       }),
     );
+    if (ends === this.ends) this.started = true;
+    return worker;
   }
 
-  /** Once an answer is given: end at once if another big worker waits for the turn, else after a while unasked. */
+  /** Once an answer is given: end at once if another big worker waits for the turn, or heavy work waits, else after a while unasked. */
   private afterAnswer(): void {
-    if (this.asking === 0 && someoneWaits() && this.current !== null) {
+    if (this.asking === 0 && (someoneWaits() || heavyWorkWaits()) && this.current !== null) {
       this.cancelSleep();
       this.end();
     } else this.sleepLater();
@@ -766,6 +806,7 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
     this.ends++;
     const ending = this.current;
     this.current = null;
+    this.started = false;
     void ending?.then(
       ({ worker }) => worker.terminate(),
       () => undefined,

@@ -93,6 +93,13 @@ export function lesserExampleAround(span: HTMLElement, language: string): string
   return exampleQuality(sentence.text, language) === null ? null : tidyExample(sentence.text);
 }
 
+/** The line the reader met the word in, tidied, whole sentence or not: a heading or a short line ("المستوى 1"). Null in a list or a table. */
+export function lineAround(span: HTMLElement, language: string): string | null {
+  if (isInside(span, NOT_SENTENCES)) return null;
+  const sentence = sentenceAround(span, language);
+  return sentence && !sentence.inList ? tidyExample(sentence.text) : null;
+}
+
 /** Whether the span is inside what the selector names, or inside the book's own contents. */
 function isInside(span: HTMLElement, selector: string): boolean {
   if (span.closest(selector) !== null) return true;

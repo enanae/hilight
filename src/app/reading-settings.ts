@@ -1,5 +1,6 @@
 /** How the reader has set the book and the definitions, kept in localStorage. */
-import { computed, effect, signal } from '@preact/signals';
+import { computed, effect } from '@preact/signals';
+import { keptSetting, onceChosen, oneOf, onOrOff } from '../kept-setting';
 import type { JapaneseWordData } from '../text/analysers/index';
 import { readStored, writeStored } from '../storage';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
@@ -17,15 +18,15 @@ export const FONT_SIZE_KEY = 'hilight-text-size';
 const OLD_FONT_SIZE_KEY = 'hilight-font-size';
 const OLD_FONT_SIZE_DEFAULT = 16;
 
-function storedNumber(key: string, fallback: number, min: number, max: number): number {
-  const value = Number.parseFloat(readStored(key) ?? '');
+function numberIn(stored: string | null, fallback: number, min: number, max: number): number {
+  const value = Number.parseFloat(stored ?? '');
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 }
 
-function storedFontSize(): number {
+function fontSizeIn(stored: string | null): number {
   const { min, max, default: fallback } = FONT_SIZE;
-  if (readStored(FONT_SIZE_KEY) !== null) return storedNumber(FONT_SIZE_KEY, fallback, min, max);
-  const old = storedNumber(OLD_FONT_SIZE_KEY, fallback, min, max);
+  if (stored !== null) return numberIn(stored, fallback, min, max);
+  const old = numberIn(readStored(OLD_FONT_SIZE_KEY), fallback, min, max);
   return old === OLD_FONT_SIZE_DEFAULT ? fallback : old;
 }
 
@@ -37,23 +38,22 @@ export const isLineSpacing = (value: unknown): value is LineSpacing => typeof va
 export const JUSTIFY_CHOICES = ['auto', 'on', 'off'] as const;
 export type Justify = (typeof JUSTIFY_CHOICES)[number];
 export const isJustify = (value: unknown): value is Justify => JUSTIFY_CHOICES.includes(value as Justify);
-export const fontSize = signal(storedFontSize());
-const storedSpacing = readStored('hilight-line-spacing');
-export const lineSpacing = signal<LineSpacing>(isLineSpacing(storedSpacing) ? storedSpacing : 'normal');
-const storedJustify = readStored('hilight-justify');
-export const justify = signal<Justify>(isJustify(storedJustify) ? storedJustify : 'auto');
+export const fontSize = keptSetting<number>(FONT_SIZE_KEY, onceChosen({ read: fontSizeIn, write: String }, String(FONT_SIZE.default)));
+export const lineSpacing = keptSetting('hilight-line-spacing', oneOf(Object.keys(LINE_SPACINGS) as LineSpacing[], 'normal'));
+export const justify = keptSetting('hilight-justify', oneOf(JUSTIFY_CHOICES, 'auto'));
 /** The reader's word levels (see levels/config.ts): one configuration for every language; a value that is not one gives the default. */
-export const levels = signal<LevelConfig>(storedLevels());
+export const levels = keptSetting<LevelConfig>(LEVELS_KEY, onceChosen({ read: levelsIn, write: (config) => JSON.stringify(config) }, JSON.stringify(parseLevels(null))));
 /**
  * Whether unknown words have a mark: false when the Unknown level is "No mark". This was a switch of its own
  * ("Underline unknown words"); its stored value is still read once at load (see storedLevels) and still written
  * (below), so an older version of the app shows the same.
  */
 export const markUnknown = computed(() => unknownIsMarked(levels.value));
+effect(() => void writeStored(MARK_UNKNOWN_KEY, markUnknown.value ? 'on' : 'off'));
 // When the forms of one word had different levels, the one further along in the reader's order is kept (vocabulary.ts).
 setLevelOrder((level) => levelRank(levels.peek(), level));
 /** Whether the definition shows the sentence in which the word was last looked up. */
-export const showLastSeen = signal(readStored('hilight-last-seen') !== 'off');
+export const showLastSeen = keptSetting('hilight-last-seen', onOrOff('on'));
 /** Story R7: a Learning word's panel opens on Recall, its definition covered until Show. On unless switched off. */
 /**
  * Cover the definition of Learning words (the Test tab) is off unless the reader turns it on (Ane, 8 Dec: most readers
@@ -61,9 +61,9 @@ export const showLastSeen = signal(readStored('hilight-last-seen') !== 'off');
  * read as a choice; a backup made before then still brings back what it holds.
  */
 export const COVER_LEARNING_KEY = 'hilight-test-learning-words';
-export const coverLearning = signal(readStored(COVER_LEARNING_KEY) === 'on');
+export const coverLearning = keptSetting(COVER_LEARNING_KEY, onOrOff('off'));
 /** Share of the width the book gets while the reference pane is open. */
-export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25, 0.75));
+export const referenceSplit = keptSetting('hilight-ref-split', { read: (stored) => numberIn(stored, 0.5, 0.25, 0.75), write: (share) => share.toFixed(3) });
 /**
  * Where the reader's Chinese is from: 'tw' saves and lists Chinese words in
  * Traditional characters, as written in Taiwan; 'cn' in Simplified, as on the
@@ -72,10 +72,11 @@ export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25
  */
 export const CHINESE_VARIANT_KEY = 'hilight-chinese-variant';
 export const CHINESE_READING_KEY = 'hilight-chinese-reading';
-export const chineseVariant = signal<'tw' | 'cn'>(readStored(CHINESE_VARIANT_KEY) === 'cn' ? 'cn' : 'tw');
-const storedReading = readStored(CHINESE_READING_KEY);
+// Stored only once it is a choice (F-042): until the reader chooses, the first Chinese book sets it (chinese-from-book.ts).
+// A change moves every saved Chinese word to the other script: one open tab does it, and all follow (analysers.ts).
+export const chineseVariant = keptSetting(CHINESE_VARIANT_KEY, onceChosen(oneOf<'tw' | 'cn'>(['tw', 'cn'], 'tw')));
 /** How Chinese readings are written: pinyin, Zhuyin, or both (see text/chinese-script.ts). Pinyin unless the reader chose. */
-export const chineseReadingStyle = signal<'pinyin' | 'zhuyin' | 'both'>(storedReading === 'zhuyin' || storedReading === 'both' ? storedReading : 'pinyin');
+export const chineseReadingStyle = keptSetting(CHINESE_READING_KEY, oneOf<'pinyin' | 'zhuyin' | 'both'>(['pinyin', 'zhuyin', 'both'], 'pinyin'));
 
 /**
  * Whether the reader reads hanja, the Chinese characters behind many Korean words (word parts round, story WP2): the
@@ -86,9 +87,11 @@ export const SHOW_HANJA_KEY = 'hilight-show-hanja';
 
 /** Whether the low word panel and Practice show a word's parts (word parts round, WP1 and WP5). On unless switched off. */
 export const WORD_PARTS_KEY = 'hilight-word-parts';
-export const showsWordParts = signal(readStored(WORD_PARTS_KEY) !== 'off');
-const storedHanja = readStored(SHOW_HANJA_KEY);
-export const showsHanja = signal<boolean | null>(storedHanja === 'yes' ? true : storedHanja === 'no' ? false : null);
+export const showsWordParts = keptSetting(WORD_PARTS_KEY, onOrOff('on'));
+export const showsHanja = keptSetting<boolean | null>(SHOW_HANJA_KEY, {
+  read: (stored) => (stored === 'yes' ? true : stored === 'no' ? false : null),
+  write: (shows) => (shows === null ? null : shows ? 'yes' : 'no'),
+});
 
 /**
  * Which Japanese language pack the reader picked in Settings: 'ipadic', the
@@ -96,43 +99,19 @@ export const showsHanja = signal<boolean | null>(storedHanja === 'yes' ? true : 
  * asking), or 'sudachi', larger and more accurate (see text/analysers/index.ts).
  */
 export const JAPANESE_WORD_DATA_KEY = 'hilight-japanese-word-data';
-const storedJapaneseWordData = readStored(JAPANESE_WORD_DATA_KEY);
-export const japaneseWordData = signal<JapaneseWordData>(storedJapaneseWordData === 'sudachi' ? 'sudachi' : 'ipadic');
+// Each tab keeps it until it is opened again: a change downloads the other pack.
+export const japaneseWordData = keptSetting(JAPANESE_WORD_DATA_KEY, { ...oneOf<JapaneseWordData>(['ipadic', 'sudachi'], 'ipadic'), followsTabs: false });
 
 /** 'system' follows the device between light and dark (see theme.ts). */
 export const THEMES = ['system', 'light', 'sepia', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
 export const THEME_KEY = 'hilight-theme';
 export const isTheme = (value: unknown): value is Theme => THEMES.includes(value as Theme);
-const storedTheme = readStored(THEME_KEY);
-export const theme = signal<Theme>(isTheme(storedTheme) ? storedTheme : 'system');
+export const theme = keptSetting(THEME_KEY, oneOf(THEMES, 'system'));
 
-// Kept only once it is a choice (F-042): until the reader chooses, the first Chinese book sets it (chinese-from-book.ts).
-effect(() => void ((readStored(CHINESE_VARIANT_KEY) !== null || chineseVariant.value !== 'tw') && writeStored(CHINESE_VARIANT_KEY, chineseVariant.value)));
-effect(() => void writeStored(CHINESE_READING_KEY, chineseReadingStyle.value));
-effect(() => void (showsHanja.value !== null && writeStored(SHOW_HANJA_KEY, showsHanja.value ? 'yes' : 'no')));
-effect(() => void writeStored(JAPANESE_WORD_DATA_KEY, japaneseWordData.value));
-effect(() => void writeStored(THEME_KEY, theme.value));
-effect(() => {
-  const size = fontSize.value;
-  if (size !== FONT_SIZE.default || readStored(FONT_SIZE_KEY) !== null) writeStored(FONT_SIZE_KEY, String(size));
-});
-effect(() => void writeStored('hilight-line-spacing', lineSpacing.value));
-effect(() => void writeStored('hilight-justify', justify.value));
-effect(() => void writeStored(MARK_UNKNOWN_KEY, markUnknown.value ? 'on' : 'off'));
-effect(() => void writeStored('hilight-last-seen', showLastSeen.value ? 'on' : 'off'));
-effect(() => void writeStored(WORD_PARTS_KEY, showsWordParts.value ? 'on' : 'off'));
-effect(() => void writeStored(COVER_LEARNING_KEY, coverLearning.value ? 'on' : 'off'));
-effect(() => void writeStored('hilight-ref-split', referenceSplit.value.toFixed(3)));
-effect(() => {
-  // Not written while it is the default and nothing was stored: a reader who never changed it follows a new default.
-  const value = JSON.stringify(levels.value);
-  if (value !== JSON.stringify(parseLevels(null)) || readStored(LEVELS_KEY) !== null) writeStored(LEVELS_KEY, value);
-});
-
-function storedLevels(): LevelConfig {
+function levelsIn(stored: string | null): LevelConfig {
   try {
-    return migrateUnderlineSwitch(parseLevels(JSON.parse(readStored(LEVELS_KEY) ?? 'null')), readStored(MARK_UNKNOWN_KEY));
+    return migrateUnderlineSwitch(parseLevels(JSON.parse(stored ?? 'null')), readStored(MARK_UNKNOWN_KEY));
   } catch {
     return migrateUnderlineSwitch(parseLevels(null), readStored(MARK_UNKNOWN_KEY));
   }

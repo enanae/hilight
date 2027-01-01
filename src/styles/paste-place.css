@@ -1,0 +1,35 @@
+/* "Paste a text" (PastePlace.tsx): the box takes the room there is, and its two buttons stand over Close. */
+.paste-place > .frame-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+}
+.paste-field {
+  --field-text: var(--text-lg);
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 9rem;
+  line-height: 1.5;
+}
+.paste-note {
+  flex: none;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.paste-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+  /* With the last row's own 8 px, Close is a group's space under them. */
+  padding: var(--gap-to-edge) var(--space-6);
+}
+.paste-actions > .btn {
+  /* With large text the two do not fit side by side, and the second goes under the first. */
+  flex: 1 1 auto;
+  min-height: var(--target-min);
+}
+.paste-actions > .btn-primary {
+  flex-grow: 2;
+}

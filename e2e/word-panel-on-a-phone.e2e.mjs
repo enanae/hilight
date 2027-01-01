@@ -83,6 +83,8 @@ async function openBook(ctx, { size = TALL, count = 3, theme = '', mountain = fa
       // The page closed before may still store its reading place after this page's storage was cleared, which would
       // show What changed (what-changed.ts) over the footline: these tests are not about it.
       localStorage.setItem('hilight-told-quieter-screen', '1');
+      // The card of a word or phrase is measured after it is given a level, so it stays open then.
+      localStorage.setItem('hilight-word-mode-move-on', 'off');
       if (t) localStorage.setItem('hilight-theme', t);
     },
     LEVELS[count],
@@ -300,8 +302,10 @@ export async function aTranslationThatCannotStartSaysSoWithoutMovingTheButton(ct
     await shot(page, `rt5-no-translation-${size.mobile === false ? 'desktop' : 'phone'}`);
     const after = await button();
     const texts = await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-translation-compact').textContent);
-    assert.match(texts, /HiLight could not translate this\./);
+    assert.match(texts, /try again/i, `the reason and what to do (${texts})`);
     assert.match(texts, /Google Translate/);
+    const cut = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.phrase-translation-compact .hint')].some((line) => line.scrollWidth > line.clientWidth + 1));
+    assert.equal(cut, false, 'the reason is shown whole');
     assert.ok(Math.abs(after.y - before.y) <= 1 && Math.abs(after.x - before.x) <= 1, `Translate the sentence stays put (${before.x},${before.y} → ${after.x},${after.y})`);
     await page.close();
   }

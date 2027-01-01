@@ -10,10 +10,12 @@
  * - the word class and dictionary form for the header ("verb · rozar");
  * - what form of which word it is ("first-person singular imperfect of rozar").
  */
-import { isMadeFrom } from '../../../dictionary/arabic-word-class';
+import { isMadeFrom, isMadeFromVerb } from '../../../dictionary/arabic-word-class';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
+import { meaningParts } from '../../../dictionary/explanation';
 import { isLetterName } from '../../../dictionary/letter-names';
 import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
+import { definitionsOfKey, isUnderFormOf } from '../../definition-owner';
 
 export interface Sense {
   text: string;
@@ -87,22 +89,42 @@ function lettersLast(senses: readonly Sense[]): Sense[] {
 function lemmaFirst(entry: DictionaryEntry, follows: string | undefined): boolean {
   const lemma = lemmaOf(entry, entry.word)?.toLowerCase();
   const followed = follows?.toLowerCase();
-  if (participleWithMeaning(entry)) return false;
+  if (madeFromVerbWithMeaning(entry) || activeVerbWithMeaning(entry) || differsInCapitals(entry)) return false;
   if (lemma !== undefined && followed === lemma) return true;
-  if (followed !== undefined && entry.lemmaDefinitions?.some((d) => d.of?.toLowerCase() === followed)) return true;
+  if (followed !== undefined && entry.lemmaDefinitions?.some((d) => !d.ofParticiplesVerb && d.of?.toLowerCase() === followed)) return true;
   if (followed !== undefined && followed === entry.word.toLowerCase()) return false;
   return entry.definitions[0]?.formOf ?? false;
 }
 
 /**
- * Whether the word is a participle with a meaning of its own under the same heading: ذَاهِب is "active participle of
- * ذَهَبَ", then "going", and "going" is what it means in a sentence, before the verb's "to go, to travel", also once its
- * level follows the verb (Arabic starter check, 18 Dec 2026: marking ذَاهِبُونَ changed "going" to "to go").
+ * Whether the dictionary form is only the same letters with other capitals, and the word has a meaning of its own: it is
+ * no form of the other word (goat was "a member of the government of all the talents", GOAT's; 25 Dec 2026).
  */
-function participleWithMeaning(entry: DictionaryEntry): boolean {
-  return entry.definitions.some(
-    (d) => d.formOf && /^participle$/iu.test(d.partOfSpeech.trim()) && /\bparticiple of\b/iu.test(d.text) && entry.definitions.some((own) => !own.formOf && own.group === d.group),
-  );
+const differsInCapitals = (entry: DictionaryEntry): boolean =>
+  entry.lemma !== undefined && entry.lemma !== entry.word && entry.lemma.toLowerCase() === entry.word.toLowerCase() && entry.definitions[0]?.formOf !== true;
+
+/**
+ * Whether the word is a participle or verbal noun with a meaning of its own under the same heading: ذَاهِب is "active participle of
+ * ذَهَبَ", then "going", and "going" is what it means in a sentence, before the verb's "to go, to travel", also once its
+ * level follows the verb (Arabic starter check, 18 Dec 2026: marking ذَاهِبُونَ changed "going" to "to go"). So is an
+ * Arabic one listed as a noun or adjective, and a verbal noun: مُتَاح is "available", not "to make possible", and مُدَرِّب
+ * "coach", not دَرْب "path" (27 Dec 2026).
+ */
+function madeFromVerbWithMeaning(entry: DictionaryEntry): boolean {
+  const isParticiple = (d: Definition) => /^participle$/iu.test(d.partOfSpeech.trim()) && /\bparticiple of\b/iu.test(d.text);
+  // French tire is a verbal noun of tirer too, "pulling", but its page begins with the form of tirer it nearly always is.
+  const beginsWithForm = entry.definitions[0]?.formOf === true && !isMadeFrom(entry.definitions[0]);
+  const madeFromVerb = (d: Definition) => isParticiple(d) || (!beginsWithForm && isMadeFromVerb(d));
+  return entry.definitions.some((d) => d.formOf && madeFromVerb(d) && entry.definitions.some((own) => !own.formOf && own.group === d.group));
+}
+
+/**
+ * Whether the word is an Indonesian verb with me- whose page says what it means beside the word it is made from:
+ * memberikan is "active of berikan", then "to give". What its own page says comes first: the page of berikan begins
+ * with "to fish" (from ikan "fish"), and that of tuju with "to point" for menuju "to go towards" (26 Dec 2026).
+ */
+function activeVerbWithMeaning(entry: DictionaryEntry): boolean {
+  return entry.definitions.some((d) => d.formOf && /^active of\b/iu.test(d.text) && entry.definitions.some((own) => !own.formOf && own.partOfSpeech === d.partOfSpeech));
 }
 
 /** The meanings of the word its level follows first, where the word is a form of more than one ("baja": bajo's, then bajar's). */
@@ -138,9 +160,11 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: 
   if (entry) {
     const own = entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense);
     // The dictionary form's definitions: of an inflected form, or of the word another line names it a form of.
-    const lemmas = entry.lemma !== entry.word ? followedFirst((entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)), follows).map(onlyMadeFrom(entry) ? asRootSense : asSense) : [];
+    const ofLemmas = entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)) : [];
+    const lemmas = followedFirst(ofLemmas.filter((d) => !d.ofParticiplesVerb), follows).map(onlyMadeFrom(entry) ? asRootSense : asSense);
     if (lemmaFirst(entry, follows)) senses.push(...lemmas, ...own);
     else senses.push(...own, ...lemmas);
+    senses.push(...ofLemmas.filter((d) => d.ofParticiplesVerb).map(asSense));
   }
   const seen = new Set<string>();
   return ownSensesFirst(lettersLast(senses)).filter((sense) => {
@@ -164,63 +188,27 @@ function ownSensesFirst(senses: readonly Sense[]): Sense[] {
 /** How many meanings of each part of a compound are listed. */
 const PART_SENSES = 3;
 
+/** A part's own meanings, or for a word printed whole between hyphens all it means when it stands alone. */
+function sensesOfPart(part: DictionaryEntry, levelWord: LevelWord | null): Sense[] {
+  return levelWord ? wordSenses(part, undefined, [], levelWord(part.word)) : part.definitions.filter((d) => !d.formOf).map(asSense);
+}
+
+type LevelWord = (word: string) => string | undefined;
+
 /**
  * The meanings of a compound the dictionary has no entry for, from its parts' entries (krigsakademiet: krig,
- * akademi): first the parts side by side, each with its first meaning, then each part's meanings.
+ * akademi): first the parts side by side, each with its first meaning (without an explanation in brackets), then each part's meanings. `levelWord` is given
+ * where the parts are words printed whole (Ukrainian жовто-синього): each may be a form of another word, whose meaning
+ * is then shown, as when it stands alone. Not for a part found inside a word: on 120 lines of news in Danish,
+ * Norwegian and Swedish that changed five words, three for the worse (betjent "to serve"; 27 Dec 2026).
  */
-export function partSenses(parts: readonly DictionaryEntry[]): Sense[] {
-  const first = (part: DictionaryEntry) => part.definitions.find((d) => !d.formOf)?.text ?? '';
+export function partSenses(parts: readonly DictionaryEntry[], levelWord: LevelWord | null = null): Sense[] {
   if (parts.length === 0) return [];
+  const each = parts.map((part) => ({ word: part.word, senses: sensesOfPart(part, levelWord) }));
   return [
-    { text: parts.map((part) => `${part.word} ${first(part)}`.trim()).join(' + '), partOfSpeech: '' },
-    ...parts.flatMap((part) =>
-      part.definitions
-        .filter((d) => !d.formOf)
-        .slice(0, PART_SENSES)
-        .map((d) => ({ text: `${part.word}: ${d.text}`, partOfSpeech: partOfSpeechLabel(d.partOfSpeech) })),
-    ),
+    { text: each.map(({ word, senses }) => `${word} ${meaningParts(senses[0]?.text ?? '').gloss}`.trim()).join(' + '), partOfSpeech: '' },
+    ...each.flatMap(({ word, senses }) => senses.slice(0, PART_SENSES).map((sense) => ({ text: `${word}: ${sense.text}`, partOfSpeech: sense.partOfSpeech }))),
   ];
-}
-
-/**
- * The words a bracket that is part of a meaning is made of: where to (here, away, in), with whom or what (something,
- * a person), and the small words between ("of the"). A bracket of other words explains the meaning ("father
- * (parent)", "rooster (male chicken)") and is left out of a short line.
- */
-const MEANING_WORDS = new Set([
-  'here', 'there', 'away', 'back', 'up', 'down', 'in', 'out', 'off', 'on', 'over', 'to', 'at', 'of', 'from', 'into', 'onto', 'with',
-  'for', 'by', 'as', 'about', 'around', 'along', 'through', 'upon', 'together', 'apart', 'again', 'much', 'more', 'not',
-  'something', 'someone', 'somebody', 'somewhere', 'oneself', "one's", 'sth', 'sb', 'a', 'an', 'the', 'person', 'thing',
-]);
-
-/**
- * Whether a bracket is part of the meaning rather than an explanation of it: "(here)", "(a person)", "(of the)". Korean
- * 날아오다 is "to fly (here) (towards a destination)": without "(here)" it read "to fly", which is 날다 (Ane, 15 Dec 2026).
- */
-export function isMeaningBracket(bracket: string): boolean {
-  const words = bracket.replace(/^\(|\)$/gu, '').trim().split(/\s+/u);
-  return words.length <= 3 && words.every((word) => MEANING_WORDS.has(word));
-}
-
-/**
- * A meaning split for Here's large type: the gloss itself, and the explanation in brackets after it, which Here
- * shows smaller ("time (the indefinite continued progress of existence…)": "time", "the indefinite…"). A short
- * bracket that is part of the meaning stays in the gloss ("to fly (here)").
- */
-export function meaningParts(text: string): { gloss: string; explanation: string } {
-  if (!text.endsWith(')')) return { gloss: text, explanation: '' };
-  // The bracket the text ends with, from its own opening bracket.
-  let depth = 0;
-  let open = -1;
-  for (let i = text.length - 1; i >= 0; i--) {
-    if (text[i] === ')') depth++;
-    else if (text[i] === '(' && --depth === 0) {
-      open = i;
-      break;
-    }
-  }
-  if (open <= 0 || text[open - 1] !== ' ' || isMeaningBracket(text.slice(open))) return { gloss: text, explanation: '' };
-  return { gloss: text.slice(0, open - 1).trimEnd(), explanation: text.slice(open + 1, -1) };
 }
 
 /**
@@ -277,6 +265,44 @@ export function shownLemma(entry: DictionaryEntry | null, word: string, shown: S
 export function isOwnMeaning(entry: DictionaryEntry | null, shown: Sense | null): boolean {
   return shown !== null && entry !== null && entry.definitions.some((d) => !d.formOf && !d.of && d.text === shown.text);
 }
+
+/** The word in focus, as the page has it. */
+interface WordOnPage {
+  language: string;
+  word: string;
+  /** The spelling it was looked up by. */
+  lookedUp: string;
+  /** The word whose level it shows on the page (vocabulary.levelWord). */
+  usual: string;
+  /** Whether it shows a level there. */
+  marked: boolean;
+}
+
+/**
+ * The dictionary word whose definition the panel shows, which a level pressed there goes to (context-word.ts); null where
+ * the entry does not say. It is another than the usual word only where the definitions tell the two apart, so that the
+ * level does not go to a word the reader sees as the same (Ane, 28 Dec 2026):
+ *
+ * - a definition that both words have says nothing: Ukrainian птаха is a form of птах "bird", and a noun of its own, "bird";
+ * - nor does one that the dictionary gives under the line that names the usual word: Finnish puhuminen is "verbal noun of
+ *   puhua", then "talking";
+ * - nor does one of an entry with none of the usual word's: the panel had no other to show. Polish śpiewać "to sing"
+ *   shows the level of zaśpiewać, which its page does not name;
+ * - nor does HiLight's own definition of a word that the dictionary only calls a form: Ukrainian свої is "own", as свій
+ *   is, and no word beside it (Ane, 30 Dec 2026).
+ */
+export function wordOfMeaning(entry: DictionaryEntry | null, { language, word, lookedUp, usual, marked }: WordOnPage, shown: Sense | null): string | null {
+  if (entry && shown) {
+    const ofUsual = definitionsOfKey(language, entry, usual);
+    const tellsNothing = ofUsual.includes(shown.text) || isUnderFormOf(language, entry, shown.text, usual);
+    if (tellsNothing || isOwnSenseOfAForm(entry, shown) || (marked && ofUsual.length === 0)) return usual;
+  }
+  return shownLemma(entry, lookedUp, shown) ?? (isOwnMeaning(entry, shown) ? word : null);
+}
+
+/** Whether the definition is HiLight's own, of a spelling that the dictionary gives no definition as a word of its own. */
+const isOwnSenseOfAForm = (entry: DictionaryEntry, shown: Sense): boolean =>
+  shown.ownSense === true && shown.of === undefined && !entry.definitions.some((d) => !d.formOf && !d.ownSense);
 
 /** The entry of a lookup that found one. */
 export const entryOf = (result: LookupResult | null): DictionaryEntry | null => (result?.ok ? result.entry : null);

@@ -139,6 +139,7 @@ medgivande medgivande
 mesta mesta
 misslyckande misslyckande
 misstroende misstroende
+modern modern
 mogna mogna
 mognad mognad
 mos mos
@@ -205,9 +206,12 @@ skydda skydda
 skära skära
 skärps skärpa
 sköterska sköterska
+sköts sköta
+slaget slag
 slakt slakt
 slips slips
 snabbt snabbt
+snarare snarare
 snor snor
 son son
 spana spana
@@ -264,10 +268,12 @@ utförande utförande
 utmärkt utmärkt
 utnyttjande utnyttjande
 utseende utseende
+utslaget utslag
 uttalande uttalande
 uttrycks uttrycka
 vakna vakna
 vana vana
+vart vart
 verkningar verkning
 verkningarna verkning
 vikt vikt

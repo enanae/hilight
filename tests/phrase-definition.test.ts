@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import 'fake-indexeddb/auto';
 import { cleanPhrase, phraseStore, type SavedPhrase } from '../src/phrases/store';
-import { definitionOf, definitionText, lacksDefinition, ownDefinition, translationUnder, withFound } from '../src/phrases/definition';
+import { definitionOf, definitionText, lacksDefinition, ownDefinition, withFound } from '../src/phrases/definition';
 import { phraseCandidates } from '../src/phrases/dictionary';
 import { noTranslationLine, nothingFoundLine, shortLine } from '../src/phrases/why-none';
 import type { LookupResult } from '../src/types';
@@ -14,7 +14,7 @@ const route = vi.hoisted(() => ({
 }));
 vi.mock('../src/translate/translator', () => route);
 
-const entries = vi.hoisted(() => ({ phrases: {} as Record<string, string>, offline: false, asked: [] as string[][] }));
+const entries = vi.hoisted(() => ({ phrases: {} as Record<string, string>, nouns: [] as string[], offline: false, asked: [] as string[][] }));
 vi.mock('../src/dictionary/lookup', () => ({
   dictionaryAnsweredLately: () => false,
   lookupWord: vi.fn(),
@@ -23,7 +23,7 @@ vi.mock('../src/dictionary/lookup', () => ({
     if (entries.offline) return { ok: false, reason: 'offline' };
     const form = forms.find((f) => entries.phrases[f]);
     if (!form) return { ok: false, reason: 'not-found' };
-    return { ok: true, entry: { word: form, phonetic: '', definitions: [{ partOfSpeech: 'phrase', text: entries.phrases[form]! }] } };
+    return { ok: true, entry: { word: form, phonetic: '', definitions: [{ partOfSpeech: entries.nouns.includes(form) ? 'Noun' : 'phrase', text: entries.phrases[form]! }] } };
   }),
 }));
 
@@ -45,7 +45,6 @@ describe("a phrase's definition and its source (PD1)", () => {
     expect(definitionOf(row('a pesar de', { translation: 'despite' }))).toEqual({ shown: 'despite', text: 'despite', source: 'Translation' });
     const dictionary = row('echo de menos', { translation: 'I miss', definition: { text: 'to miss', from: 'dictionary', head: 'echar de menos' } });
     expect(definitionOf(dictionary)).toEqual({ shown: 'echar de menos: to miss', text: 'to miss', source: 'Dictionary' });
-    expect(translationUnder(dictionary)).toBe('I miss');
     expect(definitionText(dictionary)).toBe('to miss');
     expect(definitionOf(row('x y', { definition: { text: 'mine', from: 'yours' } }))?.source).toBe('Yours');
     expect(lacksDefinition(row('x y'))).toBe(true);
@@ -156,18 +155,21 @@ describe("a phrase's dictionary forms (PD2)", () => {
 
 describe('why there is no translation (PD3)', () => {
   it('says why in plain words, and after saving what happens next', () => {
-    expect(noTranslationLine({ kind: 'download', mb: 42.1 }, 'Spanish', false)).toBe('There is no definition yet, because offline translation for Spanish needs a download (42 MB).');
-    expect(noTranslationLine({ kind: 'download', mb: 42 }, 'Spanish', true)).toBe('There is no definition yet, because offline translation for Spanish needs a download (42 MB). HiLight adds it after the download.');
+    expect(noTranslationLine({ kind: 'download', mb: 42.1 }, 'Spanish', false)).toBe('There is no definition yet. To get one, download offline translation for Spanish (42 MB).');
+    expect(noTranslationLine({ kind: 'download', mb: 42 }, 'Spanish', true)).toBe('There is no definition yet. To get one, download offline translation for Spanish (42 MB). HiLight adds it after the download.');
     expect(noTranslationLine({ kind: 'offline' }, 'Spanish', false)).toBe('There is no definition yet, because you are offline.');
     expect(noTranslationLine({ kind: 'offline' }, 'Spanish', true)).toBe('There is no definition yet, because you are offline. HiLight adds it when you are back online.');
     expect(noTranslationLine({ kind: 'none' }, 'Norwegian', true)).toBe('There is no definition yet, because there is no translator for Norwegian in this browser.');
     // The small panel's line: short enough for one phone line beside Ignore.
-    expect(shortLine({ kind: 'download', mb: 42.1 }, 'Spanish')).toBe('Download needed (42 MB)');
-    expect(shortLine({ kind: 'download', mb: null }, 'Spanish')).toBe('Download needed');
+    expect(shortLine({ kind: 'download', mb: 42.1 }, 'Spanish')).toBe('Offline translation, 42 MB');
+    expect(shortLine({ kind: 'download', mb: null }, 'Spanish')).toBe('Offline translation');
     expect(shortLine({ kind: 'offline' }, 'Spanish')).toBe('You are offline');
     expect(shortLine({ kind: 'offline' }, 'Spanish', true)).toBe('Added when you are online');
     expect(shortLine({ kind: 'none' }, 'Norwegian')).toBe('No translator for Norwegian');
-    expect(nothingFoundLine('Norwegian')).toBe('This is not in the dictionary, and there is no translator for Norwegian in this browser.');
+    expect(shortLine({ kind: 'not-translated' }, 'Chinese')).toBe('No definition found');
+    expect(noTranslationLine({ kind: 'not-translated' }, 'Chinese', true)).toBe('There is no definition yet, because this phrase could not be translated on this device.');
+    expect(nothingFoundLine({ kind: 'not-translated' }, 'Chinese')).toBe('This is not in the dictionary, and this phrase could not be translated on this device.');
+    expect(nothingFoundLine({ kind: 'none' }, 'Norwegian')).toBe('This is not in the dictionary, and there is no translator for Norwegian in this browser.');
   });
 });
 
@@ -215,5 +217,31 @@ describe('saved phrases fill themselves in (PD5)', () => {
     route.translationSupport.mockImplementation(async () => 'ready');
     expect(await fillIn('es')).toBe(1);
     expect(store.get('es', 'la sal del mar')?.translation).toBe('[la sal del mar]');
+  });
+
+  it('forgets a kept translation that is still in the language of the book, and keeps the others', async () => {
+    const { fillIn, store } = await freshFill();
+    await store.put({ ...row('沾 了'), language: 'zh', translation: '澾' });
+    await store.put({ ...row('吃 了'), language: 'zh', translation: 'Ate', formTranslation: { form: '吃', text: '喫' } });
+    await fillIn('zh');
+    expect(store.list('zh').map(({ translation }) => translation).sort()).toEqual(['Ate', null]);
+    expect(store.list('zh').some((kept) => kept.formTranslation)).toBe(false);
+  });
+});
+
+describe('a phrase whose dictionary entry is another use of the same words (26 Dec 2026)', () => {
+  beforeEach(async () => {
+    (await import('../src/phrases/dictionary')).forgetPhraseLookups();
+    Object.assign(entries, { offline: false, nouns: ['me gusta', 'oveja negra'], phrases: { 'me gusta': 'like, thumbs up', 'oveja negra': 'black sheep', 'darse cuenta': 'to realise' } });
+  });
+  const found = async (printed: string, words: string[]) => (await import('../src/phrases/dictionary')).lookUpPhrase('es', printed, words);
+
+  it('has no noun for a definition when it begins as a sentence does: "me gusta" is not "like, thumbs up"', async () => {
+    expect((await found('Me gusta', ['me', 'gustar'])).kind).toBe('missing');
+  });
+
+  it('keeps the noun of any other phrase, and any other definition of a sentence', async () => {
+    expect(await found('oveja negra', ['oveja', 'negra'])).toMatchObject({ definition: { text: 'black sheep' } });
+    expect(await found('se dio cuenta', ['se', 'dar', 'cuenta'])).toMatchObject({ definition: { text: 'to realise' } });
   });
 });

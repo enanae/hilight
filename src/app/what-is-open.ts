@@ -17,12 +17,16 @@ export const readingScreen = signal(false);
  * (book-reader.ts), so that the start page, messages and frames can read them without the reader's code (main.tsx).
  */
 export const shownBook = signal<Book | null>(null);
+/** The book is closed and its card slides off Home, which comes into view under it (book-card.ts). */
+export const bookLeaving = signal(false);
 export const verticalShown = signal(false);
 /** Whether the book shown reads right to left (the reader keeps it here, so that light parts need not import it). */
 export const rtlShown = signal(false);
+/** Whether the words of the section shown are being marked: the loading page waits for them (cover.ts). */
+export const wordsBeingMarked = signal(false);
 /**
- * A right-to-left book open: on <html> as data-book-dir="rtl", so that on a computer the places' columns open on the
- * left, beside Close, which the bottom bar puts at the left in such a book (rtl-columns.css; product owner, 17 Dec 2026:
+ * A right-to-left book open: on <html> as data-book-dir="rtl", so that on a computer the places' columns, but for Contents, open on the
+ * left, beside Close, which the bottom bar puts at the left in such a book (column-side.css; product owner, 17 Dec 2026:
  * the usual right-to-left convention). The start page and left-to-right books keep them on the right.
  */
 effect(() => {
@@ -32,7 +36,7 @@ effect(() => {
   else delete document.documentElement.dataset.bookDir;
 });
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
-export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | null>(null);
+export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | 'paste' | 'books' | null>(null);
 export const referenceOpen = signal(false);
 /**
  * A practice session is running, or a card is asking for the word itself: on a laptop the book beside Practice shows as
@@ -58,14 +62,40 @@ export function openPractice(source: 'phrases' | null = null): void {
   modal.value = 'practice';
 }
 
-/** The round the start page offered (practice-round.ts), started as Practice opens: exactly these words. */
+/** The round offered on Home (practice-round.ts), in Vocabulary or at a chapter's end (practice-offer.ts), started as Practice opens: exactly these words. */
 export const practiceRoundWords = signal<readonly string[] | null>(null);
 
-export function openPracticeRound(words: readonly string[]): void {
+/** Whether closing Practice opens Vocabulary again, where its round was started. */
+const backToVocabulary = signal(false);
+
+/**
+ * Where the round was started: on Home, which offers Practice itself, so that a step back leads to Practice's start; or
+ * beside the words it asks for, in Vocabulary or at a chapter's end, where the reader goes back to those.
+ */
+export const practiceRoundFrom = signal<'home' | 'words'>('home');
+
+export function openPracticeRound(words: readonly string[], from: 'home' | 'words'): void {
+  practiceRoundFrom.value = from;
+  // Asked before Practice opens: Vocabulary closes as it does (one place at a time, below).
+  const fromVocabulary = panel.peek() === 'vocab';
   practiceSource.value = null;
   practiceRoundWords.value = words;
   modal.value = 'practice';
+  backToVocabulary.value = fromVocabulary;
 }
+
+/** Close Practice: back to Vocabulary's list when its round was started there, else to the page under it. */
+export function closePractice(): void {
+  if (modal.value !== 'practice') return;
+  const back = backToVocabulary.value;
+  modal.value = null;
+  if (back) panel.value = 'vocab';
+}
+
+// Practice closed some other way (another place opened over it): the next opening is an ordinary one.
+effect(() => {
+  if (modal.value !== 'practice') backToVocabulary.value = false;
+});
 
 /* One place at a time: a place opened while Contents or Vocabulary is open takes its place, rather than lying over it
    (Ane, 15 Dec: on a laptop, Practice opened from the start page lay over an open Vocabulary). Settings and Help are
@@ -80,7 +110,7 @@ effect(() => {
 /** What Settings goes back to, one step back, when it was opened from inside something else: Escape and the phone's
  * back return to that place and task. Its Close closes, to the book or the page under it (R23 sam-6, margit-12: Close
  * from Settings opened in the Text sheet gave the sheet back, and a second Close was needed to read on). */
-export type SettingsReturn = 'help' | 'text-sheet';
+export type SettingsReturn = 'help' | 'text-sheet' | 'copies';
 const settingsReturn = signal<SettingsReturn | null>(null);
 
 /** Open Settings at `place`; a step back out of it goes back to `returnTo` when given. */
@@ -113,7 +143,7 @@ export function backOutOfSettings(): void {
   if (modal.value !== 'settings') return;
   const back = settingsReturn.value;
   settingsReturn.value = null;
-  modal.value = back === 'help' ? 'help' : null;
+  modal.value = back === 'help' || back === 'copies' ? back : null;
   if (back === 'text-sheet') textSheetOpen.value = true;
 }
 
@@ -128,6 +158,7 @@ export function escapeDialog(): void {
 /** Close the open dialog the way its own Close button does. */
 export function closeDialog(): void {
   if (modal.value === 'settings') closeSettings();
+  else if (modal.value === 'practice') closePractice();
   else modal.value = null;
 }
 

@@ -37,7 +37,7 @@ vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn(async () => 
 vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
 vi.mock('../src/app/pressed-word', () => ({
   pressedWordRect: () => null,
-  pressedSentenceRect: () => null,
+  sentenceRect: () => null,
   pressedWordSpan: () => null,
   pressedWordScroller: () => null,
 }));
@@ -101,6 +101,30 @@ describe('App', () => {
       await vi.waitFor(() => expect(openBookFiles).toHaveBeenCalledWith(files));
     });
 
+    it('does not take words dragged from its own page, or a selection from elsewhere, for a book', async () => {
+      render(<App />);
+      vi.mocked(openBookFiles).mockClear();
+      const selection = [new File(['x'], '_com.apple.Pasteboard.0x42hq.webarchive')];
+      expect(drop(['Files'], selection).defaultPrevented).toBe(true);
+      document.body.dispatchEvent(new Event('dragstart', { bubbles: true }));
+      expect(drop(['Files'], [new File(['x'], 'a.epub')]).defaultPrevented).toBe(true);
+      expect(openBookFiles).not.toHaveBeenCalled();
+      // The next one comes from outside again.
+      drop(['Files'], [new File(['x'], 'b.epub')]);
+      await vi.waitFor(() => expect(openBookFiles).toHaveBeenCalledTimes(1));
+    });
+
+    it('opens a book also after a drag that the word panel has stopped', async () => {
+      render(<App />);
+      vi.mocked(openBookFiles).mockClear();
+      const panel = document.body.appendChild(document.createElement('div'));
+      panel.addEventListener('dragstart', (event) => event.preventDefault());
+      panel.dispatchEvent(new Event('dragstart', { bubbles: true, cancelable: true }));
+      panel.remove();
+      drop(['Files'], [new File(['x'], 'a.epub')]);
+      await vi.waitFor(() => expect(openBookFiles).toHaveBeenCalledTimes(1));
+    });
+
     it('leaves dragged text and links alone', () => {
       vi.mocked(openBookFiles).mockClear();
       render(<App />);
@@ -112,13 +136,13 @@ describe('App', () => {
     });
   });
 
-  it('opens Settings from the header on Reading, and the text size steps from dot to dot within its range on Text', async () => {
+  it('opens Settings from the header on Reading, and the text size steps from dot to dot within its range on Page and text', async () => {
     render(<App />);
     // The header's button; the toolbar's menu has a Settings item too.
     fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Settings' }));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
-    const book = screen.getByRole('dialog', { name: /^Text/ });
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Page and text/ }));
+    const book = screen.getByRole('dialog', { name: /^Page and text/ });
     act(() => void (fontSize.value = 17));
     const larger = within(book).getByRole<HTMLButtonElement>('button', { name: 'Larger text' });
     // A size kept from before the dots steps to the next dot: 17, then 18, then 20.
@@ -138,13 +162,13 @@ describe('App', () => {
     act(() => void (fontSize.value = 18));
   });
 
-  it('has four tabs, and sets line spacing, the right edge and the layout of vertical books on Text', async () => {
+  it('has four tabs, and sets line spacing, the right edge and the layout of vertical books on Page and text', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
     const tabs = [...dialog.querySelectorAll('.place-tab')].map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Reading', 'Study', 'Language', 'Data']);
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
+    expect(tabs).toEqual(['Reading', 'Practice', 'Language', 'Data']);
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Page and text/ }));
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
     fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Justify text' }));
@@ -282,10 +306,10 @@ describe('App', () => {
     // The reading screen is one step in: its map with four pins, and back to Help.
     fireEvent.click(within(dialog).getByRole('button', { name: 'The reading screen' }));
     const pins = [...dialog.querySelectorAll<HTMLElement>('button')].filter((b) => b.classList.contains('help-pin'));
-    expect(pins.map((p) => p.getAttribute('aria-label'))).toEqual(['1. Recent books', '2. A marked word', '3. The bottom bar', '4. The menu']);
+    expect(pins.map((p) => p.getAttribute('aria-label'))).toEqual(['1. Home and your books', '2. A marked word', '3. The bottom bar', '4. The menu']);
     expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^2\. A marked word\./);
     fireEvent.click(pins[2]!);
-    expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^3\. The bottom bar\..*open the menu/);
+    expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^3\. The bottom bar\..*open Contents/);
     fireEvent.click(dialog.querySelector<HTMLElement>('.frame-back')!);
     // Your words: where they are kept, what is sent, practice, writing to the maker and the sources.
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Your words' }));
@@ -339,7 +363,7 @@ describe('App', () => {
     language.value = 'ar';
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Page and text/ }));
     // Set in the book's own stylesheet, inside the card's shadow root.
     const card = () => dialog.querySelector<HTMLElement>('.book-card-text > div')!.shadowRoot!.querySelector<HTMLElement>('.book-content')!;
     expect(card().lang).toBe('ar');
@@ -412,7 +436,8 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'casas', anchor: new DOMRect(10, 10, 40, 16), result: null };
     });
-    expect(await screen.findByText('Looking up…')).toBeTruthy();
+    // The panel's code is loaded when it is first opened, which takes over a second on a busy computer.
+    expect(await screen.findByText('Looking up…', {}, { timeout: 5000 })).toBeTruthy();
     act(() => {
       definition.value = { ...definition.value!, result: { ok: true, entry } };
     });

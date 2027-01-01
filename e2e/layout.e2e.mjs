@@ -1,6 +1,7 @@
 /** Vertical Japanese (desktop size), right-to-left Arabic (phone size) and the sizes between the phone and the desktop. */
 import assert from 'node:assert/strict';
 import { usableVerticalFont } from './lib/vertical-font.mjs';
+import { storeLevelNames } from './lib/level-names.mjs';
 
 const DESKTOP = { width: 1000, height: 700, mobile: false };
 
@@ -20,12 +21,8 @@ async function setDirection(page, on) {
 async function verticalBook(ctx, size = DESKTOP, book = ctx.books.japanese) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
-  // The bottom bar shows how much is known only when turned on (story PG1).
   // The level buttons as "字" samples, as a reader who started before the names (level-names.ts) has them.
-  await page.evaluate(() => {
-    localStorage.setItem('hilight-bottom-bar-known', 'show');
-    localStorage.setItem('hilight-level-names', 'samples');
-  });
+  await storeLevelNames(page, 'samples');
   await page.reload();
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
   await page.openBook(book);
@@ -428,7 +425,7 @@ export async function desktopSpreadTurnTakesAFingerAfterTheMouse(ctx) {
   await page.close();
 }
 
-/** Story VR11 (after V5): on a computer a two-page spread of about 20 columns in the middle; Contents steps it left. */
+/** Story VR11 (after V5): on a computer a two-page spread of about 20 columns in the middle; Contents, at the left, steps it right. */
 export async function desktopVerticalTextIsATwoPageSpread(ctx) {
   const page = await verticalBook(ctx, { width: 1280, height: 800, mobile: false });
   const block = () =>
@@ -461,11 +458,11 @@ export async function desktopVerticalTextIsATwoPageSpread(ctx) {
     () => {
       const box = window.__e2e.scroller().getBoundingClientRect();
       const column = document.querySelector('.toc-panel.open').getBoundingClientRect();
-      return box.right <= column.left && !window.__e2e.scroller().getAnimations().length && { right: box.right, column: column.left };
+      return box.left >= column.right && !window.__e2e.scroller().getAnimations().length && { left: box.left, column: column.right };
     },
-    { message: 'the block stepped left of the column' },
+    { message: 'the block stepped clear of the column' },
   );
-  assert.ok(open.right <= open.column, `the block ends at ${open.right}, the column starts at ${open.column}`);
+  assert.ok(open.left >= open.column, `the block starts at ${open.left}, the column ends at ${open.column}`);
   const host = await page.evaluate(() => getComputedStyle(window.__e2e.scroller().querySelector('.book-host')).translate);
   assert.equal(host, 'none', 'the page in the block does not move as well');
 
@@ -570,7 +567,7 @@ function barProblems(selector, controls) {
   const bar = document.querySelector(selector);
   const problems = [];
   if (bar.scrollWidth > bar.clientWidth + 1) problems.push(`scrolls sideways by ${bar.scrollWidth - bar.clientWidth} px`);
-  const boxes = [...bar.querySelectorAll(controls)].map((el) => ({ name: (el.getAttribute('aria-label') || el.textContent || el.className).trim().slice(0, 24), r: el.getBoundingClientRect() })).filter((b) => b.r.width > 0 && b.r.height > 0);
+  const boxes = [...bar.querySelectorAll(controls)].map((el) => ({ name: (el.getAttribute('aria-label') || el.textContent || el.getAttribute('class')).trim().slice(0, 24), r: el.getBoundingClientRect() })).filter((b) => b.r.width > 0 && b.r.height > 0);
   for (const b of boxes) if (b.r.left < -1 || b.r.right > innerWidth + 1) problems.push(`"${b.name}" reaches past the window (${Math.round(b.r.left)} to ${Math.round(b.r.right)} of ${innerWidth})`);
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
@@ -581,14 +578,27 @@ function barProblems(selector, controls) {
   }
   return problems;
 }
-const HEAD_PARTS = '.running-head-name';
-const FOOT_PARTS = '.footline-place, .footline-bar, .footline-end';
+const HEAD_PARTS = '.house-mark, .running-head-caret';
+const FOOT_PARTS = '.footline-name, .footline-place, .book-strip, .footline-end';
 
 async function assertBars(page, where) {
   const head = await page.evaluate(barProblems, '.running-head', HEAD_PARTS);
-  assert.deepEqual(head, [], `${where}: the book's name fits its line`);
+  assert.deepEqual(head, [], `${where}: the house and its arrow fit the head`);
   const foot = await page.evaluate(barProblems, '#footline .footline-row', FOOT_PARTS);
   assert.deepEqual(foot, [], `${where}: the footline fits its line`);
+}
+
+/** On a phone, a long book name is cut short of what stands at the bottom bar's end, and ⋯ stays on screen. */
+export async function longBookNameLeavesTheMenuButton(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const at = await page.evaluate(() => {
+    document.querySelector('#book-title bdi').textContent = 'Mucho ruido y pocas nueces en la ciudad y otros cuentos '.repeat(3);
+    const [name, menu, dots] = ['#book-title', '#btn-desk', '.footline-end'].map((part) => document.querySelector(part).getBoundingClientRect());
+    return { nameEnds: Math.round(name.right), menuStarts: Math.round(menu.left), afterDots: Math.round(innerWidth - dots.right) };
+  });
+  assert.ok(at.nameEnds <= at.menuStarts && at.afterDots >= 16, `a long name leaves ⋯ its place: ${JSON.stringify(at)}`);
 }
 
 /** The book's name and the footline fit, a dialog's close button is on screen, and the definition leaves a third of the page. */

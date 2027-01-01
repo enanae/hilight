@@ -10,7 +10,7 @@ import { KEEP_CHANGES_DAYS } from '../../../vocab/changes';
 import { savedWordCount } from '../../../vocab/word-count';
 import { backupNotes } from '../../backup-settings';
 import { backupHolds, lastBackupLine, useNoteCount } from '../../backup-status';
-import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../../backup-reminder';
+import { countsText, copySavedVersion, lastCopySaved, savedChanges } from '../../backup-tally';
 import { titleOf } from '../../book-titles';
 import { reader } from '../../book-reader';
 import { countToForget, forgetRow, forgetWords, type WordsToForget } from '../../forget-words';
@@ -25,6 +25,7 @@ import { useBookScan } from '../vocab/use-book-scan';
 import { backUp } from './BackupPages';
 import { CannotUndo, DeleteButton } from '../DeleteButton';
 import { CardSection, FactRow, QuestionFact } from './parts';
+import { WaitWords } from '../WaitWords';
 
 interface GoesTo {
   onGo(page: SettingsPage): void;
@@ -110,7 +111,7 @@ export function ResetWordsPage({ onGo }: GoesTo): JSX.Element {
       <div class="card-section-card">
         <div class="settings-row-block question-block">
           <p class="question-title" role="status">
-            {count === null ? 'Counting the words in this book…' : count === 0 ? `You have no words with a level ${where}.` : `Set ${wordsText(count)} ${where} back to Unknown?`}
+            {count === null ? <WaitWords>Counting the words in this book…</WaitWords> : count === 0 ? `You have no words with a level ${where}.` : `Set ${wordsText(count)} ${where} back to Unknown?`}
           </p>
           {about === 'book' && count !== null && count > 0 && <p class="block-text">{sameLevelEverywhere(count, total, languageName(code))}</p>}
           {count !== 0 && (
@@ -192,8 +193,8 @@ export function DeleteEverythingPage({ onGo }: GoesTo): JSX.Element {
 function lastBackupText(words: number | null, notes: number | null): string {
   const line = lastBackupLine();
   if (lastCopySaved() === undefined) return words === 0 ? line : 'You have not backed up yet, so you could not get anything back.';
-  const changed = changesSinceBackup();
-  const lost = changed === 0 ? `You can restore your ${backupHolds(notes)} from it.` : `The changes to ${wordsText(changed)} since then would be lost.`;
+  const changed = countsText(savedChanges());
+  const lost = changed === '' ? `You can restore your ${backupHolds(notes)} from it.` : `The changes to ${changed} since then would be lost.`;
   const leftOut = notes && !backupNotes.value ? ' Your notes are not included in backups now.' : '';
   return `${line} ${lost}${leftOut}`;
 }

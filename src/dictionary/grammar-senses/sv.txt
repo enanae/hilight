@@ -54,8 +54,8 @@ från	Preposition	from
 vi	Pronoun	we
 vid	Preposition	at, by, near
 du	Pronoun	you (one person)
-under	Preposition	under, below
 under	Preposition	during
+under	Preposition	under, below
 detta	Pronoun	this
 när	Conjunction	when
 än	Conjunction	than
@@ -106,7 +106,7 @@ bör	Auxiliary	should, ought to
 enligt	Preposition	according to
 deras	Pronoun	their, theirs
 jag	Pronoun	I
-kunna	Verb	be able to
+kunna	Verb	to be able to, can; to know (how to)
 vilka	Pronoun	which, who
 några	Determiner	some, a few
 sitt	Pronoun	his, her, its, their (own)
@@ -150,8 +150,8 @@ all	Determiner	all
 framför	Preposition	in front of
 kring	Preposition	around, about
 dom	Pronoun	they, them
-inget	Pronoun	nothing
 inget	Determiner	no, not any
+inget	Pronoun	nothing
 ville	Auxiliary	wanted to
 honom	Pronoun	him
 ej	Adverb	not

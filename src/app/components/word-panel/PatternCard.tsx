@@ -8,22 +8,17 @@
  * is saved, so the reader sees what it opens. In the pattern's own panel it heads the panel, and is no button.
  */
 import { ACTION_KEYS } from '../../action-keys';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import type { Level } from '../../../types';
 import { knownWordTranslation, translateWord, translationSupport } from '../../../translate/translator';
-import { withoutSimpleEnglish } from '../../../dictionary/simple-english';
 import { primaryLanguage } from '../../../text/word-key';
-import { lookupWord } from '../../../dictionary/lookup';
-import { peekDefinition } from '../../../dictionary/definition-memory';
 import { withoutLooseEnds } from '../../../phrases/gap-english';
 import { asFilling, isVerbDefinition, fillDefinition, inDefinition, unfilledDefinition, type FilledDefinition, type FilledPart, type FillingKind } from '../../../phrases/pattern-filling';
 import type { GapPiece, PatternPiece, SlotWord } from '../../expression-here';
 import { LevelMark } from '../LevelMark';
 import { HanReading } from '../HanReading';
 import { Icon } from '../Icon';
-import { shortGloss } from '../vocab/meaning';
-import { useWordTypes } from '../../../dictionary/word-types';
-import { glossSenses, meaningParts } from './senses';
+import { useShortDefinition } from './use-short-definition';
 
 export function PatternCard(props: {
   /** The pattern as the dictionary writes it: "tratar de + infinitive", 〜なければならない. */
@@ -108,7 +103,7 @@ export function PatternCard(props: {
 }
 
 /** A piece's own words, with the tapped word among them marked, and their pinyin over them in Chinese. */
-function OwnWords({ text, tapped, lang }: { text: string; tapped: string | undefined; lang: string }) {
+export function OwnWords({ text, tapped, lang }: { text: string; tapped: string | undefined; lang: string }) {
   const at = tapped ? text.indexOf(tapped) : -1;
   if (!tapped || at < 0) return <HanReading text={text} lang={lang} />;
   return (
@@ -173,21 +168,10 @@ function useFillings(gaps: readonly GapPiece[], lang: string): Fillings[] {
 }
 
 /**
- * A gap word's short definition: the analyser's own first, as on its own line, then the dictionary's; '' until found.
- * Not one in simple words, often a whole sentence ("If you make something, you create it").
- * `verb` when it is a verb's ("to go"), which takes the form its place asks for ("is going").
+ * A gap word's short definition, as it can stand in the gap; '' until found. `verb` when it is a verb's ("to go"), which
+ * takes the form its place asks for ("is going").
  */
 function useSlotDefinition(lang: string, slot: SlotWord | null): { text: string; verb: boolean } {
-  const own = slot ? glossSenses(slot.gloss)[0] : undefined;
-  const word = slot && !own ? (slot.lookup ?? slot.word) : null;
-  const [entry, setEntry] = useState(() => (word ? peekDefinition(lang, word) : null));
-  useEffect(() => {
-    if (!word) return;
-    const controller = new AbortController();
-    void lookupWord(lang, word, { signal: controller.signal }).then((found) => controller.signal.aborted || setEntry(found.ok ? found.entry : null));
-    return () => controller.abort();
-  }, [lang, word]);
-  const types = useWordTypes(lang);
-  const definition = own ? meaningParts(own.text).gloss : entry ? shortGloss(withoutSimpleEnglish(entry), { language: lang, word: slot!.word }, types) : '';
+  const definition = useShortDefinition(lang, slot) ?? '';
   return { text: asFilling(definition), verb: isVerbDefinition(definition) };
 }

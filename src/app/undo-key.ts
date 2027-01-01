@@ -6,14 +6,11 @@
  * Ctrl+Z for its own text.
  */
 import { dataKey, isActionKey, keyOf } from './action-keys';
+import { isTextField } from './page-scroll';
 
 /** Whether the key is Z or Ctrl+Z / ⌘Z, not Shift (Ctrl+Shift+Z is redo) and not Alt. */
 export function isUndoKey(event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'altKey' | 'repeat'>): boolean {
   return isActionKey(keyOf(event), 'undo') && !event.shiftKey && !event.altKey && !event.repeat;
-}
-
-function isTextField(target: EventTarget | undefined): boolean {
-  return target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"]') !== null);
 }
 
 function shown(element: Element): boolean {
@@ -38,7 +35,7 @@ export function undoOnScreen(): HTMLButtonElement | null {
 /** Presses the Undo on screen for Z or Ctrl+Z; true when the key was taken. */
 export function undoByKey(event: KeyboardEvent): boolean {
   if (!isUndoKey(event) || event.defaultPrevented) return false;
-  if (isTextField(event.composedPath()[0])) return false;
+  if (isTextField(event.composedPath()[0] ?? null)) return false;
   // Sort words answers Z with its own Undo, which names the last answer.
   if (everywhere(`button[data-key="${dataKey('undo')}"]`).some(shown)) return false;
   const button = undoOnScreen();

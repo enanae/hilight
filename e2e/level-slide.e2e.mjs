@@ -3,6 +3,7 @@
  * from cell to cell, letting go on a level picks it, and letting go off the row picks nothing (level-row-slide.ts).
  */
 import assert from 'node:assert/strict';
+import { storeLevelNames } from './lib/level-names.mjs';
 
 export const knownDefects = {};
 
@@ -16,7 +17,7 @@ async function openCasa(ctx, size = {}, { levelNames = 'samples' } = {}) {
   const theme = process.env.E2E_THEME;
   if (theme) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('hilight-theme', ${JSON.stringify(theme)}); } catch {}` });
   await page.goto(ctx.appUrl);
-  await page.evaluate((value) => localStorage.setItem('hilight-level-names', value), levelNames);
+  await storeLevelNames(page, levelNames);
   await page.reload();
   await page.openBook(ctx.books.spanish);
   const word = await page.wordRect('casa', 0, { scroll: true });

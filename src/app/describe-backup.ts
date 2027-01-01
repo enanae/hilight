@@ -50,6 +50,15 @@ export function restoreMessage(summary: RestoreSummary): { message: string; deta
   return { message: `Added from the backup: ${what}.${booksLeft}${reload}`, detail: whole };
 }
 
+/**
+ * Said at the start after HiLight was closed while a backup was being added, once the rest of it is in. How much was
+ * added is left out: the count would be of the rest only, and the reader knows the backup they chose.
+ */
+export function restMessage(summary: RestoreSummary): { message: string; detail?: string } {
+  const detail = booksLeftText(summary.booksLeft).trim();
+  return { message: 'HiLight was closed while your backup was being added. The rest has now been added.', ...(detail && { detail }) };
+}
+
 /** A restore said in no more than this many characters, about two lines on a phone, is said whole. */
 const SHORT_ENOUGH = 90;
 

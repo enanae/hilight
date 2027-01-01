@@ -1,6 +1,6 @@
+import { shortVowelsLeftOut } from '../languages/writing';
 import { formTable, lookUpForms } from '../forms/registry';
 import type { DictionaryEntry } from '../types';
-import { primaryLanguage } from '../text/word-key';
 import { loadUsualForms } from '../forms/usual';
 
 /**
@@ -30,18 +30,16 @@ export function withUsualLemma(language: string, entry: DictionaryEntry): Dictio
   const sameCase = usual.toLocaleLowerCase() === usual || entry.word.toLocaleLowerCase() !== entry.word;
   // Nor one that explains less of the word than the page's: Turkish "kazanı" (the pot, accusative) is kazan, though the
   // table also lists it under the commoner kaza, "accident" (round 7 check, 14 Dec 2026).
-  const asLong = sharedStart(usual, entry.word) >= sharedStart(entry.lemma, entry.word);
-  const knownAsBoth = sameCase && asLong && !WRITTEN_WITHOUT_VOWELS.has(primaryLanguage(language)) && answer.candidates.includes(entry.lemma);
+  // One counted in real text needs no such proof (Danish "synet" is syn, "sight", though its page names only the verb
+  // syne), unless the page's word is itself a form of it: Spanish "abiertas" stays under abierto, "open", not abrir, "to open".
+  const countedAsAnother = answer.counted === true && lookUpForms(table, language, entry.lemma)?.candidates[0] !== usual;
+  const asLong = countedAsAnother || sharedStart(usual, entry.word) >= sharedStart(entry.lemma, entry.word);
+  // Without short vowels, one spelling is several words, and the table's order says nothing about which is usual: Arabic
+  // الشركات, "the companies", is listed first under شرك, "trap" (seen after round 7, 15 Dec 2026). The dictionary page
+  // read the same spelling, so there only a page that names the table's choice gives way to it.
+  const knownAsBoth = sameCase && asLong && !shortVowelsLeftOut(language) && answer.candidates.includes(entry.lemma);
   return named || knownAsBoth ? { ...entry, lemma: usual } : entry;
 }
-
-/**
- * Languages written without their short vowels, where one spelling stands for several words and the table's order of
- * them says nothing about which is usual: Arabic الشركات, "the companies", is listed first under شرك, "trap", and
- * العشرين, "twenty", first under عشرة, "ten" (seen after round 7, 15 Dec 2026). The dictionary page read the same
- * spelling, so there only a page that names the table's choice gives way to it.
- */
-const WRITTEN_WITHOUT_VOWELS = new Set(['ar']);
 
 /**
  * The dictionary word an unvowelled spelling usually is, where that is another word than the one its own page or its
@@ -50,10 +48,14 @@ const WRITTEN_WITHOUT_VOWELS = new Set(['ar']);
  * reorder their table of forms: their own page names the word, and withUsualLemma chooses among those it names.
  */
 export async function usualWordWithoutVowels(language: string, spelling: string): Promise<string | null> {
-  if (!WRITTEN_WITHOUT_VOWELS.has(primaryLanguage(language))) return null;
-  const word = (await loadUsualForms(language)).get(spelling);
+  if (!shortVowelsLeftOut(language)) return null;
+  const usual = await loadUsualForms(language);
+  const word = usual.get(spelling) ?? usual.get(spelling.replace(BEFORE_A_PRESENT_VERB, ''));
   return word === undefined || word === spelling ? null : word;
 }
+
+/** "And" and the future's س, written onto a verb in the present: وأسمع "and I hear", سأسمع "I will hear". */
+const BEFORE_A_PRESENT_VERB = /^[وف]?س?(?=[أآيتن])/u;
 
 /** How many letters two words share at their start, case ignored. */
 function sharedStart(a: string, b: string): number {

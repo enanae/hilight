@@ -7,10 +7,9 @@ vi.mock('../src/app/book-reader', () => ({ reader: {}, chunkSource: { patterns: 
 import { pagesLeftText } from '../src/app/chapter-place';
 import { chapterPages, entryFacts, pagesAfter, roundPagesUp, wholePages } from '../src/app/contents';
 import { bookKnownShare } from '../src/app/known-share';
-import { bookFinished, readShareText } from '../src/app/shelf';
-import { storyShareAt } from '../src/app/story-share';
+import { bookFinished } from '../src/app/shelf';
 import { compareShares } from '../src/vocab/compare-books';
-import { percentOf } from '../src/percent';
+import { percentOf, shareText } from '../src/percent';
 import type { TocItem } from '../src/types';
 
 const entry = (label: string, sectionIndex: number, children: TocItem[] = []): TocItem => ({ label, location: { sectionIndex, fragment: null }, children }) as TocItem;
@@ -50,20 +49,11 @@ describe('a chapter’s or book’s length in pages: chapterPages, read by Conte
   });
 });
 
-describe('how far through the story: readShareText, read by Home, the Recent books tile and the bottom bar', () => {
+describe('how far through the story: shareText, read by Home, the Recent books tile and the bottom bar', () => {
   it('says "Under 1%" once begun and below 1%, never "0%"', () => {
-    expect(readShareText(0.004)).toBe('Under 1%');
-    expect(readShareText(0)).toBe('0%');
-    expect(readShareText(0.736)).toBe('73%');
-  });
-
-  it('counts a word page’s sentence over the story too (storyShareAt), as "% read" does', () => {
-    // Four sections of a quarter each; the story starts at the second.
-    const starts = [0, 0.25, 0.5, 0.75, 1];
-    const edges = { start: { sectionIndex: 1, textOffset: 0, share: 0 }, end: 'file' as const };
-    expect(percentOf(storyShareAt(0.25, starts, edges))).toBe(0);
-    expect(percentOf(storyShareAt(0.625, starts, edges))).toBe(50);
-    expect(percentOf(storyShareAt(0.625, starts, null))).toBe(62);
+    expect(shareText(0.004)).toBe('Under 1%');
+    expect(shareText(0)).toBe('0%');
+    expect(shareText(0.736)).toBe('73%');
   });
 });
 

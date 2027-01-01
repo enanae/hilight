@@ -9,14 +9,54 @@ import { ListNotices } from './ListNotices';
 import { levelTotal } from './LevelTotal';
 import { MARKED_SAID } from './marked-filter';
 import { searchedOrFiltered } from './search-hint';
+import { PractiseRow } from './PractiseRow';
 import { ChooseBar } from './TopBars';
 import type { Choosing } from './use-choosing';
 import type { ListChoices } from './use-list-choices';
 import type { ListedRows } from './use-listed-rows';
 import type { PhraseListing } from './use-saved-phrases';
+import { PLACE_NAMES } from '../../place-names';
 
 /** The orders offered: Most frequent only with a book open (VT3, VT12); phrases are not counted in a book. */
 const ORDER_NAMES: Record<ListOrder, string> = { recent: 'Recent', frequent: 'Most frequent', az: 'A to Z' };
+
+interface TitleRowProps {
+  /** A page lies over the list. */
+  covered: boolean;
+  menuActions: readonly MenuAction[];
+  /** Where Search and ⋯ fade in once the search has scrolled away; null where the search stays in sight. */
+  shortcuts: RefObject<HTMLSpanElement | null> | null;
+  onGoToSearch(): void;
+  /** Words / Phrases, where they stand beside the title. */
+  kindRow: ComponentChildren;
+}
+
+/** The title row. It stands above the list, not in it, so that the list's scroll bar begins under it. */
+export function ListTitleRow({ covered, menuActions, shortcuts, onGoToSearch, kindRow }: TitleRowProps): JSX.Element {
+  return (
+    <div class="vocab-header frame-head vt-bar">
+      <h2 id="vocab-panel-title" class={'panel-title frame-title'} tabIndex={-1}>
+        {PLACE_NAMES.vocabulary}
+      </h2>
+      {/* Once the search field has scrolled under the title row, Search (and Choose) fade in where room was kept. */}
+      {shortcuts && (
+        <span ref={shortcuts} class="vt-shortcuts" style={{ opacity: 0, visibility: 'hidden' }} inert={covered}>
+          <ActionMenu name="More" actions={menuActions} class="vt-fold-more" />
+          <button
+            type="button"
+            class="btn btn-secondary btn-small vt-search-shortcut"
+            aria-label="Search"
+            title="Search"
+            onClick={onGoToSearch}
+          >
+            <Icon name="search" size={18} />
+          </button>
+        </span>
+      )}
+      {kindRow}
+    </div>
+  );
+}
 
 interface Props {
   lang: string;
@@ -28,50 +68,21 @@ interface Props {
   choosing: Choosing;
   /** A page lies over the list. */
   covered: boolean;
-  menuActions: readonly MenuAction[];
-  /** Where Search and ⋯ fade in once the search has scrolled away; null where the search stays in sight. */
-  shortcuts: RefObject<HTMLSpanElement | null> | null;
-  onGoToSearch(): void;
-  /** Words / Phrases, the search and the share line, where they stand at the top. */
-  kindRow: ComponentChildren;
+  /** The search, where it stands at the top. */
   searchRow: ComponentChildren;
-  shareLine: ComponentChildren;
-  /** "Reading through the book…", where the share line does not say it. */
-  reading: string;
   /** Changes what is listed, from its first page. */
   refilter(change: () => void): void;
 }
 
-/** The title row and the bar under it (search, share line, order); wherever they sit above the list they scroll with it. */
-export function ListTop({ lang, config, bookMode, choices, listed, phrases, choosing, covered, menuActions, shortcuts, onGoToSearch, kindRow, searchRow, shareLine, reading, refilter }: Props): JSX.Element {
-  const { showingPhrases, setKind, search, filter, setFilter, order, setOrder, jumping, markedFilter, setMarkedFilter, notesOnly, setNotesOnly, shownList, setListShown, listEdit, setListEdit } = choices;
-  const { view, groups, wordCount } = listed;
+/** The bar under the title row (search, order), or the choose bar; wherever it sits above the list it scrolls with it. */
+export function ListTop({ lang, config, bookMode, choices, listed, phrases, choosing, covered, searchRow, refilter }: Props): JSX.Element {
+  const { showingPhrases, setKind, search, filter, setFilter, order, setOrder, jumping, markedFilter, setMarkedFilter, notesOnly, setNotesOnly, shownList, setListShown, listEdit, setListEdit, everyBook, setEveryBook } = choices;
+  const { closing, view, groups, wordCount } = listed;
   const { chosen, setChosen, reviewing } = choosing;
   const chooseAll = () => setChosen(new Set(groups.map((group) => group.key)));
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
   return (
     <>
-      <div class="vocab-header frame-head vt-bar">
-        <h2 id="vocab-panel-title" class={'panel-title frame-title'} tabIndex={-1}>
-          Vocabulary
-        </h2>
-        {/* Once the search field has scrolled under the title row, Search (and Choose) fade in where room was kept. */}
-        {shortcuts && (
-          <span ref={shortcuts} class="vt-shortcuts" style={{ opacity: 0, visibility: 'hidden' }} inert={covered}>
-            <ActionMenu name="More" actions={menuActions} class="vt-fold-more" />
-            <button
-              type="button"
-              class="btn btn-secondary btn-small vt-search-shortcut"
-              aria-label="Search"
-              title="Search"
-              onClick={onGoToSearch}
-            >
-              <Icon name="search" size={18} />
-            </button>
-          </span>
-        )}
-        {kindRow}
-      </div>
       {chosen && (
         <ChooseBar
           count={chosen.size}
@@ -83,7 +94,6 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
       )}
       <div class="vt-top vt-bar" inert={covered} hidden={chosen !== null}>
         {searchRow}
-        {shareLine}
         {/* While A to Z goes where the search says, the order stays in sight, so the list reads as whole, not filtered. */}
         {(!search || jumping) && (
           <div class="joined-row icon-cells one-line-names vt-orders" role="group" aria-label="Order">
@@ -94,6 +104,7 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
             ))}
           </div>
         )}
+        <PractiseRow lang={lang} config={config} choices={choices} closing={closing} words={groups} phrases={phrases.visible} />
         <ListNotices
           config={config}
           lang={lang}
@@ -110,12 +121,13 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
           search={jumping ? '' : search}
           bySentence={view.bySentence}
           frequentFromHere={order === 'frequent'}
-          reading={reading}
           onMoveAll={groups.length > 0 && chosen === null ? chooseAll : null}
           onShowAllMarked={() => refilter(() => setMarkedFilter(null))}
           onShowAllNotes={() => refilter(() => setNotesOnly(false))}
           listName={showingPhrases ? null : (shownList?.name ?? null)}
           onShowAllList={() => refilter(() => (setListShown(null), setListEdit(null)))}
+          everyBook={everyBook}
+          onEveryBook={(every) => refilter(() => setEveryBook(every))}
           onShowAllLevels={() => refilter(() => setFilter('all'))}
           onShowPhrases={() => refilter(() => setKind('phrases'))}
         />

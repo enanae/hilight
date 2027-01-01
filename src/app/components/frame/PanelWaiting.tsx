@@ -1,11 +1,14 @@
 /**
  * Contents and Vocabulary while their code is on its way (lazy.tsx; launch checklist F6, 20 Dec 2026): the panel's
  * own element, frame, title and Close, with grey bars where its rows will be, so that the tap is answered at once and
- * the rows take the bars' place. Before, a first visit on a slow connection showed nothing for 1.4 to 2 s.
+ * the rows take the bars' place. Before, a first visit on a slow connection showed nothing for 1.4 to 2 s. The phone's
+ * back gesture closes them as it closes the panel: without that, it closed the book (30 Dec 2026).
  */
 import type { JSX } from 'preact';
+import { useBackCloses } from '../../back-closes';
 import { panel } from '../../state';
 import { FrameHandle, FrameLastRow } from './FrameParts';
+import { PLACE_NAMES } from '../../place-names';
 
 function Bars(): JSX.Element {
   return (
@@ -21,11 +24,12 @@ function Bars(): JSX.Element {
 const close = () => (panel.value = null);
 
 export function ContentsWaiting(): JSX.Element {
+  useBackCloses(true, close);
   return (
-    <div id="toc-panel" class="toc-panel frame frame-page frame-low frame-footline-closes open" role="region" aria-label="Contents">
+    <div id="toc-panel" class="toc-panel frame frame-page frame-low frame-footline-closes open" role="region" aria-label={PLACE_NAMES.contents}>
       <FrameHandle />
       <div class="toc-header frame-head">
-        <h2 class="sheet-title frame-title">Contents</h2>
+        <h2 class="sheet-title frame-title">{PLACE_NAMES.contents}</h2>
       </div>
       <Bars />
       <FrameLastRow onClose={close} closeName="Close contents" />
@@ -34,13 +38,13 @@ export function ContentsWaiting(): JSX.Element {
 }
 
 export function VocabularyWaiting(): JSX.Element {
+  useBackCloses(true, close);
   return (
-    <div id="vocab-panel" class="vocab-panel frame frame-page frame-footline-closes open" role="region" aria-label="Vocabulary">
-      {/* The title scrolls with the list, as in the panel (except beside the list on a short, wide screen). */}
+    <div id="vocab-panel" class="vocab-panel frame frame-page frame-footline-closes open" role="region" aria-label={PLACE_NAMES.vocabulary}>
+      <div class="vocab-header frame-head vt-bar">
+        <h2 class="panel-title frame-title">{PLACE_NAMES.vocabulary}</h2>
+      </div>
       <div class="vocab-scroll vt-paper">
-        <div class="vocab-header frame-head vt-bar">
-          <h2 class="panel-title frame-title">Vocabulary</h2>
-        </div>
         <Bars />
       </div>
       <FrameLastRow onClose={close} back={null} closeName="Close vocabulary" />

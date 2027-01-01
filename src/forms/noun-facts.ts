@@ -3,8 +3,9 @@
  * set them with the word from the first moment (Ane, 10 Dec: "for nouns there's a lag before the article is added",
  * which came from two Wiktionary requests made after the definition had arrived).
  */
-import { ARTICLE_LANGUAGES, articleFor, genderBehindArticle, isProperNoun } from '../dictionary/head-facts';
-import { loadParadigms, type Paradigm, type ParadigmTable } from './paradigms';
+import { readingDescriptionOf } from '../languages/reading/all';
+import { articleFor, genderBehindArticle, isProperNoun, showsArticles } from '../dictionary/head-facts';
+import type { Paradigm, ParadigmTable } from './paradigms';
 import { primaryLanguage } from '../text/word-key';
 
 export interface TableNounFacts {
@@ -30,7 +31,7 @@ function tablesOf(table: ParadigmTable, word: string): Paradigm[] {
  */
 export function nounFactsFromTable(language: string, table: ParadigmTable | null, word: string, partOfSpeech: string | null): TableNounFacts | undefined {
   const code = primaryLanguage(language);
-  if (!table || !ARTICLE_LANGUAGES.has(code)) return undefined;
+  if (!table || !showsArticles(code)) return undefined;
   if (partOfSpeech !== null && !/\bnoun\b/i.test(partOfSpeech)) return undefined;
   // A name has no article, also where its spelling in lower case is a noun of the tables: Rosa is not "la Rosa".
   if (isProperNoun(partOfSpeech)) return undefined;
@@ -45,11 +46,6 @@ export function nounFactsFromTable(language: string, table: ParadigmTable | null
   const one = gender === 'm' || gender === 'f' || gender === 'n' || gender === 'c' ? [gender] : [];
   const article = articleFor(language, noun.word, one, pluralOnly);
   const plurals = new Set(nouns.map((p) => p.cells.get('nom.pl') ?? null));
-  const plural = code === 'de' && plurals.size === 1 && !pluralOnly ? noun.cells.get('nom.pl') ?? null : null;
+  const plural = readingDescriptionOf(code)?.wordPage?.besideTheWord === 'plural' && plurals.size === 1 && !pluralOnly ? noun.cells.get('nom.pl') ?? null : null;
   return { article, plural, after: genderBehindArticle(language, noun.word, one, pluralOnly) };
-}
-
-/** Fetch the language's form tables ahead, where its nouns show an article, so that the first word looked up has it. */
-export async function loadNounTables(language: string): Promise<void> {
-  if (ARTICLE_LANGUAGES.has(primaryLanguage(language))) await loadParadigms(language);
 }

@@ -233,7 +233,6 @@ innlede	begin
 innlegg	Noun	post, article; contribution (in a debate)
 innsats	effort
 innslag	weft
-innstilling	setting
 innvilge	grant
 is	Noun	ice; ice cream
 ivareta	Verb	to look after
@@ -243,7 +242,6 @@ jord	Noun	earth, soil; the Earth
 jorde	earth
 justere	adjust
 jævel	Noun	(vulgar) bastard
-kamp	Noun	fight, struggle; match
 karakter	Noun	character; grade (at school)
 kart	map
 kartong	carton
@@ -442,7 +440,6 @@ reise	Noun	journey, trip
 rekke	Noun	number (en rekke: a number of); row
 relasjon	Noun	relationship
 relativ	Adjective	relative
-ren	pure
 renne	Verb	to run, to flow
 reservert	reserved
 resirkulere	recycle
@@ -486,7 +483,6 @@ sikte	Noun	aim (ta sikte på: to aim to)
 sivil	Adjective	civilian; civil
 sjelden	Adjective	rare
 sjelden	Adverb	rarely, seldom
-sjø	sea
 skade	Verb	to hurt, to damage
 skade	Noun	injury, damage
 skaffe	Verb	to get, to find
@@ -560,7 +556,6 @@ strøm	Noun	stream, current
 styre	board
 styring	Noun	control, management
 styrte	Verb	to crash; to rush
-stå	stand
 støtte	Verb	to support
 støtte	Noun	support
 sukk	Noun	sigh
@@ -590,7 +585,6 @@ tilskudd	Noun	grant, subsidy; contribution
 tilslutning	endorsement
 tilståelse	confession
 tilsvarende	accordingly
-time	Noun	hour; lesson
 tippe	Verb	to guess, to bet; to tip
 tjene	Verb	to earn
 tjene	Verb	to serve
@@ -610,7 +604,6 @@ trykk	Noun	pressure; print
 trykke	Verb	to press; to print
 trøst	Noun	comfort, consolation
 tukle	tamper
-tur	tour
 tyde	Verb	to suggest, to indicate (tyde på)
 tydelig	Adjective	clear, obvious
 tydelig	Adverb	clearly
@@ -643,7 +636,7 @@ utrolig	Adjective	incredible, unbelievable
 utrolig	Adverb	incredibly
 utsatt	Adjective	exposed, vulnerable; postponed
 utsette	postpone
-utvalg	Noun	committee
+utvalg	Noun	selection, choice; committee
 utvalg	Noun	selection
 utvidelse	expansion
 utvikling	development
@@ -684,3 +677,39 @@ ytre	Verb	to express, to say
 ønske	Noun	wish
 ønske	Verb	to want, to wish
 øyeblikkelig	immediately
+stede	Noun	place
+innstilling	Noun	attitude; recommendation
+ca	Adverb	about, approximately
+varsle	Verb	to notify, to warn
+arm	Noun	arm
+arm	Adjective	poor
+skjære	Verb	to cut
+skjære	Noun	magpie
+le	Verb	to laugh
+sky	Noun	cloud
+sky	Adjective	shy
+sky	Verb	to avoid
+ren	Adjective	clean; pure
+tur	Noun	trip; walk; turn
+bad	Noun	bathroom; bath
+bad	Verb	to ask; to pray
+ris	Noun	rice
+tak	Noun	roof; ceiling
+gå	Verb	to go; to walk; to leave
+lue	Noun	hat, cap
+sjø	Noun	sea; lake
+spille	Verb	to play
+skygge	Noun	shade, shadow
+moden	Adjective	ripe; mature
+hakke	Noun	hoe, pickaxe
+time	Noun	hour; lesson
+råd	Noun	advice; a way out (vite råd: to know what to do); council
+pris	Noun	price; prize, award
+kamp	Noun	match, game; fight, struggle
+halsbånd	Noun	necklace; collar
+spyd	Noun	spear; skewer
+bol	Noun	nest, hive
+teppe	Noun	blanket; carpet, rug
+holde	Verb	to hold; to keep
+slutt	Noun	end, ending
+stå	Verb	to stand; to be (in a place)

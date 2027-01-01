@@ -39,6 +39,48 @@ export async function theBackGestureClosesTheSheet(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'the book is still open');
 }
 
+/** Settings takes the place of its "Loading" frame: going back in that very moment left HiLight (three full runs of 2.5.0, 26 Dec 2026). */
+export async function goingBackAsSettingsHasLoadedStaysInHiLight(ctx) {
+  const page = await ctx.newPage();
+  const letGo = page.holdRequests('/SettingsBook-');
+  await page.goto(ctx.appUrl);
+  await page.clickButton('Settings');
+  await page.waitFor(() => document.querySelector('dialog[open] .hl-ph-line'), { message: 'the Loading frame of Settings' });
+  await page.settled();
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector('.modal.settings-book .book-page')) return;
+      observer.disconnect();
+      window.history.back();
+    });
+    observer.observe(document.body, { subtree: true, childList: true });
+  });
+  letGo();
+  await page.waitFor(() => !document.querySelector('dialog[open]') && document.querySelector('#upload-area:not(.hidden)') !== null, { message: 'Settings closed, and the start page still there' });
+  assert.equal((await history(page)).own, false, 'going back took the entry off');
+}
+
+/** Going back while Vocabulary or Contents was still being fetched closed the book too (merge line, 30 Dec 2026). */
+export async function goingBackWhileAPanelLoadsKeepsTheBook(ctx) {
+  for (const [place, code] of [['Vocabulary', '/VocabPanel-'], ['Contents', '/TocPanel-']]) {
+    const page = await ctx.newPage();
+    const letGo = page.holdRequests(code);
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books.spanish);
+    await page.openPlace(place);
+    await page.waitFor(() => document.querySelector('.frame.open .panel-waiting-body'), { message: `the Loading frame of ${place}` });
+    await page.settled();
+    assert.ok((await history(page)).own, `${place} has a history entry of its own while it loads`);
+    await page.evaluate(() => window.history.back());
+    await page.waitFor(() => !document.querySelector('.panel-waiting-body'), { message: `${place} closed by going back` });
+    letGo();
+    await page.settled({ atLeast: 300 });
+    assert.equal((await history(page)).own, false, 'going back took the entry off');
+    assert.ok(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'the book is still open');
+    await page.close();
+  }
+}
+
 /** A tablet's screen is as large as a computer's, but Back closes what is open there too: it left HiLight for the tablet's home screen (Android emulator, 25 Dec 2026). */
 export async function backOnATabletClosesTheWordAndThePlace(ctx) {
   for (const [width, height] of [[1280, 648], [800, 1128]]) {

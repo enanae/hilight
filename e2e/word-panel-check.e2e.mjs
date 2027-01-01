@@ -168,7 +168,11 @@ export async function listenIsBesideTheWordAndNoLineNamesTheLevel(ctx) {
 
 export async function translateShowsItsProgressInsideItsButton(ctx) {
   const page = await germanPhone(ctx);
-  const before = await openWordAt(page, 12);
+  await openWordAt(page, 12);
+  // "die Schwester · plural Schwestern" can come after the definition, and takes a line.
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-plural'), { message: 'the noun’s plural' });
+  await settle(page, 600);
+  const before = await page.evaluate(() => ({ top: Math.round(window.__e2e.popup().getBoundingClientRect().top) }));
   await page.clickButton('Translate the sentence', { within: '.hl-popup' });
   await settle(page, 1200);
   const after = await page.evaluate(() => {
@@ -209,7 +213,7 @@ export async function settingsDrawsGoingOnAndStaying(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await openSettingsAt(page, 'study');
+  await openSettingsAt(page, 'marking');
   const cells = await page.evaluate(() => [...document.querySelectorAll('.after-mark-thumb')].map((cell) => ({ label: cell.textContent.trim(), drawn: !!cell.querySelector('.after-mark-drawing .level-mark') })));
   assert.deepEqual(cells.map((c) => c.label), ['Go to the next word', 'Stay on the word']);
   assert.ok(cells.every((c) => c.drawn), 'each choice is drawn with a marked word');
@@ -228,7 +232,8 @@ export async function theWordPanelNamesNoLevel(ctx) {
   const shown = await page.evaluate(() => {
     const p = window.__e2e.popup();
     return {
-      name: p.querySelector('[class*="level-name"]')?.textContent ?? null,
+      // LevelNamesFit lays the names out unseen, to measure them: only a name the reader can see counts.
+      name: [...p.querySelectorAll('[class*="level-name"]')].find((el) => el.checkVisibility({ visibilityProperty: true }))?.textContent ?? null,
       bandLine: [...p.querySelectorAll('.level-band-chosen')].some((el) => el.getClientRects().length > 0),
     };
   });

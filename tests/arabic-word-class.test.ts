@@ -19,6 +19,13 @@ describe('what an unvowelled Arabic spelling says about the kind of word', () =>
     for (const word of ['يضع', 'تضع', 'سيضع', 'ونضع', 'وضعت', 'وضعوا']) expect(arabicClassBySpelling(word, 'وضع'), word).toBe('verb');
   });
 
+  it('"I", a command and "me" are written onto a verb (26 Dec 2026)', () => {
+    for (const [word, dictionaryForm] of [['أشرح', 'شرح'], ['سأشرح', 'شرح'], ['أضع', 'وضع'], ['أدور', 'دار'], ['احجز', 'حجز'], ['خبرني', 'خبر'], ['وصلتني', 'وصل']] as const) {
+      expect(arabicClassBySpelling(word, dictionaryForm), word).toBe('verb');
+    }
+    expect(arabicClassBySpelling('أشهر', 'شهر')).toBeNull();
+  });
+
   it('says nothing about the dictionary form, a plural, or letters that are the word\'s own', () => {
     expect(arabicClassBySpelling('وضع', 'وضع')).toBeNull();
     expect(arabicClassBySpelling('أعمال', 'عمل')).toBeNull();
@@ -129,5 +136,32 @@ describe('a first و that is the word\'s own, before a joined pronoun (24 Dec 20
     expect(journey.indexOf('رحلة')).toBeLessThan(journey.indexOf('رحلت'));
     const voice = fallbackForms('ar', 'صوتها');
     expect(voice.indexOf('صوت')).toBeLessThan(voice.indexOf('صوة'));
+  });
+});
+
+describe("HiLight's own definition of another form of an Arabic word (27 Dec 2026)", () => {
+  afterEach(() => useUsualSenses('ar', ''));
+
+  const formOf = (word: string, lemma: string, first: Definition): DictionaryEntry => ({
+    word,
+    phonetic: '',
+    lemma,
+    definitions: [{ partOfSpeech: '', text: `form of ${lemma}`, formOf: true, lemma }],
+    lemmaDefinitions: [first],
+  });
+  const firstOf = (word: string, entry: DictionaryEntry) => withUsualSenses('ar', word, entry).lemmaDefinitions?.[0]?.text;
+
+  it('reaches a feminine or plural with no page of its own', () => {
+    useUsualSenses('ar', 'مهمش\tAdjective\tmarginalised\nمدون\tNoun\tblogger');
+    expect(firstOf('المهمشة', formOf('المهمشة', 'همش', verb('to bite')))).toBe('marginalised');
+    expect(firstOf('للمدونين', formOf('للمدونين', 'دون', noun('low, base')))).toBe('blogger');
+    // Another word with the same beginning keeps its own.
+    expect(firstOf('المهمة', formOf('المهمة', 'هم', noun('concern')))).toBe('concern');
+  });
+
+  it('is that of the page the word was found on, before that of the verb the page names', () => {
+    useUsualSenses('ar', 'تابع\tAdjective\tbelonging to\nمتابعة\tNoun\tfollowing');
+    const entry: DictionaryEntry = { ...formOf('متابعة', 'تابع', verb('to follow')), definitions: [{ partOfSpeech: 'Noun', text: 'verbal noun of تَابَعَ (tābaʕa)', formOf: true, lemma: 'تابع' }] };
+    expect(firstOf('بمتابعة', entry)).toBe('following');
   });
 });

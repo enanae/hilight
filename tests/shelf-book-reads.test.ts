@@ -1,7 +1,7 @@
 /** The read of a shelf book, kept beside the book (src/app/keep-book-reads.ts, 22 Dec 2026): when it is used again, and when it goes. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { keepBookReads } from '../src/app/keep-book-reads';
-import { openOnShelf } from '../src/app/shelf';
+import { noteShelfId } from '../src/app/shelf';
 import { spaceParts } from '../src/app/space';
 import * as version from '../src/app/this-version';
 import type { Book } from '../src/types';
@@ -18,13 +18,12 @@ const book = (title: string) => ({ title }) as Book;
 async function open(title: string): Promise<Book> {
   const { id } = await saveBook({ id: title, name: title, title, author: '', language: 'es', sectionIndex: 0, scrollFraction: 0, file: file(title) });
   const opened = book(title);
-  openOnShelf.value = { book: opened, id };
+  noteShelfId(opened, id);
   return opened;
 }
 
 beforeEach(async () => {
   for (const { id } of await shelfBooks()) await removeShelfBook(id);
-  openOnShelf.value = null;
   keepBookReads();
 });
 

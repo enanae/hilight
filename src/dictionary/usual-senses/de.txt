@@ -1,6 +1,5 @@
 # Usual senses of de words where Wiktionary lists another first (tools/build-usual-senses.py).
 Abflug	departure
-Abgeordnete	Noun	member of parliament
 Abitur	Noun	final school exams (taken before university in Germany)
 Ablösung	replacement
 Absicherung	protection
@@ -10,8 +9,6 @@ Anerkennung	recognition
 Anfall	seizure
 Anforderung	requirement
 Angabe	information
-Angehörige	Noun	relative, member
-Angeklagte	Noun	defendant
 Angestellte	Noun	employee
 Anhang	attachment
 Anlage	plant
@@ -35,6 +32,7 @@ Auskunft	information
 Auslieferung	extradition
 Ausnahmezustand	state
 Aussage	statement
+Ausschau	Noun	lookout (Ausschau halten: to look out for)
 Aussichtspunkt	vantage
 Auszeichnung	award
 Auszug	excerpt
@@ -42,7 +40,6 @@ Bahn	railway
 Bank	Noun	bank (for money)
 Bank	Noun	bench
 Baustein	building
-Beamte	Noun	official, civil servant
 Bedingung	condition
 Bedürfnis	need
 Beeinflussung	influence
@@ -66,7 +63,7 @@ Betäubungsmittel	controlled
 Bewegung	movement
 Bewertung	evaluation
 Bild	Noun	picture, image
-Blatt	sheet
+Blatt	Noun	leaf; sheet of paper
 Blick	view
 Blickwinkel	angle
 Darstellung	depiction
@@ -93,7 +90,6 @@ Entlassung	dismissal
 Entschuldigung	sorry
 Entwicklung	development
 Entzug	withdrawal
-Erklärung	statement
 Erkrankung	illness
 Erlösung	salvation
 Erpressung	extortion
@@ -113,7 +109,6 @@ Folge	consequence
 Freiwillige	Noun	volunteer
 Fremde	Noun	stranger
 Fremdwort	Noun	foreign word, loanword
-Freundin	Noun	friend (a woman or girl), girlfriend
 Frisur	hairstyle
 Gang	gait
 Gastronomie	gastronomy
@@ -153,7 +148,6 @@ Holländer	dutch
 Hort	hoard
 Hülle	case
 Instanz	authority
-Jugendliche	Noun	young person, teenager
 Kasse	checkout
 Kasten	box
 Kern	core
@@ -231,7 +225,6 @@ Raum	room
 Rechtswissenschaft	Noun	law (as a subject)
 Redaktion	editorial staff
 Referent	speaker
-Reisende	Noun	traveller
 Reiz	appeal
 Replik	counterplea
 Riss	rift
@@ -251,7 +244,7 @@ Schwerpunkt	focus
 Schwindel	dizziness
 Sekretariat	secretariat
 Sender	broadcaster
-Sendung	broadcasting
+Sendung	Noun	programme (on TV or radio); parcel
 Sicherheit	safety
 Sockel	socket
 Sorge	worry
@@ -275,7 +268,6 @@ Stock	floor
 Stoff	material
 Strecke	route
 Strom	electricity
-Studierende	Noun	student
 Stufe	stage
 Sturm	storm
 Störung	disorder
@@ -329,7 +321,6 @@ Vielfalt	diversity
 Vierer	foursome
 Visite	ward
 Vorgehen	procedure
-Vorgesetzte	Noun	boss
 Vorlage	template
 Vorsitzende	Noun	chair, chairperson
 Vorsprung	lead
@@ -375,19 +366,16 @@ aufbauen	set
 aufbrechen	leave
 aufgehen	up
 aufgreifen	take up
-aufhalten	stay
 aufhören	stop
 aufklären	enlighten
 auflösen	dissolve
 aufsteigen	ascend
-aufstellen	set
 auftauchen	appear
 aufzeichnen	record
 ausbauen	extend
 ausdrücken	express
 ausführen	carry out
 ausgedehnt	Adjective	extensive, long
-ausgefallen	unusual
 ausgehen	Verb	to go out
 ausgehen	Verb	to assume, to start from (von etwas ausgehen)
 ausgeprägt	pronounced
@@ -412,9 +400,8 @@ beruhen	based
 beschließen	decide
 beschweren	complain
 beschwören	summon
+beschäftigt	Adjective	busy; employed
 besorgen	get
-bestehen	consist
-beteiligen	participate
 betroffen	affected
 bewegen	move
 beweglich	mobile
@@ -444,7 +431,6 @@ egal	no
 einbinden	involve
 einfach	simply
 einmalig	unique
-einrichten	set
 einschreiben	enroll
 einsetzen	use
 einstellen	adjust
@@ -456,6 +442,7 @@ engagieren	involved
 entfallen	lapse cancelled
 entnehmen	draw
 entwerfen	design
+entzwei	Adverb	in two, broken
 erfüllen	fulfill
 ergänzen	supplement
 erhöhen	increase
@@ -470,7 +457,6 @@ erteilen	grant
 erziehen	educate
 es	it
 eventuell	perhaps
-fahren	drive
 falsch	wrong
 feindlich	hostile
 fern	far
@@ -479,7 +465,7 @@ freilich	of course
 fremd	foreign
 freuen	happy
 frieren	freezing
-ganz	quite
+ganz	Adverb	quite; completely
 gar	at all
 geboren	Adjective	born
 gelangen	arrive
@@ -515,6 +501,8 @@ komfortabel	comfortable
 komisch	weird
 kurzzeitig	Adverb	briefly, for a short time
 köstlich	delicious
+laut	Adjective	loud
+laut	Preposition	according to
 leistungsfähig	powerful
 liegen	located
 los	come
@@ -530,15 +518,16 @@ nennen	call
 nervig	annoying
 nämlich	namely
 peinlich	embarrassing
+plumpsen	Verb	to fall with a thud
 preiswert	cheap
 promovieren	doctorate
 prägen	shape
 psychisch	Adjective	mental, psychological
+rauschen	Verb	to rustle, to roar; to rush
 rechnen	expect
 recht	quite
 rechtens	right
 rechtzeitig	time
-reichen	suffice
 sanieren	Verb	to renovate
 schaden	harm
 schauen	look
@@ -573,6 +562,7 @@ unbedingt	absolutely
 undenkbar	unthinkable
 unkompliziert	uncomplicated
 unruhig	restless
+unterhalten	Verb	to entertain (sich unterhalten: to talk, to chat)
 unterlegen	inferior
 unterstellen	assume
 unwürdig	unworthy
@@ -585,7 +575,6 @@ vergeben	award
 verhaften	Verb	to arrest
 verkommen	debauched
 verlaufen	run
-verlegen	lay
 verleiten	seduce
 verlesen	read
 verlängern	extend
@@ -628,7 +617,6 @@ wobei	Adverb	although, while
 zeigen	Verb	to show
 zeigen	Verb	to point (at something)
 zugreifen	access
-zuletzt	recently
 zuordnen	assign
 zurücktreten	resign
 zuständig	responsible
@@ -653,3 +641,136 @@ gerne	Adverb	gladly, with pleasure (ich lese gerne: I like reading)
 vorlesen	Verb	to read aloud (to someone)
 gerne	gladly
 zuschlagen	Verb	to slam shut; to strike
+fahren	Verb	to go (by car, train, bike or boat), to drive
+mal	Adverb	just (used to make a request softer); once, sometime
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+Beat	Noun	beat
+Dynastie	Noun	dynasty
+Hilfe	Noun	help, aid
+Hinterland	Noun	hinterland
+Hürde	Noun	hurdle
+Instabilität	Noun	instability
+Klasse	Noun	class; group
+Manuskript	Noun	manuscript
+Zeile	Noun	line, row
+abrupt	Adjective	abrupt
+aushalten	Verb	to stand, to endure something or someone
+bellen	Verb	to bark
+bezahlen	Verb	to pay, give money
+diskret	Adjective	discreet
+eher	Adverb	rather
+entschädigen	Verb	to compensate, to indemnify
+hallo	Interjection	hello
+hä	Interjection	huh? what?
+nackt	Adjective	naked
+neutral	Adjective	neutral
+nun	now, at this moment
+m	Noun	metre
+anschließend	afterwards
+deutlich	Adjective	clear, distinct
+abschluss	end (finish)
+marke	brand
+austragen	to stage
+aufheben	to abolish
+aufnehmen	to take in
+einrichten	to set up
+aufstellen	to arrange, to set up
+kehren	to turn
+verfügen	disposal
+verfügung	disposal
+bord	board (of a ship
+beteiligt	involved
+zuletzt	finally
+beteiligen	Verb	to involve, to give a share; to take part (sich beteiligen)
+darauf	on it
+meist	mostly
+verlegen	to transfer
+link	untrustworthy
+plan	plan (way
+männchen	a male animal
+einfluss	influence
+vermutlich	presumably
+funktion	function
+rund	Adverb	around, about
+rund	Adjective	round
+uhr	hours, o'clock
+abreißen	to demolish
+zwar	Adverb	admittedly, it is true; und zwar: namely, to be exact
+namens	by the name of
+kraft	Noun	strength, power
+kraft	Preposition	by virtue of
+decke	Noun	blanket; ceiling
+leicht	Adjective	light; easy
+schwer	Adjective	heavy; difficult
+boden	Noun	floor, ground
+rad	Noun	wheel; bicycle
+bad	Noun	bathroom; bath
+gut	Adjective	good; well
+hinzufügen	Verb	to add
+streichen	Verb	to stroke; to paint; to cross out, to cancel
+senden	Verb	to send; to broadcast
+Pfund	Noun	pound (money or weight)
+befinden	Verb	to be (in a place or a state)
+Arbeit	Noun	work; job
+meinen	Verb	to think; to mean; to say
+Engpass	Noun	shortage; bottleneck
+einvernehmlich	Adjective	agreed by both sides
+Gut	Noun	property, possession
+auftreiben	Verb	to get hold of, to find (Geld auftreiben: to find money)
+Meile	Noun	mile
+Golf	Noun	golf; gulf (der Golf: the gulf, a large bay)
+reichen	Verb	to be enough; to reach; to pass, to hand
+saatkorn	Noun	seed (of a plant)
+davon	Adverb	from it, of it; away (davon fliegen: to fly away)
+ärger	Noun	anger, annoyance; trouble
+inne	Adverb	inside (innehalten: to pause)
+ausgefallen	Adjective	fallen out (of hair or feathers); unusual
+tor	Noun	gate; goal (in football)
+stock	Noun	stick; floor (of a building)
+tasche	Noun	bag; pocket
+glück	Noun	luck; happiness
+reif	Adjective	ripe; mature
+reise	Noun	journey, trip
+aufgabe	Noun	task, job; exercise (at school)
+nagel	Noun	nail (of metal, or on a finger)
+Koffer	Noun	suitcase
+Jugendliche	Noun	young person, teenager
+Reisende	Noun	traveller
+machen	Verb	to do; to make
+glauben	Verb	to believe; to think
+sicher	Adjective	sure, certain; safe
+gefallen	Verb	to please (es gefällt mir: I like it)
+sagen	Verb	to say; to tell
+annehmen	Verb	to accept; to assume
+finden	Verb	to find; to think
+etwa	Adverb	about, approximately; for example
+Menge	Noun	amount, quantity; crowd (eine Menge: a lot)
+halten	Verb	to hold; to keep; to stop
+Schuld	Noun	fault, guilt; debt
+sonst	Adverb	otherwise, else; usually
+ausziehen	Verb	to take off (clothes); to move out
+stellen	Verb	to put, to place; to ask (a question)
+selten	Adjective	rare; rarely, seldom
+wahrscheinlich	Adjective	likely, probable; probably
+echt	Adjective	real, genuine; really
+Feier	Noun	party, celebration
+kennenlernen	Verb	to get to know, to meet
+tragen	Verb	to carry; to wear
+vorkommen	Verb	to happen, to occur; to seem
+Erklärung	Noun	explanation; declaration, statement
+bloß	Adverb	only, just
+angehen	Verb	to concern; to tackle
+aufräumen	Verb	to tidy up, to clean up
+aufhalten	Verb	to stop, to hold up; to stay (sich aufhalten: to stay)
+ziehen	Verb	to pull; to move (to a new home)
+zulassen	Verb	to allow, to permit
+schuldig	Adjective	guilty; owing (schuldig sein: to owe)
+steigen	Verb	to climb, to rise; to get (into a car)
+Ansicht	Noun	opinion, view
+einkaufen	Verb	to shop, to go shopping; to buy
+Foto	Noun	photo, photograph
+Pause	Noun	break, pause
+bestehen	Verb	to consist (of); to pass (an exam); to insist; to exist
+antun	Verb	to do (something to somebody)
+fehlen	Verb	to be missing, to be lacking
+normalerweise	Adverb	normally, usually

@@ -11,18 +11,24 @@ import { lookupWord } from '../../../dictionary/lookup';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { definitionsPicked } from '../../picked-definition';
-import { isMeaningBracket } from '../word-panel/senses';
+import { isMeaningBracket } from '../../../dictionary/explanation';
 import { closestText } from '../../closest-text';
 import { definitionOf, firstUsuallyMeant, isRarelyMeant, type WordShown } from '../../shown-definition';
 import { defineGroups, flatSenses } from './define-groups';
 import { useWordTypes, type WordTypes } from '../../../dictionary/word-types';
+import { deviceSaysOffline } from '../../../dictionary/network';
 
 /** A gloss longer than this is cut at its last comma or space before it. */
 const GLOSS_MAX = 32;
 
-/** The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. */
+/**
+ * The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. A word
+ * with a meaning of its own is no form of one with other capitals: goat was "a member of the government of all the
+ * talents" (GOAT).
+ */
 function definitionsOf(entry: DictionaryEntry): DictionaryEntry['definitions'] {
-  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
+  const otherCapitals = entry.lemma?.toLowerCase() === entry.word.toLowerCase() && entry.definitions.some((definition) => !definition.formOf);
+  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word && !otherCapitals;
   return inflected && entry.lemmaDefinitions?.length ? entry.lemmaDefinitions : entry.definitions;
 }
 
@@ -42,7 +48,7 @@ function usualDefinition(entry: DictionaryEntry): MainDefinition | undefined {
 
 /** The definition of the reader's word that every screen shows (shown-definition.ts), cut short: "to do, to make". */
 export function shortGloss(entry: DictionaryEntry, shown: WordShown, types: WordTypes | null): string {
-  return cutShort((definitionOf(entry, shown, types)?.sense ?? definitionsOf(entry)[0])?.text ?? '');
+  return cutToRow((definitionOf(entry, shown, types)?.sense ?? definitionsOf(entry)[0])?.text ?? '');
 }
 
 /**
@@ -59,6 +65,21 @@ export function fittingDefinition(part: DictionaryEntry, whole: DictionaryEntry 
   const wholeWords = whole ? [...whole.definitions, ...(whole.lemmaDefinitions ?? [])].map((definition) => definition.text) : [];
   const best = closestText(usualDefinitions(part).map((definition) => definition.text), wholeWords.join(' '));
   return best === null ? usualDefinition(part) : usualDefinitions(part).find((definition) => definition.text === best);
+}
+
+/** Other spellings before a definition: "飲む, 呑む: to drink", which showed "飲む, 呑む" as のむ's definition (27 Dec 2026). */
+const SPELLINGS_FIRST = /^[^\p{Script=Latin}:]*\p{L}[^\p{Script=Latin}:]*:\s+(?=\S)/u;
+
+/**
+ * A word's definition cut short for its row: whole where all its senses fit, else as cutShort cuts it. Spanish letra was
+ * read as "letter; handwriting; lyrics" in "la letra era elegante", and was only "letter" in Vocabulary.
+ */
+export function cutToRow(definition: string): string {
+  const text = definition.replace(SPELLINGS_FIRST, '');
+  // A colon or a full stop starts an explanation, and a semicolon in a bracket parts no senses.
+  if (/[:.]|\([^)]*;/.test(text)) return cutShort(text);
+  const senses = [...new Set(text.split(';').map(cutShort))].filter(Boolean).join('; ');
+  return senses.length <= GLOSS_MAX && !senses.includes('…') ? senses : cutShort(text);
 }
 
 /**
@@ -82,7 +103,7 @@ export function cutShort(text: string): string {
   return `${cut.slice(0, at > 0 ? at : GLOSS_MAX).replace(/[,\s]+$/, '')}…`;
 }
 
-/** Background lookups for rows on screen at once: few, so that the dictionary is asked politely and taps go first. */
+/** Rows on screen looked up at once: few, so that the dictionary is asked politely and a word pressed is not kept waiting. */
 const ROW_LOOKUPS_AT_ONCE = 2;
 /** How long a row stays on screen before its meaning is looked up: rows flicked past are not looked up. */
 export const ROW_DWELL_MS = 400;
@@ -112,9 +133,8 @@ function pumpRowLookups(): void {
 }
 
 /**
- * The row's gloss: from the definitions this device keeps, else looked up in
- * the background once the row (`row`) is on screen. '' until known, or when
- * there is none.
+ * The row's gloss: from the definitions this device keeps, else looked up
+ * once the row (`row`) is on screen. '' until known, or when there is none.
  */
 export function useRowGloss(language: string, word: string, row: RefObject<HTMLElement | null>): string {
   // A pick changes the word everywhere at once (Ane, 10 Dec), also in a row already drawn.
@@ -136,14 +156,15 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
     let triesLeft = ROW_TRIES_AGAIN;
     let dwell: ReturnType<typeof setTimeout> | undefined;
     const lookUp = () => {
-      if (queued || stale || rowLookupsSpent >= ROW_LOOKUP_BUDGET || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+      if (queued || stale || rowLookupsSpent >= ROW_LOOKUP_BUDGET || deviceSaysOffline()) return;
       queued = true;
       rowLookupQueue.push(async () => {
         queued = false;
         // A panel closed meanwhile is inert: its rows are no longer read, whatever the observer last said.
         if (stale || !visible || row.current?.closest('[inert]') || rowLookupsSpent >= ROW_LOOKUP_BUDGET) return;
         rowLookupsSpent++;
-        const looked = await lookupWord(language, word, { background: true, signal: controller.signal }).catch(() => null);
+        // Asked for by the reader, not ahead of need: the words of the page behind the list wait for these (29 Dec 2026).
+        const looked = await lookupWord(language, word, { signal: controller.signal }).catch(() => null);
         const found = looked && withCompoundEntry(word, looked);
         if (stale || !found) return;
         if (!found.ok && found.reason !== 'not-found') return tryAgainLater();

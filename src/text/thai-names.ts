@@ -10,6 +10,7 @@
  * share of cuts in the right place rises from 95.9% to 97.1% and from 91.1% to 94.4%.
  */
 import { scoreOf, type WordCounts } from './best-split';
+import { SYLLABLE_PARTS } from './thai-syllable-parts';
 
 /** How many pieces on each side of an unlisted one are cut again with it. */
 const AROUND = 2;
@@ -20,9 +21,6 @@ const MOST_ACROSS = 3;
 /** What a name scores for being one, and for each of its syllable parts, beside the listed words' scores (scoreOf). */
 const NAME = -1;
 const NAME_PART = -3.5;
-
-/** The smallest parts a cut can fall between: a consonant with the vowels and marks that belong to it. */
-const SYLLABLE_PARTS = /[เแโใไ]?[\u0E01-\u0E2E](?:[\p{M}\u0E30\u0E32\u0E33\u0E45]|[\u0E01-\u0E2E]\u0E4C)*|./gsu;
 
 /** The pieces of a run of Thai, with the text around each piece the list does not have cut again by the list. */
 export function withNamesCutAgain(given: readonly string[], words: WordCounts): readonly string[] {
@@ -35,6 +33,9 @@ export function withNamesCutAgain(given: readonly string[], words: WordCounts): 
   }
   return done === 0 ? pieces : [...out, ...pieces.slice(done)];
 }
+
+/** One consonant by itself, which is in the list for its count and is no word: อ of อวานี่ (Avani). ณ "at" is one. */
+const LONE_LETTER = /^(?!ณ)[\u0E01-\u0E2E]$/u;
 
 /** "Not", which the browser's splitter leaves joined to the word after it: ไม่ใช่, ไม่มี, ไม่รู้. */
 const NOT = 'ไม่';
@@ -60,7 +61,7 @@ function withSmallWordsApart(pieces: readonly string[], words: WordCounts): read
 function stretchesToCut(pieces: readonly string[], words: WordCounts): [number, number][] {
   const stretches: [number, number][] = [];
   pieces.forEach((piece, at) => {
-    if (words.counts.has(piece)) return;
+    if (words.counts.has(piece) && !LONE_LETTER.test(piece)) return;
     const from = outsideWords(Math.max(0, at - AROUND), -1, pieces, words);
     const to = outsideWords(Math.min(pieces.length, at + 1 + AROUND), 1, pieces, words);
     const last = stretches.at(-1);

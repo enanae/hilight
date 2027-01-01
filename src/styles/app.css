@@ -32,10 +32,13 @@
 @import './shared-parts.css';
 @import './panel-tap-hint.css';
 @import './known-share.css';
+@import './level-bar.css';
 
-/* The reading screen: the book's name, the footline, the word panel and what opens over the text. */
+/* The reading screen: the house at its top, the footline, the word panel and what opens over the text. */
 @import './running-head.css';
+@import './house-mark.css';
 @import './footline.css';
+@import './book-levels.css';
 @import './page-room.css';
 @import './slip.css';
 @import './word-panel.css';
@@ -46,10 +49,13 @@
 @import './phrase-definition.css';
 @import './vertical-text.css';
 @import './word-panel-details.css';
+@import './pattern-name.css';
 @import './grammar-pattern.css';
+@import './marked-phrase.css';
 
 /* The start screen. */
 @import './start-screen.css';
+@import './home.css';
 @import './pinned-band.css';
 
 /* Vocabulary. */
@@ -85,10 +91,15 @@
 @import './sizes.css';
 @import './diary.css';
 @import './copies.css';
+@import './paste-place.css';
 
 /* The one frame of every panel and page, then, on a laptop, the book and the places as paper cards on the desk. */
 @import './panel-frame.css';
+@import './own-word-panel.css';
+@import './edit-word-panel.css';
+@import './part-settings.css';
 @import './laptop-layers.css';
+@import './on-desk.css';
 
 /* The looks shared by many screens, which win over the files above: filled controls and the greyed-out look, the mark
    of a list's row, hover with a mouse, how things come and go. */
@@ -98,7 +109,7 @@
 @import './motion.css';
 
 /* Last: in a right-to-left book on a computer, the places open on the left. */
-@import './rtl-columns.css';
+@import './column-side.css';
 
 /* After every rule it stands in for. */
 @import './old-browsers.css';

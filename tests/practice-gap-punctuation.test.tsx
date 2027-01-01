@@ -2,7 +2,7 @@
 // A gap at a line's end keeps the punctuation touching it on its line (Ane, 10 Dec: a full stop alone on the next line).
 import { cleanup, render } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CardSentence, PhraseSentence, withHidden } from '../src/app/components/practice/card-parts';
+import { CardSentence, PatternSentence, PhraseSentence, withHidden } from '../src/app/components/practice/card-parts';
 
 afterEach(cleanup);
 
@@ -21,9 +21,11 @@ describe('a gap and the punctuation touching it', () => {
     expect(container.querySelector('.practice-sentence')!.textContent).toBe('Dijo: «¿___?» y se fue.');
   });
 
-  it('hold in a phrase sentence and in a definition with the word hidden too', () => {
+  it("hold in a phrase's sentence, in a grammar pattern's and in a definition with the word hidden too", () => {
     const phrase = render(<PhraseSentence text="Lo hizo de nuevo." phrase="de nuevo" lang="es" level={1} blank />).container;
     expect(phrase.querySelector('.practice-kept')!.textContent).toBe('___.');
+    const pattern = render(<PatternSentence pieces={[{ text: 'Lo voy a ', own: false }, { text: 'hacer', own: true }, { text: '.', own: false }]} lang="es" level={1} blank />).container;
+    expect(pattern.querySelector('.practice-kept')!.textContent).toBe('___.');
     const definition = render(<p>{withHidden('to look at a piel.', ['piel'])}</p>).container;
     expect(definition.querySelector('.practice-kept')!.textContent).toBe('___.');
   });

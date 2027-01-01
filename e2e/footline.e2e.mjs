@@ -26,10 +26,26 @@ export async function footlineAndDeskOnAPhone(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   const before = await layout(page);
-  assert.ok(before.head.top < 1 && before.head.bottom <= 44, `the book's name is a thin line at the top (${JSON.stringify(before.head)})`);
+  assert.ok(before.head.top < 1 && before.head.bottom <= 44, `the house stands on a thin line at the top (${JSON.stringify(before.head)})`);
   assert.ok(Math.abs(before.foot.bottom - before.height) < 1, `the footline ends at the screen's bottom (${before.foot.bottom})`);
   assert.ok(before.foot.bottom - before.foot.top <= 60, `the footline is one thin line (${before.foot.bottom - before.foot.top} px)`);
   assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'El reloj de la montaña');
+
+  // The book's name opens Contents (Ane, 27 Dec 2026).
+  const pressName = async () => {
+    const name = await page.evaluate(() => window.__e2e.rect(document.querySelector('#book-title')));
+    await page.click(name.x, name.y);
+  };
+  await pressName();
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents opened from the name' });
+  await page.clickButton('Close contents', { within: '#toc-panel .frame-last' });
+  await page.waitFor(() => document.querySelector('#toc-panel.open') === null, { message: 'Contents closed again' });
+  await page.settled({ atLeast: 300 });
+  // With the menu open, a press there only closes the menu.
+  await page.openDesk();
+  await pressName();
+  await page.waitFor(() => document.querySelector('#desk') === null, { message: 'the menu closed' });
+  assert.equal(await page.evaluate(() => document.querySelector('#toc-panel.open')), null, 'and nothing else opened');
 
   // ⋯ opens the tools menu over the page, growing up from ⋯ (SP4); the text does not move (design rule 1).
   const dots = await page.buttonCenter('Menu', { within: '#footline' });
@@ -38,7 +54,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
     const r = document.querySelector('#desk').getBoundingClientRect();
     return { top: r.top, bottom: r.bottom, places: [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent) };
   });
-  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
+  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Word panel', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
   const open = await layout(page);
   const foot = await page.evaluate(() => document.querySelector('#footline .footline-row').getBoundingClientRect().top);
   assert.ok(desk.bottom <= foot && foot - desk.bottom < 12 && desk.top >= 0, `the menu rises from just above the footline (${JSON.stringify(desk)}, footline at ${foot})`);
@@ -56,7 +72,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
   await page.clickButton('Close contents', { within: '#toc-panel .frame-last' });
   await page.waitFor(() => document.querySelector('#toc-panel.open') === null, { message: 'Contents closed' });
 
-  // The book's name opens the shelf, which pushes the page down whole instead of covering it (Ane, 8 Dec): the
+  // The house opens the shelf, which pushes the page down whole instead of covering it (Ane, 8 Dec): the
   // first word moves down by the shelf's height and keeps its line, and no book lies over the page.
   await page.click(before.head.left + (before.head.right - before.head.left) / 2, (before.head.top + before.head.bottom) / 2);
   await page.waitFor(() => document.querySelector('#shelf:not([hidden]) .shelf-tile.current'), { message: 'the shelf with this book' });
@@ -82,13 +98,53 @@ export async function footlineAndDeskOnAPhone(ctx) {
   assert.ok(sheet.top >= before.head.bottom - 0.5, `the sheet stays below the book's name (${sheet.top})`);
 }
 
+/**
+ * The corner with the book's name and the pages left opens Contents, out to the edges of the screen, and a press anywhere
+ * else on the bar opens the menu. A second press on the same spot closes it (Ane, 29 Dec 2026).
+ */
+export async function theBarsCornerOpensContentsAndTheRestTheMenu(ctx) {
+  for (const size of [{ width: 375, height: 812, mobile: true }, { width: 1280, height: 800 }]) {
+    const page = await ctx.newPage(size);
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books.spanish);
+    const spots = await page.evaluate(() => {
+      const bar = document.querySelector('.footline-row').getBoundingClientRect();
+      const name = document.querySelector('#btn-contents').getBoundingClientRect();
+      const pages = document.querySelector('.footline-how').getBoundingClientRect();
+      const middle = (bar.top + bar.bottom) / 2;
+      return {
+        'the name': { x: name.left + 20, y: (name.top + name.bottom) / 2, opens: '#toc-panel.open' },
+        'the pages left': { x: pages.left + 20, y: pages.bottom - 4, opens: '#toc-panel.open' },
+        'the end of the pages left': { x: pages.right - 2, y: pages.top + 2, opens: '#toc-panel.open' },
+        'the edge of the screen': { x: 3, y: middle, opens: '#toc-panel.open' },
+        'the foot of the screen': { x: pages.left + 20, y: bar.bottom - 1, opens: '#toc-panel.open' },
+        'beside the corner': { x: Math.max(name.right, pages.right) + 14, y: middle, opens: '#desk' },
+        'the end of the bar': { x: bar.right - 3, y: middle, opens: '#desk' },
+      };
+    });
+    const opened = () => page.evaluate(() => ['#toc-panel.open', '#desk'].filter((place) => document.querySelector(place)));
+    for (const [spot, { x, y, opens }] of Object.entries(spots)) {
+      const where = `${size.width} px, ${spot}`;
+      await page.click(x, y);
+      await page.waitFor((place) => document.querySelector(place), { message: `${opens} opened (${where})` }, opens);
+      assert.deepEqual(await opened(), [opens], `nothing else opened (${where})`);
+      // Contents covers the bar on a phone and closes with its own button there.
+      if (opens !== '#desk' && size.mobile) await page.clickButton('Close contents', { within: '#toc-panel .frame-last' });
+      else await page.click(x, y);
+      await page.waitFor((place) => document.querySelector(place) === null, { message: `${opens} closed (${where})` }, opens);
+      await page.settled({ atLeast: 300 });
+    }
+    await page.close();
+  }
+}
+
 export async function moreBooksOnTheShelfGoesToTheStartPage(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await page.moreBooks();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
-  assert.ok(await page.evaluate(() => document.querySelector('.start-current') !== null), 'the book is kept, to continue');
+  assert.ok(await page.evaluate(() => document.querySelector('.home-go') !== null), 'the book is kept, to continue');
 }
 
 /**

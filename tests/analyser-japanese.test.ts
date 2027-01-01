@@ -2,6 +2,7 @@
 import { TokenizerBuilder } from 'lindera-wasm-ipadic-nodejs';
 import { describe, expect, it } from 'vitest';
 import { japaneseAnalyser, japaneseTokens, type LinderaTokenizer } from '../src/text/analysers/japanese';
+import { HELPER_NOT_ENDING } from '../src/text/analysers/japanese-word-class';
 import type { Token } from '../src/text/tokenizer';
 
 const builder = new TokenizerBuilder();
@@ -38,6 +39,37 @@ describe('japanese analyser', () => {
     expect(words('問答無用だ。')[0]!.reading).toBe('もんどうむよう');
     // Words that only spell an idiom across a gap, or with more kanji, are left as they are.
     expect(summary('問答、無用。')).toEqual([['問答', '問答'], ['無用', '無用']]);
+  });
+
+  it('reads a katakana word IPADIC cut at a small ッ or down to one kana as one word', () => {
+    const cut = (text: string) => summary(text).map(([word]) => word);
+    expect(cut('キャッサバを食べた。')[0]).toBe('キャッサバ');
+    expect(cut('アナンシは笑った。')[0]).toBe('アナンシ');
+    // Two words IPADIC knows stay two.
+    expect(cut('ライバルグループと戦う。').slice(0, 2)).toEqual(['ライバル', 'グループ']);
+  });
+
+  it('reads かれ before a particle as "he", not a form of かれる "to dry up"', () => {
+    expect(summary('かれの戸口は低すぎた。')[0]).toEqual(['かれ', 'かれ']);
+    expect(summary('井戸がかれて困った。')).toContainEqual(['かれて', 'かれる']);
+  });
+
+  it('reads そう after a whole verb, an adjective or a past as "I hear", and after a stem as "looks"', () => {
+    const classOfSou = (text: string) => words(text).find((word) => word.text === 'そう')?.wordClass;
+    for (const text of ['雪が降るそうだ。', 'とても難しいそうだ。', '大きな町があったそうな。', '彼は病気だそうです。']) expect(classOfSou(text), text).toBe(HELPER_NOT_ENDING);
+    for (const text of ['雨が降りそうだ。', '父は忙しそうに働く。', '彼は元気そうに見えた。']) expect(classOfSou(text), text).toBe('Suffix');
+    expect(classOfSou('そう思わない人もいる。')).toBe('Adverb');
+  });
+
+  it('reads 夢みたい as "like a dream", not "want to dream"', () => {
+    expect(summary('まるで夢みたいだった。').map(([text]) => text)).toEqual(['まるで', '夢', 'みたい', 'だった']);
+    expect(summary('幸せを夢みていた。').map(([, lemma]) => lemma)).toContain('夢みる');
+  });
+
+  it('reads 降り after rain or snow as "to fall", and after a train as "to get off"', () => {
+    expect(summary('雨が降りそうな日。').map(([, lemma]) => lemma)).toContain('降る');
+    expect(summary('雪も降りました。').map(([, lemma]) => lemma)).toContain('降る');
+    expect(summary('電車を降りました。').map(([, lemma]) => lemma)).toContain('降りる');
   });
 
   it('joins a verb or adjective with what inflects it', () => {

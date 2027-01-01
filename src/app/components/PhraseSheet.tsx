@@ -8,7 +8,7 @@
  * - A Learning phrase opens with its translation covered when the test on Learning words is on.
  */
 import type { Ref } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
 import { phraseId, phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { phraseText, type Phrase, type PhraseLimit } from '../phrase-selection';
@@ -21,19 +21,24 @@ import { sentenceAround } from '../sentence';
 import { coverLearning, language, levels } from '../state';
 import { offerUndo } from '../popup-undo';
 import { say } from '../announce';
-import { phraseLevelChooser } from '../popup-keys';
+import { phraseCard } from '../phrase-card';
 import { coversLevel, showHeaderNote, clearHeaderNote } from '../panel-state';
 import { levelWord } from './LevelMark';
 import { definitionOf, NOTHING_FOUND, ownDefinition, shownOf, withFound, type Found } from '../../phrases/definition';
 import type { PhraseDefinition } from '../../phrases/db';
 import { useDictionaryEntry } from './word-panel/PhraseDefinition';
 import { PhraseLowLine } from './word-panel/LowLine';
-import { namePhrase } from '../word-mode';
-import { definitionShown } from '../word-sheet';
+import { MarkedPhrasePanel } from './word-panel/MarkedPhrase';
+import { OwnPhrasePanel } from './word-panel/own/OwnPhrasePanel';
+import { definitionWaits, panelToDraw } from '../own-word-panel';
+import { isCovered } from '../../word-panel/panel';
+import { markedPhraseHere, type MarkedPhrase } from '../marked-phrase';
+import { marksMoveOn, namePhrase, rememberLevel, stepWord } from '../word-mode';
+import { fillInJustSaved } from '../../phrases/fill-in';
 import { PanelBand } from './word-panel/PanelControls';
 import { levelSet, phraseSaved } from '../sound-feedback';
 import { patternDefinition, patternNamed, patternWords, type GrammarPattern } from '../../phrases/grammar-patterns';
-import { isSavedPattern } from '../../phrases/chunks';
+import { chunkWordsAround, isSavedPattern } from '../../phrases/chunks';
 import { keepApartFromPatterns } from '../fold-patterns';
 import { patternPiecesBetween, patternSlotWords, slotWordOf } from '../expression-here';
 
@@ -50,12 +55,14 @@ export function PhraseSheet({
   onResize,
   onHold,
   bodyRef,
+  width,
 }: {
   phrase: Phrase;
   onResize(): void;
   /** Just before the sentence's translation opens (see LowActions). */
-  onHold?: () => void;
+  onHold?: (hasNewFoot?: boolean) => void;
   bodyRef: Ref<HTMLDivElement>;
+  width: number;
 }) {
   useLayoutEffect(onResize, [phrase.limit, phrase.words]);
   phrasesVersion.value;
@@ -147,11 +154,24 @@ export function PhraseSheet({
     redraw((n) => n + 1);
   };
 
-  // The number keys choose a level here as in a word's panel (popup-keys.ts).
-  useEffect(() => () => void (phraseLevelChooser.current = null), []);
-  phraseLevelChooser.current = single || !ready ? null : (level) => void choose(level);
+  // Ignore beside the levels (R18 Q7): a phrase of several words not saved yet, such as a name, is set aside whole.
+  const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.sentence && !pattern;
+  const onIgnore = ignorable && !row ? namePhrase : null;
+  // The keys do here what the buttons do (popup-keys.ts).
+  useEffect(() => () => void (phraseCard.current = null), []);
+  phraseCard.current = { giveLevel: single || !ready ? null : give, ignore: onIgnore };
+
+  /** A level given with a button or a key; with `move`, then the next word at once, as after a word's (Ane, 3 Dec). */
+  function give(level: Level, move = false): void {
+    const saving = choose(level);
+    if (!move) return;
+    stepWord(1);
+    // The card is gone, and with it what it was still looking up for the phrase (a pattern has its definition already).
+    if (!pattern) void saving.then(() => fillInJustSaved(lang, id)).catch(() => {});
+  }
 
   async function choose(level: Level): Promise<void> {
+    rememberLevel(level);
     const before = phraseStore.get(lang, id) ?? null;
     if (before?.level === level) return;
     // The reader's own definition, written on an earlier visit to this phrase, is kept with it too (promise A-004).
@@ -175,62 +195,71 @@ export function PhraseSheet({
     offerUndo('The phrase is no longer saved.', () => phraseStore.put(removed), { quiet: true });
   }
 
-  // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.
+  // "Show the definition: When I tap" (Settings, Opening a word) covers a phrase's translation in the low line too, until it is shown.
   const [tappedFor, setTappedFor] = useState<string | null>(null);
-  // Ignore beside the levels (R18 Q7): a phrase of several words not saved yet, such as a name, is set aside whole.
-  const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.sentence && !pattern;
   // How many times it is in the book, on the low panel's button row: not for a sentence chosen whole. A grammar
   // pattern's too, saved or only suggested (Ane, 14 Dec: "-을 만하다" showed none): its places are found by its own
   // rules (also-seen.ts placesInBook).
-  const times = useTimesInBook(phrase.sentence || single ? null : (row ?? (pattern ? patternRow(pattern, lang) : pageRow(phrase, lang))), lang, true);
+  const places = usePhrasePlaces(reader.book.value, lang, phrase.sentence || single ? null : (row ?? (pattern ? patternRow(pattern, lang) : pageRow(phrase, lang))));
+  const marked = useMarkedPhrase(phrase, pattern !== null || shownDefinition?.source === 'Dictionary', lang);
+  const cover = {
+    covered: covered || (definitionWaits(lang) && tappedFor !== key),
+    onShow: () => {
+      setTappedFor(key);
+      if (covered) uncover();
+    },
+  };
+  // Also before it is saved (Ane, 10 Dec: "i want the open vocab button for phrases too!"): its page opens, unsaved.
+  const unsaved = !row && !phrase.sentence && !single ? () => rowFor(phrase, found.current, 0) : null;
+  const onVocabulary = row
+    ? () => openPhraseInVocabulary(row.text, row.id)
+    : unsaved &&
+      (() => {
+        const page = unsaved();
+        if (page) openPhraseInVocabulary(page.text, page.id, page);
+      });
+  // A sentence chosen whole is its own translation.
+  const sentence = phrase.sentence ? null : phrase.words[0] ? (sentenceAround(phrase.words[0], lang)?.text ?? null) : (row?.sentence ?? null);
+  const level = {
+    marks: !single && ready,
+    onChoose: (chosen: Level) => give(chosen, marksMoveOn(chosen, row?.level ?? null)),
+    ignore: { onIgnore, forget: row && ready ? () => void forget() : undefined },
+  };
+  const shown = {
+    text,
+    lang,
+    row,
+    definition: shownDefinition,
+    looking: dictionary === 'looking' || !ready,
+    ...cover,
+    places,
+    onTranslated: heard,
+    onOwn: keepOwn,
+    onVocabulary,
+    onResize,
+    ...(onHold && { onHold }),
+  };
+  const ownPanelHere = panelToDraw(lang);
+  if (ownPanelHere) {
+    const grammar = inPattern ?? (marked && pattern ? { name: pattern.shown, definition: '' } : null);
+    return (
+      <OwnPhrasePanel key={key} panel={ownPanelHere} width={width} bodyRef={bodyRef} phrase={{ ...shown, covered: isCovered(ownPanelHere, shown.covered), marked, sentence, pattern: marked ? null : shownPatternOf(), grammar, slots, level }} />
+    );
+  }
   return (
     <PopupLayout
       head={null}
       corner={null}
       bodyRef={bodyRef}
       controls={
-        <PanelBand
-          level={row?.level ?? null}
-          marks={!single && ready}
-          label="Phrase level"
-          onChoose={(level) => void choose(level)}
-          ignore={{ onIgnore: ignorable ? namePhrase : null, forget: row && ready ? () => void forget() : undefined }}
-        />
+        <PanelBand level={row?.level ?? null} label="Phrase level" {...level} />
       }
     >
-      <PhraseLowLine
-        text={text}
-        lang={lang}
-        definition={shownDefinition}
-        slots={slots}
-        pattern={shownPatternOf()}
-        inPattern={inPattern}
-        looking={dictionary === 'looking' || !ready}
-        saved={row !== null}
-        covered={covered || (definitionShown.value === 'tap' && tappedFor !== key)}
-        onShow={() => {
-          setTappedFor(key);
-          if (covered) uncover();
-        }}
-        onTranslated={heard}
-        onOwn={keepOwn}
-        // A sentence chosen whole is its own translation: no Translate the sentence under it.
-        sentence={phrase.sentence ? null : phrase.words[0] ? (sentenceAround(phrase.words[0], lang)?.text ?? null) : (row?.sentence ?? null)}
-        // Also before it is saved (Ane, 10 Dec: "i want the open vocab button for phrases too!"): its page opens, unsaved.
-        onVocabulary={
-          row
-            ? () => openPhraseInVocabulary(row.text, row.id)
-            : !phrase.sentence && !single
-              ? () => {
-                  const unsaved = rowFor(phrase, found.current, 0);
-                  if (unsaved) openPhraseInVocabulary(unsaved.text, unsaved.id, unsaved);
-                }
-              : null
-        }
-        times={times}
-        onResize={onResize}
-        onHold={onHold}
-      />
+      {marked ? (
+        <MarkedPhrasePanel key={key} phrase={marked} {...shown} />
+      ) : (
+        <PhraseLowLine {...shown} slots={slots} pattern={shownPatternOf()} inPattern={inPattern} saved={row !== null} sentence={sentence} times={places?.length ?? null} />
+      )}
     </PopupLayout>
   );
 }
@@ -306,9 +335,16 @@ export async function takeOverSavedPhrase(from: SavedPhrase, to: Phrase): Promis
   });
 }
 
-/** How many times the phrase is in the open book (Ane, 10 Dec): the number of its places; null until found. */
-function useTimesInBook(source: SavedPhrase | null, lang: string, wanted: boolean): number | null {
-  return usePhrasePlaces(reader.book.value, lang, source, wanted)?.length ?? null;
+/**
+ * The phrase as marked on the page, when it was opened there as one the reader had marked: read once as it opens, so
+ * that giving it another level, or forgetting it, does not change the panel under the finger.
+ */
+function useMarkedPhrase(phrase: Phrase, leadsOn: boolean, lang: string): MarkedPhrase | null {
+  const read = useMemo(() => {
+    const chunk = phrase.savedId !== undefined && phrase.pressed ? chunkWordsAround(phrase.pressed) : null;
+    return chunk && { words: chunk.words, extent: phrase.words };
+  }, [phrase]);
+  return useMemo(() => read && markedPhraseHere(read.words, read.extent, leadsOn, lang), [read, leadsOn, lang]);
 }
 
 /** The row a phrase of the page would be saved as, for counting its places before it is saved. */

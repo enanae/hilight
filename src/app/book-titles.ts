@@ -1,12 +1,13 @@
 /**
- * The titles readers give their books (story O2). A book's own title can be its file's name
- * ("raton_perez_coloma"); the reader can name it in the sheet "This book, as HiLight read it", and HiLight names it
- * itself when the book has a better title inside it. The book keeps its own title underneath, so that the words,
- * places and languages kept for it (by bookKey) stay with it; only what is shown changes.
+ * The titles readers give their books. A book's own title can be its file's name ("raton_perez_coloma"); the reader can
+ * name it in the sheet "This book, as HiLight read it", and HiLight names it itself when the book has a better title
+ * inside it. The book keeps its own title underneath, so that the words, places and languages kept for it (by bookKey)
+ * stay with it; only what is shown changes.
  */
-import { signal } from '@preact/signals';
-import { readStored, writeStored } from '../storage';
+import { keptSetting, onceChosen } from '../kept-setting';
+import { readStored } from '../storage';
 import type { Book } from '../types';
+import { titleInKey } from './book-key';
 import { bookKey } from './state';
 
 export const BOOK_TITLES_KEY = 'hilight-book-titles';
@@ -16,9 +17,9 @@ const MAX_FOUND_TITLE = 80;
 /** Sections looked in for a book's own title. */
 const TITLE_SECTIONS = 3;
 
-function storedTitles(): Record<string, string> {
+function titlesIn(stored: string | null): Record<string, string> {
   try {
-    const parsed: unknown = JSON.parse(readStored(BOOK_TITLES_KEY) ?? '{}');
+    const parsed: unknown = JSON.parse(stored ?? '{}');
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
     return Object.fromEntries(Object.entries(parsed).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1].trim() !== ''));
   } catch {
@@ -26,24 +27,32 @@ function storedTitles(): Record<string, string> {
   }
 }
 
+/** What is stored now: a tab the browser has put to sleep hears of the other tabs' titles only once it is shown again. */
+const storedTitles = (): Record<string, string> => titlesIn(readStored(BOOK_TITLES_KEY));
+
 /** The titles given, by book key. */
-const titles = signal<Record<string, string>>(storedTitles());
+const titles = keptSetting<Record<string, string>>(BOOK_TITLES_KEY, onceChosen({ read: titlesIn, write: (all) => JSON.stringify(all) }));
 
 /** The title to show for a book: the one given to it, else its own. */
-export function titleOf(book: Pick<Book, 'title' | 'author'>): string {
-  const key = bookKey(book);
-  return (key !== null && titles.value[key]) || book.title;
+export const titleOf = (book: Pick<Book, 'title' | 'author'>): string => shownTitle(bookKey(book), book.title);
+
+/** The same for what was kept with only the book's key, such as a session in the Reading log, and its own title then. */
+export const shownTitle = (key: string | null, own: string): string => (key !== null && titles.value[key]) || own;
+
+/** The same for a saved phrase, which keeps only the book's own title. */
+export function titleNow(own: string): string {
+  const key = Object.keys(titles.value).find((kept) => titleInKey(kept) === own.trim());
+  return shownTitle(key ?? null, own);
 }
 
 /** Give a book a title to show; an empty one, or its own, takes the given one away. */
 export function nameBook(book: Pick<Book, 'title' | 'author'>, title: string): void {
   const key = bookKey(book);
   if (key === null) return;
-  // Read again first: another tab may have named another book since this one read the list (B3).
+  // Read again first: another tab may have named another book since this one read the list.
   const { [key]: _, ...rest } = storedTitles();
   const named = title.replace(/\s+/gu, ' ').trim();
   titles.value = named && named !== book.title ? { ...rest, [key]: named } : rest;
-  writeStored(BOOK_TITLES_KEY, JSON.stringify(titles.value));
 }
 
 /** Titles from a backup, by book key; undefined when none is left. */
@@ -56,7 +65,6 @@ export function cleanBookTitles(value: unknown): Record<string, string> | undefi
 /** Restored titles replace this device's for the same book; the device's other titles stay. */
 export function mergeBookTitles(restored: Record<string, string>): void {
   titles.value = { ...storedTitles(), ...restored };
-  writeStored(BOOK_TITLES_KEY, JSON.stringify(titles.value));
 }
 
 /**

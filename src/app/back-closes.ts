@@ -1,12 +1,11 @@
 /**
  * The phone's back gesture (Android's swipe from the edge, or its back button), the browser's back button and a
- * trackpad's swipe back go one step at a time, as in an installed app, instead of leaving HiLight (round E, story
- * CF8): from a word's entry back to the list, from the list back to the book. Each open surface, and each step
- * inside one, is a layer with one history entry of the app's own on top of the history; going back pops the top
- * entry and closes the top layer. A layer closed any other way (Close, a swipe, Escape) takes an entry off again,
- * so the history holds no stale steps.
+ * trackpad's swipe back go one step at a time, as in an installed app, instead of leaving HiLight: from a word's entry
+ * back to the list, from the list back to the book. Each open surface, and each step inside one, is a layer with one
+ * history entry of the app's own on top of the history; going back pops the top entry and closes the top layer. A layer
+ * closed any other way (Close, a swipe, Escape) takes an entry off again, so the history holds no stale steps.
  */
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { COMPUTER_SCREEN, screenMatches } from '../screen-size';
 
 const MARK = 'hilight-open';
@@ -32,7 +31,8 @@ function depthNow(): number {
   return state?.[MARK] === true ? (state.depth ?? 1) : 0;
 }
 
-const entry = (depth: number) => ({ [MARK]: true, depth });
+/** The state of the entry at `depth`; what else the current entry holds (tab-book.ts) goes along. */
+const entry = (depth: number) => ({ ...(history.state as object | null), [MARK]: true, depth });
 
 function onPopState(): void {
   if (goingBack) {
@@ -94,17 +94,22 @@ function closedElsewhere(layer: Layer): void {
 
 /**
  * A computer: its screen, and no finger as the main way to point (screen-size.ts imports nothing, so this module still
- * imports nothing of the app's). A tablet's screen is as large, but it has the back gesture: told apart by
- * size alone, Back with a word open left HiLight for the tablet's home screen (Android emulator, 25 Dec 2026).
+ * imports nothing of the app's). A tablet's screen is as large, but it has the back gesture: told apart by size alone,
+ * Back with a word open would leave HiLight for the tablet's home screen.
  */
 const onAComputer = () => screenMatches(COMPUTER_SCREEN) && !screenMatches('(pointer: coarse)');
 
-/** While `open`, a step back closes it (`close` is read when that happens). */
-export function useBackCloses(open: boolean, close: () => void): void {
+/**
+ * While `open`, a step back closes it (`close` is read when that happens). `depth`: how many steps are open inside it, one
+ * over the other, where one step back leaves the others open: each new depth waits for a step back of its own.
+ */
+export function useBackCloses(open: boolean, close: () => void, depth = 0): void {
   const latest = useRef(close);
   latest.current = close;
-  useEffect(() => {
-    // On a computer the browser's Back leaves HiLight, as on any web page; Escape is the one step there (CF8).
+  // Before the browser draws: a dialog that takes the place of its "Loading" frame takes over the frame's entry. Counted a
+  // moment later, the frame's step back was on its way already, and the reader's own Back went past it, out of HiLight.
+  useLayoutEffect(() => {
+    // On a computer the browser's Back leaves HiLight, as on any web page; Escape is the one step there.
     if (!open || onAComputer()) return;
     let wentBack = false;
     const layer: Layer = {
@@ -117,5 +122,5 @@ export function useBackCloses(open: boolean, close: () => void): void {
     return () => {
       if (!wentBack) closedElsewhere(layer);
     };
-  }, [open]);
+  }, [open, depth]);
 }

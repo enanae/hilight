@@ -94,10 +94,13 @@ async function saveShot(page, name) {
 async function shootSort(browser) {
   const page = await newReader(browser, 'light');
   await page.getByRole('button', { name: 'Start with a free book' }).click();
-  await page.getByRole('button', { name: /I know some/ }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).tap();
+  await page.getByText('Sort words', { exact: true }).tap();
+  await page.getByText('In the next pages').tap();
+  await page.getByRole('button', { name: /^Sort 5 words/ }).tap();
   await page.waitForTimeout(2500);
-  for (const answer of ['Know it', 'Know it', 'Not sure', 'Know it']) {
-    await page.getByRole('button', { name: answer }).tap();
+  for (const answer of ['Known', 'Learning', 'Known']) {
+    await page.getByRole('button', { name: answer, exact: true }).tap();
     await page.waitForTimeout(900);
   }
   await saveShot(page, 'sort.png');
@@ -178,7 +181,7 @@ async function shootPractice(browser, theme, name) {
   await markLearning(page, PRACTICE_WORDS);
   await page.getByRole('button', { name: 'Menu' }).tap();
   await page.getByRole('button', { name: 'Practice', exact: true }).tap();
-  await page.getByRole('button', { name: /Words due today/ }).tap();
+  await page.getByRole('button', { name: /to practise today/ }).tap();
   await page.getByRole('button', { name: /^Start with/ }).tap();
   await page.waitForTimeout(3500);
   await saveShot(page, name);

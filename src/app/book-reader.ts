@@ -15,6 +15,7 @@ import { phraseStore } from '../phrases/store';
 import { vocabulary } from '../vocab/vocabulary';
 import { clickChangesLevel } from './level-ring';
 import { gestureScheme } from './gesture-scheme';
+import { pressClosedPanel } from './press-closed-panel';
 import {
   fontSize,
   justify,
@@ -26,6 +27,7 @@ import {
   shownBook,
   verticalShown,
   rtlShown,
+  wordsBeingMarked,
 } from './state';
 
 /** What the page asks of the rest of the app: a tap on a word, a drag over words, the menu of levels, a chapter's end. */
@@ -48,7 +50,7 @@ export const chunkSource = createChunkSource(phraseStore, forms);
 
 export const reader = createReader({
   vocabulary,
-  shownIn: { book: shownBook, vertical: verticalShown, rtl: rtlShown },
+  shownIn: { book: shownBook, vertical: verticalShown, rtl: rtlShown, marking: wordsBeingMarked },
   // A word printed with a capital everywhere that is not an ordinary word looks like a name: never marked on its own.
   ordinaryWord,
   chapterStart: (doc) => createAssumedLine(doc),
@@ -72,6 +74,8 @@ export const reader = createReader({
   onSelectCancel: () => answers.onSelectCancel(),
   onExtend: (span) => answers.onExtend(span),
   onTapNear: (span) => answers.onTapNear(span),
+  // A press beside the text that closed the word panel does only that.
+  onTapEdge: pressClosedPanel,
   onTapWord: (span, finger) => answers.onTapWord(span, finger),
   onRingStart: (span, x, y) => answers.onRingStart(span, x, y),
   onRingMove: (x, y) => answers.onRingMove(x, y),

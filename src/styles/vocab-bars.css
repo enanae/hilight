@@ -17,36 +17,9 @@
   color: var(--text-muted);
 }
 
-/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
-   iphone-controls.css. */
-.vocab-search {
-  border-color: transparent;
-  background-color: var(--fill);
-}
-
-.vb-step-btn,
-
-.vb-chip {
-  border-color: transparent;
-  background-color: var(--fill);
-}
-
-@media (pointer: coarse), (max-width: 600px) {
-  .vb-step-btn.vb-step-btn {
-    border-radius: var(--radius-pill);
-    font-weight: 600;
-  }
-}
-
-.vocab-panel > .vocab-header .frame-title,
-.vocab-scroll > .vocab-header .frame-title {
-  font-size: 1.25rem;
-}
-
-/* === A phone held upright: search, ⋯ and Words / Phrases at the bottom (ergonomics round 3, 9 Dec, study C) ===
+/* === A phone held upright: the search and ⋯ at the bottom (ergonomics round 3, 9 Dec, study C) ===
    Above the level row, in the thumb's easy sweep; at the top they were out of reach of the hand holding the phone.
-   Search first, so the keyboard opens right under it; Words / Phrases across the band's width, as under a word page's
-   tabs. */
+   Words | Phrases is before Close (KindBesideClose, Ane, 29 Dec). */
 .vt-thumb-bars {
   display: grid;
   grid-template-rows: 1fr;
@@ -62,9 +35,9 @@
   gap: var(--gap-buttons);
   min-height: 0;
   overflow: hidden;
-  /* Room for the chosen tab's ring and the field's focus ring, which overflow would clip. */
-  padding: var(--space-2);
-  margin: calc(-1 * var(--gap-parts));
+  /* Room for the field's focus ring, which overflow would clip. */
+  padding: var(--space-4);
+  margin: calc(-1 * var(--gap-rows));
 }
 /* Scrolling down the list (use-folding-bars.ts): the bars slide down under the level row, which never moves. */
 .vt-thumb-bars-folded {
@@ -72,19 +45,11 @@
   margin-bottom: 0;
   opacity: 0;
 }
-.vt-thumb-bars-inner > .vt-kind {
-  display: flex;
-}
-.vt-thumb-bars-inner > .vt-kind > .place-tab {
-  flex: 1 1 0;
-  justify-content: center;
-}
-
-/* While the reader types in the search with a phone's keyboard open (use-part-behind-keyboard.ts): its contents end
+/* While the reader types in the search with a phone's keyboard open (use-out-of-sight.ts): its contents end
    at the keyboard, and the level row and Close, which need no reach then, leave their room to the words found. */
 .vocab-panel.above-keyboard {
   box-sizing: border-box;
-  padding-bottom: var(--behind-keyboard);
+  padding-block: var(--above-screen) var(--behind-keyboard);
 }
 .vocab-panel.above-keyboard > .vt-bottom > .vt-levels,
 .vocab-panel.above-keyboard > .frame-last {
@@ -92,16 +57,16 @@
 }
 
 /* The tray under a word's or a phrase's page (Ane, 10 Dec: the controls ran straight into the scrolling page): the
-   tabs, the level row and the way back sit on the card layer, one tone off the paper, with a rounded top, as the word
+   tabs, the level row and the way back sit on the desk tone, with a rounded top, as the word
    panel's tray does in the book (word-panel-low.css). The sheet behind them is paper, so the tray's top corners show
-   paper, not the desk. No line between them: the change of tone is the edge. */
+   paper, not the desk. */
 .vocab-panel .vt-word {
   background: var(--paper);
 }
 .vocab-panel .vt-word > .vt-word-last {
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
-  background: var(--layer-card);
-  box-shadow: var(--shadow-up);
+  background: var(--desk);
+  box-shadow: var(--line-up);
 }
 
 /* A definition chosen on the word page's Define tab shows where it reached (thread "Show all definitions on the word
@@ -195,6 +160,7 @@
 .vt-list-edit {
   flex-wrap: wrap;
   justify-content: flex-start;
+  scroll-margin-block: var(--space-4);
 }
 /* The question before a list is deleted has a line of its own, so that its two buttons stay side by side under it. */
 .vt-list-edit > span {
@@ -202,11 +168,9 @@
 }
 .vt-list-edit > .lists-picker-field {
   flex: 1 1 10em;
-  min-height: 36px;
 }
-/* Add to your lists on the word's page (TP3): a round icon button at the end of the word's line, as on the low word
-   panel (Ane, 14 Dec: a pill alone on its own row looked out of place). Drawn 40 px wide, it takes the finger over
-   44 x 44 px. Add to your lists opens under the head. */
+/* Add to a list on the word's page (TP3): at the end of the word's line (Ane, 14 Dec: alone on its own row it looked out
+   of place). It takes the finger over 44 px. The lists open under the head. */
 .vt-word-title-row {
   display: flex;
   align-items: center;
@@ -219,30 +183,19 @@
 .vt-word-lists-button {
   position: relative;
   flex: none;
-  width: 40px;
-  padding: 0;
-  justify-content: center;
+  gap: var(--gap-parts);
+  max-width: 50%;
+  white-space: nowrap;
 }
 .vt-word-lists-button::after {
   content: '';
   position: absolute;
   inset: -4px -2px;
 }
-.vt-word-lists-button svg {
-  width: 20px;
-  height: 20px;
+.vt-word-lists-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .vt-word-lists {
   margin-top: var(--gap-parts);
-}
-
-/* A grammar pattern's name (vocab/PhraseName.tsx): its own words in the level's mark, the place for the reader's word
-   drawn as the word panel's pattern card draws a gap, in the interface's type (pattern leftovers round, 17 Dec). */
-.pattern-name-slot {
-  font-family: var(--font-ui);
-  color: var(--text-muted);
-}
-.pattern-name > .level-mark,
-.pattern-name-slot {
-  white-space: nowrap;
 }

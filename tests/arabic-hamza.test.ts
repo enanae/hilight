@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { hamzaSpellings } from '../src/forms/arabic-hamza';
 import { lookUpForms, setFormTable, tableForm } from '../src/forms/registry';
 import { parseFormTable } from '../src/forms/table';
+import { tableReadAsAt } from '../src/forms/usual-lists';
 
 afterEach(() => setFormTable('ar', null));
 
@@ -23,6 +24,13 @@ describe('Arabic written without its hamza (held-out checks, 14 and 15 Dec 2026)
     expect(tableForm('ar', 'الانتاج')).toBe('إنتاج');
     expect(lookUpForms(forms, 'ar', 'اسم')?.self).toBe('اسم');
     expect(tableForm('ar', 'كتاب')).toBeNull();
+  });
+
+  it('reads a word written with a hamza the dictionary has not as the word without it (26 Dec)', () => {
+    setFormTable('ar', table('اجتماع', 'والى'));
+    expect(tableForm('ar', 'إجتماع')).toBe('اجتماع');
+    expect(tableForm('ar', 'وإلى')).toBeNull();
+    expect(tableForm('ar', 'إكس')).toBeNull();
   });
 
   it('reads the common words news text writes without hamza as those words, before a rarer word the table has (new text, 15 Dec)', () => {
@@ -54,5 +62,15 @@ describe('Arabic written without its hamza (held-out checks, 14 and 15 Dec 2026)
     // اير in "اير فرانس" (Air France) is no أير.
     setFormTable('ar', table('أير'));
     expect(tableForm('ar', 'اير')).toBeNull();
+  });
+
+  it('takes a hamza off only where the word starts with an alif: الإثنين is اثنان, إنهم "indeed they" no form of نهم "greedy"', () => {
+    const forms = table('اثنان 0الاثنين|0', 'نهم 0انهما|0');
+    setFormTable('ar', forms);
+    expect(tableForm('ar', 'الإثنين')).toBe('اثنان');
+    expect(tableForm('ar', 'إنهما')).toBeNull();
+    // Version 2.5.0 left every hamza as it was.
+    setFormTable('ar', tableReadAsAt('ar', 4, forms));
+    expect(tableForm('ar', 'الإثنين')).toBeNull();
   });
 });

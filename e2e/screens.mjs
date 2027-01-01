@@ -15,7 +15,7 @@
  * --no-fonts         answer Google Fonts with nothing (the fallback typefaces), as the tests do, for runs to compare pixel by pixel
  * --reuse            serve the last e2e build (e2e/.artifacts/build) without building
  * --only             only these scenes (see SCENES), for trying one out
- * --sizes            only these sizes; the default is phone and desktop. In between: phone-landscape (667 × 375), tablet (768 × 1024),
+ * --sizes            only these sizes; the default is phone and desktop. iphone-home: as opened from the Home Screen. In between: phone-landscape (667 × 375), tablet (768 × 1024),
  *                     desktop-narrow (900 × 700), desktop-1024 (1024 × 768). Their scenes are the phone's (phone-landscape) or the desktop's
  * --theme            the colour scheme, stored before the app loads; else System, which is light in headless Chrome
  * --contrast         emulate prefers-contrast (more or less)
@@ -27,6 +27,8 @@
  * --reach            beside the pictures, reach.json: every control a reader can press and its box (e2e/lib/reach.mjs),
  *                     for tools/reach-report.mjs
  * --spacing          beside the pictures, spacing.json: the space above every Close and step back (e2e/lib/spacing.mjs)
+ * --edges            beside the pictures, edges.json: where titles, text and boxes begin (e2e/lib/edges.mjs)
+ * --centring         beside the pictures, centring.json: icons and names off the middle of their button (e2e/lib/centring.mjs)
  * --fit              beside the pictures, fit.json: every place where content does not fit its space (e2e/lib/fit.mjs),
  *                     for tools/fit-report.mjs
  * --faces            beside the pictures, faces.json: the typeface that drew each visible piece of text (e2e/lib/fonts-used.mjs),
@@ -37,16 +39,15 @@
  * Google Fonts are let through unless --no-fonts: the real typeface is the point of the review.
  * A state that cannot be reached is skipped and listed with the reason in index.md.
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { Page } from './lib/page.mjs';
+import { previewServer, viteBin } from './lib/preview-server.mjs';
 import { openCopies, openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 import { writeFullBook } from './fixtures/full-book.mjs';
@@ -55,14 +56,16 @@ import { BOTH, CATALOG, catalogFileName, statesUnaccountedFor } from './screens-
 import { fitProblems } from './lib/fit.mjs';
 import { fontsUsed } from './lib/fonts-used.mjs';
 import { controlsOnPage } from './lib/reach.mjs';
+import { STEPS_SCENES } from './lib/steps-scenes.mjs';
 import { lastButtonSpaces } from './lib/spacing.mjs';
+import { edgesOnPage } from './lib/edges.mjs';
+import { centringOnPage, offCentre } from './lib/centring.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(E2E, '..');
 // HILIGHT_BUILD_DIR lets several runs build side by side without overwriting each other's files.
 const BUILD = process.env.HILIGHT_BUILD_DIR || join(E2E, '.artifacts', 'build');
-const BASE = '/hilight/';
 const SCENE_TIMEOUT_MS = 180_000;
 /** The Chinese and Japanese language pack are large files: their download and start may take a while. */
 const ANALYSER_TIMEOUT_MS = 150_000;
@@ -90,6 +93,8 @@ function parseArgs(argv) {
     else if (arg === '--top-blur') options.topBlur = true;
     else if (arg === '--styles') options.styles = true;
     else if (arg === '--spacing') options.spacing = true;
+    else if (arg === '--edges') options.edges = true;
+    else if (arg === '--centring') options.centring = true;
     else if (arg === '--fit') options.fit = true;
     else if (arg === '--faces') options.faces = true;
     else if (arg === '--reach') options.reach = true;
@@ -112,6 +117,9 @@ const SIZES = {
   phone: { width: 375, height: 812, mobile: true, label: 'Phone, 375 × 812 CSS px at scale 2, touch' },
   'phone-320': { width: 320, height: 568, mobile: true, like: 'phone', extra: true, label: 'Small phone, 320 × 568 CSS px at scale 2, touch' },
   'phone-390': { width: 390, height: 844, mobile: true, like: 'phone', extra: true, label: 'Phone, 390 × 844 CSS px at scale 2, touch' },
+  // As opened from the Home Screen of an iPhone 15: the page stands under the status bar, the top 24 px are kept clear
+  // (base.css --top-blur), and the app stays above the bar at the foot of the glass (34 px).
+  'iphone-home': { width: 393, height: 793, mobile: true, like: 'phone', extra: true, homeScreen: true, label: 'iPhone 15 from the Home Screen, 393 × 793 CSS px at scale 2, touch' },
   desktop: { width: 1280, height: 800, mobile: false, label: 'Desktop, 1280 × 800 at scale 1, mouse' },
   // The sizes in between (story 23.7), only with --sizes. `like` says which of the two sets of scenes they run: the
   // phone's (it has the phone-only scenes) or the desktop's (it has the reference pane).
@@ -127,48 +135,11 @@ const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
 // ─── Build and serve (as run.mjs does) ─────────────────────────────────
 
-function viteBin() {
-  const bin = join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
-  if (!existsSync(bin)) throw new Error('node_modules/vite is missing: run npm install first.');
-  return bin;
-}
-
 function build() {
   const started = Date.now();
   const result = spawnSync(process.execPath, [viteBin(), 'build', '--outDir', BUILD, '--emptyOutDir', '--logLevel', 'warn'], { cwd: ROOT, encoding: 'utf8' });
   if (result.status !== 0) throw new Error(`vite build failed:\n${result.stdout}\n${result.stderr}`);
   console.log(`Built the app in ${((Date.now() - started) / 1000).toFixed(1)} s.`);
-}
-
-function freePort() {
-  return new Promise((resolvePort, reject) => {
-    const server = createServer();
-    server.unref();
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      server.close(() => resolvePort(port));
-    });
-  });
-}
-
-async function startPreview(port) {
-  const url = `http://127.0.0.1:${port}${BASE}`;
-  const child = spawn(process.execPath, [viteBin(), 'preview', '--outDir', BUILD, '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], {
-    cwd: ROOT,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  let output = '';
-  child.stdout.on('data', (d) => (output += d));
-  child.stderr.on('data', (d) => (output += d));
-  const deadline = Date.now() + 20_000;
-  for (;;) {
-    if (child.exitCode !== null) throw new Error(`vite preview exited:\n${output}`);
-    if (await fetch(url).then((r) => r.ok, () => false)) break;
-    if (Date.now() > deadline) throw new Error(`vite preview did not answer at ${url}:\n${output}`);
-    await sleep(100);
-  }
-  return { url, origin: `http://127.0.0.1:${port}`, kill: () => child.exitCode === null && child.kill('SIGKILL'), stop: () => child.exitCode === null && child.kill('SIGTERM') };
 }
 
 function withTimeout(promise, ms, what) {
@@ -288,11 +259,11 @@ async function openMenuItem(page, name) {
   await page.clickButton(name, { within: '#desk' });
 }
 
-/** The labels of the contents entries. */
+/** The names of the contents entries, without what a row says beside the name ("2 pages left"), which changes as the book is read. */
 async function contentsLabels(page) {
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel with entries' });
-  const labels = await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].map((b) => (b.getAttribute('aria-label') ?? b.textContent).replace(/\s+/g, ' ').trim()));
+  const labels = await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link .toc-name')].map((name) => name.textContent.replace(/\s+/g, ' ').trim()));
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'the contents panel closed' });
   return labels;
@@ -861,7 +832,7 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('.practice-end') === null, { message: "back at Practice's start" });
       if (await page.evaluate(() => document.querySelector('.modal') !== null)) await page.key('Escape');
       await page.waitFor(() => document.querySelector('.modal') === null, { message: 'practice closed' });
-      await openSettingsAt(page, 'study');
+      await openSettingsAt(page, 'practice');
       await page.evaluate(() => document.querySelector('.practice-choices')?.scrollIntoView({ block: 'start' }));
       await pause(page, 300);
       await ctx.capture('practice-moves-setting');
@@ -878,7 +849,7 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
       // Each tab, and each page one step in, from its top to its end.
       let part = 1;
-      for (const at of ['reading', 'text', 'levels', 'study', 'edits', 'data', 'move', 'restore', 'backup-options', 'storage', 'kept-files', 'privacy', 'changes', 'reset', 'delete-everything']) {
+      for (const at of ['reading', 'text', 'opening', 'marking', 'levels', 'practice', 'edits', 'data', 'move', 'restore', 'backup-options', 'storage', 'kept-files', 'privacy', 'changes', 'reset', 'delete-everything']) {
         await turnSettingsTo(page, at);
         await page.evaluate(() => document.querySelector('.modal .modal-body')?.scrollTo(0, 0));
         await pause(page, 200);
@@ -1241,7 +1212,7 @@ const SCENES = [
         const due = Date.now() - 1000;
         const level = Number(window.__e2e.levelsOf('casa')[0]);
         const later = Date.now() + 30 * 86_400_000;
-        const es = { cocina: { box: 0, due, step: 0, level }, casa: { box: 1, due, step: 1, level }, era: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, ser: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, hablar: { box: 2, due, step: 2, level }, hablaba: { box: 2, due, step: 2, level } };
+        const es = { cocina: { box: 1, due, step: 0, level }, casa: { box: 1, due, step: 1, level }, era: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, ser: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, hablar: { box: 2, due, step: 2, level }, hablaba: { box: 2, due, step: 2, level } };
         return window.__e2e.givePractice({ es });
       });
       await page.openPlace('Practice');
@@ -1266,7 +1237,8 @@ const SCENES = [
         await pause(page, 200);
         if (kind === 'recognise') {
           if (!seen.has(kind)) await ctx.capture('practice-front');
-          await page.key('1');
+          // A wrong one, for its cross and the line over the answers: the word is cocina.
+          await page.key(await page.evaluate(() => String(1 + [...document.querySelectorAll('.practice-choice-text')].findIndex((c) => !c.textContent.startsWith('kitchen')))));
           await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the right meaning' });
           if (!seen.has(kind)) await ctx.capture('practice-revealed');
           await page.key('Enter');
@@ -1304,7 +1276,7 @@ const SCENES = [
     // Phrase selection, sprint A: three words selected by a finger sliding along the line (a mouse drag on a desktop),
     // their low panel (the phrase's only panel since 10 Dec).
     name: 'phrases',
-    keys: ['phrase-sheet'],
+    keys: ['phrase-sheet', 'phrase-marked'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
@@ -1322,7 +1294,7 @@ const SCENES = [
         return null;
       });
       if (!run) {
-        ctx.skip('phrase-sheet', 'no three words on one line on screen');
+        for (const key of ['phrase-sheet', 'phrase-marked']) ctx.skip(key, 'no three words on one line on screen');
         return;
       }
       const [a, , c] = run;
@@ -1352,6 +1324,23 @@ const SCENES = [
       await pause(page, 300);
       const label = await page.evaluate(() => window.__e2e.popupLabel());
       await ctx.capture('phrase-sheet', { note: label });
+      // Marked, closed and opened again from its first word: the marked phrase's own panel (26 Dec 2026).
+      await page.clickButton('Learning', { within: '.hl-popup' });
+      await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk'), { message: 'the phrase marked' });
+      await closePopup(page);
+      if (page.mobile) await page.click(a.x, a.y);
+      else await page.longPress(a.x, a.y);
+      await page.waitFor(() => {
+        const panel = window.__e2e.popup()?.querySelector('.marked-phrase');
+        return panel && !/Looking up/.test(panel.textContent);
+      }, { timeout: 30_000, message: 'the marked phrase opened whole' });
+      // A Learning phrase met again waits with its definition.
+      if (await page.evaluate(() => Boolean(window.__e2e.button('Show definition', '.hl-popup')))) await page.clickButton('Show definition', { within: '.hl-popup' });
+      await pause(page, 600);
+      await ctx.capture('phrase-marked', { note: await page.evaluate(() => window.__e2e.popupLabel()) });
+      // Forgotten again: the scenes that follow have the page as it was.
+      await page.clickButton('Forget this phrase', { within: '.hl-popup' });
+      await page.waitFor(() => !window.__e2e.root().querySelector('.hl-chunk'), { message: 'the phrase forgotten' });
       await closePopup(page);
     },
   },
@@ -1416,7 +1405,7 @@ const SCENES = [
           await page.key('Escape');
           await pause(page, 120);
         }
-        await page.evaluate(() => document.querySelector('#footline .footline-row[aria-label="Close"]')?.click());
+        await page.evaluate(() => document.querySelector('#btn-desk[aria-label="Close"]')?.click());
         await pause(page, 200);
       };
       await ctx.ensureBook('es');
@@ -1469,19 +1458,25 @@ const SCENES = [
   },
   {
     name: 'start-links',
-    keys: ['start-returning', 'start-links', 'start-vocab', 'start-practice'],
+    keys: ['start-returning', 'start-links', 'start-vocab', 'start-practice', 'start-paste'],
     async run(page, ctx) {
       // A returning reader: a book open before (also when this scene runs alone, with --only).
       if (ctx.current === null) await ctx.ensureBook('es');
       // The start page is behind the shelf's "Home" tile now (no Close book on the desk).
       await page.moreBooks();
       ctx.current = null;
-      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current'), { message: 'the start page with Continue reading' });
+      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home-go'), { message: 'the start page with Continue reading' });
       await pause(page, 300);
       await ctx.capture('start-returning');
       await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .upload-links'), { message: 'the start screen with its links' });
       await page.evaluate(() => document.querySelector('.upload-links').scrollIntoView({ block: 'center' }));
       await ctx.capture('start-links');
+      await page.clickButton('Paste a text', { reveal: true });
+      await page.waitFor(() => document.querySelector('.paste-place[open]'), { message: 'Paste a text open' });
+      await pause(page, 400);
+      await ctx.capture('start-paste');
+      await page.clickButton('Close', { within: '.paste-place' });
+      await page.waitFor(() => document.querySelector('.paste-place') === null, { message: 'Paste a text closed' });
       // The start page lists Vocabulary and Practice as rows under the books (guidelines build, group 4).
       if (await page.evaluate(() => ![...document.querySelectorAll('#upload-area .start-row, #upload-area .upload-link')].some((b) => b.textContent.trim() === 'Vocabulary'))) {
         ctx.skip('start-vocab', 'the start page has no Vocabulary button');
@@ -1506,7 +1501,7 @@ const SCENES = [
       if (await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null)) await page.clickButton('Close', { within: '#footline' }).catch(() => {});
       await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel closed' });
       await pause(page, 300);
-      const practiceRow = await startRow('Practice');
+      const practiceRow = await startRow('Choose words to practise');
       await pause(page, 200);
       await page.click(practiceRow.x, practiceRow.y);
       await page.waitFor(() => document.querySelector('.practice-content[open], dialog[open]'), { message: 'Practice open' });
@@ -1557,7 +1552,7 @@ const SCENES = [
      * History, and the backup reminder.
      */
     name: 'well-used',
-    keys: ['full-start', 'full-reading', 'contents-scrolled', 'full-contents', 'full-vocab', 'vocab-bottom', 'full-word-page', 'full-practice', 'full-sort', 'sort-card', 'full-history', 'toast-backup'],
+    keys: ['full-start', 'full-reading', 'contents-scrolled', 'full-contents', 'full-vocab', 'vocab-bottom', 'full-word-page', 'full-practice', 'full-sort', 'sort-card', 'full-history', 'earlier-page', 'earlier-page-shown', 'toast-backup'],
     async run(page, ctx) {
       const place = (name) => PLACES.find(([n]) => n === name)[1];
       const open = async (name) => {
@@ -1627,6 +1622,17 @@ const SCENES = [
       } else ctx.skip('sort-card', 'no Sort 5 words');
       await open('Reading log');
       await ctx.capture('full-history');
+      // One of the hardest pages, read again: with nothing marked, then with a word pressed and the first look-ups shown.
+      await page.waitFor(() => document.querySelector('button.diary-earlier-row'), { message: 'an earlier page' });
+      await page.evaluate(() => document.querySelector('button.diary-earlier-row').click());
+      await page.waitFor(() => document.querySelector('.diary-again-text'), { message: 'the page' });
+      await page.settled({ atLeast: 600 });
+      await ctx.capture('earlier-page');
+      await page.evaluate(() => document.querySelectorAll('.diary-again-word')[4].click());
+      await page.evaluate(() => document.querySelector('.diary-again-buttons').scrollIntoView({ block: 'end' }));
+      await page.clickButton('Show what I looked up', { within: '.diary' });
+      await page.settled({ atLeast: 600 });
+      await ctx.capture('earlier-page-shown');
 
       // The backup reminder (story KW14): many words changed, and a week since the first change with no backup. It
       // waits for the chapter's end (story MA6), so the page is scrolled there.
@@ -1649,6 +1655,7 @@ const SCENES = [
       else ctx.skip('toast-backup', 'no backup reminder came at the chapter end');
     },
   },
+  ...STEPS_SCENES,
 ];
 
 async function captureScrolled(page, ctx, key, firstPart = 1) {
@@ -1899,7 +1906,8 @@ async function main() {
 
   try {
     if (!options.reuse || !existsSync(join(BUILD, 'index.html'))) build();
-    const server = await startPreview(await freePort());
+    const server = previewServer(BUILD);
+    await server.start();
     cleanups.push(async () => server.stop());
     process.on('exit', () => server.kill());
 
@@ -1929,21 +1937,24 @@ async function main() {
     const fontsFound = [];
     const reachFound = [];
     const spacingFound = [];
+    const edgesFound = [];
+    const centringFound = [];
     let liveRequests = 0;
     const minWords = { es: options.books.es ? 800 : 150, ar: options.books.ar ? 800 : 150, ja: 300 };
 
     const newPage = async (size) => {
-      const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
+      // A profile of its own, as the browser tests have: a tab writes its reading place as it closes, which can be after
+      // the next tab has started, and then the laptop's book was open at the page the phone's scene ended on.
+      const { browserContextId } = await connection.send('Target.createBrowserContext', { disposeOnDetach: true });
+      const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank', browserContextId });
       const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
       const page = new Page(connection, {
-        targetId, sessionId, mobile: size.mobile, width: size.width, height: size.height, origin: server.origin, fixtures,
+        targetId, sessionId, browserContextId, mobile: size.mobile, width: size.width, height: size.height, origin: server.origin, fixtures,
         live: { fonts: options.fonts, wiktionary: options.live },
       });
       await page.init();
-      await page.clearStorage();
       // A new reader is never told what changed since an earlier version (the app tells only readers with a reading place
-      // stored). On the tab's first page that is stored up front, as the app itself does for a new reader: a reading place
-      // the tab before still writes after the clear would bring the card over the menu button. A scene that removes it
+      // stored). On the tab's first page that is stored up front, as the app itself does for a new reader. A scene that removes it
       // and reloads still gets the card.
       await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
         source: `try { if (sessionStorage.getItem('e2e-first-page') === null) { sessionStorage.setItem('e2e-first-page', '1'); for (const k of ['hilight-told-quieter-screen', 'hilight-told-known-hidden']) if (localStorage.getItem(k) === null) localStorage.setItem(k, '1'); } } catch (e) {}`,
@@ -1967,7 +1978,7 @@ async function main() {
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
       }
       // As the Home Screen app on an iPhone: iOS blurs the top 24 px, which the app keeps clear (base.css --top-blur).
-      if (options.topBlur && size.mobile) {
+      if ((options.topBlur && size.mobile) || size.homeScreen) {
         const source = `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root { --top-blur: 24px !important; }'; document.head.append(s); });`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
       }
@@ -2005,9 +2016,10 @@ async function main() {
         if (SIZES[size].extra && scene.narrow) continue;
         if (!sceneWanted(scene, options.only)) continue;
         const dims = scene.narrow ?? SIZES[size];
-        // Every scene starts on a new tab with a new reader (storage cleared), so a scene taken alone with --only
+        // Every scene starts on a new tab with a new reader (a browser profile of its own), so a scene taken alone with --only
         // shows the same screen as in a run of every scene, and nothing one scene leaves open trips the next.
         const page = await newPage(dims);
+        if (dims.homeScreen) await page.session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, right: 0, bottom: 34, left: 0 } });
         await page.goto(server.url);
         page.state ??= { current: null, chapter: null, mixed: {} };
         const state = page.state;
@@ -2046,6 +2058,8 @@ async function main() {
             if (options.faces) fontsFound.push({ size, file, entries: await fontsUsed(page).catch((error) => [{ error: String(error) }]) });
             if (options.reach) reachFound.push({ size, file, ...(await controlsOnPage(page).catch(() => ({ controls: [] }))) });
             if (options.spacing) spacingFound.push({ size, file, buttons: await lastButtonSpaces(page) });
+            if (options.centring) centringFound.push({ size, file, buttons: offCentre(await centringOnPage(page)) });
+            if (options.edges) edgesFound.push({ size, file, ...(await edgesOnPage(page).catch((error) => ({ error: String(error) }))) });
             if (options.styles) writeFileSync(join(dir, file.replace(/\.png$/, '.styles.json')), JSON.stringify(await page.evaluate(computedStyles)));
             if (still && !(await page.evaluate(still))) {
               rmSync(join(dir, file), { force: true });
@@ -2080,7 +2094,9 @@ async function main() {
           async nextChapterTop() {
             await calm(page);
             const labels = await contentsLabels(page);
-            await chooseEntry(page, Math.min(labels.indexOf(state.chapter) + 1, labels.length - 1));
+            const index = labels.indexOf(state.chapter);
+            if (index < 0) throw new Error(`the chapter "${state.chapter}" is not in Contents`);
+            await chooseEntry(page, Math.min(index + 1, labels.length - 1));
           },
           /** Back at the top of the chosen chapter. */
           async chapterTop() {
@@ -2116,10 +2132,8 @@ async function main() {
         liveRequests += wiktionary.length;
         if (process.env.SCREENS_DEBUG) for (const r of wiktionary) console.log(`    live: ${decodeURIComponent(r).slice(0, 160)}`);
         if (page.unexpectedRequests.length) console.log(`  blocked requests: ${page.unexpectedRequests.join(', ')}`);
-        // Left before the tab closes, so that what the page stores as it goes (the reading place) is written now and not
-        // into the next scene's cleared storage, where the card for readers from before would cover the menu button.
-        await page.goto('about:blank').catch(() => {});
         await page.close();
+        await connection.send('Target.disposeBrowserContext', { browserContextId: page.browserContextId }).catch(() => {});
       }
       // In a run of every scene, a state in the catalog that no scene lists is missing too.
       if (!options.only && !SIZES[size].extra) skipUnaccounted(CATALOG.map(([key]) => key), 'no scene takes it');
@@ -2131,6 +2145,8 @@ async function main() {
     if (options.fit) writeFileSync(join(options.out, 'fit.json'), JSON.stringify(fitFound, null, 1));
     if (options.faces) writeFileSync(join(options.out, 'faces.json'), JSON.stringify(fontsFound, null, 1));
     if (options.reach) writeFileSync(join(options.out, 'reach.json'), JSON.stringify(reachFound, null, 1));
+    if (options.centring) writeFileSync(join(options.out, 'centring.json'), JSON.stringify(centringFound, null, 1));
+    if (options.edges) writeFileSync(join(options.out, 'edges.json'), JSON.stringify(edgesFound, null, 1));
     if (options.spacing) writeFileSync(join(options.out, 'spacing.json'), JSON.stringify(spacingFound, null, 1));
     const count = results.filter((r) => r.file).length;
     const skipped = results.filter((r) => r.skipped).length;

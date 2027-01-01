@@ -19,7 +19,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { nextLevelOnPath, offPath, shownLevels } from '../../level-order';
 import { tapResult } from '../../tap-marks';
 import { blockOf } from '../../../text/blocks';
-import { LONG_PRESS_MS } from '../../../reader/gestures';
+import { startHold, type Hold } from '../../../reader/long-press';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
 import { createSectionView } from '../../../reader/section-view';
 import { holdTook } from '../../sound-feedback';
@@ -210,7 +210,7 @@ interface Press {
   x: number;
   y: number;
   span: HTMLElement;
-  timer: ReturnType<typeof setTimeout>;
+  hold: Hold;
   held: CardAction | null;
 }
 
@@ -274,7 +274,7 @@ function useCardGestures(host: { current: HTMLElement | null }, lang: string, sh
 
     function cancel(): void {
       if (!press) return;
-      clearTimeout(press.timer);
+      press.hold.cancel();
       if (press.held === 'strip' && levelRing.value && !levelRing.value.pick) closeRing(null);
       press = null;
     }
@@ -285,7 +285,7 @@ function useCardGestures(host: { current: HTMLElement | null }, lang: string, sh
       const span = wordAt(event.target);
       if (!span) return;
       const mouse = event.pointerType === 'mouse';
-      const current: Press = { id: event.pointerId, mouse, x: event.clientX, y: event.clientY, span, held: null, timer: setTimeout(() => hold(current), LONG_PRESS_MS) };
+      const current: Press = { id: event.pointerId, mouse, x: event.clientX, y: event.clientY, span, held: null, hold: startHold(event, () => hold(current)) };
       press = current;
       content!.setPointerCapture?.(event.pointerId);
     }
@@ -310,7 +310,10 @@ function useCardGestures(host: { current: HTMLElement | null }, lang: string, sh
     function onUp(event: PointerEvent): void {
       const current = press;
       if (!current || current.id !== event.pointerId) return;
-      clearTimeout(current.timer);
+      current.hold.lifted(event);
+      // A mouse held long enough has had its definition.
+      if (press !== current) return;
+      current.hold.cancel();
       press = null;
       if (current.held === 'strip') {
         const chosen = levelRing.value?.hover ?? null;

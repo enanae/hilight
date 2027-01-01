@@ -12,12 +12,11 @@ import type { Book } from '../../types';
 import { titleOf } from '../book-titles';
 import { bookAsReadOpen } from '../light-surfaces';
 import { LANGUAGES, appLanguage, language, languageName, panel } from '../state';
-import { InkPill, openPill } from './InkPill';
+import { InkPill } from './InkPill';
 import { useSheet } from './use-sheet';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
-import { useSwipeDownToClose } from '../swipe-close';
-import { useBackCloses } from '../back-closes';
 import { PickOne } from './PickOne';
+import { LEARNED_WORD } from '../typing-help';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 
@@ -52,7 +51,7 @@ function TitleField({ book }: { book: Book }): JSX.Element {
     <input
       class="as-read-field"
       type="text"
-      dir="auto"
+      {...LEARNED_WORD}
       value={typed ?? titleOf(book)}
       onInput={(event) => {
         setTyped(event.currentTarget.value);
@@ -89,10 +88,7 @@ export function BookAsRead() {
     const chosen = readingOf(reader.book.peek()).start;
     startAt.value = chosen === undefined ? (read?.start ? 'story' : 'first') : chosen === 'file' ? 'first' : 'other';
   }, [read]);
-  // A language menu open in it takes Escape first.
-  useSheet(open, sheet, close, () => openPill.value !== null);
-  useSwipeDownToClose(sheet, close, Boolean(open && read && book));
-  useBackCloses(Boolean(open && read && book), close);
+  useSheet(Boolean(open && read && book), sheet, close);
 
   function close(): void {
     bookAsReadOpen.value = false;
@@ -105,9 +101,7 @@ export function BookAsRead() {
     if (book) updateReading(book, ({ start: _was, ...entry }) => (place === 'story' ? entry : { ...entry, start: 'file' }));
     const at = place === 'story' && start ? { sectionIndex: start.sectionIndex, scrollFraction: 0, textOffset: start.textOffset } : { sectionIndex: 0, scrollFraction: 0 };
     // The place the reader left is kept, with Back to my place, as any other jump (promise C-099).
-    void import('../back-to-place').then(({ goKeepingPlace, FIRST_PAGE }) =>
-      goKeepingPlace(() => reader.returnTo(at).then(saveReadingPosition), place === 'first' ? FIRST_PAGE : null),
-    );
+    void import('../back-to-place').then(({ goKeepingPlace }) => goKeepingPlace(() => reader.returnTo(at).then(saveReadingPosition)));
   }
 
   function chooseInContents(edge: 'start' | 'end'): void {

@@ -11,12 +11,12 @@ beforeEach(() => {
 
 describe('a card opened only to show the first-click tip', () => {
   it('is not the word Vocabulary opens on', () => {
-    definition.value = { word: 'ventana', anchor, unasked: true, result: null };
+    definition.value = { word: 'ventana', anchor, openedBy: 'tip', result: null };
     expect(lastLooked.value).toBeNull();
   });
 
   it('becomes that word once the reader presses something on the card', () => {
-    definition.value = { word: 'ventana', anchor, unasked: true, result: null };
+    definition.value = { word: 'ventana', anchor, openedBy: 'tip', result: null };
     cardUsed();
     expect(lastLooked.value).toEqual({ language: 'es', word: 'ventana' });
   });
@@ -25,6 +25,14 @@ describe('a card opened only to show the first-click tip', () => {
     definition.value = { word: 'casa', anchor, result: null };
     expect(lastLooked.value).toEqual({ language: 'es', word: 'casa' });
     lastLooked.value = null;
+    cardUsed();
+    expect(lastLooked.value).toBeNull();
+  });
+});
+
+describe('a card opened only to arrange the word panel', () => {
+  it('is not the word Vocabulary opens on, whatever is pressed on it', () => {
+    definition.value = { word: 'ventana', anchor, openedBy: 'arrange', result: null };
     cardUsed();
     expect(lastLooked.value).toBeNull();
   });

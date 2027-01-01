@@ -3,9 +3,9 @@
 # model, which says which English words each Arabic word became (docs/usual-words-from-translations.md).
 # 24 Dec 2026: lines in HiLight's own words, for words whose first sense in the dictionary is not how today's news uses them
 # (هاتف was "shouting, calling loudly", سفن was "adze"), counted in 29,000 translated sentences of Global Voices (CC BY).
+# 26 Dec 2026: صوت and منطقة in HiLight's own words, after reading the 1,800 commonest words by eye.
 آب	Noun	August
 آثار	effect
-آخذ	Adjective	(في) becoming more and more
 آخر	another
 آمن	safe
 أبحاث	research
@@ -231,7 +231,7 @@
 الصحيحة	correct
 الصغيرات	young
 الصف	grade
-الصندوق	fund
+الصندوق	Noun	box; fund
 الضمانات	guarantee
 الطبق	dish
 الطبقة	class
@@ -256,7 +256,6 @@
 المجالات	area
 المجتمع	society
 المحرر	editor
-المحيطة	surroundings
 المخرج	director
 المدنيين	civilian
 المرور	traffic
@@ -434,7 +433,6 @@
 تقف	stand
 تقلب	Noun	change, fluctuation
 تقليد	tradition
-تقنيات	technique
 تكامل	integration
 تكشف	uncovered
 تكون	consist
@@ -465,7 +463,7 @@
 توصل	Verb	(إلى) to reach (an agreement, a result)
 توضيح	Noun	explanation, making clear
 توطين	Noun	settling, resettlement
-توفر	provided
+توفر	Verb	to provide; to be available
 توفير	Noun	providing, making available; saving
 توليد	Noun	generating, producing
 توليدي	Adjective	generative (AI)
@@ -504,7 +502,7 @@
 جولة	Noun	tour, trip; round
 جوهر	essence
 جيران	Noun	neighbours
-حادث	event
+حادث	Noun	accident; incident
 حاشدة	massing
 حافظ	Verb	(على) to preserve, to keep, to maintain
 حالة	case
@@ -542,7 +540,7 @@
 حفل	Noun	ceremony, party, concert
 حق	right
 حقوقي	Adjective	of rights, legal
-حقيقة	fact
+حقيقة	Noun	truth, fact
 حكام	ruler
 حكم	Noun	rule, government; judgement, sentence
 حكم	Verb	to rule, to govern; to judge, to sentence
@@ -621,7 +619,7 @@
 راهن	current
 ربحي	Adjective	for profit
 رجح	likely
-رجع	Verb	(إلى) to return; to be due to
+رجع	Verb	to return, to go back
 رجل	man
 رحب	welcome
 رحل	Verb	to leave, to go away
@@ -733,8 +731,8 @@
 صمد	resist
 صمم	design
 صنع	Noun	making, manufacture
-صوت	voice
-صوتت	vote
+صوت	Noun	voice, sound; vote
+صوتت	Verb	to vote
 صور	Noun	pictures, photos, images
 صور	Verb	to photograph, to film; to portray
 صورة	Noun	picture, photo, image
@@ -761,7 +759,6 @@
 طرح	put
 طرد	Verb	to expel, to drive out, to dismiss
 طريقة	Noun	way, method
-طقوس	ritual
 طلب	request
 طلبت	ask
 طن	ton
@@ -880,11 +877,9 @@
 قضية	issue
 قطر	qatar
 قل	Verb	to be less, to be few
-قلة	lack
 قمع	Noun	repression, suppression
 قمعي	Adjective	repressive
 قمعية	Adjective	repressive
-قوض	undermine
 قومي	Adjective	national; nationalist
 قياس	measuring
 قيد	restriction
@@ -937,7 +932,7 @@
 لمؤسسة	foundation
 لمطالب	demand
 لنشر	publishing
-لوحة	Noun	painting; board, sign, panel
+لوحة	Noun	painting; board, sign (لوحة المفاتيح: keyboard)
 مؤثرة	influential
 مؤسسة	institution
 مؤكدا	assert
@@ -1076,7 +1071,7 @@
 مندوب	representative
 منسق	coordinator
 منشور	Noun	post (online); leaflet
-منطقة	range district
+منطقة	Noun	area, region
 منظر	view
 منع	prevent
 منهج	curriculum
@@ -1314,8 +1309,7 @@
 أمر	Noun	matter, thing
 أمر	Verb	to order, to command
 أمر	Noun	order, command
-اليوم	Adverb	today
-اليوم	Noun	the day
+اليوم	today; the day
 مالية	Adjective	financial
 مالية	Noun	finance, finances
 اتحادية	Adjective	federal
@@ -1325,7 +1319,7 @@
 شائعة	Adjective	common, widespread
 شائعة	Noun	rumour
 شبه	Verb	to resemble, to look like
-شبه	Noun	likeness, resemblance; semi-, almost
+شبه	Noun	semi-, almost (شبه رسمي: semi-official); likeness
 شبه	Verb	to compare, to liken
 علنا	Adverb	publicly, openly
 امتنان	Noun	gratitude
@@ -1658,3 +1652,18 @@
 هولت	Proper noun	Holt (a family name)
 تحديا	Noun	challenge
 تقدم	Noun	progress, lead
+أصداف	Noun	shells
+مهمة	Noun	mission, task
+مهمة	Adjective	important
+الأتباع	Noun	followers
+تآكل	Noun	erosion, wearing away
+المستندة	Adjective	based on
+المدارية	Adjective	tropical
+الحيوانية	Adjective	of animals, animal
+نورماني	Adjective	Norman
+النورماني	Adjective	Norman
+الموسوعي	Adjective	encyclopaedic
+بالمرافعة	Noun	pleading (in court)
+سيحلق	Verb	to fly, to soar
+دي	Particle	de (in names from other languages)
+دو	Particle	de, du (in names from other languages)

@@ -7,24 +7,38 @@ import { computed, signal } from '@preact/signals';
 import type { Book } from '../types';
 import { putBackShelfBook, removeShelfBook, setShelfLanguages, shelfBookForUndo, shelfBooks, shelfProgress, type RemovedShelfBook, type ShelfBook } from '../vocab/db';
 import { bookReading, storyEdgesOf, type BookReading } from './book-reading';
-import { formatCount } from './format';
-import { percentOf } from '../percent';
+import { percentOf, shareText } from '../percent';
 import { BOOK_POSITIONS_KEY } from './remembered-places';
 import { readStored } from '../storage';
-import { rememberedLanguage, showError, showUndo, textLengthsOf } from './state';
+import { languageName, rememberedLanguage, showError, showUndo, textLengthsOf } from './state';
 import { placeShare, storyChars, storyShare } from './story-share';
 import type { Strip } from './chapter-strip';
+import { isStoryCollection, storiesReadSaid, type StoriesRead } from './starter-books';
 
 export const shelf = signal<readonly ShelfBook[]>([]);
+
+/** Whether the shelf has been read since the app started, so that no books can be told from not known yet. */
+export const shelfRead = signal(false);
 
 /** The book just taken off the shelf and where it was, so that its row can say "Removed" with Undo (MA4). */
 export const removedFromShelf = signal<{ book: ShelfBook; index: number } | null>(null);
 
+/** The book opened last and the id it is kept under. It may be closed since, so it is only asked about a book (shelfIdOf). */
+const keptAs = signal<{ book: Book; id: string } | null>(null);
+
+/** The book just opened is kept on the shelf under this id. */
+export function noteShelfId(book: Book, id: string): void {
+  keptAs.value = { book, id };
+}
+
 /**
- * The open book and the id it is kept under on the shelf, once it is kept. Not always its title and author: two
- * files with the same title are kept under two ids (story M5).
+ * The id a book open in the reader is kept under on the shelf; null with no book, or one not kept yet. Not always its
+ * title and author: two files with the same title are kept under two ids (story M5).
  */
-export const openOnShelf = signal<{ book: Book; id: string } | null>(null);
+export function shelfIdOf(book: Book | null): string | null {
+  const kept = keptAs.value;
+  return book !== null && kept?.book === book ? kept.id : null;
+}
 
 /** Books the reader has taken off whose files are still being removed: a shelf read meanwhile leaves them out. */
 const beingRemoved = new Set<string>();
@@ -46,8 +60,12 @@ const hasReadBefore = (): boolean => readStored(BOOK_POSITIONS_KEY) !== null;
 /** Read the shelf again; one that cannot be read stays as it is shown, and an empty start page says why it is empty. */
 export function refreshShelf(): void {
   shelfBooks().then(
-    (books) => (shelf.value = withChosenLanguages(books.filter((book) => !beingRemoved.has(book.id)))),
+    (books) => {
+      shelf.value = withChosenLanguages(books.filter((book) => !beingRemoved.has(book.id)));
+      shelfRead.value = true;
+    },
     (error: unknown) => {
+      shelfRead.value = true;
       console.error('[hilight] could not read the shelf:', error);
       if (shelf.peek().length === 0 && hasReadBefore()) showError(SHELF_NOT_READ, refreshShelf);
     },
@@ -190,17 +208,7 @@ export function shelfShare(book: ShelfBook): number | null {
 }
 
 /**
- * How far through a book's story, as every place says it: "15%", or "Under 1%" for a book begun but not yet 1% in
- * (R21 B, kasia-6: "0% read" after a whole first chapter of 29 read as nothing done). The start page adds "read", the
- * bottom bar "of the book"; the Recent books tile says it alone.
- */
-export function readShareText(share: number): string {
-  const percent = percentOf(share);
-  return share > 0 && percent === 0 ? 'Under 1%' : `${formatCount(percent)}%`;
-}
-
-/**
- * How far through a shelf book's story the reader is: `live`, the open book's place now (storyProgress), when the book
+ * How far through a shelf book's story the reader is: `live`, the open book's place now (readShare in reader-place.ts), when the book
  * is the one open, else the place kept (shelfShare). Both are counted by storyShare, so they agree.
  */
 export function shelfReadShare(book: ShelfBook, live: number | null = null): number | null {
@@ -211,7 +219,7 @@ export function shelfReadShare(book: ShelfBook, live: number | null = null): num
 export function shelfReadText(book: ShelfBook, live: number | null = null): string | null {
   if (shelfFinished(book)) return 'Finished';
   const share = shelfReadShare(book, live);
-  return share === null ? null : `${readShareText(share)} read`;
+  return share === null ? null : `${shareText(share)} read`;
 }
 
 /**
@@ -228,11 +236,21 @@ export function shelfStrip(book: ShelfBook): Strip | null {
 }
 
 /** How many of a shelf book's chapters are read, one by one, whatever its place says; null before they are kept. */
-export function chaptersRead(book: ShelfBook): { read: number; all: number } | null {
+export function chaptersRead(book: ShelfBook): StoriesRead | null {
   const record = bookReading.value[book.id];
   const chapters = record?.chapters ?? [];
   const done = new Set(record?.read);
   return chapters.length < 2 ? null : { read: chapters.filter((key) => done.has(key)).length, all: chapters.length };
+}
+
+/**
+ * "15% read", "Finished", or the book's language when how far is not known. A free book of short stories says how many
+ * are read: its first stories are a few lines each, so after four of 29 it said "1% read" (interviews, 24 Dec 2026).
+ */
+export function howFar(book: ShelfBook): string {
+  const stories = isStoryCollection(book) ? chaptersRead(book) : null;
+  if (stories && stories.read < stories.all) return storiesReadSaid(stories);
+  return shelfReadText(book) ?? languageName(book.language);
 }
 
 /**

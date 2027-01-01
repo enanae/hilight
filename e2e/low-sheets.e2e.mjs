@@ -1,6 +1,6 @@
 /**
  * Things opened while reading lie low over the page (guidelines round, GR1 to GR3): Contents and Sort rise only as
- * high as what they hold, with a handle, the page in view above them; pulled up from the handle they become a page
+ * high as what they hold (Sort's cards have one height, sort-still.e2e.mjs), with a handle, the page in view above them; pulled up from the handle they become a page
  * that covers the screen, with no handle, and a swipe down brings them back to their own height before it closes them.
  * A sheet is never in between (Ane, 15 Dec: "how come it's not either a low card or a full page?"): low, it is at most
  * three quarters of the screen, also with a long Contents in the Home Screen app.
@@ -78,12 +78,14 @@ export async function sortIsALowSheetWithUndoAboveAndIgnoreBesideClose(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('.frame-last')?.innerText.includes('Ignore')), 'Ignore beside Close');
   const text = await page.evaluate(() => document.querySelector('dialog.practice-content').innerText);
   assert.doesNotMatch(text, /Swipe right if you know it/, 'no instruction: the card shows which way it goes');
-  // The card is as tall as what it holds: no empty half under the sentence (finding 35).
-  const [card, sentence] = await page.evaluate(() => ['.sort-card:not(.under)', '.sort-card:not(.under) .sort-sentence'].map((s) => window.__e2e.rect(document.querySelector(s))));
-  assert.ok(card.bottom - sentence.bottom < 40, `the card ends under its sentence (${Math.round(card.bottom - sentence.bottom)} px)`);
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
-  await page.clickButton('Know it');
+  await page.clickButton('Known', { within: '.sort-band, .sort-beside' });
   await page.waitFor((w) => document.querySelector('.frame-head .sort-undo')?.firstChild?.textContent.trim() === `Undo ${w}`, { message: 'Undo names the word' }, first);
+  // The card has room for a short definition, a long sentence and its translation, and no more than that. (The first
+  // card is taller by the line for the last word, which is not there yet, so that the levels stay where they are.)
+  await page.settled({ atLeast: 400 });
+  const card = await box(page, '.sort-card:not(.under)');
+  assert.ok(card.height <= 300, `the card is ${Math.round(card.height)} px tall`);
   // Ignore from the bottom band answers the card, as its key does.
   const second = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await page.clickButton('Ignore', { within: '.frame-last' });

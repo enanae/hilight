@@ -6,7 +6,7 @@ import { closeTip, forwardKeyArrow, nextWordButton, shownTip, type TipDemo } fro
 import { MessageLine } from './MessageLine';
 
 /** The space between the tip and the panel it sits above. */
-const GAP = 0;
+const GAP = 8;
 
 /**
  * The tip (tips.ts, round A story MA8), right after the reader did something the long way: a small looping drawing of

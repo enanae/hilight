@@ -5,9 +5,15 @@
   const realFetch = window.fetch.bind(window);
   const post = (path, data) => realFetch(path, { method: 'POST', body: data === undefined ? '' : JSON.stringify(data) }).catch(() => {});
   const e2e = () => window.__e2e;
+  /** A Mac under load stands still for up to half a minute, and shows a backup's page after more than 20 seconds (26 Dec 2026). */
+  const A_SLOW_MAC_MS = 60000;
+  const TURN_MS = 100;
 
-  /** The value of `test` once it has one; a test that fails meanwhile has none yet. */
-  async function until(test, what, ms = 20000) {
+  /**
+   * The value of `test` once it has one; a test that fails meanwhile has none yet. The time is counted in turns that the
+   * page got: the Mac stood still for 47 s of a book's 60, which was then taken for a fault (28 Dec 2026).
+   */
+  async function until(test, what, ms = A_SLOW_MAC_MS) {
     const now = () => {
       try {
         return test();
@@ -15,7 +21,7 @@
         return null;
       }
     };
-    for (const end = Date.now() + ms; Date.now() < end; await sleep(100)) {
+    for (let turns = ms / TURN_MS; turns > 0; turns--, await sleep(TURN_MS)) {
       const value = now();
       if (value) return value;
     }
@@ -49,14 +55,26 @@
   }
 
   async function openPlace(name) {
-    if (e2e().popup()) await window.hand.tap(await until(() => e2e().button('Close', '.hl-popup'), 'Close'));
-    await until(() => !e2e().popup(), 'the panel closed');
-    await sleep(1000);
+    // A word's panel can come back a moment after Vocabulary has closed over it.
+    for (let quiet = false; !quiet; quiet = !e2e().popup()) {
+      if (e2e().popup()) await window.hand.tap(await until(() => e2e().button('Close', '.hl-popup'), 'Close'));
+      await until(() => !e2e().popup(), 'the panel closed');
+      await sleep(1500);
+    }
     await window.hand.tap(await until(() => e2e().button('Menu', '#footline'), 'Menu'));
     await window.hand.tap(await until(() => e2e().button(name, '#desk'), name));
   }
 
+  /** "What's new" comes up by itself in a moment of rest, over what the next step presses. */
+  async function closeWhatsNew() {
+    for (let i = 0; i < 10 && document.querySelector('.what-changed'); i++) {
+      dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await sleep(500);
+    }
+  }
+
   async function take(step) {
+    await closeWhatsNew();
     if (step.word) {
       await window.hand.tap(await until(() => e2e().words(step.word)[0], step.word));
       await until(() => e2e().popup(), `the panel of ${step.word}`);
@@ -75,5 +93,8 @@
     for (const key of await caches.keys()) await caches.delete(key);
   }
 
-  window.walk = { sleep, post, until, report, giveFile, openTheBook, take, emptyTheDevice, answerForWiktionary };
+  // Now and then Safari waits for a file of the page for ever, and the walk, which starts at `load`, never does.
+  setTimeout(() => document.readyState !== 'complete' && location.reload(), 3 * A_SLOW_MAC_MS);
+
+  window.walk = { sleep, post, until, report, giveFile, openTheBook, take, closeWhatsNew, emptyTheDevice, answerForWiktionary };
 })();

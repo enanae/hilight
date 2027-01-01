@@ -73,9 +73,10 @@ export async function levelsInUse(): Promise<Set<Level>> {
 export const removedLevelAt = signal(0);
 
 /** Add a level, with an id no saved word has where one is free. */
-export async function addReaderLevel(): Promise<void> {
+export async function addReaderLevel(): Promise<Level> {
   const inUse = await levelsInUse();
   levels.value = addLevel(levels.value, inUse);
+  return levels.value.at(-2)!.id;
 }
 
 /**

@@ -30,8 +30,8 @@ por delante de	in front of, ahead of
 en vísperas de	on the eve of
 a primeros de	at the beginning of (a month)
 # Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
-por lo que	so, therefore
-ya no	no longer
+por lo que	so, therefore; for what, for which
+ya no	no longer, not any more
 todo el mundo	everyone
 hasta que	until
 como si	as if
@@ -77,3 +77,378 @@ contar con	to have, to count on (cuenta con dos piscinas: it has two pools)
 estar de vacaciones	to be on holiday
 no obstante	however, nevertheless
 por tanto	therefore, so
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+verdad es que	the truth is that, actually
+la verdad	the truth; honestly, to be honest
+al día siguiente	the next day, the following day
+de la mano de	hand in hand with; with the help of
+junto con	together with, along with
+junto a	next to, beside; together with
+a la hora de	when it comes to; at the time of
+del mismo	of the same; of it, of him
+dolor de espalda	back pain, backache
+de moda	in fashion, trendy; fashion (a designer, a show)
+en donde	where
+en dónde	where
+así de	this, so (big, tired, simple)
+a cielo descubierto	in the open air
+a full	^ at full speed, flat out
+a las primeras	at the first opportunity
+a mayor abundamiento	furthermore, in addition
+a resultas de	as a result of
+adivina adivinico	riddle me this
+aflojar la lengua	to loosen someone's tongue, to get talking
+ambos a dos	both
+ambos dos	both
+armar un lío	to cause trouble, to make a mess
+ay ay ay	oh dear, oh no
+coger de pendejo	to take for a fool
+dar el tostón	to pester, to bore
+dar lo mismo	to be all the same, to make no difference
+dar por descontado	to take for granted
+de a devis	really, truly
+de a mentis	as a joke, not for real
+de ajuste	^ in addition, on top of that
+de algún modo	somehow, in some way
+de chemís	in addition, on top of that
+de cuña	in addition, on top of that
+de chuparse los dedos	finger-licking good, delicious
+de lo más	incredibly, extremely
+de narices	huge; awfully
+echar a la cara	to throw in someone's face, to reproach
+echar una vista	to have a look, to glance
+en alta voz	out loud
+favor de	^ please, kindly
+gratis et amore	for free, for nothing
+hacer la pelotilla	to suck up (to someone)
+lo cual	which
+menda lerenda	yours truly, me
+menos lobos	come off it, don't exaggerate
+mentira cochina	a dirty lie
+para ayer	as soon as possible, right away
+pasa palabra	pass, I don't know
+poco más o menos	more or less, roughly
+reducir a la memoria	to call to mind, to remember
+sí soy	that's so me
+y bien	^ so?, well?
+ítem más	also, furthermore
+póliza de seguro	insurance policy
+seguro de vida	life insurance
+pena de muerte	death penalty
+dar cuenta de	to report, to give an account of; to finish off
+en andas	carried on people's shoulders
+saltar a la comba	to skip (with a rope)
+írsele el avión	to lose your train of thought
+írsele el pájaro	to lose your train of thought
+hacerse cargo de	to take responsibility for, to look after
+tener ganas de	to feel like, to want to
+tener ganas	to feel like it, to want to
+volver a	to do again (volvió a llamar: she called again); to go back to
+tener que	to have to, must
+hay que	it is necessary to, you have to
+en seguida	at once, right away
+hacer falta	to be needed, to be necessary
+tener razón	to be right
+tener miedo	to be afraid
+tener miedo de	to be afraid of
+tener prisa	to be in a hurry
+tener sueño	to be sleepy
+tener hambre	to be hungry
+tener sed	to be thirsty
+tener frío	to be cold (a person)
+tener calor	to be hot (a person)
+tener suerte	to be lucky
+tener éxito	to be successful, to succeed
+tener la culpa	to be to blame
+tener paciencia	to be patient
+tener vergüenza	to be ashamed, to be shy
+tener celos	to be jealous
+tener ganas de que	to look forward to
+tener que ver con	to have to do with
+hacer caso	to pay attention, to do what someone says
+hacer caso de	to pay attention to
+echar a	to start suddenly (echó a correr: she started to run)
+echar de	to throw out of
+estar de acuerdo	to agree
+estar de vuelta	to be back
+estar a punto de	to be about to
+estar harto de	to be fed up with
+en broma	as a joke
+hacer frío	to be cold (the weather)
+hacer calor	to be hot (the weather)
+hacer sol	to be sunny
+hacer buen tiempo	to be nice weather
+hacer una pregunta	to ask a question
+hacer preguntas	to ask questions
+hacer un viaje	to go on a trip
+hacer ruido	to make noise
+hacer clic	to click
+hacerse daño	to hurt yourself
+pasarlo bien	to have a good time
+pasarlo mal	to have a bad time
+ponerse nervioso	to get nervous
+ponerse de acuerdo	to come to an agreement
+ponerse en contacto con	to get in touch with
+ponerse en marcha	to set off, to start
+salir adelante	to get through a hard time, to do well in the end
+salir bien	to go well
+salir mal	to go wrong
+en caso de que	in case, if
+para que	so that
+antes de que	before
+después de que	after
+desde que	since
+dar igual	to make no difference, not to matter
+dar pena	to make you feel sorry
+dar clase	to teach
+dar un beso	to kiss
+dar un abrazo	to hug
+dar permiso	to allow
+dar comienzo	to begin
+perder de vista	to lose sight of
+soñar con	to dream of
+pensar en	to think about
+encontrarse con	to meet, to run into
+casarse con	to marry
+enamorarse de	to fall in love with
+acordarse de	to remember
+olvidarse de	to forget
+tratarse de	to be about
+tratar de	to try to; to be about
+acercarse a	to come closer to
+depender de	to depend on
+reírse de	to laugh at
+quejarse de	to complain about
+despedirse de	to say goodbye to
+negarse a	to refuse to
+atreverse a	to dare to
+empezar a	to start to
+comenzar a	to start to
+llegar a	to arrive at, to get to, to reach; to manage to, to become
+llegar tarde	to be late
+de tal manera que	so that, in such a way that
+hace falta	it is needed, it is necessary
+hace tiempo	a long time ago
+hace poco	a short time ago
+dentro de poco	soon
+la mayoría de	most of
+la mayor parte de	most of
+un montón de	a lot of
+cada vez que	every time that
+cada vez menos	less and less
+todos los días	every day
+muchas veces	often, many times
+pocas veces	not often
+a la vez que	while, at the same time as
+por primera vez	for the first time
+por última vez	for the last time
+en medio de	in the middle of
+en busca de	in search of
+ponerse a la venta	to go on sale
+ponerse a disposición	to offer to help
+dejar de	to stop doing something
+desde hace	for, since (desde hace un año: for a year)
+ponerse a	to start (ponerse a llorar: to start crying)
+dar miedo	to scare, to frighten
+dar vergüenza	to be embarrassing
+hacer cola	to line up, queue up
+prestar atención	to pay attention, take notice
+tener cuidado	to be careful, to take care
+tener lugar	to take place, to occur
+tener sentido	to make sense, to add up, to have meaning
+lo mismo	the same, the same thing
+lo mismo que	the same as
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+a coxcojita	on one leg, hopping
+a cucucho	on someone's back or shoulders
+a la coxcojita	on one leg, hopping
+a la pata coja	on one leg, hopping
+como para	enough to, too much to; as if to
+de par en par	wide open (doors, windows)
+en ridículo	looking foolish, made to look ridiculous
+ir al bulto	to go straight for the bullfighter (of a bull)
+lo más mínimo	in the slightest, at all
+nada que ver	nothing to do with it; completely different
+ni papa	nothing at all (no entiendo ni papa: I do not understand a thing)
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+dejar en flop	to go badly (a video, a post, a song)
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+a la vista de	in view of, in light of; in sight of
+por si fuera poco	on top of all that, as if that were not enough
+en su punto	just right; at its best
+a mandar	^ awaiting your orders; at your service
+hacer caso omiso	to take no notice
+hacer caso omiso de	to ignore, to take no notice of
+una pasada	amazing, brilliant; a lot
+a la cuenta	^ apparently; seemingly
+por la cara	for free, without paying; without any effort
+poner el dedo	^ to tattle on; to betray (someone); to expose (someone) as a wrongdoer or culprit;
+ir de	to go (ir de compras: to go shopping); to be about; to act like (ir de listo: to act clever)
+presupuesto que	^ since, inasmuch as
+entrar en funciones	to take office, to start work
+sí mismo	himself, itself, yourself
+en el día de hoy	today
+hay que ver	you should see; well, just look at that!
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+fin de semana	weekend
+fines de semana	weekends
+rueda de prensa	press conference
+ruedas de prensa	press conferences
+casco urbano	built-up area of a town
+planta baja	ground floor
+banda sonora	soundtrack
+bandas sonoras	soundtracks
+sello discográfico	record label
+sellos discográficos	record labels
+mano de obra	workers, labour
+carta de vinos	wine list
+agua dulce	fresh water (not salt water)
+medio ambiente	environment, nature
+disco duro	hard drive
+discos duros	hard drives
+obra maestra	masterpiece
+obras maestras	masterpieces
+aire acondicionado	air conditioning
+correo electrónico	email
+correos electrónicos	emails
+base de datos	database
+bases de datos	databases
+página web	web page
+páginas web	web pages
+sitio web	website
+sitios web	websites
+bellas artes	fine arts
+cuartel general	headquarters
+incendio forestal	forest fire
+incendios forestales	forest fires
+compañía aérea	airline
+compañías aéreas	airlines
+fuerza aérea	air force
+fuerzas armadas	armed forces
+puesta en marcha	start, launch
+puesta de sol	sunset
+salida del sol	sunrise
+punto de vista	point of view
+puntos de vista	points of view
+punto de partida	starting point
+ama de casa	housewife
+amas de casa	housewives
+arma de fuego	firearm
+armas de fuego	firearms
+bolsa de valores	stock exchange
+tarjeta de crédito	credit card
+tarjetas de crédito	credit cards
+cuarto de baño	bathroom
+cuartos de baño	bathrooms
+sala de estar	living room
+gafas de sol	sunglasses
+ropa interior	underwear
+derechos humanos	human rights
+seguridad social	social security
+centro comercial	shopping centre
+centros comerciales	shopping centres
+máquina de escribir	typewriter
+montaña rusa	roller coaster
+montañas rusas	roller coasters
+luna de miel	honeymoon
+marea negra	oil spill
+tercera edad	old age, older people
+primeros auxilios	first aid
+horas extras	overtime
+hora punta	rush hour
+paso de peatones	pedestrian crossing
+juego de palabras	play on words
+juegos de palabras	plays on words
+chivo expiatorio	scapegoat
+código postal	postcode
+cinturón de seguridad	seat belt
+estado civil	marital status
+redes sociales	social media
+cadena de televisión	television channel
+cadenas de televisión	television channels
+casa de campo	country house
+nivel del mar	sea level
+prensa rosa	gossip magazines
+puente aéreo	regular flights between two cities
+segunda mano	second-hand
+toma de posesión	taking up of an office
+toque de queda	curfew
+tiempo libre	free time
+vía férrea	railway line
+vías férreas	railway lines
+libre albedrío	free will
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+a poco	really?; shortly after (a poco de llegar: shortly after arriving)
+a poco que	if only a little, with the least effort
+acabar de	to have just (acabo de comer: I have just eaten)
+caballero nomás	oh well, nothing to be done
+como suena	just as it sounds, believe it or not
+cágate lorito	holy cow (rude)
+encantado de conocerte	nice to meet you (said by a man)
+eu confío	I believe in you
+madre mía	my goodness
+mira por dónde	what do you know, how surprising
+más tarde	later
+no hay de qué	you're welcome
+no pasarán	they shall not pass
+nota bene	take note
+ojo al dato	take note of this
+palabra por palabra	word for word
+por así decirlo	so to speak
+y pico	and a bit (las dos y pico: a little after two)
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+sin embargo	however, nevertheless
+mientras que	while, whereas
+cerca de	near; about, nearly
+a partir de	from, starting from
+un poco	a bit, a little
+por encima	over, above; roughly, without care
+de nuevo	again
+pese a	in spite of, despite
+en general	in general, generally
+una vez	once, one time; as soon as
+había una vez	once upon a time there was
+érase una vez	once upon a time there was
+darse cuenta de	to realise, to notice
+tener en cuenta	to keep in mind, to take into account
+como sea	anyhow, somehow; whatever (sea como sea: whatever happens)
+por supuesto	of course
+de hecho	in fact, actually
+a su vez	in turn
+de modo que	so that, so
+puede que	it may be that, maybe
+a menudo	often
+al margen	on the sidelines, left out; apart from
+de acuerdo	agreed, all right; according to (de acuerdo con: according to)
+más o menos	more or less
+por lo general	usually, in general
+a caballo	on horseback
+por medio de	by means of, through
+de ahí	hence, that is why
+de ciencia ficción	science fiction
+y medio	and a half
+de vuelta	back
+aun así	even so
+de pie	standing
+hacerse pasar por	to pretend to be
+en serio	seriously, really
+a tientas	feeling your way in the dark
+de costumbre	usual (como de costumbre: as usual)
+a domicilio	to your home, home (delivery)
+de lujo	luxury, luxurious
+a corto plazo	in the short term
+sin lugar a dudas	without a doubt
+por último	finally, lastly
+siempre y cuando	as long as, provided that
+en cualquier momento	at any moment, any time
+para entonces	by then
+al lado de	beside, next to
+golpe de estado	coup, taking over a country by force
+al exterior	outside; abroad
+en cuanto	as soon as
+por favor	please
+al menos	at least
+de vez en cuando	now and then, from time to time
+encogerse de hombros	to shrug your shoulders
+me visto	I get dressed

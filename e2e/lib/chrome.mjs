@@ -84,11 +84,17 @@ export function findChrome() {
 }
 
 /**
+ * How long Chrome may take to start. Read for the first time from a slow disk, by three runs at once, it wrote its first
+ * line after 17 seconds on one of GitHub's machines, and 20 seconds were not enough (25 Dec 2026).
+ */
+const START_LIMIT_MS = 90_000;
+
+/**
  * Start Chrome headless on a free debugging port. Resolves with the browser's
  * WebSocket URL, read from the "DevTools listening on" line Chrome prints to
  * stderr, and a stop() that kills it and deletes the profile.
  */
-export async function launchChrome(executable, { timeout = 20_000 } = {}) {
+export async function launchChrome(executable, { timeout = START_LIMIT_MS } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'hilight-e2e-profile-'));
   const args = [
     '--headless=new',
@@ -118,7 +124,10 @@ export async function launchChrome(executable, { timeout = 20_000 } = {}) {
   const child = spawn(executable, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   let stderr = '';
   const url = await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`Chrome did not report a DevTools port within ${timeout} ms.\n${stderr}`)), timeout);
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      reject(new Error(`Chrome did not report a DevTools port within ${timeout} ms.\n${stderr}`));
+    }, timeout);
     child.stderr.setEncoding('utf8');
     child.stderr.on('data', (chunk) => {
       stderr += chunk;

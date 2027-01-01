@@ -182,7 +182,7 @@
 тот	Determiner	that
 те	Determiner	those
 того	Pronoun	that, of that
-том	Pronoun	that (about that)
+том	Pronoun	that (в том: in that); also: a volume of a book; Tom (a first name)
 тому	Pronoun	that, to that
 тем	Pronoun	that (by that)
 тех	Pronoun	those
@@ -208,9 +208,9 @@
 всё	Pronoun	everything, all
 всё	Adverb	still (as in всё ещё)
 всех	Pronoun	everyone, all
-всем	Pronoun	everyone, to all
-всего	Pronoun	everything, of all
+всем	Pronoun	to everyone, to all (всем привет: hi, everyone); everything (всем доволен: happy with everything)
 всего	Adverb	only, in all
+всего	Pronoun	everything, of all
 весь	Determiner	all, the whole
 вся	Determiner	all, the whole
 всю	Determiner	all, the whole

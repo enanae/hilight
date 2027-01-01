@@ -12,20 +12,23 @@
  * "se dio cuenta de" not "dar cuenta de", to finish off; "pasaba el tiempo", time went by, not "to hang out"); only
  * the expression as printed is found there.
  */
+import { otherSpellings } from '../languages/words';
+import { shortVowelsLeftOut } from '../languages/writing';
 import { ARABIC_MARKS } from '../text/arabic-marks';
 import { wordTypesNow } from '../dictionary/word-types';
 import { wordLists } from '../text/word-lists';
 import { watchedWordLists } from '../text/watched-word-lists';
 import { formTable, modernForm } from '../forms/registry';
-import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
+import { elidedAtEnd, elidedParts, tokenize, wordKey, type Token } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
 import { isClauseEndParticle, separableParts } from '../text/particle-verbs';
-import { expressionMatching, verbFacts, type ReflexiveFacts } from '../text/verbs';
+import { readingDescriptionOf } from '../languages/reading/all';
+import { known, type NotThisPhrase, type ReflexiveFacts, type ReflexivePronoun } from '../languages/shape';
+import { expressionMatching, verbFacts } from '../text/verbs';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
 import { verbsOf } from './english-verb-forms';
 import { forms } from './forms';
 import { grammarWords } from './grammar-words';
-import { primaryLanguage } from '../text/word-key';
 import { whenIdle } from '../browser-turns';
 
 /** What may stand between the words of an expression: spaces only. */
@@ -55,6 +58,9 @@ export function withElided(gap: string, printed: string, language: string): stri
 /** How the language's expressions are matched (text/verbs.ts): any form of the first word, two words as printed... */
 const matching = (language: string) => expressionMatching(language);
 
+/** Where an expression's words stand together and are not the expression, in the language. */
+const notThisPhrase = (language: string): NotThisPhrase => known(readingDescriptionOf(language)?.phrases?.notThisPhrase) ?? {};
+
 /** A verb's dictionary form, by the language's ending (text/verbs.ts). */
 const isInfinitive = (word: string, language: string) => verbFacts(language)?.infinitive.test(word) === true;
 /**
@@ -62,7 +68,7 @@ const isInfinitive = (word: string, language: string) => verbFacts(language)?.in
  * books mostly do: "все равно" is всё равно).
  */
 function writtenAs(printed: string, word: string, language: string): boolean {
-  return printed === word || (primaryLanguage(language) === 'ru' && printed === word.replaceAll('ё', 'е'));
+  return printed === word || (otherSpellings(language) === 'without the dots of ё' && printed === word.replaceAll('ё', 'е'));
 }
 
 /**
@@ -86,8 +92,7 @@ const isVerbLast = (language: string) => verbFacts(language)?.verbLast === true;
  * he dado cuenta de"): found in any person, as Norwegian "seg" is (text/verbs.ts).
  */
 function reflexiveVerbs(language: string): ReflexiveFacts | null {
-  const facts = verbFacts(language);
-  return facts?.expressions?.reflexiveVerbs ? (facts.reflexive ?? null) : null;
+  return matching(language).reflexiveVerbs ? (verbFacts(language)?.reflexive ?? null) : null;
 }
 
 /**
@@ -106,6 +111,12 @@ function reflexiveVerb(word: string, language: string): string | null {
   return reflexiveVerbs(language)?.verbOf(word) ?? null;
 }
 
+/**
+ * A gerund, a participle or a command with its reflexive pronoun joined ("dándose", "mettendosi", "messosi",
+ * "pónganse"). A form that only ends in the same letters has no pronoun: "messi a punto", "puse a" (26 Dec).
+ */
+const WITH_JOINED_PRONOUN = /(?:nd[oó]s[ei]|[ts][oaei]si|\p{L}{3}[ae]nse)$/u;
+
 /** Whether the verb right after a reflexive pronoun can be in the pronoun's person (text/verbs.ts personEndings). */
 function agrees(pronoun: string, verb: string, language: string): boolean {
   return verbFacts(language)?.reflexive?.personEndings?.[pronoun]?.test(verb) ?? true;
@@ -114,8 +125,8 @@ function agrees(pronoun: string, verb: string, language: string): boolean {
 /** The most words between a reflexive pronoun and its verb: other pronouns and helping verbs ("se lo había dado"). */
 const MAX_BEFORE_VERB = 2;
 
-/** The most words an expression has, its own and those that stand for any words ("be * om"). */
-const MAX_WORDS = 6;
+/** The most words an expression has, its own and those that stand for any words ("be * om"), a joined word read as two ("al": a + el). */
+const MAX_WORDS = 8;
 /** The most words that may stand between two of an expression's words: "så seg ikke for", "vil ikke bare gi seg". */
 const MAX_INSERTED = 2;
 /** The most words a "*" in an expression stands for: "be * om" in "ba den gamle mannen om hjelp". */
@@ -125,8 +136,17 @@ const MAX_ANY = 3;
  * in "er lei meg"), in a language that writes it so (text/verbs.ts reflexiveInAnyPerson).
  */
 function isReflexive(word: string, language: string): boolean {
-  const facts = verbFacts(language);
-  return facts?.expressions?.reflexiveInAnyPerson === true && facts.reflexive?.dictionary === word;
+  return matching(language).reflexiveInAnyPerson === true && verbFacts(language)?.reflexive?.dictionary === word;
+}
+/**
+ * Whether a printed pronoun can be the one the dictionary writes: any reflexive, but only "się" itself in Polish, where
+ * it is the same for every person ("daje mi", gives me, is not "dać się").
+ */
+function canStandForReflexive(printed: string, language: string): boolean {
+  const reflexive = verbFacts(language)?.reflexive;
+  if (!reflexive) return false;
+  const sameForEveryone = Object.keys(reflexive.pronouns).length === 1;
+  return !sameForEveryone || printed === reflexive.dictionary;
 }
 const ANY = '*';
 /** At an expression's end: no object follows ("være på #"; see tools/build-expressions.mjs). */
@@ -229,10 +249,33 @@ function verbLast(text: string, expressions: ReadonlyMap<string, string>, langua
   return last;
 }
 
+/** Whether an expression ends in a verb that is found in any form: German "zur Verfügung stehen", Turkish "devam etmek", Hindi "काम करना". */
+function endsInVerb(text: string, expressions: ReadonlyMap<string, string>, language: string): boolean {
+  if (verbLast(text, expressions, language) !== null) return true;
+  return matching(language).anyFormOfLastVerb?.test(text) === true && isVerbs(expressions.get(text) ?? '');
+}
+
+/** Whether the word at `last` stands where it is no form of a verb: Hindi "की" before a noun is "of" (lastVerbOnlyBefore). */
+function lastVerbIsAnotherWord(words: readonly string[], last: number, expression: string, language: string): boolean {
+  if (expression.endsWith(` ${words[last]!}`)) return false;
+  const before = matching(language).lastVerbOnlyBefore?.[words[last]!];
+  const next = words[last + 1];
+  return before !== undefined && next !== undefined && !before.has(next);
+}
+
+/** A reflexive verb with other words between its own, as a clause that ends in its verb has them: "sich sehr freut", "sich auf den Urlaub freut". */
+function spreadOut(pronoun: string, others: readonly string[], verb: string, language: string): string[] {
+  if (!isReflexive(pronoun, language)) return [];
+  if (others.length === 0) return [`${pronoun} ${ANY} ${verb}`];
+  const rest = others.join(' ');
+  return [`${pronoun} ${rest} ${ANY} ${verb}`, `${pronoun} ${ANY} ${rest} ${verb}`, `${pronoun} ${ANY} ${rest} ${ANY} ${verb}`];
+}
+
 /**
  * An expression of a language that writes the verb last, as a sentence with the verb first may print it, each with
  * the verb it starts with: "zur Verfügung stellen" as "stellen zur verfügung" or with words between ("stellt ihm das
- * Geld zur Verfügung"); a reflexive verb with its pronoun after it ("sich setzen": "setzte sich"); a joined verb with
+ * Geld zur Verfügung"); a reflexive verb with its pronoun after it ("sich setzen": "setzte sich"), also
+ * with words between it and the rest ("sich lustig machen": "macht sich über sie lustig"); a joined verb with
  * its particle at the end of the clause ("sich umsehen": "sah sich im Zimmer um"); and a reflexive verb with more
  * words after it ("sich handeln um": "es handelte sich um").
  */
@@ -241,7 +284,10 @@ function turnedExpressions(text: string, expressions: ReadonlyMap<string, string
   const last = verbLast(text, expressions, language);
   if (last) {
     const rest = text.slice(0, text.lastIndexOf(' '));
-    for (const form of [`${last} ${rest}`, `${last} ${ANY} ${rest}`]) turned.push({ verb: last, turned: form, particle: false });
+    const [pronoun, ...others] = rest.split(' ');
+    const afterPronoun = isReflexive(pronoun!, language) && others.length > 0 ? [`${last} ${pronoun} ${ANY} ${others.join(' ')}`] : [];
+    for (const form of [`${last} ${rest}`, `${last} ${ANY} ${rest}`, ...afterPronoun]) turned.push({ verb: last, turned: form, particle: false });
+    for (const form of spreadOut(pronoun!, others, last, language)) turned.push({ verb: underPronounAndVerb(pronoun!, last), turned: form, particle: false });
     const apart = separableParts(last, language);
     if (apart) {
       const { particle, verb } = apart;
@@ -256,6 +302,9 @@ function turnedExpressions(text: string, expressions: ReadonlyMap<string, string
   }
   return turned;
 }
+
+/** What a reflexive verb written last is listed under: German has more than a thousand that begin with "sich". */
+const underPronounAndVerb = (pronoun: string, verb: string): string => `${pronoun} ${verb}`;
 
 /** The expressions by their first word, for finding those that start at a word. Built once per file. */
 const byFirstWord = new WeakMap<ReadonlyMap<string, string>, ReadonlyMap<string, readonly string[]>>();
@@ -272,7 +321,8 @@ function indexed(expressions: ReadonlyMap<string, string>, language: string): Re
     };
     for (const text of expressions.keys()) {
       const first = text.slice(0, text.indexOf(' ') < 0 ? text.length : text.indexOf(' '));
-      add(first, text);
+      const lastVerb = isReflexive(first, language) ? verbLast(text, expressions, language) : null;
+      add(lastVerb ? underPronounAndVerb(first, lastVerb) : first, text);
       // "n'importe quoi" starts with n' on the page, "vis-à-vis de" with vis.
       const lead = elidedParts(first, language)[0]!.split('-')[0]!;
       if (lead !== first) add(lead, text);
@@ -297,11 +347,11 @@ function indexed(expressions: ReadonlyMap<string, string>, language: string): Re
   return index;
 }
 
-/** The dictionary forms a word may be a form of; for English, which has no table of forms, by its verbs' spelling too. */
+/** The dictionary forms a word may be a form of, in a language without a table of forms by its verbs' spelling too. */
 function dictionaryForms(word: string, language: string, formsOf: (word: string) => string | readonly string[]): readonly string[] {
   const found = formsOf(word);
   const forms = typeof found === 'string' ? [found] : found;
-  return primaryLanguage(language) === 'en' ? [...forms, ...verbsOf(word)] : forms;
+  return matching(language).verbFormsFromSpelling ? [...forms, ...verbsOf(word)] : forms;
 }
 
 /** A word read one by one: the word (lower case), the printed word it comes from, and its dictionary form. */
@@ -312,6 +362,14 @@ interface Part {
   joined?: string;
   /** The dictionary forms it may be a form of ("så": så, se, så the verb "sow"). */
   forms: readonly string[];
+}
+
+/** What the expressions with a reflexive that may begin at `start` are listed under: the dictionary's "sich" for "mich", with each verb after it. */
+function reflexiveListsFrom(parts: readonly Part[], start: number, language: string): string[] {
+  const reflexive = verbFacts(language)?.reflexive;
+  if (!reflexive || !isReflexive(reflexive.dictionary, language) || !(parts[start]!.word in reflexive.pronouns)) return [];
+  const after = parts.slice(start + 1).flatMap((part) => [part.word, ...part.forms]);
+  return [reflexive.dictionary, ...after.map((verb) => underPronounAndVerb(reflexive.dictionary, verb))];
 }
 
 /** How an expression's words were found: the parts that are its own words (or the reflexive), and whether "not" stood inside. */
@@ -340,8 +398,9 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     }
     return null;
   }
+  const beforeVowel = matching(language).beforeVowel;
   const fits = (part: Part, where: number) =>
-    part.word === word || (i > 0 && primaryLanguage(language) === 'ar' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
+    part.word === word || (i > 0 && beforeVowel?.[part.word] === word) || (i > 0 && otherSpellings(language) === 'without hamza' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && canStandForReflexive(part.word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists, language)) || (((i === 0 && anyForm) || (lastAny && i > 0 && i === pattern.length - 1 && !lists.has('personal', part.word))) && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {
@@ -352,7 +411,7 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     // An object pronoun may stand inside ("ba meg om"), but not the reflexive: "vendte seg til" is vende seg til,
     // never vende til (Undset's Jenny, 14 Dec: "styrte sig over" read as styre over, to rule over).
     const pronoun = lists.has('reflexive', part.word);
-    if (pronoun && reflexiveHere(part.word, parts, at + skipped, own[0] ?? at, lists)) return null;
+    if (pronoun && reflexiveHere(part.word, parts, at + skipped, own[0] ?? at, lists, language)) return null;
     // A "not" inside an expression negates its verb ("får ikke lov": (not) allowed; "for ikke å", "det ikke finnes").
     // An expression with no word that inflects has no verb to negate, and a "not" there makes another phrase: "noch
     // nicht einmal" is not even, never noch einmal (again); "dies nicht und das" is no dies und das.
@@ -374,14 +433,26 @@ function inflects(pattern: readonly string[], language: string): boolean {
 
 /**
  * Whether `word` at `where` stands for an expression's "seg": the reflexive itself, or a pronoun of another person
- * whose subject is in the clause before it ("jeg er lei meg"), or in an order with the verb first ("Skynd deg!").
- * "Hun ga meg" is not "gi seg" (to give up).
+ * whose subject is in the clause before it ("jeg er lei meg"), the person spoken to in an order with the verb first
+ * ("Skynd deg!"), or the speaker, left out ("Gleder meg til helgen"). "Hun ga meg" and "Gi meg boken" are not "gi seg"
+ * (to give up).
  */
-function reflexiveHere(word: string, parts: readonly Part[], where: number, verbAt: number, lists: GrammarLists): boolean {
+function reflexiveHere(word: string, parts: readonly Part[], where: number, verbAt: number, lists: GrammarLists, language: string): boolean {
   if (!lists.has('reflexive', word)) return false;
   const subject = lists.subjectOf(word);
   if (subject === undefined) return true;
-  return verbAt === 0 || parts.slice(0, where).some((part) => part.word === subject);
+  const pronoun = verbFacts(language)?.reflexive?.pronouns[word];
+  const before = parts.slice(0, where).map((part) => part.word);
+  // Dutch "je" is also "you": beginning the expression, it is reflexive only right after that ("als je je vergist").
+  if (word === subject && verbAt === where) return before.at(-1) === subject;
+  const ordered = verbAt === 0 && where > 0 && pronoun?.persons.some((person) => person.startsWith('2'));
+  return ordered || before.includes(subject) || leavesOutSubject(before, pronoun?.subjectLeftOut);
+}
+
+/** Whether these words, right before a reflexive pronoun, begin a sentence that has left out its subject ("Har gledet meg"). */
+function leavesOutSubject(before: string[], leftOut: ReflexivePronoun['subjectLeftOut']): boolean {
+  if (!leftOut) return false;
+  return leftOut.verbs.has(before.at(-1) ?? '') && before.slice(0, -1).every((word) => leftOut.after.has(word));
 }
 
 /**
@@ -393,10 +464,11 @@ function reflexiveHere(word: string, parts: readonly Part[], where: number, verb
 function inNounPlace(words: readonly string[], at: number, language: string, lists: GrammarLists): boolean {
   const before = (k: number) => (at - k >= 0 ? modernForm(language, words[at - k]!.toLocaleLowerCase(language)) : '');
   const last = before(1);
-  // French "en" before a verb's -ant form makes the gerund ("en jetant un coup d'œil"), no noun.
-  if (primaryLanguage(language) === 'fr' && last === 'en' && /ant$/u.test(words[at]!.toLocaleLowerCase(language))) return false;
-  // So does an English preposition before -ing ("by taking part in", "without giving up").
-  if (primaryLanguage(language) === 'en' && lists.has('prepositions', last) && /ing$/iu.test(words[at]!)) return false;
+  // French "en" before a verb's -ant form makes the gerund ("en jetant un coup d'œil"), no noun; so does an English
+  // preposition before -ing ("by taking part in", "without giving up").
+  const verb = notThisPhrase(language).verbAfterPreposition;
+  const afterIt = verb !== undefined && (verb.preposition === undefined ? lists.has('prepositions', last) : last === verb.preposition);
+  if (afterIt && verb.ending.test(words[at]!.toLocaleLowerCase(language))) return false;
   if (lists.has('articles', last) || lists.has('prepositions', last)) return true;
   if (lists.has('noun-after', last) && !lists.has('grammar', last)) return true;
   return lists.has('articles', before(2)) && lists.has('before-noun', last);
@@ -482,7 +554,7 @@ function hyphenPieces(word: string): string[] {
 }
 
 /** An expression as a reader sees it: "*" for any words as "…", and none for the object after it ("be om *": be om). */
-function shown(text: string): string {
+export function shown(text: string): string {
   return text.replace(/ [*#]$/u, '').replaceAll(' * ', ' … ');
 }
 
@@ -491,29 +563,34 @@ function shown(text: string): string {
  * as one of its own words, or null: of several, the one with the most own words, then the one that starts first. A
  * joined word counts as its two words, and the expression may take either of them ("a través del": the "de" of del).
  */
-export function expressionAt(
+export function expressionAt(...asked: Parameters<typeof expressionWithOwnWords>): ExpressionAt | null {
+  return expressionWithOwnWords(...asked)?.expression ?? null;
+}
+
+/** As expressionAt, with the indexes of the printed words that are the expression's own ("kam keiner ums Leben": not keiner). */
+function expressionWithOwnWords(
   words: readonly string[],
   index: number,
   language: string,
   expressions: ReadonlyMap<string, string>,
   formsOf: (word: string) => string | readonly string[] = (word) => forms.candidates(language, word),
   spellingOf: (word: string) => string = (word) => modernForm(language, word),
-): ExpressionAt | null {
+): { expression: ExpressionAt; ownWords: ReadonlySet<number> } | null {
   if (expressions.size === 0 || index < 0 || index >= words.length) return null;
-  const anyForm = matching(language).anyFormOfFirstWord === true;
+  const { anyFormOfFirstWord: anyForm = false, anyFormOfLastVerb } = matching(language);
   const parts: Part[] = [];
   words.forEach((printed, from) => {
     // A book in an older spelling is read in today's ("satte sig ned" is sette seg ned): the lists are in today's.
     // One word then may be two today ("istand": i stand).
-    // Arabic books are often fully vowelled; the list, like saved words, is written without vowel marks.
+    // Arabic books often have every vowel mark; the list, like saved words, is written without vowel marks.
     const lower = printed.toLocaleLowerCase(language).replace('’', "'");
-    const word = spellingOf(language === 'ar' ? lower.replace(ARABIC_MARKS, '') : lower);
+    const word = spellingOf(shortVowelsLeftOut(language) ? lower.replace(ARABIC_MARKS, '') : lower);
     word.split(' ').flatMap((one) => elidedParts(one, language)).flatMap((piece) => partsOf(piece, language)).forEach((part, k, all) => {
-      parts.push({ word: part, from, forms: anyForm ? dictionaryForms(part, language, formsOf) : [], ...(k === 0 && all.length > 1 && { joined: word }) });
+      parts.push({ word: part, from, forms: anyForm || anyFormOfLastVerb ? dictionaryForms(part, language, formsOf) : [], ...(k === 0 && all.length > 1 && { joined: word }) });
     });
   });
   const byFirst = indexed(expressions, language);
-  let best: (ExpressionAt & { own: number }) | null = null;
+  let best: { expression: ExpressionAt; ownWords: ReadonlySet<number>; own: number } | null = null;
   let longestNotAlone = 0;
   for (let start = 0; start < parts.length && parts[start]!.from <= index; start++) {
     const part = parts[start]!;
@@ -523,7 +600,7 @@ export function expressionAt(
     if (startsInsideWord(parts, start, language)) continue;
     // An expression that starts with a joined word is listed under it ("al principio"), and read through it as the
     // page is: "Al principio" never matched (Ane, 12 Dec), nor did "al menos", "au moins" or "zum Beispiel".
-    const candidates = new Set([part.word, ...part.forms, ...(part.joined ? [part.joined] : [])].flatMap((form) => byFirst.get(form) ?? []));
+    const candidates = new Set([part.word, ...part.forms, ...(part.joined ? [part.joined] : []), ...reflexiveListsFrom(parts, start, language)].flatMap((form) => byFirst.get(form) ?? []));
     for (const text of candidates) {
       let pattern = readThroughJoined(text, language);
       if (pattern.length > MAX_WORDS) continue;
@@ -535,7 +612,7 @@ export function expressionAt(
       const verb = reflexive?.verb;
       if (reflexive) {
         if (!part.forms.includes(reflexive.verb) && part.word !== reflexive.verb) continue;
-        if (reflexive.words === 2 || (reflexiveVerb(part.word, language) === null && !/(se|si)$/u.test(part.word))) {
+        if (reflexive.words === 2 || (reflexiveVerb(part.word, language) === null && !WITH_JOINED_PRONOUN.test(part.word))) {
           pronounAt = reflexivePronounBefore(parts, start, language);
           if (pronounAt === null) continue;
         }
@@ -543,34 +620,37 @@ export function expressionAt(
       }
       // A verb-last expression as written ("zur Verfügung stehen") takes its verb in any form at its end.
       const asWritten = turnedFrom.get(text) ?? text;
-      const matched = match(pattern, parts, start, anyForm, language, 0, [], false, asWritten === text && verbLast(text, expressions, language) !== null);
+      const verbAtEnd = (asWritten === text || isReflexive(pattern[0]!, language)) && endsInVerb(asWritten, expressions, language);
+      const matched = match(pattern, parts, start, anyForm, language, 0, [], false, verbAtEnd);
       const found = matched && pronounAt !== null ? { ...matched, own: [pronounAt, ...matched.own] } : matched;
       if (!found || !found.own.some((at) => parts[at]!.from === index)) continue;
+      // "mich" for "sich" is no other form: it stands for the pronoun itself.
+      const anotherForm = !writtenAs(part.word, pattern[0]!, language) && !isReflexive(pattern[0]!, language);
       // A verb with a pronoun is an expression in its own form only: "Ha det!" is goodbye, "Hadde det vært" is not.
       // The reflexive is the exception: "satte sig" is sette seg in any form (Undset's Jenny, 14 Dec).
       const ownWords = pattern.filter((word) => word !== ANY && word !== NO_OBJECT);
       const pronoun = ownWords[1];
-      if (ownWords.length === 2 && part.word !== pattern[0] && !isReflexive(pronoun!, language) && grammarLists(language).has('personal', pronoun!)) continue;
+      if (ownWords.length === 2 && anotherForm && !isReflexive(pronoun!, language) && grammarLists(language).has('personal', pronoun!)) continue;
       // "la seg" / "late seg" before an infinitive lets oneself be done to ("lot seg ikke lure": would not be fooled):
       // the reflexive belongs to the infinitive, not to "late seg" (to idle) or legge seg (Ane's modern books, 14 Dec).
       if (ownWords.length === 2 && isReflexive(pronoun!, language) && beforeInfinitive(parts, found.end, pattern[0]!, part, language)) continue;
       // A word met only as a form of the expression's first word, where a noun stands ("en liten trap ned" is a
       // staircase, not trappe ned; "med lys ut" is light, not lyse ut), is not that word (Undset's Jenny, 14 Dec).
       const lists = grammarLists(language);
-      if (part.word !== pattern[0] && !lists.has('grammar', pattern[0]!) && inNounPlace(words, part.from, language, lists)) continue;
+      if (anotherForm && !lists.has('grammar', pattern[0]!) && inNounPlace(words, part.from, language, lists)) continue;
       if (part.word === pattern[0] && afterNounMarker(words, part.from, language) && isVerbs(expressions.get(asWritten) ?? '')) continue;
-      if (part.word !== pattern[0] && !verb && matching(language).twoWordsAsPrinted && ownWords.length === 2 && grammarWords(language)(ownWords[1]!)) continue;
-      if (!verb && !writtenAs(part.word, pattern[0]!, language) && matching(language).onlyVerbsInAnyForm && !startsWithVerb(pattern[0]!, asWritten, expressions, language)) continue;
+      if (anotherForm && !verb && matching(language).twoWordsAsPrinted && ownWords.length === 2 && grammarWords(language)(ownWords[1]!)) continue;
+      if (!verb && anotherForm && matching(language).onlyVerbsInAnyForm && !startsWithVerb(pattern[0]!, asWritten, expressions, language)) continue;
       // A "not" that is a verb (Finnish "ei", which takes the person: en, et, emme) is an expression in its own form
       // only: "ei käy" is no way, "toista kertaa en käy" is I won't go a second time (held-out Finnish, 14 Dec).
-      if (part.word !== pattern[0] && lists.has('negation', pattern[0]!)) continue;
+      if (anotherForm && lists.has('negation', pattern[0]!)) continue;
       // A pronoun is itself, never a form of another word ("nos importa" is not "no importa"); so is a preposition
       // ("för sig själv" is for himself, not föra sig, to behave; held-out Swedish novel, 15 Dec).
-      if (part.word !== pattern[0] && pronounAt === null && (lists.has('personal', part.word) || lists.has('prepositions', part.word))) continue;
+      if (anotherForm && pronounAt === null && (lists.has('personal', part.word) || lists.has('prepositions', part.word))) continue;
       // Nor is a spelling that real text never uses as a form of the expression's first word (counted word types,
       // src/dictionary/word-types.ts): "før dere" is before you, never føre seg, though "før!" is føre's command.
       // Where it begins the sentence it may be a command, which real text seldom has: "Sett deg!" is sette seg.
-      if (part.word !== pattern[0] && pronounAt === null && start > 0 && neverFormOf(part.word, pattern[0]!, language)) continue;
+      if (anotherForm && pronounAt === null && start > 0 && neverFormOf(part.word, pattern[0]!, language)) continue;
       // An expression takes whole printed words, but for an article joined to its last ("a través del": de + el):
       // "bragt istand" (i stand, older spelling) is no bringe i, to bring into (Markens grøde, 14 Dec).
       if (endsInsideWord(parts, found.end, language)) continue;
@@ -580,14 +660,15 @@ export function expressionAt(
       // Nor where a word of its own inside a clause is printed with a capital the expression does not have: a name
       // ("à la Place des Victoires", "membro da GEMA") or the polite "De" of Danish ("Bliver De her" is not "de her").
       if (namedInside(words, found.own.map((at) => parts[at]!.from), asWritten, language)) continue;
-      if (nounForVerb(words, found.own.map((at) => parts[at]!), asWritten, language)) continue;
+      if (nounForVerb(words, found.own.map((at) => parts[at]!), asWritten, expressions.get(asWritten) ?? '', language)) continue;
       if (particleAtEnd(words, parts[found.end]!.from, particleLast.has(text) ? text : asWritten, language)) continue;
       if (particleLast.has(text) && !endsClause(words, parts[found.end]!.from, language)) continue;
       if (isVerbLast(language) && verbLookalike(words, found.own.map((at) => parts[at]!), pattern, asWritten, language)) continue;
-      if (turnedFrom.has(text) && reflexiveOfAnother(words, found.own.map((at) => parts[at]!.from), language)) continue;
+      if ((turnedFrom.has(text) || verbAtEnd) && reflexiveOfAnother(words, found.own.map((at) => parts[at]!.from), language)) continue;
       if (turnedFrom.has(text) && !particleLast.has(text) && joinedVerbAtEnd(words, found.end, language)) continue;
       if (turnedFrom.has(text) && joinsClauses(words, parts[found.own[0]!]!.from, parts[found.end]!.from, found.own.map((at) => parts[at]!.from), language)) continue;
       if (passiveBy(words, found.own.map((at) => parts[at]!), pattern, expressions.get(asWritten) ?? '', language)) continue;
+      if (anotherVerbsForm(words, parts[found.own[0]!]!, pattern[0]!, language)) continue;
       if (participleBeforeParticle(found.own.map((at) => parts[at]!), pattern, language)) continue;
       if (part.word !== pattern[0] && prefixedForm(part.word, pattern[0]!, language)) continue;
       const tail = found.own.at(-1)!;
@@ -603,8 +684,10 @@ export function expressionAt(
       // A command or exclamation ("au pied": to heel!) is no command where it begins a longer phrase with "of" ("au
       // pied de l'escalier", "une bonne chance de s'en tirer"; Harry Potter in French, 14 Dec).
       const next = words[last + 1]?.toLocaleLowerCase(language).replace('’', "'") ?? '';
-      if (/!\s*$/u.test(stored) && [next, next.replace(/'.*/u, "'")].some((word) => OF[primaryLanguage(language)]?.has(word))) continue;
+      if (/!\s*$/u.test(stored) && [next, next.replace(/'.*/u, "'")].some((word) => notThisPhrase(language).exclamationNotBefore?.has(word))) continue;
       if (wantsMoodAfter(asWritten, words.slice(last + 1, last + 3), language)) continue;
+      if (wrongAfter(asWritten, words.slice(0, first), language) || wrongBefore(asWritten, words[last + 1], language)) continue;
+      if (anotherWithCapital(words, first, last, asWritten, language) || lastVerbIsAnotherWord(words, last, asWritten, language)) continue;
       const alone = stored.startsWith(ALONE);
       // A longer one found only standing alone still keeps the shorter ones inside it away: "så godt som ingenting" is
       // as good as nothing, not "så som", such as (held-out Norwegian novel, 15 Dec).
@@ -616,35 +699,21 @@ export function expressionAt(
       const machine = written.startsWith(MACHINE);
       const definition = machine ? written.slice(MACHINE.length) : written;
       best = {
-        text: shown(asWritten),
-        definition: found.negated ? `(not) ${definition}` : definition,
-        first,
-        last,
-        printed: words.slice(first, last + 1).join(' ').replaceAll(' -', '-'),
-        ...(machine ? { machine: true as const } : {}),
+        expression: {
+          text: shown(asWritten),
+          definition: found.negated ? `(not) ${definition}` : definition,
+          first,
+          last,
+          printed: words.slice(first, last + 1).join(' ').replaceAll(' -', '-'),
+          ...(machine ? { machine: true as const } : {}),
+        },
+        ownWords: new Set(found.own.map((at) => parts[at]!.from)),
         own,
       };
     }
   }
-  if (!best || best.own < longestNotAlone) return null;
-  const { own: _, ...expression } = best;
-  return expression;
+  return best && best.own >= longestNotAlone ? best : null;
 }
-
-/**
- * Each language's word for "by" after a passive, the verbs a passive is made with ("be", "become"), and how its past
- * participles end. A passive in -s ("skrives af") needs no helping verb.
- */
-const PASSIVE: Readonly<Record<string, { by: string; helpers: ReadonlySet<string>; participle: RegExp }>> = {
-  da: { by: 'af', helpers: new Set(['er', 'var', 'blev', 'bliver', 'blive', 'blevet', 'være', 'været']), participle: /(et|t|d)$/u },
-  nb: { by: 'av', helpers: new Set(['er', 'var', 'ble', 'blei', 'blir', 'bli', 'blitt', 'blev', 'blevet', 'vart', 'være', 'vært']), participle: /(et|t|d)$/u },
-  sv: { by: 'av', helpers: new Set(['är', 'var', 'blev', 'blir', 'bli', 'blivit', 'vara', 'varit']), participle: /(en|na|ad|ade|at|t|dd|dda)$/u },
-  de: {
-    by: 'von',
-    helpers: new Set(['ist', 'sind', 'bin', 'bist', 'seid', 'war', 'waren', 'wird', 'werden', 'wurde', 'wurden', 'worden', 'sein', 'gewesen']),
-    participle: /^(ge|be|er|ver|zer|ent|emp|miss).*(t|en)$/u,
-  },
-};
 
 /**
  * Whether a verb + "by" expression ("skrive af", to copy) was found where the verb is a passive with the word for "by"
@@ -653,7 +722,7 @@ const PASSIVE: Readonly<Record<string, { by: string; helpers: ReadonlySet<string
  * fascinated by) is kept.
  */
 function passiveBy(words: readonly string[], own: readonly Part[], pattern: readonly string[], definition: string, language: string): boolean {
-  const passive = PASSIVE[primaryLanguage(language)];
+  const { passive } = notThisPhrase(language);
   const [verb, by] = own;
   if (!passive || !verb || !by || pattern[1] !== passive.by || by.word !== passive.by || by.from !== verb.from + 1) return false;
   if (verb.word === pattern[0] || /\bby\b/u.test(definition)) return false;
@@ -663,16 +732,13 @@ function passiveBy(words: readonly string[], own: readonly Part[], pattern: read
   return before.some((word) => passive.helpers.has(word));
 }
 
-/** The verbs whose forms may begin with another letter ("er", "är": være, vara). */
-const SUPPLETIVE: Readonly<Record<string, ReadonlySet<string>>> = { da: new Set(['være']), nb: new Set(['være']), sv: new Set(['vara']) };
-
 /**
  * Whether, in a Scandinavian language, the printed word does not begin as the expression's verb does and so is a longer
  * verb ending in one of its forms: "mottogs vid" is motta (received), not ta vid (held-out Swedish novel, 15 Dec).
  */
 function prefixedForm(printed: string, verb: string, language: string): boolean {
-  const suppletive = SUPPLETIVE[primaryLanguage(language)];
-  if (!suppletive || suppletive.has(verb)) return false;
+  const others = notThisPhrase(language).verbsWithOtherFirstLetter;
+  if (!others || others.has(verb)) return false;
   return printed[0] !== verb[0];
 }
 
@@ -682,25 +748,49 @@ function prefixedForm(printed: string, verb: string, language: string): boolean 
  * ("påslagen"), so "slagen på den marken" is beaten on that ground (held-out Swedish novel, 15 Dec).
  */
 function participleBeforeParticle(own: readonly Part[], pattern: readonly string[], language: string): boolean {
-  if (primaryLanguage(language) !== 'sv') return false;
+  const { strongParticiple } = notThisPhrase(language);
+  if (!strongParticiple) return false;
   const [verb, particle] = own;
   if (!verb || !particle || own.length !== 2 || particle.from !== verb.from + 1 || verb.word === pattern[0]) return false;
-  return /(en|na)$/u.test(verb.word) && !/(en|na)$/u.test(pattern[0]!) && grammarLists(language).has('prepositions', particle.word);
+  return strongParticiple.test(verb.word) && !strongParticiple.test(pattern[0]!) && grammarLists(language).has('prepositions', particle.word);
 }
 
-/**
- * The expressions that mean what they list only before a verb in a given mood, with the shape of that verb: Portuguese
- * "como se" is "as if" before the past subjunctive ("como se fosse"), but "how one …" before any other verb ("como se
- * chamam", what they are called; held-out Portuguese novel, 15 Dec). One word may stand between ("como se ele fosse").
- */
-const MOOD_AFTER: Readonly<Record<string, Readonly<Record<string, RegExp>>>> = {
-  pt: { 'como se': /ss(e|es|em|emos|eis)$/u },
-};
+/** Whether the printed form of the expression's verb is another verb's here: "satt på" is sat on, not sätta på (formOnlyAfter). */
+function anotherVerbsForm(words: readonly string[], printed: Part, verb: string, language: string): boolean {
+  const needed = notThisPhrase(language).formOnlyAfter?.[verb]?.[printed.word];
+  return needed !== undefined && !words.slice(0, printed.from).some((word) => needed.has(word.toLocaleLowerCase(language)));
+}
 
+/** Whether the expression is meant only before a verb of a shape that no word right after it has. */
 function wantsMoodAfter(expression: string, after: readonly string[], language: string): boolean {
-  const shape = MOOD_AFTER[primaryLanguage(language)]?.[expression];
+  const shape = notThisPhrase(language).onlyBeforeVerb?.[expression];
   if (!shape) return false;
   return !after.some((word) => shape.test(word.toLocaleLowerCase(language)));
+}
+
+/** Whether the words before an expression in its clause show that it is not meant. */
+function wrongAfter(expression: string, before: readonly string[], language: string): boolean {
+  const { onlyAtStart, notAfter, onlyWithEarlier } = notThisPhrase(language);
+  if (before.length > 0 && onlyAtStart?.has(expression)) return true;
+  const earlier = before.map((word) => word.toLocaleLowerCase(language));
+  if (earlier.length > 0 && notAfter?.[expression]?.has(earlier.at(-1)!)) return true;
+  const needed = onlyWithEarlier?.[expression];
+  return needed !== undefined && !earlier.some((word) => needed.has(word));
+}
+
+/** Whether the word after an expression, if any, shows that it is not meant. */
+function wrongBefore(expression: string, next: string | undefined, language: string): boolean {
+  const { onlyAtEnd, notBefore } = notThisPhrase(language);
+  if (next === undefined) return false;
+  const word = next.toLocaleLowerCase(language);
+  if (notBefore?.[expression]?.has(word)) return true;
+  if (!onlyAtEnd?.has(expression)) return false;
+  return grammarLists(language).has('articles', word) || !grammarWords(language)(word);
+}
+
+/** Whether the last word is printed with a capital that makes it another expression: German "ein Paar" is a pair. */
+function anotherWithCapital(words: readonly string[], first: number, last: number, expression: string, language: string): boolean {
+  return last > first && notThisPhrase(language).notWithCapital?.[expression] === words[last];
 }
 
 /** Whether the counted word types know the spelling, and never as a form of `word` (nor as `word` itself). */
@@ -718,9 +808,6 @@ function startsInsideWord(parts: readonly Part[], start: number, language: strin
   return grammarLists(language).has('articles-or-pronouns', before.word);
 }
 
-/** The polite "you", in languages that write every noun with a capital, today (German) or in older books (Danish before 1948). */
-const POLITE_YOU: Readonly<Record<string, string>> = { de: 'sie', da: 'de' };
-
 /**
  * Whether a word of an expression's own, after the first word of its clause, is printed with a capital that the
  * expression as written does not have: then it is a name, or a word the capital sets apart. Where nouns take a capital,
@@ -730,7 +817,7 @@ const POLITE_YOU: Readonly<Record<string, string>> = { de: 'sie', da: 'de' };
 function namedInside(words: readonly string[], own: readonly number[], written: string, language: string): boolean {
   if (written !== written.toLocaleLowerCase(language)) return false;
   const lower = (word: string) => word.toLocaleLowerCase(language);
-  const polite = POLITE_YOU[primaryLanguage(language)];
+  const polite = notThisPhrase(language).politeYou;
   const capital = (word: string) => word.length > 1 && word[0] !== lower(word[0]!);
   if (words.every((word) => word === word.toLocaleUpperCase(language))) return false;
   const capitals = words.slice(1).filter(capital).length;
@@ -741,12 +828,15 @@ function namedInside(words: readonly string[], own: readonly number[], written: 
 
 /**
  * Whether, in a language that writes nouns with a capital, a word of the expression's own printed with one inside its
- * clause was read as a form of another of its words: "Arbeit an" is work on, a noun, not an arbeiten (to work on).
+ * clause is no such word: it was read as a form of another ("Arbeit an" is work on, a noun, not an arbeiten, to work
+ * on), or it is the noun spelt as the verb the expression ends in ("das Abkommen von Paris" is an agreement, not von
+ * abkommen, to stray from).
  */
-function nounForVerb(words: readonly string[], own: readonly Part[], written: string, language: string): boolean {
-  if (POLITE_YOU[primaryLanguage(language)] === undefined) return false;
-  const listed = new Set(written.split(' '));
-  return own.some(({ from, word }) => from > 0 && words[from]![0] !== words[from]![0]!.toLocaleLowerCase(language) && !listed.has(word));
+function nounForVerb(words: readonly string[], own: readonly Part[], written: string, definition: string, language: string): boolean {
+  if (notThisPhrase(language).politeYou === undefined) return false;
+  const listed = written.split(' ');
+  const verb = isVerbs(definition) && isInfinitive(listed.at(-1)!, language) ? listed.at(-1) : undefined;
+  return own.some(({ from, word }) => from > 0 && words[from]![0] !== words[from]![0]!.toLocaleLowerCase(language) && (word === verb || !listed.includes(word)));
 }
 
 /**
@@ -755,12 +845,13 @@ function nounForVerb(words: readonly string[], own: readonly Part[], written: st
  * to fancy). Held-out German novel, 15 Dec.
  */
 function particleAtEnd(words: readonly string[], last: number, written: string, language: string): boolean {
-  if (primaryLanguage(language) !== 'de' || written.split(' ').length < 2) return false;
+  const { particleEndsClause } = notThisPhrase(language);
+  if (!particleEndsClause || written.split(' ').length < 2) return false;
   const lists = grammarLists(language);
   const word = words[last]!.toLocaleLowerCase(language);
   if (!lists.has('prepositions', word) || written.split(' ').at(-1) === word) return false;
   const next = words[last + 1]?.toLocaleLowerCase(language);
-  return next === undefined || lists.has('conjunctions', next);
+  return next === undefined || lists.has('conjunctions', next) || particleEndsClause.has(next);
 }
 
 /**
@@ -777,16 +868,19 @@ function verbLookalike(words: readonly string[], own: readonly Part[], pattern: 
   if (!found) return false;
   const printed = words[found.from]!;
   if (found.from > 0 && printed !== printed.toLocaleLowerCase(language)) return true;
-  const stem = verb.replace(/e?n$/u, '');
-  if (found.word !== stem) return false;
-  const next = words[found.from + 1]?.toLocaleLowerCase(language) ?? '';
+  const bareStem = found.word === verb.replace(/e?n$/u, '');
+  const following = words[found.from + 1] ?? '';
+  const next = following.toLocaleLowerCase(language);
+  // After its pronoun it is never a command, and right before a noun an adjective: "mir die gleiche Tasse" is no sich gleichen.
+  if (found === own.at(-1)) return bareStem || following !== next;
+  if (!bareStem) return false;
   const lists = grammarLists(language);
   return !lists.has('reflexive', next) && !lists.has('personal', next);
 }
 
 /**
- * Whether the reflexive pronoun an expression found with its verb turned to the front takes belongs to another word:
- * a preposition right before it ("sprach er vor sich hin" is vor sich hin, not sich sprechen), or the infinitive
+ * Whether the reflexive pronoun a verb's expression takes belongs to another word: a preposition right before it
+ * ("sprach er vor sich hin" is vor sich hin, not sich sprechen; "für mich gefunden" is not sich finden), or the infinitive
  * after it at the end of the clause ("fühlte nur Ahnung sich regen" is sich regen, not sich fühlen).
  */
 function reflexiveOfAnother(words: readonly string[], own: readonly number[], language: string): boolean {
@@ -815,7 +909,7 @@ function joinsClauses(words: readonly string[], first: number, last: number, own
  * selbst vor" is vorlesen, to read aloud, not sich lesen; word panel check, 20 Dec 2026).
  */
 function joinedVerbAtEnd(words: readonly string[], end: number, language: string): boolean {
-  if (primaryLanguage(language) !== 'de') return false;
+  if (!notThisPhrase(language).particleEndsClause) return false;
   for (let at = end + 1; at < words.length; at++) {
     // Printed in lower case: "in einem illiberalen Zustande" ends in a noun, not zustande.
     if (endsClause(words, at, language)) return words[at] === words[at]!.toLocaleLowerCase(language) && isClauseEndParticle(words[at]!, language);
@@ -840,7 +934,7 @@ function endsClause(words: readonly string[], last: number, language: string): b
 function longerFrom(parts: readonly Part[], at: number, end: number, byFirst: ReadonlyMap<string, readonly string[]>, anyForm: boolean, language: string): boolean {
   const part = parts[at]!;
   const grammarWord = grammarWords(language);
-  for (const text of new Set([part.word, ...(part.joined ? [part.joined] : [])].flatMap((word) => byFirst.get(word) ?? []))) {
+  for (const text of new Set([part.word, ...(part.joined ? [part.joined] : []), ...reflexiveListsFrom(parts, at, language)].flatMap((word) => byFirst.get(word) ?? []))) {
     const pattern = readThroughJoined(text, language);
     if (pattern.length > MAX_WORDS) continue;
     const found = match(pattern, parts, at, anyForm, language);
@@ -874,13 +968,14 @@ function reflexivePronounBefore(parts: readonly Part[], verbAt: number, language
   const lists = grammarLists(language);
   for (let at = verbAt - 1; at >= 0 && at >= verbAt - 1 - MAX_BEFORE_VERB; at--) {
     const { word, forms: read } = parts[at]!;
+    const next = parts[at + 1]!.word;
     const helps = helping.some((verb) => read.includes(verb));
     // The pronoun before the verb, or joined to its helping verb ("haberse dado cuenta").
     const pronoun = Object.hasOwn(pronouns, word) ? pronouns[word] : undefined;
-    // "se", "me" before lo, la, ne only ("se ne andò"): alone, Italian "se" is "if".
-    if (pronoun && (!pronoun.pairedOnly || between.includes(parts[at + 1]?.word ?? ''))) {
+    // "se", "me" before lo, la, ne only ("se ne andò"): alone, Italian "se" is "if", as is French "s'" before "il".
+    if (pronoun && (!pronoun.pairedOnly || between.includes(next)) && !pronoun.notBefore?.has(next)) {
       const alone = pronoun.doubled && parts[at - 1]?.word !== word;
-      return !alone && agrees(word, parts[at + 1]!.word, language) ? at : null;
+      return !alone && agrees(word, next, language) ? at : null;
     }
     if (helps && reflexiveVerb(word, language) !== null) return at;
     if (helps) continue;
@@ -889,36 +984,65 @@ function reflexivePronounBefore(parts: readonly Part[], verbAt: number, language
   return null;
 }
 
-/** The words for "of" that make an expression the start of a longer phrase, per language. */
-const OF: Readonly<Record<string, ReadonlySet<string>>> = { fr: new Set(['de', "d'", 'du', 'des']) };
-
 /** Whether the printed words from `first` to `last` are the whole clause `words`, but for an "and" or "but" before them. */
 function standsAlone(words: readonly string[], first: number, last: number, language: string): boolean {
   if (last !== words.length - 1) return false;
   return first === 0 || (first === 1 && grammarLists(language).has('conjunctions', words[0]!.toLocaleLowerCase(language)));
 }
 
-/** The expression the word `word` is read inside in `sentence` (a Practice card's), or null. */
-export function expressionInSentence(sentence: string, word: string, language: string, matches: (key: string) => boolean): ExpressionAt | null {
-  const expressions = knownExpressions(language);
-  if (!expressions || expressions.size === 0) return null;
-  // The sentence's words, cut into clauses at anything but a space between them.
-  const tokens = tokenize(sentence, language);
-  const clauses: { printed: string; hit: boolean }[][] = [[]];
+/** A word of a clause: as expressions are written, with the elided word before it ("s'est"), and where that stands in the sentence. */
+interface ClauseWord {
+  token: Token;
+  printed: string;
+  start: number;
+  end: number;
+}
+
+/** The sentence's words, cut into clauses at anything but a space between them. */
+function clausesOf(sentence: string, language: string): ClauseWord[][] {
+  const clauses: ClauseWord[][] = [[]];
   let gap = '';
-  for (const token of tokens) {
+  let end = 0;
+  for (const token of tokenize(sentence, language)) {
+    end += token.text.length;
     if (!token.isWord) {
       gap += token.text;
       continue;
     }
     if (!inOneClause(gap, language)) clauses.push([]);
-    clauses.at(-1)!.push({ printed: withElided(gap, token.text, language), hit: matches(wordKey(token, language)) || token.text === word });
+    const printed = withElided(gap, token.text, language);
+    clauses.at(-1)!.push({ token, printed, start: end - printed.length, end });
     gap = '';
   }
-  for (const clause of clauses) {
-    const index = clause.findIndex((w) => w.hit);
-    if (index < 0) continue;
-    return expressionAt(clause.map((w) => w.printed), index, language, expressions);
+  return clauses;
+}
+
+/** The expression the word `word` is read inside in `sentence` (a Practice card's), or null. */
+export function expressionInSentence(sentence: string, word: string, language: string, matches: (key: string) => boolean): ExpressionAt | null {
+  const expressions = knownExpressions(language);
+  if (!expressions || expressions.size === 0) return null;
+  for (const clause of clausesOf(sentence, language)) {
+    const index = clause.findIndex(({ token }) => matches(wordKey(token, language)) || token.text === word);
+    if (index >= 0) return expressionAt(clause.map(({ printed }) => printed), index, language, expressions);
   }
   return null;
+}
+
+/**
+ * Where the own words of the expression that takes the sentence from `start` to `end` stand, those side by side as one
+ * place: "kam" and "ums Leben" of "kam keiner ums Leben". Null when no expression takes exactly that part.
+ */
+export function ownWordPlaces(sentence: string, start: number, end: number, language: string): { start: number; end: number }[] | null {
+  const clause = clausesOf(sentence, language).find((words) => words.some((word) => word.start === start));
+  const expressions = knownExpressions(language);
+  if (!clause || !expressions) return null;
+  const index = clause.findIndex((word) => word.start === start);
+  const found = expressionWithOwnWords(clause.map(({ printed }) => printed), index, language, expressions);
+  if (found?.expression.first !== index || clause[found.expression.last]!.end !== end) return null;
+  const places: { start: number; end: number }[] = [];
+  for (const at of [...found.ownWords].sort((a, b) => a - b)) {
+    if (found.ownWords.has(at - 1)) places.at(-1)!.end = clause[at]!.end;
+    else places.push({ start: clause[at]!.start, end: clause[at]!.end });
+  }
+  return places;
 }

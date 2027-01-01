@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage } from '../src/app/book-language';
 import { closeBook, openBookFile, UNSAFE_BOOK } from '../src/app/open-book';
 import '../src/app/actions';
+import { chooseBookLanguage } from '../src/app/choose-book-language';
 import {
   bookKey,
-  chooseBookLanguage,
   language,
   panel,
   rememberBookLanguage,
@@ -44,6 +44,7 @@ vi.mock('../src/reader/reader', async () => {
         openedAt.value = at;
       }),
       position: () => position.value,
+      headedFor: () => null,
       progress: signal(null),
       close: () => void (openBook.value = null),
       setLanguage: vi.fn(),
@@ -147,6 +148,22 @@ describe('chooseBookLanguage', () => {
 
   it('keeps the current language when neither tag nor script names one', () => {
     expect(choose({ tag: 'und', sample: ENGLISH })).toEqual({ language: 'fr', source: 'current' });
+  });
+});
+
+describe('a short text in another language than the one being learned (heuristic walkthrough, 28 Dec 2026)', () => {
+  const choose = (sample: string, current: string) => chooseBookLanguage({ remembered: null, tag: null, sample, current });
+  const english = 'The weather was cold and she walked home slowly through the empty streets of the town.';
+
+  it('is opened in English when it reads as English', () => {
+    expect(choose(english, 'es')).toEqual({ language: 'en', source: 'words' });
+    expect(choose(english, 'ja')).toEqual({ language: 'en', source: 'words' });
+  });
+
+  it('is said to be unlike the language when no word of it could be looked up', () => {
+    expect(choose('La niña abrió la puerta.', 'ja')).toEqual({ language: 'ja', source: 'unlike' });
+    expect(choose('La niña abrió la puerta.', 'es')).toEqual({ language: 'es', source: 'current' });
+    expect(choose('', 'ja')).toEqual({ language: 'ja', source: 'current' });
   });
 });
 

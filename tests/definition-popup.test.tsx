@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tabKeyTarget } from '../src/app/components/PlaceTabs';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
-import { largeSheetHeight, placeCard, placeSheet, revealScroll, sheetRelease, GAP } from '../src/app/components/popup-place';
+import { placeCard, placeSheet, revealScroll, sheetRelease, GAP } from '../src/app/components/popup-place';
 import { glossSet as glossSenses, repeatsGloss } from '../src/app/components/word-panel/senses';
 import { clearHeaderNote, showHeaderNote } from '../src/app/panel-state';
 import { handleKeydown } from '../src/app/shortcuts';
@@ -82,40 +82,8 @@ describe('placeSheet', () => {
   });
 });
 
-describe('the sheet at its two heights', () => {
-  it('is up to 90 % of the visible height when large, below the top bar, and never lower than its default height', () => {
-    // 90 % of 812 is 731; the room between the bars, less 8 px, is 696.
-    expect(largeSheetHeight(PHONE_ROOM, PHONE, 406)).toBe(696);
-    expect(largeSheetHeight(box(0, 0, 375, 400), box(0, 0, 375, 400), 200)).toBe(360);
-    expect(largeSheetHeight(PHONE_ROOM, PHONE, 700)).toBe(700);
-  });
-
-  const release = (from: 'default' | 'large', shown: number, velocity = 0) => sheetRelease({ from, shown, velocity, rest: 300, large: 700 });
-
-  it('goes to the nearer height when released slowly, the middle between them as the border', () => {
-    expect(release('default', 480)).toBe('default');
-    expect(release('default', 520)).toBe('large');
-    expect(release('large', 520)).toBe('large');
-    expect(release('large', 480)).toBe('default');
-  });
-
-  it('closes when less than two thirds of its default height is left, from either height', () => {
-    expect(release('default', 210)).toBe('default');
-    expect(release('default', 190)).toBe('closed');
-    expect(release('large', 190)).toBe('closed');
-  });
-
-  it('follows a flick: up to the large height, down one height', () => {
-    expect(release('default', 310, -0.8)).toBe('large');
-    expect(release('default', 290, 0.8)).toBe('closed');
-    expect(release('large', 650, 0.8)).toBe('default');
-    // Slower than a flick: the position decides.
-    expect(release('large', 650, 0.3)).toBe('large');
-  });
-});
-
 describe("a word's sheet on a phone, low or its Fix step (stories LP3, Ane 10 Dec)", () => {
-  const release = (from: 'low' | 'large', shown: number, velocity = 0, began?: number) => sheetRelease({ from, shown, velocity, began, low: 200, rest: 430, large: 700 });
+  const release = (from: 'low' | 'large', shown: number, velocity = 0, began?: number) => sheetRelease({ from, shown, velocity, began, low: 200, large: 700 });
 
   it('stays low when pulled up or flicked up: there is no taller panel', () => {
     expect(release('low', 460)).toBe('low');

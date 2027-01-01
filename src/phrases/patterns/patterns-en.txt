@@ -13,11 +13,11 @@ present continuous	is doing, are doing (happening now or around now)	am|is|are|'
 past continuous	was doing, were doing (going on at some moment in the past)	was|were not|also|still|just|always|really|already|constantly? @ING
 going to + verb	will, plan to (I'm going to call her: I will call her)	going to @V
 can + verb	can, is able to	can|can't|cannot|could|couldn't …2? @V
-will + verb	will (the future)	will|won't|'ll …2? @V
+will + verb	will (the future)	will|won't|'ll|!Will …2? @V
 would + verb	would (if it were so; politely: I would like…; or in a story, what was to happen later: he would become king)	would|wouldn't|'d …2? @V
 must + verb	must, has to	must|mustn't …2? @V
 should + verb	should, ought to	should|shouldn't|ought to? …2? @V
-may + verb	may, might (perhaps)	may|might|mightn't …2? @V
+may + verb	may, might (perhaps)	may|might|mightn't|!May …2? @V
 have to + verb	have to, must	have|has|had|having to @V
 there is	there is, there are (something exists)	there is|are|was|were|'s|isn't|aren't|wasn't|weren't|has|have|had|will|would|might|must|may|can|could|seems|seem|seemed|appears|appeared|used …?
 like + -ing	like doing, enjoy doing	like|likes|liked|love|loves|loved|hate|hates|hated|enjoy|enjoys|enjoyed|mind|minds|minded …? @ING
@@ -29,7 +29,7 @@ do not + verb	do not (the usual way to say not: I do not know)	do|does|did not �
 never have I (inversion)	never, hardly, seldom with the verb first, for emphasis (never have I seen such a thing: I have never seen such a thing)	^ never|seldom|rarely|little|nowhere have|has|had|did|do|does|was|were|is|are|can|could|will|would|should
 not only did (inversion)	not only, with the verb first (not only did she sing, she also danced)	^ not only|until have|has|had|did|do|does|was|were|is|are|can|could|will|would
 only then did (inversion)	only then, only when, with the verb first (only then did he understand: he understood only then)	^ only …3 did|do|does|had|has|have|was|were|is|are|could|can|would|will
-had I known (inversion)	if, with the verb first (had I known: if I had known; were I you: if I were you)	^ had|were|should i|you|he|she|it|we|they|the|this|that
+had I known (inversion)	if, with the verb first (had I known: if I had known; were I you: if I were you)	^ had|were|should i|you|he|she|it|we|they|the|this|that >…,
 present perfect	has done, have done (up to now: I have lived here for years)	have|has|'ve|haven't|hasn't …2? @PART
 past perfect	had done (before another moment in the past)	had|'d|hadn't …2? @PART
 passive	is done, was done (by someone)	am|is|are|was|were|be|been|being|'m|'re|isn't|aren't|wasn't|weren't|get|gets|got|gotten|getting not|n't|never|also|still|just|already|always|often|usually|sometimes|really|then|now|soon|later|first|once|all|both|even|ever|-ly? not|n't|never|also|still|just|already|always|often|usually|sometimes|really|then|now|soon|later|first|once|all|both|even|ever|-ly? @PART
@@ -40,10 +40,10 @@ would like to	would like to, want to (politely)	would|'d like|love|prefer to
 both … and	both … and	both …,6 and
 either … or	either … or	either …,6 or
 neither … nor	neither … nor	neither …,6 nor
-as … as	as … as (as big as: the same size as)	as …3 as
+as … as	as … as (as big as: the same size as)	as >!well …3 as
 #
 # B1
-will have + participle	will have done (by some moment in the future)	will|'ll|won't have …? @PART
+will have + participle	will have done (by some moment in the future)	will|'ll|won't|!Will have …? @PART
 would have + participle	would have done, could have done, should have done (but did not)	would|could|should|might|must|may|'d have|'ve …? @PART
 be about to	be about to, be just going to	am|is|are|was|were|be|'m|'re|'s about to @V
 be supposed to	be supposed to, be expected to; should	am|is|are|was|were|be|'m|'re|'s supposed to @V
@@ -76,6 +76,6 @@ need not have + participle	did not need to, but did (you need not have come: you
 be bound to	be certain to (it is bound to rain: it will certainly rain)	am|is|are|was|were|'s|'re bound to
 #
 # C2
-the + adjective	people who are … (the rich: rich people; the elderly: old people)	the rich|poor|elderly|young|old|unemployed|homeless|sick|dead|wounded|disabled|blind|deaf|wealthy|privileged|innocent|accused
+the + adjective	people who are … (the rich: rich people; the elderly: old people)	the rich|poor|elderly|young|old|unemployed|homeless|sick|dead|wounded|disabled|blind|deaf|wealthy|privileged|innocent|accused >$|are|is|were|was|have|has|had|who|in|on|to|from|with|by|for|at|as|but|or|can|could|will|would|may|might|must|should|do|did|not|than|under|among|get|got|when|if|while|because|made|make|need|want|pay|live|take|feel
 subjunctive after demand	that someone do (they insisted that he leave: they insisted he should leave)	=insist|=demand|=suggest|=recommend|=request|=require|=propose|=ask|=urge that …2 be|not
 adjective + as + verb	though, however (tired as he was, he kept going)	-ful|-less|-ous|tired|young|old|strange|rich|poor|hard|late|difficult as …1 is|was|are|were|may|might

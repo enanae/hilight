@@ -292,16 +292,20 @@
   white-space: nowrap;
   font-family: var(--book-lang-family);
   font-size: var(--text-lg);
-  line-height: 1;
+  /* As high as the letters that reach under the line, which would be cut off. */
+  line-height: 1.5;
 }
 
 /* "This is a name" among Here's actions: a button in the row, not the old popup's link. */
 .here-actions .hl-popup-name {
   margin: 0;
 }
-/* The word list question (O3): in the page's place before a Japanese, Chinese or Korean book's first page, with its
-   cover; the answers at the foot, in the thumb's reach. */
-.word-list-question {
+/* What stands in the page's place while a book is opened: the question about its language pack (O3), the pack getting
+   ready (language-pack.css), and a file that did not open (O4). Each covers the whole page, as another book can lie
+   under it (Ane, 29 Dec 2026: "just plain white edges cutting into the text behind"); on a wide page its column is
+   30rem wide in the middle. The answers are at the foot, in the thumb's reach. */
+.word-list-question,
+.open-failure {
   position: absolute;
   inset: 0;
   z-index: 6;
@@ -314,6 +318,12 @@
   color: var(--text);
   font-size: var(--text-lg);
   line-height: 1.45;
+}
+@media (min-width: 600.02px) {
+  .word-list-question,
+  .open-failure {
+    padding-inline: max(var(--space-6), calc((100% - 30rem) / 2));
+  }
 }
 .word-list-question > .book-cover {
   align-self: center;
@@ -355,30 +365,22 @@
 .word-list-actions > .btn {
   width: 100%;
 }
+/* With a mouse there is no thumb to reach for: cover, question and answers stand together in the middle of the page, as
+   the loading page does. */
 @media (min-width: 600.02px) {
   .word-list-question {
-    align-items: stretch;
-    max-width: 30rem;
-    margin-inline: auto;
+    justify-content: safe center;
+  }
+  .word-list-actions {
+    margin-top: 0;
   }
 }
 
-/* A file that did not open (O4): one screen in the page's place, the cause, the file, what is wrong, the next step,
-   and the buttons at the foot, the main one in the same place for every cause. */
+/* A file that did not open (O4): the cause, the file, what is wrong, the next step, and the buttons at the foot, the
+   main one in the same place for every cause. */
 .open-failure {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  /* As the mockup (2A): 28 px above the heading, 10 px between its parts. */
-  gap: var(--gap-rows);
-  padding: calc(var(--space-8) + var(--space-2)) var(--space-6) var(--space-6);
-  overflow-y: auto;
-  background: var(--bg);
-  color: var(--text);
-  font-size: var(--text-lg);
-  line-height: 1.45;
+  /* As the mockup (2A): 28 px above the heading. */
+  padding-top: calc(var(--space-8) + var(--space-2));
 }
 .open-failure > p {
   margin: 0;
@@ -447,13 +449,6 @@
 .open-failure-actions > .btn {
   width: 100%;
 }
-@media (min-width: 600.02px) {
-  /* The screen covers the whole page, its column 30rem wide in the middle. */
-  .open-failure {
-    padding-inline: max(var(--space-6), calc((100% - 30rem) / 2));
-  }
-}
-
 /* --- The level row with names (level-names.ts): for new readers, each level's name in its own look ---
    The names share one size, as large as the longest allows in its cell, so that they fit on a small phone and with
    very large text. */
@@ -466,7 +461,52 @@
 .level-band-names .level-band-row > button > .level-mark {
   min-width: 0;
   padding: 0 0.25em;
-  font-size: min(var(--text-lg), calc((100cqi / var(--cells) - 10px) / (var(--longest-name) * 0.6 + 0.5)));
+  font-size: min(var(--text-lg), calc((100cqi / var(--cells) - 6px) / (var(--longest-name) * 0.6 + 0.5)));
+}
+/* More than three levels, or longer names: the smallest letters, each colour as wide as its cell, and a name of two
+   words on two lines. */
+.level-band-names-small .level-band-row > button {
+  padding-inline: 0;
+}
+.level-band-names-small .level-band-row > button > .level-mark {
+  width: calc(100% - 6px);
+  height: 2.25rem;
+  padding: 0;
+  text-align: center;
+  text-underline-offset: 4px;
+}
+.level-band-names-small .level-band-row > button > .level-mark,
+.level-names-fit > span {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: normal;
+}
+/* The names laid out unseen in the row's cells, to read whether they fit (LevelNamesFit.tsx): the cell less the 6 px
+   beside its colour, and two lines high. */
+.level-band {
+  position: relative;
+}
+.level-names-fit {
+  position: absolute;
+  inset: 0 var(--track-inset) auto;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.level-names-fit > span {
+  display: block;
+  width: calc(100% / var(--cells) - 6px);
+  height: 2.5em;
+}
+/* In Settings, as wide as the word panel's level row. */
+.level-names-room {
+  position: relative;
+  width: min(100vw, 22.5rem);
+  max-width: calc(100vw - 2rem);
 }
 /* With a mouse each cell shows its key: the number stands above the name, in the middle, never on it. */
 @media (hover: hover) and (pointer: fine) {
@@ -487,12 +527,12 @@
     line-height: 1;
     text-align: center;
   }
-  .level-band-names .level-band-row > button > .level-mark {
+  .level-band-names:not(.level-band-names-small) .level-band-row > button > .level-mark {
     height: 1.25rem;
   }
 }
 
-/* The two drawings of the setting "Level buttons" (StudyPage.tsx). */
+/* The two drawings of the setting "Level buttons" (MarkingPage.tsx). */
 .level-names-choice > button {
   flex-direction: column;
   gap: var(--gap-parts);
@@ -502,10 +542,14 @@
 /* The marks are the level buttons' own (above), a little smaller. */
 .level-names-drawing {
   display: flex;
+  /* A long name of the reader's own ("Half known") goes under the other, not over it. */
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--gap-parts);
 }
 .level-names-drawing > .level-mark {
   min-width: 0;
+  white-space: nowrap;
   height: 1.375rem;
   font-size: var(--text-base);
 }

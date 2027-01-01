@@ -23,7 +23,7 @@ async function openTestBook(ctx, size = PHONE) {
 export async function phoneALevelSetWhileTryingTapsIsSaid(ctx) {
   // A reader who has set a tap to mark a word, so that a tap on the card gives it a level.
   const page = await openTestBook(ctx, { gestures: 'ring' });
-  await openSettingsAt(page, 'try', 'taps');
+  await openSettingsAt(page, 'try', 'page');
   // The card's text is set in a shadow root, as the book's is.
   const WORDS = `[...(document.querySelector('.book-card-text > div')?.shadowRoot?.querySelectorAll('.hl-word[data-word]') ?? [])]`;
   await page.waitFor(`${WORDS}.length > 0`, { message: "the card's words" });

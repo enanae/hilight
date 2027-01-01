@@ -1,15 +1,17 @@
 /**
  * Opening Settings (src/app/components/settings/) the way a reader does: the toolbar's More menu, then Settings,
- * then a tab in its bottom band (Reading, Study, Language, Data) and, for a page one step in, its row.
+ * then a tab in its bottom band (Reading, Practice, Language, Data) and, for a page one step in, its row.
  *
  * Older names still work: 'contents' is Reading, 'fix' is Language, and 'try' with a tab is the page that tab became
- * ('page' and 'taps' → Text, where the book card is; 'marks' → Levels; 'sound' → Reading).
+ * ('page' → Page and text, where the book card is; 'taps' → Opening a word; 'marks' → Levels; 'sound' → Reading).
  */
 
-const TABS = { reading: 'Reading', study: 'Study', edits: 'Language', data: 'Data' };
+const TABS = { reading: 'Reading', practice: 'Practice', edits: 'Language', data: 'Data' };
 /** The pages one or more steps in: the tab they are under and the start of each row pressed on the way. */
 const INNER = {
-  text: ['reading', /^Text/],
+  text: ['reading', /^Page and text/],
+  opening: ['reading', /^Opening a word/],
+  marking: ['reading', /^Marking words/],
   levels: ['reading', /^Levels and how they look/],
   move: ['data', /^Move to another device/],
   restore: ['data', /^Restore from backup/],
@@ -22,7 +24,7 @@ const INNER = {
   'delete-everything': ['data', /^Reset or delete/, /^Delete everything/],
 };
 const OLD = { contents: 'reading', fix: 'edits' };
-const TRY = { page: 'text', marks: 'levels', taps: 'text', sound: 'reading' };
+const TRY = { page: 'text', marks: 'levels', taps: 'opening', sound: 'reading' };
 
 function placeOf(at, tab) {
   if (at === 'try') return TRY[tab ?? 'page'];

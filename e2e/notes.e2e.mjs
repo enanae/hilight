@@ -104,7 +104,7 @@ async function noteShown(page) {
 
 /** Back from the word's page in Vocabulary to the book. */
 async function closeWordPage(page) {
-  await page.clickButton('Back to El reloj de la montaña', { within: '#vocab-panel' });
+  await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'back in the book' });
   if (await page.evaluate(() => window.__e2e.popup() !== null)) {
     await page.key('Escape');
@@ -215,7 +215,8 @@ async function selectThree(page) {
 }
 
 export async function noteOnASavedPhrase(ctx) {
-  const page = await openBook(ctx);
+  // The card stays after a level with "Go to the next word" turned off.
+  const page = await openBook(ctx, { 'hilight-word-mode-move-on': 'off' });
   await selectThree(page);
   const learning = await page.waitFor(() => {
     const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => (x.getAttribute('aria-label') ?? window.__e2e.text(x).trim()) === 'Learning');
@@ -240,7 +241,7 @@ export async function noteOnASavedPhrase(ctx) {
   }, text);
   await page.settled({ atLeast: 600 });
   await shot(page, 'phrase-page-with-note');
-  await page.clickButton('Back to El reloj de la montaña', { within: '#vocab-panel' });
+  await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
 
   await page.reload();
   await page.waitForBook();
@@ -312,12 +313,16 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
   await page.evaluate(() => document.querySelector('.practice-start').click());
 
   for (let i = 0; i < 2; i++) {
-    await page.waitFor(() => document.querySelector('.practice-card .practice-phrase'), { message: 'a phrase card' });
-    assert.ok(await page.evaluate(() => document.querySelectorAll('.practice-dots .practice-dot.phrase').length === 2), 'a bar per phrase');
+    // Keys pressed while the card's choices are still looked for answer nothing.
+    await page.waitFor(() => document.querySelector('.practice-card .practice-phrase') && !document.querySelector('.practice-choices-waiting'), { message: 'a phrase card' });
+    assert.ok(await page.evaluate(() => document.querySelectorAll('.practice-dots .practice-dot').length === 2), 'a dot per phrase');
     if (i === 0) await shot(page, 'card-phrase');
     const card = await page.evaluate(() => document.querySelector('.practice-card .practice-phrase').textContent);
+    // The choices can come a moment after the card.
+    await page.waitFor(() => document.querySelector('.practice-choice, .practice-show'), { message: 'the choices, or the button that shows the definition' });
     if (await page.evaluate(() => document.querySelector('.practice-choice') !== null)) {
-      await page.key('1');
+      const right = await page.evaluate(() => [...document.querySelectorAll('.practice-choice')].findIndex((c) => /showed no signs|signs of life/.test(c.textContent)));
+      await page.key(String(right + 1));
       await page.key('Enter');
     } else {
       await page.key(' ');

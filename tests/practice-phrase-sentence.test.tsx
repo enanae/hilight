@@ -6,7 +6,10 @@ import { PhraseSentence } from '../src/app/components/practice/card-parts';
 import { PhraseCard } from '../src/app/components/practice/StepCard';
 import { PRODUCE, REMEMBER, type Step } from '../src/practice/steps';
 import { phrasePlacesIn } from '../src/practice/phrase-in-sentence';
+import { loadExpressions } from '../src/phrases/expressions';
+import { forms } from '../src/phrases/forms';
 import { loadPatterns, patternNamed, patternWords } from '../src/phrases/grammar-patterns';
+import { loadGrammarLists } from '../src/text/grammar-lists';
 import type { SavedPhrase } from '../src/phrases/store';
 
 afterEach(cleanup);
@@ -29,6 +32,20 @@ describe('a set phrase in its sentence', () => {
     const { container } = render(<PhraseSentence text={'Zum Teil schlief er,\nzum Teil nicht.'} phrase="zum Teil" lang="de" level={1} blank={false} />);
     expect([...container.querySelectorAll('.practice-mark')].map((mark) => mark.textContent)).toEqual(['Zum Teil', 'zum Teil']);
     expect(phrasePlacesIn('Lo hizo de\nnuevo.', 'de nuevo')).toEqual([{ start: 8, end: 16 }]);
+  });
+
+  it('leaves the words between its own there to read, once the language’s expressions are known (29 Dec 2026: "Zum Glück ___.")', async () => {
+    const texts: [string, string, string, string][] = [
+      ['de', 'Zum Glück kam keiner ums Leben.', 'kam keiner ums Leben', 'Zum Glück ___ keiner ___.'],
+      ['es', 'Lo hizo de nuevo.', 'de nuevo', 'Lo hizo ___.'],
+      ['de', 'Dann kam der Hund ins Haus.', 'der Hund ins', 'Dann kam ___ Haus.'],
+    ];
+    await Promise.all(['de', 'es'].flatMap((language) => [loadExpressions(language), loadGrammarLists(language), forms.load(language)]));
+    forms.learn('de', 'kam', 'kommen');
+    for (const [lang, sentence, phrase, blanked] of texts) {
+      const card = (blank: boolean) => sentenceOf(render(<PhraseSentence text={sentence} phrase={phrase} lang={lang} level={1} blank={blank} />).container);
+      expect([card(true), card(false)]).toEqual([blanked, sentence]);
+    }
   });
 
   it('is not found in a sentence that is only the phrase, which would be all gap', () => {

@@ -242,7 +242,8 @@ async function armLeave(page) {
             seen.appeared = true;
             const box = copy.matches('[data-e2e-scrolled]') ? copy : copy.querySelector('[data-e2e-scrolled]');
             seen.scrolled = Math.max(seen.scrolled, box?.scrollTop ?? 0);
-            const r = copy.getBoundingClientRect();
+            // Its paper: on a phone the page stays, and its card alone slides (page-card.ts).
+            const r = (copy.querySelector('.frame-body') ?? copy).getBoundingClientRect();
             seen.frames.push({ at: now, moved: Math.max(r.top, r.left) });
           } else if (seen.appeared || now - start > 3000) return void (seen.done = true);
           requestAnimationFrame(tick);

@@ -18,6 +18,7 @@ import type { DictionaryEntry } from '../../../types';
 import { correctionBehind, describeCorrection, joinWords, moveDictionaryForm, removeCorrection, setDictionaryForm, splitWord, type Correction } from '../../corrections';
 import { definitionsFromFix, fixOpensOn, panelStepBack, wordTab } from '../../panel-state';
 import { useBackCloses } from '../../back-closes';
+import { useEscapeCloses } from '../../escape';
 import { ReasonLine } from '../ReasonLine';
 import { pressWord } from '../../input-modality';
 import { language, type DefinitionPopup, type NeighbourWord } from '../../state';
@@ -27,6 +28,7 @@ import { formChoices } from './form-choices';
 import { PickOne } from '../PickOne';
 import { BookWord, NamingText } from '../BookPieces';
 import { Icon, type IconName } from '../Icon';
+import { LEARNED_WORD } from '../../typing-help';
 
 /** What may stand between two words that are joined: nothing, or one space, hyphen or apostrophe. */
 const JOINABLE = /^[\s\-‐‑'’]?$/u;
@@ -79,17 +81,7 @@ export function FixTab({ popup, entry }: { popup: DefinitionPopup; entry: Dictio
   }, [view]);
   useBackCloses(view !== 'list', back);
   // Escape inside a tool goes back a step (to the list, or to the definitions it was opened from); on the list it closes the panel, as anywhere else.
-  useEffect(() => {
-    if (view === 'list') return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.repeat) return;
-      event.stopPropagation();
-      event.preventDefault();
-      back();
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [view]);
+  useEscapeCloses(view !== 'list', back);
   const context = popup.context;
   if (!context) return <p class="fix-tab-none">Could not find where this word stands in the text, so it cannot be fixed here.</p>;
   // Shown whole: a phone's sheet grows to the rows (up to its grow share), rather than to its large height (Ane, 6 Dec).
@@ -343,11 +335,8 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
             type="text"
             class="word-fix-input"
             lang={lang}
-            dir="auto"
+            {...LEARNED_WORD}
             placeholder={choices ? 'Type another word' : 'Type the dictionary form'}
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck={false}
             enterKeyHint="done"
             value={typed}
             onInput={(event) => setTyped(event.currentTarget.value)}

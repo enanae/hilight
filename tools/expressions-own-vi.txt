@@ -1,10 +1,331 @@
 # Vietnamese: HiLight's own expressions, written 17 Dec 2026 (tools/build-expressions.mjs): common ones the list lacked,
 # found unmarked on new text by readers acting as Vietnamese teachers. Words are parted as the page parts them.
-đành phải	have no choice but to
 nghe máy	answer the phone
-lấy vợ	(of a man) get married
-lấy chồng	(of a woman) get married
-có gia đình	be married, have a family
+lấy vợ	to get married (of a man)
+lấy chồng	to get married (of a woman)
 không ít lần	many times, more than once
 không chịu	refuse to, won't
 đánh bài ngửa	lay your cards on the table
+ai bảo	serves you right, who told you to
+ai mượn	nobody asked you to
+ai ngờ	who would have thought, unexpectedly
+biết đâu	who knows, maybe
+chẳng trách	no wonder
+chứ lị	of course, certainly
+hơi đâu mà	why bother, it is not worth it
+hẹn gặp lại	see you again, see you later
+không khéo	probably, if you are not careful
+kính gửi	to, dear (at the start of a formal letter)
+nhất là	especially, above all
+nên chăng	should we perhaps, would it be better to
+phải cái	the only trouble is, unfortunately
+thể nào	sure to, no matter what; in what way, how
+vân vân mây mây	and so on and so forth
+vạn bất đắc dĩ	only if there is no other choice, very reluctantly
+được cái	the good thing is, fortunately
+lạy hồn	^ dear Lord, good heavens
+sao y bản chính	^ an exact copy (as a joke: they look just the same)
+trộm vía	^ touch wood (before praising a baby)
+đáng kiếp	^ serves you right
+có gia đình	to be married, to have a family
+lọ mọ	to feel your way in the dark
+nhởn nhơ	carefree, at ease
+đành phải	to have no choice but to
+đụ mẹ	fuck, motherfucker (very rude)
+# Everyday phrases added 27 Dec 2026, each found at least twice in real text. A second reader defined every one from
+# real sentences alone; a phrase the two readings disagreed on is left out.
+ai cũng	everyone
+bên kia	the other side
+bên phải	on the right
+bên trong	inside
+bên trái	on the left
+bất cứ ai	anyone
+bất cứ thứ gì	anything
+bất cứ điều gì	anything
+bất kỳ ai	anyone
+bị bắt	to be arrested, to be caught
+bị bệnh	to be ill
+bị lạc	to be lost
+bị thương	to be injured
+bị ốm	to be ill
+chiều nay	this afternoon
+cho tới khi	until
+cho xem	to show
+cho đến khi	until
+cho đến nay	until now
+chuyện gì	what, what matter
+chuyện này	this, this matter
+chưa bao giờ	never (until now)
+chưa từng	never (until now)
+chẳng ai	nobody
+chẳng bao giờ	never
+chẳng còn	no longer; there is no more
+chỉ còn	only, all that is left (chỉ còn gốc: only the stumps are left)
+chỉ có	only, there is only
+chỉ cần	only need, as long as
+chỉ là	only, just, to be only
+chỉ trong	in just, within only
+chịu trách nhiệm	to take responsibility, to be responsible
+cái nào	which one
+cái đó	that, that thing
+có ai	is there anyone
+có chuyện gì	what is the matter
+có cơ hội	to have the chance
+có gì	what is there, something
+có khả năng	possibly; to be able to
+có liên quan đến	connected with, to do with
+có nghĩa là	to mean
+có người	someone, there are people who
+có phải	is it, is it true that (at the start of a question)
+có phải là	is it true that, is it
+có vẻ như	it seems that
+có ý nghĩa	meaningful, significant; to matter
+có điều gì	is there anything
+có đúng không	is that right
+có được	to get, to have
+cùng một	the same
+cũng có thể	may also, could also
+cũng không	also not, not either
+cũng vậy	the same, likewise; too
+cũng được	that is fine too, any will do
+cả hai	both
+cảm nhận được	to be able to feel
+dẫn đến	to lead to
+dựa vào	to rely on, to be based on
+gây ra	to cause
+gì cả	nothing at all, anything at all
+gì vậy	what, what is it
+gì đó	something
+gần đây nhất	most recently
+gần đó	near there
+gặp nhau	to meet, to meet each other
+gọi là	to be called, to call
+gọi món	to order (food)
+gọi điện	to phone
+gọi điện thoại	to phone
+hai lần	twice
+hai người	the two of them, two people
+hôm sau	the next day
+hôm trước	the other day, the day before
+hôm đó	that day
+hơn bao giờ hết	more than ever
+hơn là	rather than
+hơn nhiều	much more
+khác với	different from
+không biết	do not know; I wonder
+không chỉ	not only
+không còn	no longer, not any more
+không có	there is no, do not have; without
+không cần	do not need, there is no need
+không những	not only
+không nên	should not
+không phải	not, it is not
+không phải là	it is not
+không thể nào	cannot possibly, impossible
+không đời nào	no way, never
+kể từ khi	since
+liên quan đến	to be connected with, about
+lo lắng về	to worry about
+làm gì	what to do, doing what
+làm lại	to do again
+làm thế nào	how
+lúc nào	when, at any time; (with cũng) always
+lúc nào cũng	always
+lúc này	now, at this moment
+lần cuối	the last time
+lần cuối cùng	the last time
+lần này	this time
+lần trước	last time
+lần đầu	the first time
+lần đầu tiên	for the first time, the first time
+miễn là	as long as
+mặc dù vậy	in spite of that
+mọi chuyện	everything, all that happens
+mọi thứ	everything
+mỗi khi	whenever
+mỗi lần	every time
+mỗi ngày	every day
+mỗi người	each person, everyone
+một cách	in a way (một cách an toàn: safely, in a safe way); a way
+một cái gì đó	something
+một khi	once, as soon as
+một loạt	a series of
+một lúc	a while, a moment; at the same time
+một lần	once
+một lần nữa	once more
+một ngày nào đó	one day, some day
+một nửa	half
+một phần	partly, a part
+một thời gian	a while, for some time
+một trong những	one of
+một ít	a little, some, a few
+một điều	one thing
+mở ra	to open
+ngay bây giờ	right now
+ngay cả khi	even when, even if
+ngay khi	as soon as
+ngay lúc đó	just at that moment
+ngay sau khi	right after
+ngay tại	right at
+nghe có vẻ	to sound like, to sound as if
+nghe thấy	to hear
+nghĩ rằng	to think that
+nghĩ về	to think about
+ngoài việc	apart from
+ngày hôm qua	yesterday
+ngày hôm sau	the next day
+ngày nào	which day, what day
+ngày nào cũng	every day
+người khác	other people, someone else
+nhiều hơn	more
+nhiều lần	many times
+nhiều nhất	the most; at most
+nhìn chằm chằm	to stare
+như sau	as follows
+như thế nào	how
+như thế này	like this
+như trước	as before
+nhận được	to receive
+nhớ lại	to remember, to think back
+nhờ vào	thanks to
+nói chuyện với	to talk to
+nói rằng	to say that
+nói về	to talk about
+nói đùa	to joke
+năm nay	this year
+năm sau	next year; a year later
+nơi nào	where, which place
+nơi nào đó	somewhere
+nếu có thể	if possible
+nếu không	otherwise, if not
+nếu như	if
+phía sau	behind
+phía trước	in front
+quan tâm đến	to care about, to be interested in
+quay về	to go back
+rời đi	to leave
+sau này	later, in the future
+so với	compared with
+sáng hôm sau	the next morning
+sáng nay	this morning
+thay cho	instead of
+theo như	according to
+thuộc về	to belong to
+tháng sau	next month
+tháng trước	last month
+thật không	really
+thật không may	unfortunately
+thật là	really, so; what a (thật là một truyện cười: what a joke)
+thế là	and so, and then
+thế này	like this
+thực tế là	the fact is that
+tiết kiệm tiền	to save money
+trong khoảng	within, between; about
+trong lúc	while
+trong quá khứ	in the past
+trong số	among
+trong số đó	among them
+trong thời gian	during, while
+trong trường hợp	in case
+trong tình huống này	in this situation
+trong tương lai	in the future
+trong vòng	within
+trên thực tế	in reality, in fact
+trông giống	to look like
+trước kia	in the past
+trước đó	before that, earlier
+trả tiền	to pay
+trừ khi	unless
+tuần sau	next week
+tuần trước	last week
+tuần tới	next week
+tìm cách	to look for a way, to try to
+tìm ra	to find out, to find
+tất cả mọi người	everyone
+tất cả mọi thứ	everything
+tối nay	tonight
+tối qua	last night
+từ lâu	for a long time, long ago
+từ lúc	since
+từ từ	slowly, little by little
+từ đó	from then on, from there
+từ đầu	from the beginning
+từng bước	step by step
+tự hào về	to be proud of
+tự hỏi	to wonder, to ask yourself
+tự mình	by yourself
+uống thuốc	to take medicine
+vẫn chưa	still not, not yet
+về mặt	in terms of, as regards
+về nhà	to go home
+về sau	later, afterwards
+về việc	about
+vừa rồi	just now
+xin vui lòng	please
+xảy ra	to happen
+yêu nhau	to love each other, to be in love
+đi chợ	to go to the market
+đi du lịch	to travel
+đi học	to go to school
+đi mua sắm	to go shopping
+đi ngủ	to go to bed
+đi theo	to follow
+điều gì	what, what thing
+điều gì đó	something
+điều này	this, this thing
+điều đó	that, that thing
+đáng lẽ	should have
+đáng tin cậy	reliable, trustworthy
+đã từng	once, used to; ever
+đêm nay	tonight
+đêm qua	last night
+đóng vai	to play the part of
+đóng vai trò	to play a part
+đúng không	right, isn't it
+đúng là	it is true that, really
+đúng như	just as
+đúng vậy	that's right
+đưa cho	to give, to hand to
+đưa ra quyết định	to make a decision
+đưa đến	to take to, to bring to
+được không	can you, may I; is that all right (at the end of a question)
+đằng sau	behind
+đặt câu hỏi	to ask a question
+đến khi	until, when
+đến lúc	it is time; until
+đến tận	right up to
+đến từ	to come from, to be from
+để lại	to leave behind
+để tôi	so that I, for me to; let me
+ở bên	to be with, to be by your side
+ở dưới	below, under
+ở giữa	in the middle, between
+ở ngoài	outside
+ở nhà	at home
+ở trong	in, inside
+ở trên	on, above
+ở đây	here
+ở đó	there
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+đối với	to, towards, for; with regard to
+gần đây	recently, lately; nearby
+không có gì	nothing; you are welcome (said after thank you)
+để cho	so that, for; to let
+hàng ngày	every day; daily
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+còn nước còn tát	do not give up while there is still hope
+nãy giờ	from a moment ago until now
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+nữa là	let alone
+đi qua	to pass, to go past; to go through
+tới nơi tới chốn	thoroughly, properly
+không được	must not, not allowed to; cannot, not possible
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+a ha	^ aha
+chết tiệt	^ damn it (rude)
+lén lút	secret, in secret
+tía má ơi	^ good heavens
+ui da	^ ouch
+ái chà	^ oh, well, well
+ái dà	^ oh dear, oh
+vậy nên	so, therefore

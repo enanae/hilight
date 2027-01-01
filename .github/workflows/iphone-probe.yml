@@ -65,7 +65,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.runs) }}
     name: probe (${{ matrix.probe }} ${{ matrix.pack }} ${{ matrix.device }}${{ matrix.app != '' && format(' at {0}', matrix.app) || '' }})
-    runs-on: macos-15-intel
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -166,9 +166,10 @@ jobs:
             xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" || true
           done
           if [ "$HAND" = yes ]; then
-            (TEST_RUNNER_FINGER_FOLDER="$PWD/ios-probe-out/finger" xcodebuild test-without-building -project tools/ios-probe/finger/Finger.xcodeproj -scheme Finger -destination "id=$UDID" -derivedDataPath finger-build > ios-probe-out/hand.log 2>&1 &)
+            (sh tools/ios-probe/finger/start.sh "$UDID" "$PWD/ios-probe-out/finger" > ios-probe-out/hand.log 2>&1 &)
           fi
-          for i in $(seq 1 360); do
+          # 45 minutes: typing in every field takes 18, and took 27 on a busy Mac (28 Dec 2026).
+          for i in $(seq 1 540); do
             if grep -q '"step":"\(done\|error\)"' ios-probe-out/report.jsonl 2>/dev/null; then break; fi
             sleep 5
           done
@@ -187,7 +188,11 @@ jobs:
           # Again here: lines of the reports above are lost when the log is written fast (23 Dec 2026).
           sed 's/^/HIGHEST /' highest.log || true
           for f in *.png; do
-            sips -Z 900 "$f" --out "small-$f" > /dev/null
+            # The top of the screen in its own pixels, to see how sharp it is (home-screen-top.js).
+            case "$f" in
+              top-*) sips --cropOffset 1 1 -c 480 1290 "$f" --out "small-$f" > /dev/null;;
+              *) sips -Z 900 "$f" --out "small-$f" > /dev/null;;
+            esac
             echo "SHOT-BEGIN $f"
             base64 -i "small-$f" | tr -d '\n'
             echo
@@ -197,7 +202,7 @@ jobs:
       # and also when the probe did not get to its end. A reader's update is judged so too: on 26 Dec 2026 its script
       # stopped with an error at the first word, and the run was green.
       - name: Nothing wrong with the page after any press, typing or update
-        if: env.HAND == 'yes' || matrix.probe == 'update-walk.js'
+        if: env.HAND == 'yes' || matrix.probe == 'update-walk.js' || matrix.probe == 'cards-move.js'
         run: node tools/ios-probe/faults-found.mjs ios-probe-out/report.jsonl
   # An Android phone or tablet: the emulator on Google's own system image, with the Chrome that comes with it.
   android:

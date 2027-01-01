@@ -10,6 +10,7 @@ import { lookupWord } from '../src/dictionary/lookup';
 import { loadWordTypes } from '../src/dictionary/word-types';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 import { sessionSize } from '../src/practice/settings';
+import { loadPractice } from '../src/practice/store';
 import type { Book } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -32,7 +33,7 @@ vi.mock('../src/app/book-language', () => ({ changeLanguage: vi.fn(async () => {
 vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
 vi.mock('../src/app/pressed-word', () => ({
   pressedWordRect: () => null,
-  pressedSentenceRect: () => null,
+  sentenceRect: () => null,
   pressedWordSpan: () => null,
   pressedWordScroller: () => null,
 }));
@@ -54,6 +55,7 @@ function book(text: string): Book {
 }
 
 beforeEach(async () => {
+  await loadPractice();
   language.value = 'es';
   levels.value = DEFAULT_LEVELS;
   sessionSize.value = 5;
@@ -78,7 +80,7 @@ async function runAnyOfMyWords(): Promise<void> {
   render(<PracticeView now={() => NOW} sentenceFor={() => null} />);
   await findDialog('Practice');
   await act(async () => {});
-  await act(() => void fireEvent.click(screen.getByRole('button', { name: /^New words to practise/ })));
+  await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Words not practised yet/ })));
   await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Start with/ })));
   await lookupsSettle();
   for (let i = 0; i < 3; i++) {
@@ -93,7 +95,7 @@ describe('any of my words, with pages ahead (FS7)', () => {
     await vocabulary.set('es', ['rabo', 'regalo', 'bigote'].map((word) => ({ word, level: 1 as const })));
     ahead.current = await nextChapter(book('El rabo y el regalo.'), 'es', 0);
     await runAnyOfMyWords();
-    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    expect(screen.getByText('Done for today')).toBeTruthy();
     // GT2: where, with the share before → now, then a key of two totals: Known alone, and with the Learning words got right.
     expect(document.querySelector('.practice-end-share-head')!.textContent).toMatch(/^Chapter III of \S.*\d+% → \d+%$/);
     const key = [...document.querySelectorAll('.known-share-key li')].map((line) => line.textContent);

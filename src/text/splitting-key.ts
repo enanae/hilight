@@ -8,7 +8,7 @@
  * Each module that holds such a thing describes it for its language. tests/splitting-key.test.ts goes through every
  * module the word splitting imports, and fails for one that holds something changeable and is not named here.
  */
-import { formTableKey } from '../forms/registry';
+import { formTableKey } from '../forms/tables-in-use';
 import { japaneseMarkedWordsKey } from './analysers/japanese-marked-words';
 import { chineseScriptKey } from './chinese-script';
 import { correctionsKey } from './corrections';

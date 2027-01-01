@@ -1,11 +1,12 @@
 /**
- * What the reader knew of a book's words when they first opened it (story PG7), rebuilt from the diary: a word's level
- * then is the level it had before its first change in a sitting since that opening (`from`); a word never changed
- * since keeps today's level. Bulk marks ("Mark the rest known") count as changes: a word they marked had no level
- * before, unless a sitting noted another. Also how many days the book was read on, and between which dates.
+ * What the reader knew of a book's words when they first opened it, rebuilt from the diary: a word's level then is the
+ * level it had before its first change in a sitting since that opening (`from`); a word never changed since keeps
+ * today's level. Bulk marks ("Mark the rest known") count as changes: a word they marked had no level before, unless a
+ * sitting noted another. Also how many days the book was read on, and between which dates.
  */
 import { UNKNOWN, type Level } from '../types';
-import { dayOf, type Sitting } from './sittings';
+import { dayOf } from '../days';
+import { type Sitting } from './sittings';
 
 /** Each word's level at the first opening, for the words asked; `today` gives the level of a word never changed since. */
 export function levelsThen(all: readonly Sitting[], language: string, since: number, words: Iterable<string>, today: (word: string) => Level): Map<string, Level> {

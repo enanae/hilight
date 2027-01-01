@@ -1,6 +1,6 @@
 /**
  * The one place that decides when the app loads or works out what the reader has not asked for yet: the code of the
- * word panel, the articles of nouns, the words of the open book, the files for use without a connection. The nearest
+ * word panel, the files that it shows a word's article, parts and family from, the words of the open book, the files for use without a connection. The nearest
  * need goes first, one step at a time, and nothing starts while a book is being opened. Until 23 Dec 2026 each had a
  * timer of its own, so that several began together just after a book opened, when the reader taps the first word.
  *
@@ -16,7 +16,7 @@ import { opening } from './opening';
 const NEAREST_FIRST = [
   // The first word tapped.
   'word panel',
-  'noun articles',
+  'what the word panel shows',
   // The word's place in Practice, on its page in Vocabulary.
   'practice records',
   // A place opened from the bars: Contents, Vocabulary, Sort.

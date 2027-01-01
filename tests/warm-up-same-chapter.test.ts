@@ -13,6 +13,7 @@ vi.mock('../src/app/book-reader', async () => {
       book: signal(null),
       sectionIndex: signal(0),
       position: () => ({ scrollFraction: place.fraction }),
+      headedFor: () => null,
       screensLeft: () => place.screensLeft,
       firstWordOnScreen: () => null,
     },

@@ -18,7 +18,7 @@ import { loadPractice, PHRASE_PRACTICE_KEY, PRACTICE_KEY, practiceStored, record
 import { HISTORY_LENGTH, type PracticeRecord } from '../practice/schedule';
 import { readStored, writeStored } from '../storage';
 import { hasTypographicApostrophe } from '../text/apostrophes';
-import { capitalisesNouns, keyVersion, primaryLanguage, spellingKeyOf } from '../text/word-key';
+import { keyVersion, spellingKeyOf } from '../text/word-key';
 import { forgetChange, recordChange } from '../vocab/changes';
 import { getWords } from '../vocab/db';
 import { keptLevel, wordJoins, type DatedLevel, type WordJoin } from '../vocab/same-word';
@@ -28,6 +28,7 @@ import { levelOrder, undoSet, vocabulary } from '../vocab/vocabulary';
 import { keyWordsOnLists } from '../vocab/word-lists';
 import { keyPickedWords } from './sense-picks';
 import { languageName, showUndo } from './state';
+import { capitalisesNouns, savedSpellingOf } from '../languages/writing';
 
 /**
  * localStorage, before 8 Dec 2026: the languages whose words were joined when apostrophes became one (version 1 of
@@ -256,14 +257,11 @@ async function joinPhrases(language: string): Promise<{ joined: number; undo: Un
   };
 }
 
-/** What the joined spellings differed in, for the message: their apostrophes, else the marks the language's key leaves out. */
-const MARKS: Readonly<Record<string, string>> = { ar: 'vowel marks', ru: 'stress marks', uk: 'stress marks' };
-
 /** How the spellings joined differed, said after "written with different": apostrophes, the language's marks, or spellings. */
 function differentWhat(language: string, spellings: readonly string[]): string {
   if (spellings.some(hasTypographicApostrophe)) return 'apostrophes';
   if (capitalisesNouns(language)) return 'capitals';
-  return MARKS[primaryLanguage(language)] ?? 'spellings';
+  return savedSpellingOf(language)?.marksLeftOut?.name ?? 'spellings';
 }
 
 /**
@@ -272,7 +270,7 @@ function differentWhat(language: string, spellings: readonly string[]): string {
  */
 export function joinedMessage(words: string[], phrases: number, language = '', spellings: readonly string[] = []): string {
   const what = differentWhat(language, spellings);
-  const kind = MARKS[primaryLanguage(language)] === what ? `${languageName(language)} ` : '';
+  const kind = savedSpellingOf(language)?.marksLeftOut?.name === what ? `${languageName(language)} ` : '';
   const count = (n: number, one: string, many: string) => (n === 1 ? `1 ${kind}${one}` : `${n} ${kind}${many}`);
   const joined = [words.length > 0 && count(words.length, 'word', 'words'), phrases > 0 && count(phrases, 'phrase', 'phrases')].filter(Boolean).join(' and ');
   const example = words.slice(0, 3).map((word) => `“${capitalisesNouns(language) ? shownForm(language, word) : word}”`).join(', ');

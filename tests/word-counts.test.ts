@@ -47,8 +47,8 @@ describe('countWords', () => {
     expect(sum(count)).toBe(count.total);
   });
 
-  it('leaves out names and rows at no level', () => {
-    const count = countWords([{ word: 'Rosa', level: 2 }, { word: 'casa', level: 0 as Level }, { word: 'mesa', level: 1 }], (w) => w, rank, undefined, new Set(['Rosa']));
+  it('leaves out ignored words and rows at no level', () => {
+    const count = countWords([{ word: 'Rosa', level: 2 }, { word: 'casa', level: 0 as Level }, { word: 'mesa', level: 1 }], (w) => w, rank, undefined, (word) => word === 'Rosa');
     expect(count).toEqual({ total: 1, byLevel: new Map([[1, 1]]) });
   });
 });

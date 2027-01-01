@@ -4,7 +4,7 @@
  * it was answered, with the pick or the button pressed marked (GivenAnswerContext); Next gives that answer again. It
  * replaces the message line's Undo after each answer: the session's dots already show how each card went.
  *
- * It is in every band of a session, greyed out on the first card, so that the main button beside it never moves from
+ * It is on every card of a session, greyed out on the first one, so that the main button beside it never moves from
  * one card to the next (design rule 5: a button just pressed stays under the finger).
  */
 import { ACTION_KEYS } from '../../action-keys';

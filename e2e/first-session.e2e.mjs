@@ -238,6 +238,19 @@ export async function laptopNewReadersClickShowsTheDefinition(ctx) {
   await page.waitFor(() => window.__e2e.levelsOf('jardín')[0] === '1', { message: 'a right-click marks the word Learning' });
 }
 
+/** Ane, 27 Dec 2026: for a new reader the word panel stays on the word given a level; it went on to the next one. */
+export async function phoneNewReadersPanelStaysOnTheWordMarked(ctx) {
+  const page = await ctx.newPage({ firstVisit: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-step'), { message: 'the start page' });
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ quietMs: 300 });
+  await page.markWord('casa');
+  await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa is Learning' });
+  await page.settled({ quietMs: 300 });
+  assert.match(await page.evaluate(() => window.__e2e.popup()?.textContent ?? ''), /casa/, 'the panel still shows casa');
+}
+
 /**
  * Walks of 21 Dec 2026 (laptop reader A3), for a reader whose clicks mark, as every laptop reader's did until 25 Dec: the start page drew a definition for "Click an underlined word", but on a
  * laptop a click marks the word (Ane, 2 Dec) and nothing said how to see a definition. Settled by reader and expert

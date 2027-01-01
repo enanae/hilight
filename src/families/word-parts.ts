@@ -1,12 +1,11 @@
 /**
- * A word's parts that carry meaning (word parts round, stories WP1, WP3, WP5), as the low word panel, the Family tab
- * and Practice show them, split the same way on every screen.
+ * A word's parts that carry meaning, as the low word panel, the Family tab and
+ * Practice show them, split the same way on every screen.
  *
- * Readers trusted a wrong part less than none (interviews, and the walkthrough of 8 Dec), so a split is shown only when
- * the reader can check it against the word:
+ * Readers trusted a wrong part less than none, so a split is shown only when the reader can check it against the word:
  * - each part can be seen, in order, in the written word (jetzt is not je + zu, which is the word's history);
  * - joining letters (Biene-n-stock, barn-e-barn) count for that but are never shown on their own;
- * - a prefix or ending takes its meaning from a short list checked by hand per language (AFFIXES), never from the
+ * - a prefix or ending takes its meaning from a short list checked by hand per language (src/languages/), never from the
  *   dictionary's notes ("Regular construction of comparative");
  * - a short part, or a part whose meaning has several words, keeps its meaning only if it fits the whole word's
  *   definition (derfor: der "there" fits "therefore", for "too" does not), and at least one part must fit it
@@ -14,8 +13,8 @@
  * A Sino-Korean word gets the syllable it shares with another word, with that word's definition (미술관: 관, as in
  * 도서관 "library"), not a meaning per hanja: the file's first meaning of a hanja is often the wrong one (館 "hotel").
  */
-import { characterFacts, familyOf, hanCharacters, isAffix, syllablesOf, type CharactersData, type FamilyData, type RootsData, type SyllablesData } from './families';
-import { primaryLanguage } from '../text/word-key';
+import { characterFacts, familyOf, hanCharacters, isAffix, syllablesOf, type CharactersData, type Family, type FamilyData, type RootsData, type SyllablesData } from './families';
+import { prefixesAndEndingsOf } from '../languages/reading/word-page';
 
 export interface WordPart {
   /** The part as written in the word ("Lampe", "un-"). */
@@ -53,31 +52,6 @@ const SEEN_LETTERS = 3;
 /** Glosses that say what a part does in grammar instead of what it means, which readers could not use. */
 const GRAMMAR_TALK = /^(?:forms?|forming|used|use|suffix|prefix|separable|inseparable|added|adds|makes?|marks?|expresses|variant|alternative|abbreviation|see|regular|(?:denot|indicat|creat|deriv|signif)\w*)\b/iu;
 
-/**
- * Prefixes and endings with a plain meaning that holds in nearly every word they make, written and checked by hand.
- * One not listed shows without a meaning: the dictionary's notes on affixes are grammar talk or the wrong sense.
- */
-const AFFIXES: Record<string, Record<string, string>> = {
-  de: { 'un-': 'not', 'zurück-': 'back', 'wieder-': 'again', 'vor-': 'before', 'nach-': 'after', 'aus-': 'out', 'mit-': 'with', 'über-': 'over', 'unter-': 'under', '-los': 'without', '-bar': '-able', '-heit': '-ness', '-keit': '-ness', '-chen': 'small', '-lein': 'small', '-in': 'woman', '-schaft': '-ship' },
-  nb: { 'u-': 'not', 'gjen-': 'again', 'over-': 'over', 'under-': 'under', '-løs': 'without', '-het': '-ness', '-inne': 'woman' },
-  nn: { 'u-': 'not', '-laus': 'without', '-het': '-ness' },
-  da: { 'u-': 'not', 'gen-': 'again', '-løs': 'without', '-hed': '-ness', '-inde': 'woman' },
-  sv: { 'o-': 'not', 'åter-': 'again', 'miss-': 'wrongly', '-lös': 'without', '-are': 'person who does it', '-het': '-ness', '-inna': 'woman' },
-  nl: { 'on-': 'not', 'her-': 'again', '-loos': 'without', '-heid': '-ness', '-tje': 'small', '-je': 'small' },
-  en: { 'un-': 'not', 're-': 'again', '-less': 'without', '-ness': '-ness', '-ful': 'full of' },
-  es: { 're-': 'again', 'des-': 'reverse', 'mal-': 'badly', 'sub-': 'under', 'pre-': 'before', 'contra-': 'against', '-ito': 'small', '-ita': 'small', '-illo': 'small', '-uelo': 'small', '-mente': '-ly' },
-  pt: { 're-': 'again', 'des-': 'reverse', 'mal-': 'badly', 'pre-': 'before', '-inho': 'small', '-inha': 'small', '-mente': '-ly' },
-  // -ment is left out: it makes nouns (changement) as well as adverbs (rapidement).
-  fr: { 're-': 'again', 'dé-': 'reverse', 'mal-': 'badly', 'sous-': 'under', 'pré-': 'before', '-ette': 'small' },
-  it: { 'ri-': 'again', 'pre-': 'before', '-etto': 'small', '-etta': 'small', '-ino': 'small', '-ina': 'small', '-mente': '-ly' },
-  pl: { 'nie-': 'not', '-ek': 'small', '-ik': 'small' },
-  ru: { 'не-': 'not' },
-  uk: { 'не-': 'not' },
-  id: { 'ber-': 'having, doing', 'ter-': 'most; done by chance', 'se-': 'one, the same', 'tak-': 'not' },
-  fi: { '-ton': 'without', '-tön': 'without' },
-  tr: { '-siz': 'without', '-sız': 'without', '-suz': 'without', '-süz': 'without' },
-};
-
 /** Words too common to show that two definitions are about the same thing. */
 const STOP_WORDS = new Set(['to', 'of', 'or', 'an', 'at', 'as', 'is', 'it', 'be', 'on', 'in', 'the', 'and', 'for', 'with', 'from', 'that', 'this', 'into', 'its', 'one', 'some', 'something', 'someone', 'used', 'kind', 'type']);
 
@@ -111,7 +85,7 @@ export function wordParts(data: FamilyData, word: string, language = ''): WordPa
   if (!listed || !whole || !visibleIn(word, listed)) return null;
   const shown = listed.filter((part) => !isJoiner(part));
   if (shown.length < 2) return null;
-  const affixes = AFFIXES[primaryLanguage(language)] ?? {};
+  const affixes = prefixesAndEndingsOf(language);
   const parts = shown.map((part, i) => partOf(data, affixes, part, i, shown.length, whole));
   const meanings = parts.filter((part) => part.meaning !== null);
   if (meanings.length < MIN_MEANINGS) return null;
@@ -213,10 +187,10 @@ function bareOf(part: string): string {
 }
 
 /**
- * A part as the Family tab offers it (story WP3, combined check W1): the part, a line under it (its meaning; for a
- * Korean syllable, its hanja for a reader who reads them and a word that shares it), and the family it grows when
- * chosen: a prefix or an ending grows the family of the words built with it. `family` is null for a part no other
- * word shares: it shows, but cannot be chosen.
+ * A part as the Family tab offers it: the part, a line under it (its meaning; for a Korean syllable, its hanja for a
+ * reader who reads them and a word that shares it), and the family it grows when chosen: a prefix or an ending grows
+ * the family of the words built with it. `family` is null for a part no other word shares: it shows, but cannot be
+ * chosen.
  */
 export interface PartChoice {
   text: string;
@@ -255,8 +229,8 @@ export function familyParts(data: FamilyData, word: string, showHanja: boolean, 
 }
 
 /**
- * A Chinese or Japanese word's characters as the Family tab offers them (WF6): each with its reading in this word
- * first (readers' rule: reading before meaning), then its meaning where the file has one that fits its family.
+ * A Chinese or Japanese word's characters as the Family tab offers them: each with its reading in this word first
+ * (readers' rule: reading before meaning), then its meaning where the file has one that fits its family.
  */
 function characterParts(data: CharactersData, word: string): PartChoice[] | null {
   if (hanCharacters(word).length < 2) return null;
@@ -269,4 +243,12 @@ function characterParts(data: CharactersData, word: string): PartChoice[] | null
       under: [reading, meaning].filter(Boolean).join(' · ') || null,
       family: syllables.has(character) ? { key: character, word, syllable: character } : null,
     }));
+}
+
+/**
+ * The other parts of a word of the family, without the one the family shares, as the row of that word's own page shows
+ * them (familyParts): 城 "city" of 城区 in the family of 区. Those the row says nothing of are left out.
+ */
+export function otherParts(family: Pick<Family, 'key'>, ...ofWord: Parameters<typeof familyParts>): PartChoice[] {
+  return (familyParts(...ofWord) ?? []).filter((part) => part.under !== null && part.family?.key !== family.key);
 }
