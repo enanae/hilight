@@ -17,14 +17,20 @@ Released on 1 January 2027, with the changes from 25 December to 1 January.
 - All the pages in HiLight now have the same look, with titles of the same size and the buttons in the same places. On a phone, the way back is beside Close, so there is more room for the page.
 - On a phone, the menu now has two columns, with the places you use most near your thumb. You can tap or click anywhere on the bar at the bottom of the page to open it, except on the name of the book and on how much you know.
 
+![Before and after: the menu, now in two columns at the bottom of the screen](release-pictures/2.6.0/menu.png)
+
 ### Word panel
 
 - You can now choose what is on the word panel. Open the menu and choose Word panel, or press E on a computer. Drag a button or a definition to move it, tap or click it to change how it looks, and use Add for more, such as the word forms. If you change nothing, the word panel is the same as before.
+
+![The word panel: word forms are added to it, and they are on the panel afterwards](release-pictures/2.6.0/word-panel.png)
 
 ### Sort
 
 - In Sort, you now choose a level with one tap or click, and then you see the next word. Each level is saved at once, so you can stop at any time. The word you just sorted stays above the next one, and you can undo it.
 - You see how many more times each word is in the book, and you can ask for another sentence with the word. In many languages, names of people and places now come last.
+
+![Before and after: a word in Sort, now with a button for each level](release-pictures/2.6.0/sort.png)
 
 ### Practice
 
