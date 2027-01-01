@@ -169,9 +169,7 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
     </div>
   ) : null;
   const waiting = shown === null && (looking || made.kind === 'working');
-  // The device can answer last: until it has, the button was seen for a moment before Download stood there (1 Jan 2027).
-  const sentenceWaits = shown === null && (device === 'asking' || (waiting && device !== 'ready'));
-  return { shown, waiting, sentenceWaits, onLine, needs, box: ownBox, download, needsDownload: missing && reason?.kind === 'download' };
+  return { shown, waiting, sentenceWaits: shown === null && reason === null && device !== 'ready', onLine, needs, box: ownBox, download, needsDownload: missing && reason?.kind === 'download' };
 }
 
 /**
