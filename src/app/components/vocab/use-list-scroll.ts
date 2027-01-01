@@ -17,9 +17,11 @@ interface ListScroll {
   settled: boolean;
   /** The reader is on a word's or a phrase's page, or choosing words, not in the list. */
   elsewhere: boolean;
+  /** Chooses the word the list opens on (use-sought-word.ts). */
+  begin(): void;
 }
 
-export function useListScroll({ open, book, lang, settled, elsewhere }: ListScroll, choices: ListChoices, position: ListPosition, { view, groups, shown, foldedQuery, foldOf, foldsOfRow }: ListedRows) {
+export function useListScroll({ open, book, lang, settled, elsewhere, begin }: ListScroll, choices: ListChoices, position: ListPosition, { view, groups, shown, foldedQuery, foldOf, foldsOfRow }: ListedRows) {
   const { kind, showingPhrases, search, filter, setFilter, chosenOrder, jumping } = choices;
   const { limit, setLimit, from, setFrom, goingTo, setGoingTo, focused, setFocused, setCameBackTo, listScroll, leftAt, returningTo, seeking, seekMarks, wasOpen } = position;
   const { held: earlierHeld, moved: listMoved } = position.earlierHeld;
@@ -44,6 +46,8 @@ export function useListScroll({ open, book, lang, settled, elsewhere }: ListScro
     returningTo.current = null;
     scroller.scrollTop = 0;
   }, [open, book, lang, kind]);
+  // Once it is known whether the list goes back to where it was left, and before the first picture.
+  useLayoutEffect(begin, [open, book, lang]);
   useLayoutEffect(() => {
     if (!open || goingTo === null || showingPhrases) return;
     const at = groups.findIndex((group) => group.key === goingTo || group.words.some((w) => w.word === goingTo));
@@ -79,9 +83,8 @@ export function useListScroll({ open, book, lang, settled, elsewhere }: ListScro
       scroller.scrollTop = 0;
     } else if (scroller && row) {
       const first = rows[Math.max(0, rows.indexOf(row) - ROWS_ABOVE)] ?? row;
-      // The day's heading sticks below the list's own title bar: the row comes below both, not under them.
-      const head = first.closest('.vt-day')?.querySelector<HTMLElement>('.vt-day-head');
-      const heading = head ? head.offsetHeight + (parseFloat(getComputedStyle(head).top) || 0) : 0;
+      // The day's heading sticks at the top of the list: the row comes below it, not under it.
+      const heading = first.closest('.vt-day')?.querySelector<HTMLElement>('.vt-day-head')?.offsetHeight ?? 0;
       const firstTop = first.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
       scroller.scrollTop = Math.max(0, firstTop - heading);
     }

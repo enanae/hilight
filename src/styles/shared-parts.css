@@ -114,15 +114,16 @@
 /* Contents (GR1): before each chapter's name its number, in grey; a chapter read to its end shows an ink tick there. */
 .toc-number {
   flex: none;
-  min-width: 1.25rem;
+  min-width: 1.5rem;
   font-family: var(--font-ui);
   font-size: var(--text-base);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 /* Names that carry their own number ("XI. Abajo") get none from the list: with no tick either, the empty column is left
-   out, not kept as 20 px of gap that made long names wrap (design check, 17 Dec, F-3). */
-.toc-list:not(:has(.toc-number-read, .toc-number:not(:empty))) .toc-number:empty {
+   out, not kept as a gap that made long names wrap (design check, 17 Dec, F-3). */
+.toc-list:not(:has(.toc-number-read, .toc-number:not(:empty))) .toc-number:empty,
+.toc-toggle ~ .toc-link .toc-number:empty {
   display: none;
 }
 .toc-number-read {
@@ -162,7 +163,7 @@
 /* Why a greyed-out main button waits (round B, S4; ReasonLine.tsx): one short line just above it, the same in every
    place. The line keeps its room when there is nothing to say, so the button never moves. */
 /* Drawn above the page that scrolls under a pinned band (pinned-band.css), which it sits in: the hint belongs to the
-   band's buttons (Ane, 10 Dec: "Choose a word first" was dimmed by the band's old fade). */
+   band's buttons (Ane, 10 Dec: it was dimmed by the band's old fade). */
 .reason-line {
   position: relative;
   z-index: 2;

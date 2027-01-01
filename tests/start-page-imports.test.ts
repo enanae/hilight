@@ -53,10 +53,8 @@ function chainTo(seen: Map<string, string | null>, file: string): string {
 /**
  * How much code the first download may hold, in characters of source without comments. Before you raise it, see whether
  * what was added can be fetched later: 10,000 characters are about 2 kB for every reader to fetch before the start page.
- * 671,000 on release/2.6.0 alone (670,000 on dev, where other code went): dropped-files.ts must listen from the start,
- * since a file dropped before then would be opened by the browser in HiLight's place. It is 0.1 kB for the reader.
  */
-const MOST_CODE = 671_000;
+const MOST_CODE = 670_000;
 
 const COMMENTS = /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm;
 

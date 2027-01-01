@@ -14,7 +14,7 @@
  *
  * The launch pictures are the app's own first frame, taken from the built page (dist/) by headless Chrome
  * (the e2e suite's own, e2e/lib/chrome.mjs) at each device's size, pixel ratio and safe areas, with the desk
- * tone behind the status bar, as the open app has it (base.css): index.html's
+ * tone behind the status bar, as the open app has it (theme.ts): index.html's
  * frame before the script (#boot-frame, loading.css), as it shows when a book was open last time, with the
  * book's name and the opening steps left out. The app's script is not served, so the frame stays as it is.
  * So the picture changes with the app's look: before, a hand-drawn copy of the frame fell behind the 15 Dec look
@@ -176,14 +176,15 @@ function serveFrame() {
 const BOOK_WAS_OPEN = `try { localStorage.setItem('hilight-last-title', ' '); } catch (e) {}`;
 
 /**
- * After it loads: the frame without the book's name and the opening steps, which differ by book. It starts at the very
+ * After it loads: the frame without the book's name and the opening steps, which differ by book; answers with the desk
+ * tone. It starts at the very
  * top, as the reading screen does (--app-top, base.css).
  */
 const EMPTY_FRAME = `(() => {
   const style = document.createElement('style');
   style.textContent = '#boot-frame .boot-title, #boot-frame .boot-page > * { visibility: hidden !important; }';
   document.head.append(style);
-  return document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  return document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(getComputedStyle(document.documentElement).getPropertyValue('--desk').trim())))));
 })()`;
 
 /** Both orientations of a screen, with the safe areas of each. */
@@ -221,7 +222,7 @@ async function writeLaunchPictures() {
       for (const view of orientations(screen)) {
         for (const scheme of ['light', 'dark']) {
           // The page starts under the status bar: the page's own height is the screen's less the bar, with no inset at
-          // its top. iOS gives the bar the desk tone (it was black here, and changed as the app opened: 30 Dec 2026).
+          // its top. iOS gives the bar the desk tone (it was black here, and changed as the app opened: Ane, 29 Dec 2026).
           const page = view.height - view.top;
           await session.send('Emulation.setDeviceMetricsOverride', { width: view.width, height: page, deviceScaleFactor: screen.ratio, mobile: true });
           await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, bottom: view.bottom, left: view.side, right: view.side } });
@@ -229,8 +230,7 @@ async function writeLaunchPictures() {
           const loaded = session.once('Page.loadEventFired', { timeout: 10_000 });
           await session.send('Page.navigate', { url });
           await loaded;
-          await session.send('Runtime.evaluate', { expression: EMPTY_FRAME, awaitPromise: true });
-          const { result: { value: desk } } = await session.send('Runtime.evaluate', { expression: 'getComputedStyle(document.body).backgroundColor', returnByValue: true });
+          const { result: { value: desk } } = await session.send('Runtime.evaluate', { expression: EMPTY_FRAME, awaitPromise: true, returnByValue: true });
           const shot = await session.send('Page.captureScreenshot', { format: 'png' });
           await session.send('Emulation.setDeviceMetricsOverride', { width: view.width, height: view.height, deviceScaleFactor: screen.ratio, mobile: false });
           const placed = session.once('Page.loadEventFired', { timeout: 10_000 });

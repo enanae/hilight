@@ -1,8 +1,8 @@
 /**
  * The footline and the desk (stories R2 and R3): one bar at the bottom of the reading screen. At its start is the
- * book's name (Ane, 27 Dec 2026) over where the reader is (the chapter and what the reader chose to see of how far,
- * story RK2), and a press there opens Contents. At its end are how much of the book the reader knows, a button
- * of its own (BookLevels.tsx), and ⋯, which opens the tools menu:
+ * book's name, over where the reader is (the chapter and what the reader chose to see of how far, story RK2); a press on
+ * either opens Contents (Ane, 27 and 29 Dec 2026). At its end are how much of the book the reader knows, a button of its own
+ * (BookLevels.tsx), and ⋯. A press on ⋯, or anywhere on the bar but those two (Ane, 29 Dec 2026), opens the tools menu:
  * the places that are not the page, a list of icons and words growing up from ⋯ (shared parts SP4). The menu lies over
  * the page (design rule 1); the footline stays in view and ⋯ turns into Close in the same spot, for the menu, and
  * for the Text card and every place in the column on a computer (Frame A, CF11).
@@ -10,7 +10,6 @@
 import { openDiary } from '../diary';
 import { closeSort, openSort } from '../sort';
 import type { JSX } from 'preact';
-import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { closeBook } from '../open-book';
 import { openText } from '../focus';
@@ -18,7 +17,7 @@ import { reader } from '../book-reader';
 import { titleOf } from '../book-titles';
 import { topStrip } from '../top-strip';
 import { BookLevelsButton, BookLevelsPanel } from './BookLevels';
-import { ChapterOf, HowFar, MenuDots, NameAndPlace, PagesLeft, ShareOfBook } from './bottom-bar-parts';
+import { BookName, ChapterOf, HowFar, MenuDots, NameAndPlace, PagesLeft, ShareOfBook, StillName } from './bottom-bar-parts';
 import { HomeMark } from './HouseMark';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { analyserStates, bookKey, closeDialog, language, languageName, modal, openPractice, openVocabulary, panel } from '../state';
@@ -43,8 +42,7 @@ import { useMediaQuery } from '../use-media';
 import { useKeyDown } from '../use-key-down';
 import { notePageButtonUsed, PAGED_SCREEN, pageButtonUsed } from '../vertical-foot';
 import { PLACE_NAMES } from '../place-names';
-import { beginChangingPanel, canChangePanel } from '../own-word-panel';
-import { openWordToChangePanel } from '../word-mode';
+import { openPanelToChange } from '../word-mode';
 
 interface Place {
   /** Its icon; the Home row wears "Hi" in a house in its place (HouseMark.tsx). */
@@ -56,48 +54,57 @@ interface Place {
   key?: string;
 }
 
+/** A group of the menu, and where it stands on a phone (footline.css: grid-template-areas). */
+interface MenuGroup {
+  area: 'words' | 'text' | 'place' | 'far';
+  places: readonly Place[];
+}
+
 /**
  * The tools menu (shared parts SP4, drawing 05; guidelines round GR5), in groups, the group nearest the thumb first: it
  * grows up from ⋯, so the first place is at the bottom. Vocabulary, Practice and Sort, the three that work on your
- * words (Ane, 8 Dec); Text and Contents; then Reading log, Backups, Settings and Help, and at the far end Home, the
+ * words (Ane, 8 Dec); Text, Word panel and Contents; then Reading log, Backups and Settings, then Help, and at the far end Home, the
  * way home (R21 D, M4): the shelf's first tile is the same. Other books are reached from the shelf under the house at
  * the top of the page (DD7). Practice opens its start page here; Vocabulary and a chapter's end start a round of the
  * words they show (practice-offer.ts).
  */
-export const MENU_GROUPS: readonly Place[][] = [
-  [
-    { icon: 'vocabulary', name: PLACE_NAMES.vocabulary, title: 'Your words and phrases', run: () => openVocabulary('all'), key: 'V' },
-    { icon: 'practice', name: PLACE_NAMES.practice, title: 'Practise your words, or the words of the pages ahead', run: () => openPractice(), key: 'L' },
-    // Sort (story SP2): no count, no dot, no badge, ever (D6).
-    { icon: 'sort', name: PLACE_NAMES.sort, title: 'Go through the words you read past without marking, a few at a time', run: () => openSort(), key: 'S' },
-  ],
-  [
-    { icon: 'text', name: PLACE_NAMES.text, title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true), key: 'A' },
-    { icon: 'contents', name: PLACE_NAMES.contents, title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
-  ],
-  [
-    { icon: 'reading-log', name: PLACE_NAMES.diary, title: 'Where you read and the words you saw', run: () => openDiary(), key: 'G' },
-    // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
-    // Named as the place it opens is titled (GR5).
-    { icon: 'copies', name: PLACE_NAMES.copies, title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies(), key: 'B' },
-    { icon: 'settings', name: PLACE_NAMES.settings, title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings'), key: ',' },
-    { icon: 'help', name: PLACE_NAMES.help, title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
-    // The way home (R21 D): the book keeps its place, as the shelf's Start page tile keeps it.
-    { icon: 'hi', name: PLACE_NAMES.home, title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H' },
-  ],
-];
-
-/** Beside Text, only where the panel can be changed (own-word-panel.ts). It has no key while it is tried out. */
-const WORD_PANEL: Place = {
-  icon: 'word-cards',
-  name: 'Word panel',
-  title: 'Choose what is on the word panel',
-  run: () => {
-    if (openWordToChangePanel()) beginChangingPanel();
+export const MENU_GROUPS: readonly MenuGroup[] = [
+  {
+    area: 'words',
+    places: [
+      { icon: 'vocabulary', name: PLACE_NAMES.vocabulary, title: 'Your words and phrases', run: () => openVocabulary('all'), key: 'V' },
+      { icon: 'practice', name: PLACE_NAMES.practice, title: 'Practise your words, or the words of the pages ahead', run: () => openPractice(), key: 'L' },
+      // Sort (story SP2): no count, no dot, no badge, ever (D6).
+      { icon: 'sort', name: PLACE_NAMES.sort, title: 'Go through the words you read past without marking, a few at a time', run: () => openSort(), key: 'S' },
+    ],
   },
-};
-
-const menuGroups = (): readonly Place[][] => (canChangePanel() ? MENU_GROUPS.map((group) => (group[0]!.icon === 'text' ? [group[0]!, WORD_PANEL, ...group.slice(1)] : group)) : MENU_GROUPS);
+  {
+    area: 'text',
+    places: [
+      { icon: 'text', name: PLACE_NAMES.text, title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true), key: 'A' },
+      { icon: 'word-cards', name: PLACE_NAMES.wordPanel, title: 'Choose what is on the word panel', run: openPanelToChange, key: 'E' },
+      { icon: 'contents', name: PLACE_NAMES.contents, title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
+    ],
+  },
+  {
+    area: 'place',
+    places: [
+      { icon: 'reading-log', name: PLACE_NAMES.diary, title: 'Where you read and the words you saw', run: () => openDiary(), key: 'G' },
+      // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
+      // Named as the place it opens is titled (GR5).
+      { icon: 'copies', name: PLACE_NAMES.copies, title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies(), key: 'B' },
+      { icon: 'settings', name: PLACE_NAMES.settings, title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings'), key: ',' },
+    ],
+  },
+  {
+    area: 'far',
+    places: [
+      { icon: 'help', name: PLACE_NAMES.help, title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
+      // The way home (R21 D): the book keeps its place, as the shelf's Start page tile keeps it.
+      { icon: 'hi', name: PLACE_NAMES.home, title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H' },
+    ],
+  },
+];
 
 /**
  * Whether something the desk opened lies over the page now, so that the footline's button closes it. On a phone
@@ -168,10 +175,7 @@ export function Footline() {
       <div ref={root} id="footline" class="footline">
         {opening.value?.first && (
           <div class="footline-row" dir="auto" aria-hidden="true">
-            {/* The class of the button that comes in its place, so that the name does not move when the book is open. */}
-            <span class="footline-contents">
-              <NameAndPlace id="book-title" title={title} lang={language.value} />
-            </span>
+            <NameAndPlace name={<StillName id="book-title" title={title} lang={language.value} />} />
           </div>
         )}
       </div>
@@ -206,9 +210,12 @@ export function Footline() {
       {paged && <PageButton />}
       {open && <ToolsMenu go={go} />}
       {levelsShown && !open && <BookLevelsPanel />}
-      {/* Its buttons fill the line: the book, which opens Contents, how much of it is known, and ⋯, which is Close while something is open. */}
+      {/* ⋯, which is Close while something is open, takes every press on the line that the other two buttons do not (footline.css). */}
       <div class="footline-row" dir={reader.rtl.value ? 'rtl' : undefined}>
-        <BookButton title={title} />
+        <NameAndPlace name={<BookButton title={title} />}>
+          <Position />
+          <WaitLine />
+        </NameAndPlace>
         {/* Keyed by the book, so that a new book's bar fills at once rather than growing from the last one's. */}
         {levelsShown && <BookLevelsButton key={bookKey(book)} />}
         <button
@@ -239,10 +246,9 @@ function ToolsMenu({ go }: { go(place: Place): () => void }): JSX.Element {
   const keys = pointsWithMouse();
   return (
     <nav id="desk" class={readingHand.value === 'left' || reader.rtl.value ? 'desk tools-menu tools-menu-left' : 'desk tools-menu'} aria-label="Menu">
-      {menuGroups().map((group, i) => (
-        <Fragment key={group[0]!.name}>
-          {i > 0 && <div class="tools-menu-gap" aria-hidden="true" />}
-          {group.map((place) => (
+      {MENU_GROUPS.map(({ area, places }) => (
+        <div key={area} class="tools-menu-group" style={{ gridArea: area }}>
+          {places.map((place) => (
             <button key={place.icon} type="button" class="desk-place" title={place.title} aria-keyshortcuts={place.key} onClick={go(place)}>
               {place.icon === 'hi' ? <HomeMark class="desk-icon" /> : <Icon name={place.icon} size={22} class="desk-icon" />}
               <span class="desk-place-name">{place.name}</span>
@@ -250,13 +256,13 @@ function ToolsMenu({ go }: { go(place: Place): () => void }): JSX.Element {
               {keys && place.key && <kbd aria-hidden="true" data-key={place.key} />}
             </button>
           ))}
-        </Fragment>
+        </div>
       ))}
     </nav>
   );
 }
 
-/** The book's name and the reader's place in it, at the bar's start: a press on them opens Contents. */
+/** The book's name, at the bar's start: a press on it, or on the line under it (footline.css), opens Contents. */
 function BookButton({ title }: { title: string }): JSX.Element {
   // With the menu or the Text card over the page, or Contents itself, a press on the book only closes it, as a press on
   // the page does; Vocabulary or a place in the column gives way to Contents.
@@ -277,10 +283,7 @@ function BookButton({ title }: { title: string }): JSX.Element {
       <span class="visually-hidden" dir="ltr">
         {PLACE_NAMES.contents}:{' '}
       </span>
-      <NameAndPlace id="book-title" title={title} lang={language.value}>
-        <Position />
-        <WaitLine />
-      </NameAndPlace>
+      <BookName id="book-title" title={title} lang={language.value} />
     </button>
   );
 }

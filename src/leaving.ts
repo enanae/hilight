@@ -4,7 +4,7 @@
  * (page-card.ts); anything else goes in one piece.
  */
 import { canAnimate, motionEase, motionMs } from './motion';
-import { isWholePage, PageCard } from './page-card';
+import { CARD_RESTS, isWholePage, PageCard } from './page-card';
 
 /**
  * Where something goes when it leaves: back down to the bottom of the screen, out to the right edge, or, for a small
@@ -17,7 +17,7 @@ export function leavingFrames(way: LeaveWay, from = '0 0'): Keyframe[] {
   // The way the card rose (hl-rise, motion.css), backwards.
   if (way === 'sink') return [{ translate: from, opacity: 1 }, { translate: '0 16px', opacity: 0 }];
   // Past a laptop card's 12 px margin and its shadow (laptop-layers.css), so that no edge of it shows at the end.
-  // A right-to-left book's columns open on the left (rtl-columns.css): they leave that way.
+  // A right-to-left book's columns open on the left (column-side.css): they leave that way.
   const left = typeof document !== 'undefined' && document.documentElement.dataset.bookDir === 'rtl';
   const off = way === 'down' ? '0 100%' : left ? 'calc(-100% - 24px) 0' : 'calc(100% + 24px) 0';
   return [{ translate: from }, { translate: off }];
@@ -29,16 +29,19 @@ const leavingCopies = new Map<string, HTMLElement[]>();
 /** The name the phone's word panel leaves under (DefinitionPopup's SinksWhenClosed). */
 export const WORD_PANEL = 'word-panel';
 
-/** Places whose next leave is at once (goesAtOnce). */
-const atOnce = new Set<string>();
+/** Places whose next leave is to stand still under what comes over them (staysUnderTheNext). */
+const standingStill = new Set<string>();
+/** The longest that one stands there, ms: the card over it has long come to rest, or never came. */
+const STANDS_FOR = 1000;
 
 /**
- * The next time `place` goes, it goes at once instead of leaving: another place is coming in over it, and two sheets
- * moving at once, one down and one up, read as a glitch (Open in Vocabulary from the word panel, Ane 10 Dec). Cleared
- * when it goes, or when it is shown again (stopLeaving).
+ * The next time `place` goes, it stands where it is until the card of the place that comes in over it rests: two
+ * sheets moving at once, one down and one up, read as a glitch (Open in Vocabulary from the word panel, Ane 10 Dec),
+ * and taken away at once it left the foot of the page bare for some pictures (films of 30 Dec). Cleared when it goes,
+ * or when it is shown again (stopLeaving).
  */
-export function goesAtOnce(place: string): void {
-  atOnce.add(place);
+export function staysUnderTheNext(place: string): void {
+  standingStill.add(place);
 }
 
 /**
@@ -48,7 +51,7 @@ export function goesAtOnce(place: string): void {
  * place's name for stopLeaving. Nothing happens with reduced motion, or when the element is not shown.
  */
 export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: string): void {
-  if (atOnce.delete(place)) return;
+  const stands = standingStill.delete(place);
   if (!canAnimate(element) || !element.isConnected) return;
   const box = element.getBoundingClientRect();
   if (box.width === 0 || box.height === 0) return;
@@ -86,6 +89,12 @@ export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: st
     leaving.forEach((box) => box.remove());
     if (leavingCopies.get(place) === leaving) leavingCopies.delete(place);
   };
+  if (stands) {
+    keepScroll(copy, scrolls);
+    document.addEventListener(CARD_RESTS, remove, { once: true });
+    setTimeout(remove, STANDS_FOR);
+    return;
+  }
   // The first frame draws the page without the place, which can take a slow phone a quarter of a second: the copy is
   // scrolled in it and drawn at rest, and the leave starts with the next frame, so that all of it is seen.
   const lift = () => {
@@ -112,7 +121,7 @@ export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: st
 
 /** A place opened again while its copy is still leaving: the copy goes at once, so that only one of it shows. */
 export function stopLeaving(place: string): void {
-  atOnce.delete(place);
+  standingStill.delete(place);
   leavingCopies.get(place)?.forEach((box) => box.remove());
   leavingCopies.delete(place);
 }

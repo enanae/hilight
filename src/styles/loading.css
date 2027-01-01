@@ -13,7 +13,7 @@
 /* === An icon made with 2.5.0 or earlier ===
    Its launch picture has the page's edge 34 px lower on every iPhone and iPad (the page was moved up on 28 Dec 2026), and
    iOS never fetches another (tried on iOS 27.2 with a new file name, 30 Dec). So the desk begins where that picture has
-   it, and glides up once to the page's own edge. It lies over the page, whichever draws it by then, its corners too, and lets
+   it, and glides up once to the page's own edge. It lies over the page, whichever draws it by then, its line too, and lets
    it through below its round corners. It waits until iOS has faded its picture out: before that, the old edge shows as well. */
 .older-picture-edge {
   --lower: 34px;
@@ -23,7 +23,7 @@
 [data-older-picture] .older-picture-edge {
   position: fixed;
   inset: 2rem 0 auto; /* under .boot-toolbar */
-  z-index: calc(var(--z-menu) + 1); /* over .running-head, which draws the page's corners */
+  z-index: calc(var(--z-menu) + 1); /* over .running-head, which draws the page's line */
   display: block;
   height: calc(var(--lower) + var(--layer-radius));
   overflow: hidden;
@@ -34,7 +34,7 @@
   position: absolute;
   inset: 0;
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
-  box-shadow: 0 0 0 100px var(--desk);
+  box-shadow: inset 0 1px 0 var(--edge), 0 0 0 100px var(--desk);
   animation: hl-from-older-picture var(--dur-panel) var(--ease-arrive) var(--picture-gone) backwards;
 }
 @keyframes hl-gone {
@@ -71,7 +71,6 @@
 }
 
 .boot-header {
-  background: var(--desk);
   min-height: 57px;
 }
 @media (pointer: coarse), (max-width: 600px) {
@@ -85,7 +84,6 @@
    tone above, the page's paper rounded at its top, and the book's name on the footline's darker card over its foot. */
 [data-boot='book'] #boot-frame {
   inset: 0;
-  background: var(--desk);
 }
 
 .boot-book .boot-page {
@@ -119,6 +117,7 @@
   padding: 0 var(--space-7);
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--bg);
+  box-shadow: inset 0 1px 0 var(--edge);
 }
 
 /* The footline's card lies on the page's paper: the paper shows round its corners. */
@@ -137,14 +136,14 @@
   inset: 0;
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--desk);
-  box-shadow: var(--shadow-up);
+  box-shadow: var(--line-up);
 }
 
 /* === Loading Overlay ===
    While a section or a book loads, the veil dims the page on screen at once; the spinner and the
    step join it after 200 ms, so that a short wait shows only the dimming (ReaderArea.tsx, Waiting).
-   With no book on screen yet (.first) the title and the step show from the start, on the page's
-   own background. */
+   With no book on screen yet (.first) the loading page covers the place of the text, on the
+   page's own background. */
 .hl-loading-overlay {
   position: absolute;
   inset: 0;
@@ -173,11 +172,14 @@
   transition: none;
 }
 
-/* The loading page lifts off the finished page in one fade (cover.ts), as one screen replaces another (motion.css 4). */
-.hl-loading-overlay.first.lifting {
+/* The loading page says what is being done only once the wait is long enough to read it (cover.ts, STEPS_WAIT_MS). Its
+   place is kept, unseen, from the first frame. index.html's page has no script to count for it: an animation does. */
+:is(.hl-loading-overlay.first, .opening-before-reader .boot-page):not(.says-steps) > * {
+  visibility: hidden;
+}
+#boot-frame .boot-page > * {
   opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-panel) var(--ease-leave);
+  animation: hl-ph-show 1ms linear var(--opening-steps-shown) forwards !important;
 }
 
 /* A chapter or a kept book opening over the page already shown (motion round 8, 1C): the page is not dimmed, which

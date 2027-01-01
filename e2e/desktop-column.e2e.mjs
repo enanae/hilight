@@ -41,26 +41,48 @@ async function openColumn(page, name, selector) {
   return page.evaluate((sel) => Math.round(document.querySelector(sel).getBoundingClientRect().left), selector);
 }
 
-/** W1 (1B): at 1280 px the page steps left as one piece, so the column covers no line end; closing brings it back. */
+/**
+ * W1 (1B): at 1280 px the page steps aside as one piece, so the column covers no word; closing brings it back. Contents
+ * is on the left, over the corner with the book's name (Ane, 29 Dec 2026), and a press there closes it.
+ */
 export async function columnOnALaptopCoversNoLineEnd(ctx) {
   const page = await openBook(ctx, LAPTOP);
   const before = await wordsOnScreen(page);
   assert.ok(before.length > 20, 'words on screen');
-  for (const [name, selector] of [['Vocabulary', '#vocab-panel'], ['Contents', '#toc-panel']]) {
+  for (const [name, selector, side] of [['Vocabulary', '#vocab-panel', 'right'], ['Contents', '#toc-panel', 'left']]) {
     const columnLeft = await openColumn(page, name, selector);
+    const columnRight = await page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().right, selector);
+    const onTheLeft = side === 'left';
+    assert.equal(columnRight < LAPTOP.width / 2, onTheLeft, `${name} is on the ${side}`);
     const after = await wordsOnScreen(page);
     assert.equal(after.length, before.length, `the same words on screen with ${name} open`);
     const shift = after[0].left - before[0].left;
-    assert.ok(shift < 0, `the page moved left for ${name} (by ${shift})`);
+    assert.ok(onTheLeft ? shift > 0 : shift < 0, `the page moved away from ${name} (by ${shift})`);
     after.forEach((w, i) => {
       assert.equal(w.top, before[i].top, `no line rewraps with ${name} open (word ${i})`);
       assert.ok(Math.abs(w.left - before[i].left - shift) <= 1, `the page moves as one piece (word ${i})`);
-      assert.ok(w.right <= columnLeft, `word ${i} ends at ${w.right}, left of the ${name} column at ${columnLeft}`);
+      assert.ok(onTheLeft ? w.left >= columnRight : w.right <= columnLeft, `word ${i}, from ${w.left} to ${w.right}, is clear of ${name}`);
     });
-    await page.clickButton('Close', { within: '#footline' });
+    const sideways = await page.evaluate(() => {
+      const scroller = window.__e2e.scroller();
+      return scroller.scrollWidth > scroller.clientWidth && getComputedStyle(scroller).overflowX !== 'hidden';
+    });
+    assert.equal(sideways, false, `the page does not scroll sideways with ${name} open`);
+    if (onTheLeft) await page.click(20, LAPTOP.height - 10);
+    else await page.clickButton('Close', { within: '#footline' });
     await settle(page, 700);
     assert.deepEqual(await wordsOnScreen(page), before, `closing ${name} brings the page back`);
   }
+}
+
+/** Contents and the other places stand at opposite sides: Contents goes while Settings is open, and comes back after it. */
+export async function contentsMakesWayForAnotherPlace(ctx) {
+  const page = await openBook(ctx, LAPTOP);
+  await openColumn(page, 'Contents', '#toc-panel');
+  await page.key(',');
+  await page.waitFor(() => document.querySelector('dialog.modal[open]') && !document.querySelector('#toc-panel.open'), { message: 'Settings alone' });
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('dialog.modal[open]') && document.querySelector('#toc-panel.open'), { message: 'Contents again' });
 }
 
 /** W1: where the margin already has room for the column, the page does not move. At 1600 px: the column is a phone's
@@ -479,7 +501,8 @@ export async function aClickedWordStaysWhereItIsAsItsPageOpensBesideVocabulary(c
   for (const [width, height, safari] of [[1280, 800, false], [1440, 900, false], [1440, 900, true]]) {
     const page = await openFullReader(ctx, { width, height, mobile: false, ...(safari && { before: (p) => p.session.send('Page.addScriptToEvaluateOnNewDocument', { source: SAFARI }) }) });
     await page.openPlace('Vocabulary');
-    await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { message: 'the list' });
+    // No words are listed until the whole book has been read through.
+    await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { timeout: 60_000, message: 'the list' });
     await page.settled({ atLeast: 800 });
     const word = await page.evaluate(() => {
       const unknown = window.__e2e.words().filter((w) => window.__e2e.inView(w) && w.dataset.level === '0' && w.textContent.length > 3);

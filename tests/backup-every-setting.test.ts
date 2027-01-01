@@ -44,4 +44,13 @@ describe('every setting in a backup', () => {
     await restoreBackup(fileWith(CHOSEN));
     expect((await makeBackup()).settings).toEqual(once);
   });
+
+  it('leaves the word panel as it is where the backup is from a version without one', async () => {
+    const { wordPanel, ...earlier } = CHOSEN;
+    await restoreBackup(fileWith(earlier));
+    expect(JSON.parse(JSON.stringify((await makeBackup()).settings))).not.toHaveProperty('wordPanel');
+    await restoreBackup(fileWith({ wordPanel }));
+    await restoreBackup(fileWith(earlier));
+    expect((await makeBackup()).settings).toMatchObject({ wordPanel });
+  });
 });

@@ -10,7 +10,7 @@ describe("a saved phrase's page", () => {
     const place = document.body.appendChild(document.createElement('div'));
     const nothing = () => {};
     // Drawn without the test library, which runs the effects before it returns: a press can come before them.
-    draw(<PhraseView row={row} form="volver a" onChoose={nothing} onOpenWord={nothing} onForget={null} onBack={nothing} book={null} chapterOf={null} onReadThere={nothing} />, place);
+    draw(<PhraseView row={row} form="volver a" onChoose={nothing} onOpenWord={nothing} onForget={null} back={null} book={null} chapterOf={null} onReadThere={nothing} />, place);
     place.querySelector<HTMLElement>('#vt-tab-similar')!.click();
     await act(() => new Promise((done) => setTimeout(done, 50)));
     expect(place.querySelector('#vt-tab-similar')!.getAttribute('aria-selected')).toBe('true');

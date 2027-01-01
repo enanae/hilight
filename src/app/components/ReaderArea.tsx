@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../book-reader';
 import { frameTitle, opening } from '../opening';
-import { cover, coverLong } from '../cover';
+import { cover, coverLong, coverSaysSteps } from '../cover';
 import { OpeningPage, type PackStep } from './OpeningPage';
 import { analyserFor } from '../../text/analysers/index';
 import { usePageClickCloses } from '../page-click-closes';
@@ -129,12 +129,12 @@ function Waiting() {
   // Optional: the tests' stand-in readers have no marking.
   const marking = reader.marking?.value === true;
   const first = held !== null;
-  const classes = ['hl-loading-overlay', (loading || first) && 'visible', first && 'first', held?.lifting && 'lifting'].filter(Boolean).join(' ');
+  const classes = ['hl-loading-overlay', (loading || first) && 'visible', first && 'first', coverSaysSteps.value && 'says-steps'].filter(Boolean).join(' ');
   return (
     <>
       {/* For the browser tests: the reader is loading or marking (e2e/lib/page.mjs, busy), or the book is open under the
           loading page, which waits for the page to be finished: for the language pack, say (data-hl-finishing). */}
-      <div class={classes} aria-live="polite" data-hl-busy={loading || marking || (held !== null && !held.pack && !held.lifting) ? '' : undefined} data-hl-finishing={held !== null && !held.lifting && open === null ? '' : undefined}>
+      <div class={classes} aria-live="polite" data-hl-busy={loading || marking || (held !== null && !held.pack) ? '' : undefined} data-hl-finishing={held !== null && open === null ? '' : undefined}>
         {/* Over a page already shown nothing is drawn here: the footline says what is opening (motion round 8, 1C). */}
         {held && <OpeningPage open={held.open} pack={held.pack ? packStep() : undefined} long={coverLong.value} />}
       </div>

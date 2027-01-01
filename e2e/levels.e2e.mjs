@@ -6,6 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { knowMuchOfTheBook } from './lib/known-book.mjs';
+import { storeLevelNames } from './lib/level-names.mjs';
 import { closeSettings, openSettingsAt } from './lib/settings.mjs';
 import { assertNoMovement, layoutsByState } from './marks.e2e.mjs';
 
@@ -211,4 +212,47 @@ export async function levelOffThePath(ctx) {
   const focused = await page.evaluate(() => window.__e2e.root().querySelector('.hl-pressed').dataset.word);
   await page.key('4');
   await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '3', { message: 'marked with 4' }, focused);
+}
+
+const PATH_OF_FIVE = ['Unknown', 'Met once', 'Learning', 'Nearly', 'Known'];
+const PATH_OF_SIX = ['Unknown', 'Met once', 'Seen', 'Learning', 'Nearly', 'Known'];
+/** Levels with these names: Unknown first and Known last, as they always are. */
+const levelsNamed = (names) => names.map((name, i) => ({ ...FOUR_LEVELS[0], id: i === 0 ? 0 : i === names.length - 1 ? 2 : [1, 3, 4, 5][i - 1], name }));
+
+/**
+ * The names stand on the level buttons wherever they fit, whole and on two lines at most, and a row they do not fit in
+ * shows "Aa" (number 23 of the design session on five levels, Ane, 28 Dec 2026). Settings says when they do not fit.
+ */
+export async function namesStandOnFiveLevelButtonsWhereTheyFit(ctx) {
+  for (const { names, width, fit } of [
+    { names: PATH_OF_FIVE, width: 390, fit: true },
+    { names: PATH_OF_FIVE, width: 360, fit: true },
+    { names: PATH_OF_SIX, width: 360, fit: false },
+    // On a computer Ignore shares the word panel's row, so five names have no room there.
+    { names: PATH_OF_FIVE, width: 1280, fit: false },
+    { names: ['Unknown', 'Learning', 'Known'], width: 1280, fit: true },
+  ]) {
+    const mobile = width < 600;
+    const where = `${names.length} levels, ${width} px`;
+    const page = await ctx.newPage({ width, height: 780, mobile });
+    await page.goto(ctx.appUrl);
+    await page.evaluate((levels) => localStorage.setItem('hilight-levels', JSON.stringify(levels)), levelsNamed(names));
+    await storeLevelNames(page, 'names-chosen');
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books.spanish);
+    const word = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((span) => window.__e2e.inView(span) && span.dataset.level === '0')));
+    await (mobile ? page.longPress(word.x, word.y) : page.key('Tab'));
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the word panel' });
+    await page.settled({ atLeast: 300 });
+    const buttons = await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band-row > button[data-slides] > .level-mark')].map((mark) => ({ said: mark.textContent, whole: mark.scrollWidth <= mark.clientWidth && mark.scrollHeight <= mark.clientHeight })));
+    assert.deepEqual(buttons.map(({ said }) => said), fit ? names : names.map(() => 'Aa'), where);
+    assert.ok(buttons.every(({ whole }) => whole), `${where}: no name is cut`);
+    if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/names-${names.length}-${width}.png`);
+    await page.clickButton('Close', { within: '.hl-popup' });
+    await openSettingsAt(page, 'marking');
+    await page.settled({ atLeast: 300 });
+    const says = await page.evaluate(() => document.querySelector('.settings-book').innerText.includes('to fit on the buttons'));
+    assert.equal(says, !fit, `${where}: Settings says so only when the names do not fit`);
+    await page.close();
+  }
 }

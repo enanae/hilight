@@ -31,9 +31,9 @@ export const ACTION_KEYS = {
   wholePhrase: 'W',
   /** Add the word to the reader's lists. */
   lists: '+',
-  /** Not sure yet, did not know (Sort's Not sure, Practice's Did not know). */
+  /** Not sure yet, did not know (Sort's Unknown, Practice's Did not know and I don’t know). */
   notKnown: 'ArrowLeft',
-  /** Know it (Sort's Know it, Practice's Knew it). */
+  /** Know it (Sort's Known, Practice's Knew it). */
   known: 'ArrowRight',
   /** Switch Next and Previous between every word and the Unknown and highlighted words (word-mode.ts stopAtKnown). */
   everyWord: 'M',
@@ -47,7 +47,7 @@ export type Action = keyof typeof ACTION_KEYS;
 
 /**
  * A second key that does the same. A and D stand for ← and → wherever a left hand on the letters would have to reach
- * for them (Ane, 27 Dec): Not sure and Know it here, and the words beside the open one (arrowKeyOf). + has no key of its own on a Czech, Hungarian or Hindi keyboard, nor on a Japanese one
+ * for them (Ane, 27 Dec): Unknown and Known in Sort, and the words beside the open one (arrowKeyOf). + has no key of its own on a Czech, Hungarian or Hindi keyboard, nor on a Japanese one
  * that types kana (27 Dec), and a browser does not tell which keyboard it is: C, as in collect, is there on all of them.
  */
 export const SECOND_KEYS = { lists: 'C', notKnown: 'A', known: 'D' } as const;

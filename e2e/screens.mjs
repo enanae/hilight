@@ -27,6 +27,8 @@
  * --reach            beside the pictures, reach.json: every control a reader can press and its box (e2e/lib/reach.mjs),
  *                     for tools/reach-report.mjs
  * --spacing          beside the pictures, spacing.json: the space above every Close and step back (e2e/lib/spacing.mjs)
+ * --edges            beside the pictures, edges.json: where titles, text and boxes begin (e2e/lib/edges.mjs)
+ * --centring         beside the pictures, centring.json: icons and names off the middle of their button (e2e/lib/centring.mjs)
  * --fit              beside the pictures, fit.json: every place where content does not fit its space (e2e/lib/fit.mjs),
  *                     for tools/fit-report.mjs
  * --faces            beside the pictures, faces.json: the typeface that drew each visible piece of text (e2e/lib/fonts-used.mjs),
@@ -56,6 +58,8 @@ import { fontsUsed } from './lib/fonts-used.mjs';
 import { controlsOnPage } from './lib/reach.mjs';
 import { STEPS_SCENES } from './lib/steps-scenes.mjs';
 import { lastButtonSpaces } from './lib/spacing.mjs';
+import { edgesOnPage } from './lib/edges.mjs';
+import { centringOnPage, offCentre } from './lib/centring.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
@@ -89,6 +93,8 @@ function parseArgs(argv) {
     else if (arg === '--top-blur') options.topBlur = true;
     else if (arg === '--styles') options.styles = true;
     else if (arg === '--spacing') options.spacing = true;
+    else if (arg === '--edges') options.edges = true;
+    else if (arg === '--centring') options.centring = true;
     else if (arg === '--fit') options.fit = true;
     else if (arg === '--faces') options.faces = true;
     else if (arg === '--reach') options.reach = true;
@@ -1206,7 +1212,7 @@ const SCENES = [
         const due = Date.now() - 1000;
         const level = Number(window.__e2e.levelsOf('casa')[0]);
         const later = Date.now() + 30 * 86_400_000;
-        const es = { cocina: { box: 0, due, step: 0, level }, casa: { box: 1, due, step: 1, level }, era: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, ser: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, hablar: { box: 2, due, step: 2, level }, hablaba: { box: 2, due, step: 2, level } };
+        const es = { cocina: { box: 1, due, step: 0, level }, casa: { box: 1, due, step: 1, level }, era: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, ser: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, hablar: { box: 2, due, step: 2, level }, hablaba: { box: 2, due, step: 2, level } };
         return window.__e2e.givePractice({ es });
       });
       await page.openPlace('Practice');
@@ -1459,7 +1465,7 @@ const SCENES = [
       // The start page is behind the shelf's "Home" tile now (no Close book on the desk).
       await page.moreBooks();
       ctx.current = null;
-      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current'), { message: 'the start page with Continue reading' });
+      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home-go'), { message: 'the start page with Continue reading' });
       await pause(page, 300);
       await ctx.capture('start-returning');
       await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .upload-links'), { message: 'the start screen with its links' });
@@ -1495,7 +1501,7 @@ const SCENES = [
       if (await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null)) await page.clickButton('Close', { within: '#footline' }).catch(() => {});
       await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel closed' });
       await pause(page, 300);
-      const practiceRow = await startRow('Practice');
+      const practiceRow = await startRow('Choose words to practise');
       await pause(page, 200);
       await page.click(practiceRow.x, practiceRow.y);
       await page.waitFor(() => document.querySelector('.practice-content[open], dialog[open]'), { message: 'Practice open' });
@@ -1931,21 +1937,24 @@ async function main() {
     const fontsFound = [];
     const reachFound = [];
     const spacingFound = [];
+    const edgesFound = [];
+    const centringFound = [];
     let liveRequests = 0;
     const minWords = { es: options.books.es ? 800 : 150, ar: options.books.ar ? 800 : 150, ja: 300 };
 
     const newPage = async (size) => {
-      const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
+      // A profile of its own, as the browser tests have: a tab writes its reading place as it closes, which can be after
+      // the next tab has started, and then the laptop's book was open at the page the phone's scene ended on.
+      const { browserContextId } = await connection.send('Target.createBrowserContext', { disposeOnDetach: true });
+      const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank', browserContextId });
       const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
       const page = new Page(connection, {
-        targetId, sessionId, mobile: size.mobile, width: size.width, height: size.height, origin: server.origin, fixtures,
+        targetId, sessionId, browserContextId, mobile: size.mobile, width: size.width, height: size.height, origin: server.origin, fixtures,
         live: { fonts: options.fonts, wiktionary: options.live },
       });
       await page.init();
-      await page.clearStorage();
       // A new reader is never told what changed since an earlier version (the app tells only readers with a reading place
-      // stored). On the tab's first page that is stored up front, as the app itself does for a new reader: a reading place
-      // the tab before still writes after the clear would bring the card over the menu button. A scene that removes it
+      // stored). On the tab's first page that is stored up front, as the app itself does for a new reader. A scene that removes it
       // and reloads still gets the card.
       await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
         source: `try { if (sessionStorage.getItem('e2e-first-page') === null) { sessionStorage.setItem('e2e-first-page', '1'); for (const k of ['hilight-told-quieter-screen', 'hilight-told-known-hidden']) if (localStorage.getItem(k) === null) localStorage.setItem(k, '1'); } } catch (e) {}`,
@@ -2007,7 +2016,7 @@ async function main() {
         if (SIZES[size].extra && scene.narrow) continue;
         if (!sceneWanted(scene, options.only)) continue;
         const dims = scene.narrow ?? SIZES[size];
-        // Every scene starts on a new tab with a new reader (storage cleared), so a scene taken alone with --only
+        // Every scene starts on a new tab with a new reader (a browser profile of its own), so a scene taken alone with --only
         // shows the same screen as in a run of every scene, and nothing one scene leaves open trips the next.
         const page = await newPage(dims);
         if (dims.homeScreen) await page.session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, right: 0, bottom: 34, left: 0 } });
@@ -2049,6 +2058,8 @@ async function main() {
             if (options.faces) fontsFound.push({ size, file, entries: await fontsUsed(page).catch((error) => [{ error: String(error) }]) });
             if (options.reach) reachFound.push({ size, file, ...(await controlsOnPage(page).catch(() => ({ controls: [] }))) });
             if (options.spacing) spacingFound.push({ size, file, buttons: await lastButtonSpaces(page) });
+            if (options.centring) centringFound.push({ size, file, buttons: offCentre(await centringOnPage(page)) });
+            if (options.edges) edgesFound.push({ size, file, ...(await edgesOnPage(page).catch((error) => ({ error: String(error) }))) });
             if (options.styles) writeFileSync(join(dir, file.replace(/\.png$/, '.styles.json')), JSON.stringify(await page.evaluate(computedStyles)));
             if (still && !(await page.evaluate(still))) {
               rmSync(join(dir, file), { force: true });
@@ -2121,10 +2132,8 @@ async function main() {
         liveRequests += wiktionary.length;
         if (process.env.SCREENS_DEBUG) for (const r of wiktionary) console.log(`    live: ${decodeURIComponent(r).slice(0, 160)}`);
         if (page.unexpectedRequests.length) console.log(`  blocked requests: ${page.unexpectedRequests.join(', ')}`);
-        // Left before the tab closes, so that what the page stores as it goes (the reading place) is written now and not
-        // into the next scene's cleared storage, where the card for readers from before would cover the menu button.
-        await page.goto('about:blank').catch(() => {});
         await page.close();
+        await connection.send('Target.disposeBrowserContext', { browserContextId: page.browserContextId }).catch(() => {});
       }
       // In a run of every scene, a state in the catalog that no scene lists is missing too.
       if (!options.only && !SIZES[size].extra) skipUnaccounted(CATALOG.map(([key]) => key), 'no scene takes it');
@@ -2136,6 +2145,8 @@ async function main() {
     if (options.fit) writeFileSync(join(options.out, 'fit.json'), JSON.stringify(fitFound, null, 1));
     if (options.faces) writeFileSync(join(options.out, 'faces.json'), JSON.stringify(fontsFound, null, 1));
     if (options.reach) writeFileSync(join(options.out, 'reach.json'), JSON.stringify(reachFound, null, 1));
+    if (options.centring) writeFileSync(join(options.out, 'centring.json'), JSON.stringify(centringFound, null, 1));
+    if (options.edges) writeFileSync(join(options.out, 'edges.json'), JSON.stringify(edgesFound, null, 1));
     if (options.spacing) writeFileSync(join(options.out, 'spacing.json'), JSON.stringify(spacingFound, null, 1));
     const count = results.filter((r) => r.file).length;
     const skipped = results.filter((r) => r.skipped).length;

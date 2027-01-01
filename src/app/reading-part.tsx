@@ -6,6 +6,8 @@
  */
 import { effect, untracked } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
+import { loadFamilies } from '../families/families';
+import { loadParadigms } from '../forms/paradigms';
 import { keepFillingIn } from '../phrases/fill-in';
 // Gives the reader its answers to taps, and hears of every change to the words.
 import './actions';
@@ -16,7 +18,7 @@ import { ChangedList } from './components/ChangedList';
 import { handleKeydown } from './shortcuts';
 import { language } from './state';
 import { watchForKnownWords } from './common-words-offer';
-import { saveAnswersFromLastVisit } from './sort';
+import { saveAnswersFromEarlierVersion } from './sort';
 import { startUseRecord } from './use-record';
 import { startDiary } from './diary';
 import { watchReading } from './reading-tracker';
@@ -61,7 +63,7 @@ export function startReading(): void {
   stopWorkOnClosedBooks(reader.book);
   // Words read past become Known, where the reader turned that on (R19 Q4).
   watchReadPast();
-  void saveAnswersFromLastVisit();
+  void saveAnswersFromEarlierVersion();
   // Reading time, for a request about words at risk that waits too long for a chapter end (story MA6).
   watchReadingTime(() => reader.book.peek() !== null);
 
@@ -84,12 +86,12 @@ export function startReading(): void {
     queueMicrotask(() => stopPreload());
     preloadLazyParts();
   });
-  // A noun's article in the word panel comes from the language's form tables (use-head-facts.ts): fetched once a book
-  // is open and the browser is idle, so that the first word looked up already has it.
+  // The files that the word panel reads an article, what a form adds, a word's parts and its family from: here before the
+  // first word is opened, so that its panel has it all at once.
   effect(() => {
     const lang = language.value;
     if (reader.book.value === null) return;
-    return prepareAhead('noun articles', () => import('../forms/noun-facts').then((m) => m.loadNounTables(lang)));
+    return prepareAhead('what the word panel shows', [() => loadParadigms(lang), () => loadFamilies(lang)]);
   });
   effect(() => {
     void reader.sectionIndex.value;

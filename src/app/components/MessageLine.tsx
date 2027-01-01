@@ -6,17 +6,18 @@
  */
 import { ACTION_KEYS } from '../action-keys';
 import type { ComponentChildren, JSX } from 'preact';
+import { useRef } from 'preact/hooks';
 import { language, levels, verticalShown } from '../state';
 import { levelSample } from '../../levels/sample';
 import type { Level } from '../../types';
 import type { LevelChange } from '../state';
 import { isLongMessage, levelInMessage, wordAndState } from '../message-words';
+import { useSwipeAway } from '../use-swipes';
 import { readingHand } from '../word-sheet';
 import { Icon } from './Icon';
 import { LevelMark } from './LevelMark';
 import { UndoButton } from './UndoButton';
 import { withBookText } from './BookText';
-import { swipeAway } from './swipe-away';
 
 export type MessageKind = 'word' | 'tip' | 'error' | 'notice';
 
@@ -123,6 +124,17 @@ function ChangeDrawn({ text, change }: { text: string; change: LevelChange }): J
   );
 }
 
+/** The line itself, which a swipe sideways puts away as its × does. */
+function MessageBox({ onClose, children, ...box }: { class: string; role?: 'alert' | undefined; onClose(): void; children: ComponentChildren }): JSX.Element {
+  const line = useRef<HTMLDivElement>(null);
+  useSwipeAway(line, onClose);
+  return (
+    <div ref={line} {...box}>
+      {children}
+    </div>
+  );
+}
+
 export function MessageLine(props: MessageLineProps): JSX.Element {
   const { text, kind, undo, action, onClose, change } = props;
   const said = props.undoHolds && undo && !change ? wordAndState(text) : null;
@@ -131,7 +143,7 @@ export function MessageLine(props: MessageLineProps): JSX.Element {
   const mark = change ? null : <KindMark kind={kind} text={text} level={props.level} tipMark={props.tipMark} />;
   const classes = ['message-line', `message-line-kind-${kind}`, readingHand.value === 'left' && 'message-line-left-hand', verticalShown.value && 'message-line-vertical', action && isLongMessage(text) && 'message-line-long', props.class].filter(Boolean).join(' ');
   return (
-    <div class={classes} role={kind === 'error' ? 'alert' : undefined} {...swipeAway(() => onClose())}>
+    <MessageBox class={classes} role={kind === 'error' ? 'alert' : undefined} onClose={onClose}>
       <button type="button" class="message-line-close" aria-label={props.closeLabel ?? 'Dismiss'} title={props.closeLabel ?? 'Dismiss'} onClick={onClose}>
         <Icon name="close" size={16} />
       </button>
@@ -144,7 +156,7 @@ export function MessageLine(props: MessageLineProps): JSX.Element {
           <span class="btn-label">{action.label}</span>
         </button>
       )}
-    </div>
+    </MessageBox>
   );
 }
 
@@ -153,7 +165,7 @@ function UndoLine(props: MessageLineProps & { parts: NonNullable<ReturnType<type
   const { text, parts, undo, onClose } = props;
   const classes = ['message-line', 'message-line-undo-wide', `message-line-kind-${props.kind}`, readingHand.value === 'left' && 'message-line-left-hand', props.class].filter(Boolean).join(' ');
   return (
-    <div class={classes} {...swipeAway(() => onClose())}>
+    <MessageBox class={classes} onClose={onClose}>
       <button type="button" class="btn btn-secondary btn-small undo-button message-line-undo" aria-keyshortcuts={ACTION_KEYS.undo} title={`Undo ${text}`} onClick={undo}>
         <span class="btn-label message-line-undo-label">
           <span>Undo</span> <WordNamed word={parts.word} />
@@ -166,6 +178,6 @@ function UndoLine(props: MessageLineProps & { parts: NonNullable<ReturnType<type
       <button type="button" class="message-line-close" aria-label={props.closeLabel ?? 'Dismiss'} title={props.closeLabel ?? 'Dismiss'} onClick={onClose}>
         <Icon name="close" size={16} />
       </button>
-    </div>
+    </MessageBox>
   );
 }

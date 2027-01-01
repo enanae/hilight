@@ -24,7 +24,7 @@
 .house-mark {
   flex: none;
   width: auto;
-  height: 1.625rem;
+  height: 1.375rem;
 }
 /* In the Home tile of the shelf, at the size of a cover; in the menu, as wide as the other rows' icons (.desk-icon). */
 .home-mark {

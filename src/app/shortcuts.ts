@@ -15,7 +15,7 @@ import { bookLevelsOpen, closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen 
 import { openText } from './focus';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
-import { moveAfterMark, startWordMode, stepRule, switchEveryWord } from './word-mode';
+import { moveAfterMark, openPanelToChange, startWordMode, stepRule, switchEveryWord } from './word-mode';
 import { shownLevels } from './level-order';
 import { openSort } from './sort';
 import { closePopup, shownPhrase } from './phrase-selection';
@@ -237,6 +237,12 @@ export const SHORTCUTS: Shortcut[] = [
     },
   },
   {
+    // E as in edit: W and P belong to the word panel and the book.
+    mode: 'reading', section: 'General', keys: ['e', 'E'], label: 'E',
+    help: 'Choose what is on the word panel', letter: true, needsClosedPanels: true, needsBook: true,
+    run: openPanelToChange,
+  },
+  {
     mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K',
     get help() {
       return `Mark the unknown words of this ${sectionNoun(reader.book.value)} as known (other levels stay)`;
@@ -291,7 +297,7 @@ export const SHORTCUTS: Shortcut[] = [
   {
     // Pressed by the cards themselves (StepCard.tsx, sort-keys.ts).
     mode: 'popup', section: 'General', keys: [], label: `← → / ${SECOND_KEYS.notKnown} ${SECOND_KEYS.known}`,
-    help: 'Did not know and Knew it in Practice, Not sure and Know it in Sort',
+    help: 'Did not know (or I don’t know) and Knew it in Practice, Unknown and Known in Sort',
     run: () => {},
   },
   {
@@ -481,6 +487,16 @@ function pressesBarButton(event: KeyboardEvent): boolean {
   return target !== null && isToolbarButton(target) && target.matches(':focus-visible');
 }
 
+/**
+ * Enter on an answer to "Mark 45 words as Known?" at the chapter's end, while it is on screen: the browser presses it.
+ * The app moves focus there when the question is asked, also after a click, and Enter then opened a word instead of
+ * answering (29 Dec 2026).
+ */
+function answersMarkRest(event: KeyboardEvent): boolean {
+  const target = deepTarget(event);
+  return event.key === 'Enter' && target instanceof HTMLElement && target.matches('.hl-mark-rest-yes, .hl-mark-rest-keep') && reader.endControls(true).includes(target);
+}
+
 /** Keys the browser scrolls with, in the element that has focus. */
 const SCROLL_KEYS = new Set(['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End']);
 
@@ -612,7 +628,7 @@ export function handleKeydown(event: KeyboardEvent): void {
   }
   // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.
   if (event.key === 'Escape' && panel.value === null && (isKeyboardControl(event) || isToolbarButton(event.target))) (deepTarget(event) as HTMLElement).blur();
-  if (tabAlongChapterEnd(event) || tabAmongBars(event) || pressesBarButton(event)) return;
+  if (tabAlongChapterEnd(event) || tabAmongBars(event) || pressesBarButton(event) || answersMarkRest(event)) return;
   sendScrollKeyToText(event);
   if (CONTROL_KEYS.has(event.key) && (isKeyboardControl(event) || isLightSurfaceControl(event.target))) return;
   const mode = 'reading';

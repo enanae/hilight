@@ -32,4 +32,11 @@ describe('Korean words Kiwi reads as another one spelled alike', () => {
     expect(read('큰아빠는', pieces(['크', 'VA', 0, 1], ['ᆫ', 'ETM', 0, 1], ['아빠', 'NNG', 1, 2], ['는', 'JX', 3, 1]))).toEqual(['큰아빠/NNG', '는/JX']);
     expect(read('큰 아빠', pieces(['크', 'VA', 0, 1], ['ᆫ', 'ETM', 0, 1], ['아빠', 'NNG', 2, 2]))).toEqual(['크/VA', 'ᆫ/ETM', '아빠/NNG']);
   });
+
+  it('들은 and 들을 written onto a noun are its plural, and written apart "heard"', () => {
+    const at = (gap: number, ending: string) => pieces(['극장', 'NNG', 0, 2], ['듣', 'VV-I', 2 + gap, 1], [ending, 'ETM', 3 + gap, 1]);
+    expect(read('극장들은', at(0, '은'))).toEqual(['극장/NNG', '들/XSN', '은/JX']);
+    expect(read('극장들을', at(0, '을'))).toEqual(['극장/NNG', '들/XSN', '을/JKO']);
+    expect(read('소식 들은', at(1, '은'))).toEqual(['극장/NNG', '듣/VV-I', '은/ETM']);
+  });
 });

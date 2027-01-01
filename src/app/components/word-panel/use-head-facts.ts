@@ -6,11 +6,11 @@
  */
 import { readingDescriptionOf } from '../../../languages/reading/all';
 import { useEffect, useState } from 'preact/hooks';
-import { loadedParadigms, loadParadigms, type ParadigmTable } from '../../../forms/paradigms';
 import { nounFactsFromTable } from '../../../forms/noun-facts';
 import { articleFor, factsFor, genderBehindArticle, isProperNoun, showsArticles, type HeadFacts } from '../../../dictionary/head-facts';
 import { fetchHeadFacts, keptHeadFacts } from '../../../dictionary/word-history';
 import { showsHanja } from '../../state';
+import { useFormTables } from '../../use-language-file';
 
 export interface ShownHeadFacts {
   article: string | null;
@@ -49,19 +49,6 @@ function afterFor(language: string, facts: HeadFacts): string | null {
   return facts.genders.length === 1 ? (GENDER_NAMES[facts.genders[0]!] ?? null) : null;
 }
 
-/** The language's form tables once fetched; asked for here, and drawn again when they arrive. */
-function useLoadedParadigms(language: string, wantedNow: boolean): ParadigmTable | null {
-  const [, arrived] = useState(0);
-  const table = loadedParadigms(language);
-  useEffect(() => {
-    if (table || !wantedNow || !showsArticles(language)) return;
-    let live = true;
-    void loadParadigms(language).then((found) => live && found && arrived((n) => n + 1));
-    return () => void (live = false);
-  }, [language, table, wantedNow]);
-  return table;
-}
-
 /**
  * `page`: the word's Wiktionary page (its dictionary form as the dictionary spells it); null while it is not known.
  * `name`: the panel shows the word as a name, which takes no article or plural.
@@ -72,7 +59,7 @@ function useLoadedParadigms(language: string, wantedNow: boolean): ParadigmTable
 export function useHeadFacts(language: string, page: string | null, partOfSpeech: string | null, guess: string | null = null, name = false): ShownHeadFacts {
   const beside = besideTheWord(language);
   const word = page ?? guess;
-  const table = useLoadedParadigms(language, word !== null);
+  const table = useFormTables(language, word !== null && showsArticles(language)) ?? null;
   const local = word !== null && wanted(language, partOfSpeech) ? nounFactsFromTable(language, table, word, partOfSpeech) : undefined;
   const asked = page !== null && wanted(language, partOfSpeech) && local === undefined;
   const shown = (all: Parameters<typeof factsFor>[0] | null | undefined): ShownHeadFacts => {

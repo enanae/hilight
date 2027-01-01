@@ -11,7 +11,7 @@
 import { levelOf } from '../levels/config';
 import { piecesOf } from './phrase-selection';
 import { vocabulary } from '../vocab/vocabulary';
-import type { VocabChange } from '../types';
+import type { Level, VocabChange } from '../types';
 import { say } from './announce';
 import { language, levels } from './state';
 import { keepReadingOf } from './context-word';
@@ -45,7 +45,9 @@ export function levelSetBy(source: LevelSource, span: HTMLElement | null): void 
  * Set a word's level with its source told, and forget the source once the level is stored, so that a level that
  * was already the word's (no change follows) does not lend its source to a later change.
  */
-export async function setLevelBy(source: LevelSource, span: HTMLElement, set: () => Promise<void>): Promise<void> {
+export async function setLevelBy(source: LevelSource, span: HTMLElement, level: Level, set: () => Promise<void>): Promise<void> {
+  // Unknown pressed on an Unknown word takes no level from the word its definition belongs to (context-word.ts).
+  if (level === 0 && vocabulary.level(language.peek(), span.dataset.word ?? '') === 0) return;
   levelSetBy(source, span);
   // A level given to the word a spelling follows here sticks to the spelling (context-word.ts).
   keepReadingOf(language.peek(), span);

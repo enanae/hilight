@@ -14,7 +14,7 @@ export const timeouts = { phoneSaysWhichWordsComeNext: 240_000 };
 
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${process.env.E2E_THEME ?? 'light'}-${name}.png`) : null);
 const START = '.practice-content:is([open], .practice-column) .practice-make';
-const PRACTICE_ROW = '#upload-area .start-group-card[aria-label="Your words"]';
+const PRACTICE_ROW = '#upload-area .home-practise';
 
 /** A book with seven of its words marked, two more than the new words of one day, in the colours of E2E_THEME. */
 async function openWithWords(ctx, size) {
@@ -39,10 +39,8 @@ async function openStart(page) {
 const buttons = (page) => page.evaluate(() => [...document.querySelectorAll('.practice-actions > button:not(.practice-prev)')].map((b) => ({ text: b.textContent.trim(), main: b.classList.contains('btn-primary') })));
 
 /** The ways on, once today is done and two words are left. */
-const LEFT_TODAY = [
-  { text: 'Continue reading', main: true },
-  { text: 'Practise 2 more', main: false },
-];
+const GO_ON = { text: 'Continue reading', main: true };
+const MORE = { text: 'Practise 2 more', main: false };
 const tomorrow = (page) => page.evaluate(() => [...document.querySelectorAll('.practice-tomorrow .level-mark')].map((word) => word.textContent));
 
 async function doneForToday(ctx, size, name) {
@@ -57,7 +55,7 @@ async function doneForToday(ctx, size, name) {
   await shot(page, `${name}-2-end`);
   assert.equal(await page.evaluate(() => document.querySelector('.practice-done')?.innerText.replace(/\s+/gu, ' ')), 'Today Done for today');
   assert.deepEqual(await tomorrow(page), ['miraba', 'vivía'], 'the two words left are shown under it');
-  assert.deepEqual(await buttons(page), LEFT_TODAY);
+  assert.deepEqual(await buttons(page), [MORE, GO_ON], 'the way back to the book stands where Next was');
   await page.clickButton('Continue reading', { within: '.practice' });
   await page.waitFor(() => !document.querySelector('.practice'), { message: 'back at the book' });
 
@@ -66,9 +64,9 @@ async function doneForToday(ctx, size, name) {
   assert.ok(await page.evaluate(() => document.querySelector('.practice-done')), 'opened again, Practice says that today is done');
   assert.doesNotMatch(await page.evaluate(() => document.querySelector('.practice').textContent), DUE_OR_NEW);
   assert.deepEqual(await tomorrow(page), ['miraba', 'vivía'], 'the two words left are shown under it');
-  assert.deepEqual(await buttons(page), LEFT_TODAY);
+  assert.deepEqual(await buttons(page), [GO_ON, MORE]);
   // Everything else there is to practise is one step further in, and Practice's title leads back.
-  await page.clickButton('Choose words to practise', { within: '.practice' });
+  await page.evaluate(() => document.querySelector('.practice-content .practice-make').click());
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'the rows to choose from' });
   await page.settled({ atLeast: 300 });
   await shot(page, `${name}-5-choose`);
@@ -79,7 +77,7 @@ async function doneForToday(ctx, size, name) {
   await page.settled({ atLeast: 400 });
   await shot(page, `${name}-3-home`);
   // From Home, Continue reading opens the book again.
-  await page.clickButton('Practice', { within: '#upload-area', partial: true });
+  await page.clickButton('Done for today', { within: '#upload-area' });
   await page.waitFor((start) => document.querySelector(start), { message: "Practice's start over Home" }, START);
   await page.clickButton('Continue reading', { within: '.practice' });
   await page.waitForBook({ timeout: 15_000 });
@@ -108,11 +106,11 @@ export async function phoneHomeAndPracticeCountTheSame(ctx) {
   await page.key('Escape');
   await page.settled({ atLeast: 300 });
   await page.key('h');
-  const offered = await page.waitFor((row) => /phrase/.test(document.querySelector(row)?.textContent ?? '') && document.querySelector('.start-round').textContent.trim(), { message: 'Home counts the phrase' }, PRACTICE_ROW);
+  const offered = await page.waitFor((row) => /phrase/.test(document.querySelector(row)?.textContent ?? '') && document.querySelector('.home-practise').textContent.trim(), { message: 'Home counts the phrase' }, PRACTICE_ROW);
   assert.equal(offered, 'Practise 2 words and 1 phrase');
   await page.settled({ atLeast: 400 });
   await shot(page, 'phone-counts-1-home');
-  await page.clickButton('Practice', { within: '#upload-area' });
+  await page.clickButton('Choose words to practise', { within: '#upload-area', reveal: true });
   await page.waitFor((start) => document.querySelector(start), { message: "Practice's start over Home" }, START);
   await chooseDueOrNew(page);
   await shot(page, 'phone-counts-2-practice');
@@ -158,7 +156,7 @@ export async function phoneSaysWhichWordsComeNext(ctx) {
   await shot(page, 'phone-many-2-end');
   assert.match(await page.evaluate(() => document.querySelector('.practice-end-title').textContent), /practised today$/);
   assert.equal(await page.evaluate(() => document.querySelector('.practice-done')), null, 'no tick while words wait');
-  const [main, more] = await buttons(page);
+  const [more, main] = await buttons(page);
   assert.deepEqual(main, { text: 'Continue reading', main: true });
   assert.match(more.text, /^Practise 5 more/);
   await page.clickButton('Close', { within: '.practice-content' });

@@ -4,6 +4,7 @@
  * do i still get notifs of the mark i put on a word"): the drawn mark is the sign.
  */
 import assert from 'node:assert/strict';
+import { frames } from './lib/drawn-frames.mjs';
 
 export const knownDefects = {};
 
@@ -78,5 +79,23 @@ export async function laptopClickOnAVocabularyRowsWordDrawsTheMarkWithNoMessage(
   await settle(page, 600);
   await shot(page, 'vocab-row-click');
   assert.equal(await messageLines(page), 0, 'no message after the click');
+  await page.close();
+}
+
+/** A mark that is painted whole before it is drawn on flashes: seen in the film of Sort of 30 December 2026. */
+export async function laptopMarkInAVocabularyRowIsDrawnFromItsFirstPicture(ctx) {
+  const page = await openBook(ctx, { ...LAPTOP, motion: true });
+  const target = await unmarkedWord(page);
+  await page.click(target.x, target.y, { pointer: 'mouse' });
+  await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: 'the click set Learning' }, target.word);
+  await page.openPlace('Vocabulary');
+  await page.waitFor((w) => document.querySelector(`#vocab-panel .vb-row[data-key="${w}"] .vb-row-word`), { message: 'the row' }, target.word);
+  await settle(page, 600);
+  const row = `document.querySelector('#vocab-panel .vb-row[data-key="${target.word}"] .vb-row-word')`;
+  const word = await page.evaluate(`window.__e2e.rect(${row})`);
+  const { seen } = await frames(page, `() => { const word = ${row}; return { level: word.dataset.level, drawing: word.getAnimations().length > 0 }; }`, () => page.click(word.x, word.y, { pointer: 'mouse' }));
+  const first = seen.find((picture) => picture.level === '2');
+  assert.ok(first, 'the click set Known');
+  assert.ok(first.drawing, 'the first picture with the new level is the beginning of its mark');
   await page.close();
 }

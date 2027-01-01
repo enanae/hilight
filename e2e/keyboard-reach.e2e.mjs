@@ -157,7 +157,8 @@ export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
 
   // Practice: L, then the arrows choose what to practise, and Enter starts it.
   await page.key('l');
-  await page.waitFor(() => document.querySelector('#practice-column .practice-start'), { message: 'L opened Practice' });
+  // Shown once the pages ahead are read (PracticeView, startReady): before that, their row can still come in.
+  await page.waitFor(() => document.querySelector('#practice-column:not(.not-ready) .practice-start'), { message: 'L opened Practice' });
   let cell = await chosenCell();
   assert.ok(cell && cell.pressed === 'true' && cell.ring, `focus starts on the chosen choice, with its ring (${JSON.stringify(cell)})`);
   const firstChoice = cell.text;
@@ -213,7 +214,7 @@ export async function everyMenuRowHasAKey(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.openDesk();
   const chips = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((row) => row.querySelector('kbd')?.dataset.key ?? null));
-  assert.deepEqual(chips, ['V', 'L', 'S', 'A', 'T', 'G', 'B', ',', '?', 'H'], 'a key on every row');
+  assert.deepEqual(chips, ['V', 'L', 'S', 'A', 'E', 'T', 'G', 'B', ',', '?', 'H'], 'a key on every row');
 
   // From the open menu, as a reader who has just read the key there.
   await page.key('a');

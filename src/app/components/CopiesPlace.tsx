@@ -19,6 +19,7 @@ import { formatCount, joinAnd } from '../format';
 import { pressWord } from '../input-modality';
 import { languageName, levels, modal, openSettingsAt, vocabularyVersion } from '../state';
 import { Modal } from './Modal';
+import { FrameSlot } from './frame/FrameSlot';
 import { PlacedMessage } from './PlacedMessage';
 import { knownName, levelName, RecentChanges } from './copies/RecentChanges';
 import { MoveSteps, moveButtonName } from './copies/MoveSteps';
@@ -66,9 +67,11 @@ function CopiesMain(): JSX.Element {
         <p class="copies-last">{lastCopyLine()}</p>
         <p class="ink-note">{aboutBackups(riskClues(), lastCopySaved() !== undefined && changesSinceBackup() === 0)}</p>
         <div class="copies-actions">
-          <button type="button" class="btn btn-primary" onClick={save}>
-            Back up now
-          </button>
+          <FrameSlot name="last-start">
+            <button type="button" class="btn btn-primary" onClick={save}>
+              Back up now
+            </button>
+          </FrameSlot>
           <button type="button" class="btn btn-secondary" onClick={() => input.current?.click()}>
             Restore from backup
           </button>

@@ -5,13 +5,18 @@
    The card is a joined column like any other: its rows sit inside the track with the track's corner less the inset,
    so the chosen row's outline follows the card's rounded corners (Ane, 10 Dec: a square frame clipped by a
    round card looked unfinished). */
+.practice-sources.practice-sources {
+  background-color: var(--layer-card);
+}
 .practice-sources > .practice-source {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   row-gap: var(--gap-parts);
   min-height: 56px;
-  padding: var(--space-4) var(--space-5);
+  /* The text 16 px inside the card, whose rows lie inside its track. */
+  --side: calc(var(--space-6) - var(--track-inset));
+  padding: var(--space-4) var(--side);
 }
 /* A choice to press, so the device's face (style guide 6; Ane 14 Dec). */
 .practice-source-name {
@@ -84,7 +89,7 @@
 .word-stairs-step {
   margin-inline-start: 1px;
   border-start-start-radius: 8px;
-  background: var(--fill);
+  background: var(--fill-strong);
 }
 .word-stairs-step.known {
   padding: 6px 4px;
@@ -278,6 +283,10 @@
 }
 .practice-tomorrow > .practice-source-samples {
   margin-top: 0;
+}
+/* The words are what the line is for: in ink, though the line around them is muted. */
+.practice-tomorrow .level-mark {
+  color: var(--text);
 }
 .practice-calendar {
   display: flex;

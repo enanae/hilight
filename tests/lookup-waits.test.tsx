@@ -47,7 +47,7 @@ describe('placeholders while a definition loads', () => {
     const line = popup.querySelector('.word-panel-low-gloss')!;
     expect(line.textContent).toBe('Looking up…');
     // Shown only after a wait worth showing (motion round 8).
-    expect(line.classList.contains('hl-wait-words')).toBe(true);
+    expect(line.querySelector('.hl-wait-words')?.textContent).toBe('Looking up…');
   });
 
   it('are not shown for an entry this session has already read from the cache', async () => {
@@ -59,7 +59,7 @@ describe('placeholders while a definition loads', () => {
   });
 
   it('are a quiet line in a word\'s entry, which is skipped for a remembered entry', async () => {
-    const props = { language: 'es', book: null, splitting: 0, note: null, chapterOf: null, onReadThere: () => {}, family: null, backLabel: 'Back to list', onBack: () => {}, onOpenWord: () => {} };
+    const props = { language: 'es', book: null, splitting: 0, note: null, chapterOf: null, onReadThere: () => {}, family: null, back: null, onOpenWord: () => {} };
     const { container, unmount } = render(<WordSheet {...props} group={{ key: 'nube', words: [{ word: 'nube', level: 0 }] }} />);
     expect(container.querySelector('.vb-entry-meaning')?.textContent).toContain('Looking up the definition…');
     unmount();

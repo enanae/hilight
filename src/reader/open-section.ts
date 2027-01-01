@@ -3,6 +3,7 @@
  * shown in, and which move through the book is the latest. It is changed only through the functions here, so that
  * whoever asks "who closes this?" or "who takes the screen away?" finds every answer in one list (reader.ts calls them).
  */
+import { stopGlide } from '../glide';
 import { signal, type ReadonlySignal } from '@preact/signals-core';
 import type { Section } from '../types';
 import type { RowFrame } from './chapter-rows';
@@ -97,6 +98,7 @@ export function createOpenSection(): OpenSection {
     isLatest: (move) => move === latest,
 
     jumped() {
+      stopGlide();
       if (!readingOn) jumps.value++;
     },
     readOn(move) {

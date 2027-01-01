@@ -2,10 +2,10 @@
  * What the cache holds for a word as the panel and fetch-ahead ask for it, by how it is printed (see casing.ts and arabic-vowels.ts),
  * without looking anything up. Apart from lookup.ts so that tests that stand in for lookups keep these.
  */
-import type { DictionaryEntry } from '../types';
+import type { DictionaryEntry, LookupResult } from '../types';
 import { presentAfter, vowelledPrint, vowelSource } from './arabic-vowels';
 import { casingSource, lookupCasing, opensSentence } from './casing';
-import { isDefinitionCached, memoryKey, remembers, sourceOf } from './definition-memory';
+import { hasNoEntry, isDefinitionCached, memoryKey, remembers, sourceOf } from './definition-memory';
 
 /** How a word is printed: its text, whether it opens a sentence, and the text before it in its sentence. */
 type Print = { printed?: string | undefined; opening?: boolean | undefined; before?: string | undefined };
@@ -22,6 +22,13 @@ export function printSource(language: string, word: string, { printed, opening, 
  */
 export function peekLookup(language: string, word: string, print: Print = {}): DictionaryEntry | null {
   return remembers(memoryKey(printSource(language, word, print), language, word));
+}
+
+/** The same as an answer: "not found" too, when the dictionary has said so in this session. */
+export function peekAnswer(language: string, word: string, print: Print = {}): LookupResult | null {
+  const entry = peekLookup(language, word, print);
+  if (entry) return { ok: true, entry };
+  return hasNoEntry(memoryKey(printSource(language, word, print), language, word)) ? { ok: false, reason: 'not-found' } : null;
 }
 
 /** Whether lookupWord has the word's entry cached, for a word printed as `printed` (see casing.ts). */

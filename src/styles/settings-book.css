@@ -28,18 +28,13 @@
 .settings-book .modal-header > .toolbar-btn {
   margin-inline-start: auto;
 }
-.settings-book .modal-header h2 {
-  font-family: var(--font-book);
-  font-size: var(--text-xl);
-  font-weight: 600;
-}
 .settings-book .modal-body {
   flex: 1;
   padding: 0;
   /* A tab too short to scroll keeps the scrollbar's room: the tabs and buttons stay put from tab to tab. */
   scrollbar-gutter: stable;
   background: var(--paper);
-  /* A sideways swipe turns the page (use-swipe-to-turn.ts): the browser keeps only the scrolling up and down. */
+  /* A sideways swipe turns the page (swipe-to-turn.ts): the browser keeps only the scrolling up and down. */
   touch-action: pan-y;
   /* The page moved sideways under the finger, or turning in, is cut at the edge rather than scrolled to. */
   overflow-x: hidden;

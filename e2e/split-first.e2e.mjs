@@ -23,7 +23,7 @@ const SPLIT_TIMEOUT = { timeout: 180_000 };
 const inputFor = 'input[type="file"][accept*=".epub"]';
 const kept = (page) => page.evaluate(keptKorean);
 const words = () => window.__e2e.words().length;
-const covered = () => document.querySelector('.hl-loading-overlay.first:not(.lifting)') !== null;
+const covered = () => document.querySelector('.hl-loading-overlay.first') !== null;
 
 /** Choose the long book and wait until the pack has kept `parts` parts of it on the device. */
 async function openUntilKept(page, parts) {
@@ -47,7 +47,7 @@ export async function theBookWaitsUnderOneLoadingPageThenOpensAgainWithoutThePac
   await page.evaluate(() => {
     window.__seen = [];
     (function look() {
-      const overlay = document.querySelector('.hl-loading-overlay.first:not(.lifting)');
+      const overlay = document.querySelector('.hl-loading-overlay.first');
       const bar = overlay?.querySelector('.hl-opening-bar b');
       if (bar) window.__seen.push({ bar: parseFloat(bar.style.width), step: overlay.querySelector('[aria-current]')?.textContent ?? '', words: window.__e2e.words().length });
       requestAnimationFrame(look);

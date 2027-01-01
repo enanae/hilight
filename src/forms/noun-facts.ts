@@ -5,7 +5,7 @@
  */
 import { readingDescriptionOf } from '../languages/reading/all';
 import { articleFor, genderBehindArticle, isProperNoun, showsArticles } from '../dictionary/head-facts';
-import { loadParadigms, type Paradigm, type ParadigmTable } from './paradigms';
+import type { Paradigm, ParadigmTable } from './paradigms';
 import { primaryLanguage } from '../text/word-key';
 
 export interface TableNounFacts {
@@ -48,9 +48,4 @@ export function nounFactsFromTable(language: string, table: ParadigmTable | null
   const plurals = new Set(nouns.map((p) => p.cells.get('nom.pl') ?? null));
   const plural = readingDescriptionOf(code)?.wordPage?.besideTheWord === 'plural' && plurals.size === 1 && !pluralOnly ? noun.cells.get('nom.pl') ?? null : null;
   return { article, plural, after: genderBehindArticle(language, noun.word, one, pluralOnly) };
-}
-
-/** Fetch the language's form tables ahead, where its nouns show an article, so that the first word looked up has it. */
-export async function loadNounTables(language: string): Promise<void> {
-  if (showsArticles(language)) await loadParadigms(language);
 }

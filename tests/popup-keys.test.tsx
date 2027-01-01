@@ -26,7 +26,7 @@ vi.mock('../src/app/pressed-word', async (importOriginal) => {
     pressedWordRect: () => null,
     sentenceRect: () => null,
     pressedWordScroller: () => null,
-    scrollerOf: () => null,
+    scrollerOf: (span: HTMLElement) => span.closest('.epub-scroller'),
     wordPieces: (span: HTMLElement) => [span],
   };
 });
@@ -105,8 +105,8 @@ beforeEach(async () => {
   await vocabulary.set('es', [{ word: 'casa', level: 0 }]);
   pressed = wordSpan('casa');
   next = wordSpan('perro');
-  mocked.wordBeside.mockReturnValue({ span: next, onScreen: true });
-  mocked.wordOnLine.mockReturnValue({ span: next, onScreen: true });
+  mocked.wordBeside.mockReturnValue(next);
+  mocked.wordOnLine.mockReturnValue(next);
   mocked.rtl.value = false;
   mocked.vertical.value = false;
   document.addEventListener('keydown', handleKeydown);
@@ -156,7 +156,8 @@ describe('a level digit in the word-by-word mode', () => {
     expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 3);
   });
 
-  it('works with focus inside the popup too, and leaves Num Lock off and Ctrl or Cmd alone', () => {
+  it('works with focus inside the popup too, and leaves Num Lock off and Ctrl or Cmd alone', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     const popup = open();
     press({ key: 'End', code: 'Numpad1' }, popup);
     press({ key: '1', code: 'Digit1', metaKey: true }, popup);
@@ -257,6 +258,7 @@ describe('a level digit in the word-by-word mode', () => {
   });
 
   it('Unknown stays on the word with the setting, as a correction (owner, 2026-12-01)', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     moveAfterMark.value = true;
     open();
     press({ key: '1', code: 'Digit1' });
@@ -309,7 +311,8 @@ describe('+ in the layouts of different countries (27 Dec)', () => {
     expect(mocked.setLevel).not.toHaveBeenCalled();
   });
 
-  it('keeps the level where + is on its key, and takes = there', () => {
+  it('keeps the level where + is on its key, and takes = there', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     open();
     expect(pressing('hu', '=')).toBe('lists');
     expect(pressing('cz', '=')).toBe('lists');
@@ -376,7 +379,7 @@ describe('moving in the word-by-word mode', () => {
     const after = wordSpan('tarde');
     open();
     // Next passes over a known word: the reader finds "tarde", beyond it.
-    mocked.wordBeside.mockReturnValue({ span: after, onScreen: true });
+    mocked.wordBeside.mockReturnValue(after);
     press({ key: 'n', code: 'KeyN' });
     expect(defineWord).toHaveBeenLastCalledWith(after, 'step');
     pressed = after;
@@ -392,7 +395,7 @@ describe('moving in the word-by-word mode', () => {
     open();
     press({ key: 'n', code: 'KeyN' });
     pressed = next;
-    mocked.wordBeside.mockReturnValue({ span: third, onScreen: true });
+    mocked.wordBeside.mockReturnValue(third);
     press({ key: 'n', code: 'KeyN' });
     pressed = third;
     press({ key: 'p', code: 'KeyP' });
@@ -412,7 +415,7 @@ describe('moving in the word-by-word mode', () => {
     // A step along the text first: its way back is forgotten too.
     press({ key: 'n', code: 'KeyN' });
     pressed = next;
-    mocked.wordOnLine.mockReturnValue({ span: below, onScreen: true });
+    mocked.wordOnLine.mockReturnValue(below);
     press({ key, code: key });
     pressed = below;
     mocked.wordBeside.mockClear();
@@ -553,9 +556,14 @@ describe('moving in the word-by-word mode', () => {
   });
 
   it('scrolls the line of a next word that is not on screen to the middle, and opens it at once without closing the definition (R9)', () => {
-    mocked.wordBeside.mockReturnValue({ span: next, onScreen: false });
+    mocked.wordBeside.mockReturnValue(next);
     next.scrollIntoView = vi.fn();
     open();
+    const scroller = document.createElement('div');
+    scroller.className = 'epub-scroller';
+    next.replaceWith(scroller);
+    scroller.append(next);
+    next.getBoundingClientRect = () => new DOMRect(0, 900, 40, 20);
     press({ key: 'n', code: 'KeyN' });
     expect(next.scrollIntoView).toHaveBeenCalledWith({ block: 'center', inline: 'nearest', behavior: 'auto' });
     expect(defineWord).toHaveBeenCalledWith(next, 'step');

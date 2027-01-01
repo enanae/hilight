@@ -18,6 +18,8 @@ export const MOST_USED = {
   // In each language with a pack: words looked up there without end once passed every check of a pull request (23 Dec 2026).
   'looking words up with a language pack': ['pack-work-ends.e2e.mjs'],
   'going back from any place': ['back-steps.e2e.mjs'],
+  // Each of them watched in every picture from the press to rest.
+  'nothing jumps or flashes': ['every-picture.e2e.mjs'],
 };
 
 export const mostUsedFiles = () => Object.values(MOST_USED).flat();

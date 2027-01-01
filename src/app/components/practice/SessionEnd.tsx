@@ -73,9 +73,8 @@ interface Props {
   wordsIn: string | null;
   /** The main button: "Continue reading", "Start the chapter" or "Practise 5 more"; null when Close is the way on. */
   main: EndButton | null;
-  /** Another round: "Practise 5 more", or "Practise more" after a warm-up (Ane, 10 Dec). It stands under or over the main one. */
+  /** Another round: "Practise 5 more", or "Practise more" after a warm-up (Ane, 10 Dec). It stands over the main one. */
   second: EndButton | null;
-  secondUnderMain: boolean;
   /** Set the item's level (the reader chose a level the screen offered, or went back to the one it had). */
   onLevel(row: EndRow, level: Level): void;
 }
@@ -168,7 +167,7 @@ function offersText(count: number): string | null {
   return count === 1 ? 'One word is ready for a new level.' : `${formatCount(count)} words are ready for a new level.`;
 }
 
-export function SessionEnd({ rows, summary, title, doneToday, scope, warmUp, wordsIn, main, second, secondUnderMain, onLevel }: Props): JSX.Element {
+export function SessionEnd({ rows, summary, title, doneToday, scope, warmUp, wordsIn, main, second, onLevel }: Props): JSX.Element {
   const config = levels.value;
   const done = useRef<HTMLButtonElement>(null);
   const hasMain = main !== null;
@@ -327,19 +326,20 @@ export function SessionEnd({ rows, summary, title, doneToday, scope, warmUp, wor
           })}
         </ul>
       </div>
-      {/* The main action ("Continue reading", "Start the chapter") above the Close row, and Previous back to the last card, where
-          the finger last pressed an answer; with neither, no band and no second Close (CF9). */}
+      {/* The main action ("Continue reading", "Start the chapter") above the Close row. Without one, Previous back to the last
+          card: beside a main action it was a fourth way out, easily taken for "‹ Practice" under it (Ane, 30 Dec). With
+          neither, no band and no second Close (CF9). */}
       {(hasMain || canGoBack) && (
         <div class="practice-actions practice-end-actions">
-          {/* On a row of its own, on the side that keeps the main button where the finger last pressed Next. */}
-          {!secondUnderMain && another}
-          {main && (
+          {/* On a row of its own over the main button, which stands where the finger last pressed Next. */}
+          {another}
+          {main ? (
             <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={whileWorking(main.onPress)}>
               {main.label}
             </button>
+          ) : (
+            <PreviousCard named />
           )}
-          <PreviousCard named={!hasMain} />
-          {secondUnderMain && another}
         </div>
       )}
     </>

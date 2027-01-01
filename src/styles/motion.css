@@ -82,6 +82,23 @@
 .modal.frame-page.arrived[open] {
   animation: none;
 }
+/* A place that does not know yet what it opens on (Modal.tsx): in its place and with the focus, only not seen yet, and
+   it comes in once it knows. A column comes in at once, since the book moves aside for it, and is filled then; so is a
+   place whose stand-in frame is there already. Vocabulary (use-ready-to-show.ts) comes in the same way: on a phone the
+   whole page waits, and on a computer its list. */
+.modal.frame-modal.not-ready:not(.arrived)[open] {
+  animation: none;
+  opacity: 0;
+}
+.modal:is(.frame-column, .arrived).not-ready .frame-body,
+.vocab-panel.not-ready .vocab-scroll {
+  opacity: 0;
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .vocab-panel.not-ready {
+    opacity: 0;
+  }
+}
 /* The copy of a place on its way out (motion.ts): drawn where the place was, above the page, pressing nothing. */
 .modal.frame-modal.leaving {
   z-index: var(--z-modal);
@@ -172,11 +189,9 @@
   background: none;
   pointer-events: none;
 }
-/* A card at rest gets its round corners from two desk-toned pieces hung under the band: they would stay behind. */
+/* A card at rest gets its round corners from a piece hung under the band: it would stay behind. */
 .card-moving > .frame-head::before,
-.card-moving > .frame-head::after,
-.reader-area.card-moving > .running-head::before,
-.reader-area.card-moving > .running-head::after {
+.reader-area.card-moving > .running-head::before {
   display: none;
 }
 .reader-area.card-moving > .reader-content-area {

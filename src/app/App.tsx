@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { openBookFiles } from './later-actions';
 import { opening } from './opening';
-import { cover, coverLong } from './cover';
+import { cover, coverLong, coverSaysSteps } from './cover';
 import { watchDroppedFiles } from './dropped-files';
 import { openFailure } from './open-failure';
 import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreenMove';
@@ -20,14 +20,14 @@ import { definition, language, modal, panel, readingScreen, shownBook } from './
 import { shownPhrase } from './definition-card';
 import { loadPractice } from '../practice/store';
 import { readingPart } from './reading-part-loader';
-import { PASTE_PLACE_NAME, PLACE_NAMES } from './place-names';
+import { BOOKS_PLACE_NAME, PASTE_PLACE_NAME, PLACE_NAMES } from './place-names';
 
 // The start page is in the main chunk. The reading app (reading-part.tsx) comes right after it, and the rest
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
 // Settings, Help and Practice show their frame at once while their code is still on its way (lazy.tsx).
 const closeFrame = () => (modal.value = null);
 /** Sort's frame while its code is on the way: its low sheet on a phone, its wider column on a computer (SortView). */
-const SortShell = (props: { title: string; onClose(): void; children: ComponentChildren }) => <PracticeFrame {...props} columnClass="sort-column" low />;
+const SortShell = (props: { title: string; onClose(): void; children: ComponentChildren; moves: boolean }) => <PracticeFrame {...props} columnClass="sort-column" low />;
 // The word panel needs a book and a tap: its code comes after the start page is drawn (felt speed, 9 Dec).
 const DefinitionPopup = lazyComponent(() => import('./components/DefinitionPopup').then((m) => m.DefinitionPopup), { neededFor: 'word panel' });
 const SettingsBook = lazyComponent(() => import('./components/settings/SettingsBook').then((m) => m.SettingsBook), { frame: { title: PLACE_NAMES.settings, onClose: closeFrame } });
@@ -35,9 +35,11 @@ const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) 
 const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: PLACE_NAMES.diary, onClose: closeFrame } });
 const CopiesPlace = lazyComponent(() => import('./components/CopiesPlace').then((m) => m.CopiesPlace), { frame: { title: PLACE_NAMES.copies, onClose: closeFrame } });
 const PastePlace = lazyComponent(() => import('./components/PastePlace').then((m) => m.PastePlace), { frame: { title: PASTE_PLACE_NAME, onClose: closeFrame } });
+const HomeBooks = lazyComponent(() => import('./components/HomeBooks').then((m) => m.HomeBooks), { frame: { title: BOOKS_PLACE_NAME, onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel), { waiting: ContentsWaiting });
-const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel), { waiting: VocabularyWaiting });
+// Drawn once the practice records are read, too: "Practise 7 words" came after the list and pushed it down under the finger.
+const VocabPanel = lazyComponent(() => Promise.all([import('./components/VocabPanel'), loadPractice()]).then(([m]) => m.VocabPanel), { waiting: VocabularyWaiting });
 const SortView = lazyComponent(() => import('./components/sort/SortView').then((m) => m.SortView), { frame: { title: PLACE_NAMES.sort, onClose: closeFrame, shell: SortShell } });
 // Drawn once the practice records are read (at the start, so nearly always before): a word answered before would lose its history.
 const PracticeView = lazyComponent(() => Promise.all([import('./components/PracticeView'), loadPractice()]).then(([m]) => m.PracticeView), { frame: { title: PLACE_NAMES.practice, onClose: closeFrame, shell: PracticeFrame } });
@@ -60,6 +62,7 @@ function DialogPlaces() {
       {modal.value === 'diary' && <DiaryBook onFail={() => closeModal('diary')} />}
       {modal.value === 'copies' && <CopiesPlace onFail={() => closeModal('copies')} />}
       {modal.value === 'paste' && <PastePlace onFail={() => closeModal('paste')} />}
+      {modal.value === 'books' && <HomeBooks onFail={() => closeModal('books')} />}
     </>
   );
 }
@@ -72,7 +75,8 @@ export function App() {
   const hasBook = shownBook.value !== null || opening.value !== null || openFailure.value !== null;
   const welcome = useHomeScreenWelcome();
   const reading = readingPart.value;
-  useEffect(() => {
+  // Before the screen is drawn, so that the band behind the status bar changes in the same frame (theme.ts).
+  useLayoutEffect(() => {
     readingScreen.value = hasBook;
   }, [hasBook]);
   // A book opened from the start page slides up over it (motion.css 4). The first screen is there already: index.html
@@ -131,7 +135,7 @@ export function App() {
         // index.html's loading page, drawn by the app: the same frame and the same places (loading.css, "Frame before the script").
         <div class="opening-before-reader boot-book" aria-live="polite">
           <div class="boot-toolbar" />
-          <div class="boot-page">
+          <div class={coverSaysSteps.value ? 'boot-page says-steps' : 'boot-page'}>
             <OpeningPage open={cover.value.open} long={coverLong.value} />
           </div>
           <div class="boot-bottom">

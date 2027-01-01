@@ -282,7 +282,7 @@ describe('the shelf of books', () => {
 
   it('saves, updates the position, and on closing keeps the book on the shelf but does not reopen it', async () => {
     await saveBook({ ...entry('a'), file: new Blob(['epub']) });
-    await saveBookPosition(3, 0.5, null);
+    await saveBookPosition({ sectionIndex: 3, scrollFraction: 0.5, progress: null });
     expect(await loadBook()).toMatchObject({ id: 'a', name: 'a.epub', sectionIndex: 3, scrollFraction: 0.5 });
     await clearBook();
     expect(await loadBook()).toBeNull();
@@ -291,9 +291,9 @@ describe('the shelf of books', () => {
 
   it('keeps the place by its first word on screen, and drops an old word when the place is a section edge', async () => {
     await saveBook({ ...entry('a'), file: new Blob(['epub']) });
-    await saveBookPosition(3, 0.5, null, null, 1234);
+    await saveBookPosition({ sectionIndex: 3, scrollFraction: 0.5, progress: null, textOffset: 1234 });
     expect(await loadBook()).toMatchObject({ sectionIndex: 3, scrollFraction: 0.5, textOffset: 1234 });
-    await saveBookPosition(4, 0, null);
+    await saveBookPosition({ sectionIndex: 4, scrollFraction: 0, progress: null });
     const again = await loadBook();
     expect(again).toMatchObject({ sectionIndex: 4, scrollFraction: 0 });
     expect(again).not.toHaveProperty('textOffset');
@@ -301,9 +301,9 @@ describe('the shelf of books', () => {
 
   it('drops how far through the book it was when a new place is kept before the text is measured (R21: 51% then 44%)', async () => {
     await saveBook({ ...entry('a'), file: new Blob(['epub']) });
-    await saveBookPosition(3, 0.5, 0.4, 0.45);
+    await saveBookPosition({ sectionIndex: 3, scrollFraction: 0.5, progress: 0.4, story: 0.45 });
     expect(await shelfBooks()).toMatchObject([{ sectionIndex: 3, progress: 0.4, story: 0.45 }]);
-    await saveBookPosition(5, 0.1, null, null);
+    await saveBookPosition({ sectionIndex: 5, scrollFraction: 0.1, progress: null });
     const [kept] = await shelfBooks();
     expect(kept).toMatchObject({ sectionIndex: 5, scrollFraction: 0.1 });
     expect(kept).not.toHaveProperty('story');
@@ -370,9 +370,9 @@ describe('the shelf of books', () => {
 
   it('lists the books most recently opened first, each with its own place', async () => {
     await saveBook({ ...entry('a'), file: new Blob(['a']) });
-    await saveBookPosition(2, 0.25, null);
+    await saveBookPosition({ sectionIndex: 2, scrollFraction: 0.25, progress: null });
     await saveBook({ ...entry('b'), file: new Blob(['b']) });
-    await saveBookPosition(5, 0.75, null);
+    await saveBookPosition({ sectionIndex: 5, scrollFraction: 0.75, progress: null });
     expect(await shelfBooks()).toMatchObject([
       { id: 'b', sectionIndex: 5, scrollFraction: 0.75 },
       { id: 'a', sectionIndex: 2, scrollFraction: 0.25 },
@@ -453,7 +453,7 @@ describe('the shelf of books', () => {
   it('keeps the bytes apart from the list, and does not rewrite them when the place changes', async () => {
     await saveBook({ ...entry('a'), file: new Blob(['epub bytes']) });
     expect((await raw('data:a')).byteLength).toBe(10);
-    await saveBookPosition(3, 0.5, null);
+    await saveBookPosition({ sectionIndex: 3, scrollFraction: 0.5, progress: null });
     expect((await raw('data:a')).byteLength).toBe(10);
     expect(await (await loadBook())!.file.text()).toBe('epub bytes');
   });
@@ -482,7 +482,7 @@ describe('the shelf of books', () => {
   });
 
   it('ignores a position update when no book is saved', async () => {
-    await saveBookPosition(2, 0.1, null);
+    await saveBookPosition({ sectionIndex: 2, scrollFraction: 0.1, progress: null });
     expect(await loadBook()).toBeNull();
   });
 });

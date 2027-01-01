@@ -1,7 +1,6 @@
 /**
- * A word keeps the level it shows on the page when it is selected (Ane, 28 Dec 2026: "птаха" was Learning, and Unknown
- * while the word panel was on it). The word in focus takes the level of the dictionary word whose meaning the panel
- * shows (src/app/context-word.ts), and these definitions do not tell two dictionary words apart. With the real tables.
+ * A word shows the same level whether it is selected or not, on the page and in the word panel (Ane, 28 and 30 Dec 2026:
+ * "птаха" was Learning, and Unknown while the panel was on it). With the real tables of word forms.
  */
 import assert from 'node:assert/strict';
 
@@ -9,8 +8,8 @@ export const knownDefects = {};
 
 const LEARNING = '1';
 
-async function openBook(ctx, book, language) {
-  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+async function openBook(ctx, book, language, size = {}) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true, ...size });
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
   await page.reload();
@@ -43,6 +42,25 @@ async function savedBefore(page, row) {
     row,
   );
 }
+
+/** The level saved under a Spanish dictionary word. */
+const savedLevel = (page, word) =>
+  page.evaluate(
+    (key) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const all = open.result.transaction('words').objectStore('words').getAll();
+          all.onerror = () => reject(all.error);
+          all.onsuccess = () => {
+            open.result.close();
+            resolve(all.result.find((row) => row.language === 'es' && row.word === key)?.level ?? 0);
+          };
+        };
+      }),
+    word,
+  );
 
 /** Every place of the word shows Learning, and so does the word panel, while the place `nth` is selected. */
 async function staysLearningWhenSelected(page, word, nth, definition) {
@@ -101,6 +119,58 @@ export async function phoneAWordDefinedAsAnotherKeepsItsLevelUntilOneIsPressed(c
   await page.clickButton('Unknown', { within: '.hl-popup .level-band', partial: true });
   await page.settled({ atLeast: 300 });
   assert.deepEqual(await page.evaluate(() => ['mata', 'matar'].map((word) => window.__e2e.levelsOf(word)[0])), ['0', LEARNING], 'only mata is Unknown now');
+}
+
+/**
+ * Ane, 30 Dec ("Always the same level"): aguanta is Unknown on the page, and the panel shows the definition of aguantar,
+ * which is Known. It stays Unknown while it is selected, Unknown pressed there takes nothing from aguantar, and Learning
+ * pressed there is shown on the page and in the panel.
+ */
+export async function phoneAnUnknownWordStaysUnknownUntilALevelIsPressed(ctx) {
+  const page = await openBook(ctx, ctx.books.spanishAguanta, 'es');
+  await savedBefore(page, { language: 'es', word: 'aguantar', level: 2 });
+  await page.reload();
+  await page.waitForBook();
+  await tableInUse(page, 'es');
+  const select = async () => {
+    const rect = await page.wordRect('aguanta', 0, { scroll: true });
+    await page.click(rect.x, rect.y);
+    await page.waitFor(() => window.__e2e.words('aguanta')[0]?.dataset.follows === 'aguantar', { message: 'the panel defines aguanta as aguantar', timeout: 10_000 });
+    await page.settled({ atLeast: 300 });
+  };
+  const levels = () => page.evaluate(() => [window.__e2e.levelsOf('aguanta')[0], document.querySelector('.hl-popup .level-band [aria-pressed="true"], .hl-popup .level-band [aria-checked="true"]')?.textContent.match(/Unknown|Learning/)?.[0]]);
+  const press = async (level) => {
+    await page.clickButton(level, { within: '.hl-popup .level-band', partial: true });
+    await page.settled({ atLeast: 300 });
+  };
+  await select();
+  assert.deepEqual(await levels(), ['0', 'Unknown'], 'Unknown while it is selected');
+  await press('Unknown');
+  assert.equal(await savedLevel(page, 'aguantar'), 2, 'aguantar is still Known');
+  if (await page.evaluate(() => window.__e2e.words('aguanta')[0]?.dataset.follows === undefined)) await select();
+  await press('Learning');
+  assert.equal((await levels())[0], LEARNING, 'the page shows the level pressed');
+  const rect = await page.wordRect('aguanta', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.settled({ atLeast: 300 });
+  assert.deepEqual(await levels(), [LEARNING, 'Learning'], 'and so does the panel');
+}
+
+/** The same word marked with a mouse click while the panel is on it: the click marks the word itself, and aguantar stays Known. */
+export async function clickOnASelectedUnknownWordMarksThatWord(ctx) {
+  const page = await openBook(ctx, ctx.books.spanishAguanta, 'es', { width: 1280, height: 800 });
+  await savedBefore(page, { language: 'es', word: 'aguantar', level: 2 });
+  await page.reload();
+  await page.waitForBook();
+  await tableInUse(page, 'es');
+  const { x, y } = await page.wordRect('aguanta', 0, { scroll: true });
+  await page.rightClick(x, y);
+  await page.waitFor(() => window.__e2e.words('aguanta')[0]?.dataset.follows === 'aguantar', { message: 'the panel defines aguanta as aguantar', timeout: 10_000 });
+  await page.settled({ atLeast: 300 });
+  const at = await page.wordRect('aguanta', 0);
+  await page.click(at.x, at.y, { pointer: 'mouse' });
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('aguanta')[0]), LEARNING, 'the page shows the level the click gave');
 }
 
 /** Words for a man and a woman that differ only in the ending have one level (src/forms/word-pairs.ts), also when it is set where the panel shows "girl". */

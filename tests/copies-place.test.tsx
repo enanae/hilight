@@ -127,7 +127,8 @@ describe('Backups', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Add from this backup' })).toBeTruthy());
     const rows = [...document.querySelectorAll('.copies-row')].map((r) => `${r.querySelector('dt')!.textContent}: ${r.querySelector('dd')!.textContent}`);
     expect(rows).toEqual([
-      expect.stringMatching(/^Saved on an iPad: \w{3} \d{1,2} \w{3}, \d\d:\d\d$/),
+      // The year is said when it is not this one, as in the first days of January.
+      expect.stringMatching(/^Saved on an iPad: \w{3},? \d{1,2} \w{3}( \d{4})?, \d\d:\d\d$/),
       'Words in it: 3',
       'Words on this computer: 2',
       'New words from the backup: 1',

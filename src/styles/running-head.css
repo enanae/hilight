@@ -3,12 +3,11 @@
    everything else lies over the page when it is open (the shelf, the desk, the text sheet, the panels): the text
    never reflows (design rule 1). Sizes and colours follow the locked mockups. */
 
-.main-area {
-  /* The running head's height, and with the footline's what lies between them (panels, the definition card). */
-  --hl-head-h: 2rem;
-}
-/* The footline's height, for every place in the page: a computer's column of Settings or Practice ends above it. */
+/* The running head's height and the footline's, with what lies between them (panels, the definition card), for every
+   place in the page: a computer's column of Settings or Practice ends above the footline, and Help and Settings show
+   both bars in small pictures. */
 :root {
+  --hl-head-h: 2rem;
   --hl-foot-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
 }
 
@@ -22,8 +21,7 @@
   z-index: var(--z-menu);
   flex: none;
 }
-.running-head::before,
-.running-head::after {
+.running-head::before {
   transition: top var(--dur-panel) var(--ease-arrive);
 }
 
@@ -34,8 +32,9 @@
   width: 100%;
   height: var(--hl-head-h);
   --caret-room: 1.25em;
-  /* The house stands at the head's foot, near the page. */
-  padding: 0 var(--space-6) 2px;
+  /* The house stands clear of the page's edge, nearly at the top of the head: on an iPhone the clock's empty strip is over
+     it (Ane, 30 Dec 2026: "the space between bottom of this icon and the edge is too small"). */
+  padding: 0 var(--space-6) var(--space-4);
   border: 0;
   background: var(--desk);
   color: var(--text-muted);
@@ -47,7 +46,7 @@
 /* The house alone is centred: the caret after it takes no room in the centring, its width and gap given back by a
    negative margin. It stands level with the books. */
 .running-head-title > .running-head-caret {
-  margin-block-end: 0.4em;
+  margin-block-end: 0.3em;
   margin-inline-end: calc(-1 * var(--caret-room));
 }
 
@@ -71,8 +70,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .reader-content-area,
-  .running-head::before,
-  .running-head::after {
+  .running-head::before {
     transition: none;
   }
 }

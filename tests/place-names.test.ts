@@ -5,7 +5,7 @@ import helpSource from '../src/app/components/HelpModal.tsx?raw';
 import { PLACE_NAMES } from '../src/app/place-names';
 
 describe('the names of the places', () => {
-  const inTheMenu = MENU_GROUPS.flat().map((place) => place.name);
+  const inTheMenu = MENU_GROUPS.flatMap((group) => group.places).map((place) => place.name);
 
   it('are the names in the menu', () => {
     expect([...inTheMenu].sort()).toEqual(Object.values(PLACE_NAMES).sort());

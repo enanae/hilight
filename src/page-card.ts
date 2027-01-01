@@ -34,7 +34,7 @@ const up = (px: number): Keyframe => down(-px);
 type Spring = (frame: (px: number) => Keyframe) => { frames: Keyframe[]; duration: number };
 
 /** A box drawn for the length of a move only: nothing presses or reads it. */
-function standIn(box: HTMLElement): HTMLElement {
+export function standIn(box: HTMLElement): HTMLElement {
   box.removeAttribute('id');
   box.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
   box.setAttribute('aria-hidden', 'true');
@@ -91,7 +91,7 @@ const offPlace = new WeakMap<HTMLElement, PageCard>();
 export class PageCard {
   /** The parts of the place that lie on its card: all but its band. */
   private readonly parts: HTMLElement[];
-  /** What stands still while the place slides: its band and its messages. */
+  /** What stands still while the place slides: its band, its messages, and the strips that the iPhone colours its bars by (base.css): a black button that slid past the foot made the bar black for 0.2 s. */
   private readonly still: HTMLElement[];
   /** The band of table that stays: the place's own, or a copy where the band is inside a part that slides (Vocabulary's list). */
   private readonly band: HTMLElement | null;
@@ -102,6 +102,7 @@ export class PageCard {
   private readonly book: BookUnder | null;
   /** How far the card goes to be off the screen. */
   readonly travel: number;
+  private bandChanges: MutationObserver | null = null;
   private slides: Animation[] = [];
   /** Let go by a finger, on its way off the screen: the place closes once it is there. */
   sentOff = false;
@@ -141,7 +142,7 @@ export class PageCard {
     this.added.push(this.edge);
     const holder = this.parts.find((part) => band && part.contains(band));
     this.band = holder && band ? this.bandCopy(holder, band, bandFoot) : band;
-    this.still = [...(this.band ? [this.band] : []), ...place.querySelectorAll<HTMLElement>(':scope > .toast-area')];
+    this.still = [...(this.band ? [this.band] : []), ...place.querySelectorAll<HTMLElement>(':scope > .toast-area, .bar-colour')];
     place.append(...this.added);
   }
 
@@ -152,6 +153,9 @@ export class PageCard {
     copy.removeAttribute('style');
     copy.style.height = `${height}px`;
     copy.append(standIn(band.cloneNode(true) as HTMLElement));
+    // What the band says may still come: a word's definition stood in the copy as looked up for as long as the card moved.
+    this.bandChanges = new MutationObserver(() => copy.replaceChildren(standIn(band.cloneNode(true) as HTMLElement)));
+    this.bandChanges.observe(band, { childList: true, characterData: true, subtree: true });
     this.added.push(copy);
     return copy;
   }
@@ -225,6 +229,7 @@ export class PageCard {
     offPlace.delete(this.place);
     this.slides.forEach((slide) => slide.cancel());
     this.band?.getAnimations().forEach((fade) => fade.cancel());
+    this.bandChanges?.disconnect();
     this.book?.rest();
     for (const box of [this.place, ...this.still]) box.style.removeProperty('translate');
     for (const part of this.parts) part.style.removeProperty('clip-path');

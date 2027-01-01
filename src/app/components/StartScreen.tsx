@@ -1,40 +1,31 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { whileWorking } from '../while-working';
-import { percentOf } from '../../percent';
-import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { languagesWithWords, STARTER_ID, type ShelfBook } from '../../vocab/db';
-import { bookToContinue, languageInProgress, nextBookIsDue } from '../last-book';
+import { languageInProgress } from '../last-book';
 import { orderLanguages } from '../language-order';
 import { isBeta } from '../language-scores';
-import { vocabulary } from '../../vocab/vocabulary';
-import { changeLanguage, openShelfBook } from '../later-actions';
+import { changeLanguage } from '../later-actions';
 import { ContactButtons } from './ContactButtons';
 import { StarButton } from './StarButton';
 import { SiteLinks } from './SiteLinks';
-import { chaptersRead, copyNote, refreshShelf, removedFromShelf, removeFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
-import { ChapterStrip } from './ChapterStrip';
-import { isStoryCollection, freeBooksUrl, openStarterBook, starterBook, storiesReadSaid, storyCount, type StarterBook } from '../starter-books';
-import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToShow } from './CoverComparison';
-import { comparisonsWanted, currentBookOf, notStarted, shelfLoader, urlLoader } from '../compare-books';
+import { refreshShelf, shelf } from '../shelf';
+import { freeBooksUrl, openStarterBook, starterBook, storyCount, type StarterBook } from '../starter-books';
+import { ComparedCover, ComparedLine, useComparison, useHoldToShow } from './CoverComparison';
+import { comparisonsWanted, urlLoader } from '../compare-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openPracticeRound, openVocabulary, undoInPlace, vocabularyVersion, panel } from '../state';
-import { practiseLabel } from '../practice-round';
-import { DONE_FOR_TODAY, practiceToday } from '../practice-today';
-import { loadPractice } from '../../practice/store';
+import { LANGUAGES, appLanguage, bookLeaving, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, modal, openDataPage, openVocabulary } from '../state';
 import { BookCover } from './BookCover';
 import { pointsWithMouse, pressWord } from '../input-modality';
 import { clickChangesLevel } from '../level-ring';
 import { HomeScreenNote } from './HomeScreenMove';
-import { changesSinceBackup, copySavedVersion, lastCopySaved, savedChanges } from '../backup-tally';
-import { COPY_MESSAGE, openCopies } from '../copies';
-import { cardSentence, deletesAfterSevenDays, MUCH_TO_LOSE, riskClues } from '../backup-risk';
+import { openCopies } from '../copies';
 import { useKeyDown } from '../use-key-down';
 import { InkPill } from './InkPill';
-import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
 import { LevelMark } from './LevelMark';
-import { PASTE_PLACE_NAME, PLACE_NAMES } from '../place-names';
+import { Home, HomeBand } from './Home';
+import { PLACE_NAMES } from '../place-names';
 
 /**
  * The start screen (plan A6, D1, D6), as a desk of tiles. A new reader gets
@@ -48,23 +39,26 @@ import { PASTE_PLACE_NAME, PLACE_NAMES } from '../place-names';
 export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }) {
   const [dragOver, setDragOver] = useState(false);
   const returning = shelf.value.length > 0;
+  // Seen from the moment the book's card begins to slide off it, so everything is right by then.
+  const inView = !hidden || bookLeaving.value;
   // Back on the start page: the page is about the language of the book in progress (story GS2, findings-practice-sort
   // 1), else the language being learned. A book only opened, not read in yet, leaves it as it was (R16 T6, R17 F4).
-  useEffect(() => {
-    if (hidden) return;
+  useLayoutEffect(() => {
+    if (!inView) return;
     // A language the reader picked under "I am learning" stays until a book is read again after it (R22 hana-3: French
     // picked, and the page went back to the Norwegian book read before).
     const followed = languageInProgress(shelf.peek(), learningChosenAt.peek());
     if (followed !== null) learningLanguage.value = followed;
-    if (language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
-  }, [hidden, languageInProgress(shelf.value, learningChosenAt.value)]);
+    // Not while the book is still there: it would change the book's language.
+    if (!hidden && language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
+  }, [hidden, inView, languageInProgress(shelf.value, learningChosenAt.value)]);
   useShelfOfOtherTabs(hidden);
   // Back from a book (Start page, closing it): the page opens at its top, not where it was left before (R17 S16).
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (!hidden && area.current) area.current.scrollTop = 0;
-    comparisonsWanted.value = !hidden;
-  }, [hidden]);
+    if (inView && area.current) area.current.scrollTop = 0;
+    comparisonsWanted.value = inView;
+  }, [inView]);
 
   useFirstTabOnTheMainButton(hidden);
 
@@ -84,12 +78,12 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
       onDrop={() => setDragOver(false)}
     >
       <div class="upload-content">
-        {returning ? <Returning books={shelf.value} hidden={hidden} onBrowse={onBrowse} /> : <Welcome onBrowse={onBrowse} />}
+        {returning ? <Returning onBrowse={onBrowse} /> : <Welcome onBrowse={onBrowse} />}
         <footer class="start-footer">
           <Inspiration />
           <Links returning={returning} />
         </footer>
-        <StartBand returning={returning} onBrowse={onBrowse} />
+        {returning ? <HomeBand inView={inView} onBrowse={onBrowse} /> : <StartBand />}
       </div>
     </div>
   );
@@ -186,24 +180,18 @@ function useFirstTabOnTheMainButton(hidden: boolean): void {
  * middle of the page (Ane, 18 Dec). A new reader's band starts the free book; a returning reader's goes on with
  * the book open last (last-book.ts).
  */
-function StartBand({ returning, onBrowse }: { returning: boolean; onBrowse(): void }) {
-  if (!returning) {
-    const starter = starterBook(learningLanguage.value);
-    if (!starter) return null;
-    return (
-      <div class="start-band">
-        <button type="button" class="btn-primary start-wide" onClick={whileWorking(() => openStarterBook(starter))}>
-          {/* Not "this book": on a phone the book is still below the screen (interviews, 24 Dec 2026). */}
-          Start with a free book
-          <Icon name="chevron-right" class="btn-arrow" />
-        </button>
-      </div>
-    );
-  }
-  const books = shelf.value;
-  if (nextBookIsDue(books, learningLanguage.value, learningChosenAt.value)) return <OpenNextBook onBrowse={onBrowse} />;
-  const book = bookToContinue(books, learningLanguage.value, learningChosenAt.value);
-  return book && <GoOnReading book={book} />;
+function StartBand() {
+  const starter = starterBook(learningLanguage.value);
+  if (!starter) return null;
+  return (
+    <div class="start-band">
+      <button type="button" class="btn-primary start-wide" onClick={whileWorking(() => openStarterBook(starter))}>
+        {/* Not "this book": on a phone the book is still below the screen (interviews, 24 Dec 2026). */}
+        Start with a free book
+        <Icon name="chevron-right" class="btn-arrow" />
+      </button>
+    </div>
+  );
 }
 
 /**
@@ -274,8 +262,35 @@ function Steps() {
   );
 }
 
-/** The language being learned, in a sentence with an ink pill (rule A4): a guess from the browser until it is chosen. */
+/** Home for a reader with books: their books and words (Home.tsx), another book to start, and the note about the Home Screen. */
+function Returning({ onBrowse }: { onBrowse(): void }) {
+  return (
+    <div class="start-books">
+      {isBeta(learningLanguage.value) && <BetaLine />}
+      <Home onBrowse={onBrowse} />
+      <AnotherBook books={shelf.value} />
+      <HomeScreenNote />
+    </div>
+  );
+}
+
+/** Must 4.9: a language whose definitions fall short of the measured rule says so, in one line. */
+const BetaLine = () => <p class="start-language-beta">Still in beta, so some definitions may be wrong.</p>;
+
+/** The language being learned, in a sentence (rule A4): a guess from the browser until it is chosen. */
 function LanguageQuestion() {
+  return (
+    <div class="start-language ink-sentence">
+      <p class="ink-sentence-text start-language-sentence">
+        I am learning <LanguagePill />
+      </p>
+      {isBeta(learningLanguage.value) && <BetaLine />}
+    </div>
+  );
+}
+
+/** The menu of languages to learn: in a new reader's sentence, and beside Settings once there are books (Header.tsx). */
+export function LanguagePill() {
   const choose = (code: string) => {
     markLearningAsked();
     chooseLearningLanguage();
@@ -289,20 +304,13 @@ function LanguageQuestion() {
   const books = shelf.value.map((book) => ({ language: appLanguage(book.language) ?? book.language, openedAt: book.openedAt }));
   const ordered = orderLanguages(LANGUAGES, { books, withWords, current: learningLanguage.value, chosenAt: learningChosenAt.value });
   return (
-    <div class="start-language ink-sentence">
-      <p class="ink-sentence-text start-language-sentence">
-        I am learning{' '}
-        <InkPill
-          name="Language you are learning"
-          question="Which language are you learning?"
-          value={learningLanguage.value}
-          options={ordered.map((l) => ({ value: l.code, label: l.name, group: l.group, tag: isBeta(l.code) ? 'Beta' : undefined }))}
-          onChange={choose}
-        />
-      </p>
-      {/* Must 4.9: a language whose definitions fall short of the measured rule says so, in one line. */}
-      {isBeta(learningLanguage.value) && <p class="start-language-beta">Still in beta, so some definitions may be wrong.</p>}
-    </div>
+    <InkPill
+      name="Language you are learning"
+      question="Which language are you learning?"
+      value={learningLanguage.value}
+      options={ordered.map((l) => ({ value: l.code, label: l.name, group: l.group, tag: isBeta(l.code) ? 'Beta' : undefined }))}
+      onChange={choose}
+    />
   );
 }
 
@@ -335,268 +343,6 @@ function FreeBooks({ language: lang }: { language: string }) {
         Project Gutenberg
       </a>
     </p>
-  );
-}
-
-/**
- * For a returning reader, on tiles: the book read last with one button to
- * go on; the practice due and the saved words at each level; the other
- * recent books; and another book to start.
- */
-function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; hidden: boolean; onBrowse(): void }) {
-  const [current] = books;
-  if (!current) return null;
-  useLanguageLoaded();
-  // A book just removed keeps a row where it was, saying so with Undo, until the reader's next step (MA4).
-  const removed = removedFromShelf.value;
-  const removedRow = removed && messageAt('shelf-row', removed.book.id) && !books.some((book) => book.id === removed.book.id) ? removed : null;
-  const rows: Array<ShelfBook | RemovedRow> = [...books];
-  // "Open a book" is offered once: in the band when the last book is finished, else in this list.
-  const inBand = nextBookIsDue(books, learningLanguage.value, learningChosenAt.value);
-  if (removedRow) rows.splice(Math.min(Math.max(removedRow.index, 0), rows.length), 0, { removed: removedRow.book });
-  return (
-    <div class="start-books">
-      <LanguageQuestion />
-      <section class="start-group start-recent" aria-labelledby="start-recent-title">
-        <h2 id="start-recent-title" class="start-group-title">
-          Recent books
-        </h2>
-        <ul class="start-group-card start-recent-list">
-          {rows.map((row) => ('removed' in row ? <RemovedBook key={row.removed.id} book={row.removed} /> : <RecentBook key={row.id} book={row} />))}
-          {!inBand && (
-            <li>
-              <button type="button" class="start-row upload-browse" onClick={onBrowse}>
-                <Icon name="add-book" size={22} />
-                <span class="start-row-label">Open a book</span>
-              </button>
-            </li>
-          )}
-          <li>
-            <button type="button" class="start-row" onClick={() => (modal.value = 'paste')}>
-              <Icon name="paste" size={22} />
-              <span class="start-row-label">{PASTE_PLACE_NAME}</span>
-              <Icon name="chevron-right" class="row-go" />
-            </button>
-          </li>
-        </ul>
-      </section>
-      <nav class="start-group-card" aria-label="Your words">
-        <button type="button" class="start-row" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
-          <Icon name="vocabulary" size={22} />
-          <span class="start-row-label">{PLACE_NAMES.vocabulary}</span>
-          <Icon name="chevron-right" class="row-go" />
-        </button>
-        {/* What is left for today goes through all the saved words: not while a book covers the page. */}
-        {hidden ? <PracticeRow done={false} /> : <PracticeRows />}
-      </nav>
-      <CopiesLine />
-      <AnotherBook books={books} />
-      <HomeScreenNote />
-    </div>
-  );
-}
-
-/** Practice, with a ticked green card and "Done for today" once nothing is left for today (27 Dec 2026). */
-function PracticeRow({ done }: { done: boolean }) {
-  return (
-    <button type="button" class="start-row" onClick={() => (modal.value = 'practice')}>
-      <Icon name={done ? 'practice-done' : 'practice'} size={22} />
-      <span class="start-row-label">{PLACE_NAMES.practice}</span>
-      {done && <span class="start-row-note">{DONE_FOR_TODAY}</span>}
-      <Icon name="chevron-right" class="row-go" />
-    </button>
-  );
-}
-
-/**
- * Practice, and right under it one round (practice-round.ts): the words and phrases due, or the new ones from the reader's
- * reading, never the size of the whole pile. It starts at once; once practised, the words are no longer offered.
- */
-function PracticeRows() {
-  // Not read yet when a book was opened at the start (main.tsx).
-  useEffect(() => void loadPractice(), []);
-  // The phrases can be read after the words: Home then stayed at "Practise 1 word" with two phrases waiting.
-  vocabularyVersion.value;
-  phrasesVersion.value;
-  // Counted again when Practice closes: an answer changes a record in place, and the row went on offering "the 3 new
-  // words" just reviewed (interviews, 24 Dec 2026).
-  void panel.value;
-  void modal.value;
-  const { round, words, phrases, done } = practiceToday(language.value);
-  return (
-    <>
-      <PracticeRow done={done} />
-      {round.length > 0 && (
-        <button type="button" class="start-row start-round" onClick={() => openPracticeRound(round, 'home')}>
-          <Icon name="play" size={22} />
-          <span class="start-row-label">{practiseLabel(round, words + phrases > 0)}</span>
-        </button>
-      )}
-    </>
-  );
-}
-
-/**
- * Continue reading, alone in the bottom band where the thumb is (story GS2): the book it opens is the first row of
- * Recent books just above, so the band does not name it again (findings-practice-sort 2).
- */
-function GoOnReading({ book }: { book: ShelfBook }) {
-  return (
-    <div class="start-band">
-      <section class="start-current" aria-label={`Continue reading ${book.title}`}>
-        <button type="button" class="btn-primary start-wide" onClick={whileWorking(() => openShelfBook(book))}>
-          Continue reading
-        </button>
-      </section>
-    </div>
-  );
-}
-
-/**
- * In place of Continue reading once the last book is finished: "Choose your next book" at a book's end leads here, and
- * the main button used to open the finished book again (first-hour readers, 25 Dec 2026).
- */
-function OpenNextBook({ onBrowse }: { onBrowse(): void }) {
-  return (
-    <div class="start-band">
-      <button type="button" class="btn-primary start-wide" onClick={onBrowse}>
-        Open a book
-      </button>
-    </div>
-  );
-}
-
-function placeKnown(book: ShelfBook): boolean {
-  return shelfReadText(book) !== null;
-}
-
-/**
- * "15% read", "Finished", or the book's language when how far is not known. A free book of short stories says how many
- * are read: its first stories are a few lines each, so after four of 29 it said "1% read" (interviews, 24 Dec 2026).
- */
-function howFar(book: ShelfBook): string {
-  const stories = isStoryCollection(book) ? chaptersRead(book) : null;
-  if (stories && stories.read < stories.all) return storiesReadSaid(stories);
-  return shelfReadText(book) ?? languageName(book.language);
-}
-
-/** One of the other recent books, as a row: the whole row opens it where it was left. One not started yet says how it compares with the book being read (PG6). */
-function RecentBook({ book }: { book: ShelfBook }) {
-  const fresh = notStarted(book) && book.language === language.value;
-  const compared = useComparison(`shelf:${book.id}`, shelfLoader(book), fresh && book.id !== currentBookOf(shelf.value, language.value)?.id);
-  const { shown, handlers } = useHoldToShow();
-  return (
-    <li class="start-book start-recent-book">
-      <button type="button" class="start-recent-open" onClick={whileWorking(() => openShelfBook(book))} {...(compared ? handlers : {})}>
-        <BookCover title={book.title} author="" language={book.language} size="small" />
-        <span class="start-recent-text">
-          <span class="start-book-name start-book-title" lang={book.language}>
-            {book.title}
-          </span>
-          <span class="start-book-meta">
-            {howFar(book)}
-            {placeKnown(book) && shelfOfLanguages.value ? ` · ${languageName(book.language)}` : null}
-          </span>
-          {copyNote(book, shelf.value) && <span class="start-book-meta start-book-copy">{copyNote(book, shelf.value)}</span>}
-          {placeKnown(book) && shelfStrip(book) ? (
-            <span class="start-strip">
-              <ChapterStrip strip={shelfStrip(book)!} lens={false} />
-            </span>
-          ) : placeKnown(book) && (
-            <span class="start-progress-bar" aria-hidden="true">
-              <span style={{ width: `${shelfFinished(book) ? 100 : percentOf(shelfShare(book) ?? 0)}%` }} />
-            </span>
-          )}
-          <ComparisonLine compared={compared} shown={shown} />
-        </span>
-      </button>
-      <RemoveButton book={book} />
-    </li>
-  );
-}
-
-/** A row of Your books for a book just removed. */
-interface RemovedRow {
-  removed: ShelfBook;
-}
-
-/** The row of a book just removed: its title, "Removed", and Undo where its × was (MA4). */
-function RemovedBook({ book }: { book: ShelfBook }) {
-  const placed = messageAt('shelf-row', book.id);
-  return (
-    <li class="start-book start-recent-book start-removed-book placed-message" role="status">
-      <span class="start-recent-open">
-        <BookCover title={book.title} author="" language={book.language} size="small" />
-        <span class="start-recent-text">
-          <span class="start-book-name start-book-title" lang={book.language}>
-            {book.title}
-          </span>
-          <span class="start-book-meta">Removed</span>
-        </span>
-      </span>
-      {placed?.undo && (
-        <button type="button" class="btn btn-secondary btn-small start-removed-undo" onClick={() => undoInPlace(placed)}>
-          Undo
-        </button>
-      )}
-    </li>
-  );
-}
-
-function RemoveButton({ book }: { book: ShelfBook }) {
-  return (
-    <button
-      type="button"
-      class="icon-btn start-book-remove"
-      title="Remove from recent books (your saved words stay)"
-      aria-label={`Remove ${book.title} from recent books`}
-      onClick={whileWorking(() => removeFromShelf(book.id))}
-    >
-      <Icon name="close" size={18} />
-    </button>
-  );
-}
-
-/** Read the saved words and phrases of the reader's language, so that the tiles can count them. */
-function useLanguageLoaded(): void {
-  const lang = language.value;
-  useEffect(() => {
-    void vocabulary.load(lang).then(() => vocabularyVersion.value++);
-    void phraseStore.load(lang).then(() => phrasesVersion.value++);
-  }, [lang]);
-}
-
-/**
- * The state of the reader's backups, where they already look (story KW6): one short sentence (cardSentence) with Back up
- * now beside it (story GS2, findings-practice-sort 3), and the Backups page for the rest. In red from MUCH_TO_LOSE
- * words, only where the browser deletes them after seven days without a visit. No coloured dot: readers took one for a
- * level's colour.
- */
-function CopiesLine() {
-  void vocabularyVersion.value;
-  void copySavedVersion.value;
-  const clues = riskClues();
-  const muchToLose = changesSinceBackup() >= MUCH_TO_LOSE && deletesAfterSevenDays(clues);
-  const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
-  return (
-    <section class="start-tile start-copies" aria-labelledby="start-copies-title">
-      <h2 id="start-copies-title" class="start-copies-title">
-        Backups
-      </h2>
-      <p class={muchToLose ? 'start-copies-risk' : 'start-copies-text'}>
-        {muchToLose && <Icon name="alert" size={20} />}
-        <span>{cardSentence(clues, lastCopySaved(), savedChanges())}</span>
-      </p>
-      <div class="start-copies-actions">
-        <button type="button" class="btn btn-secondary btn-small" onClick={save}>
-          Back up now
-        </button>
-        <button type="button" class="btn btn-secondary btn-small" onClick={openCopies}>
-          Open Backups
-        </button>
-      </div>
-      <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="start-copies-message" />
-    </section>
   );
 }
 
@@ -652,7 +398,7 @@ function AnotherBook({ books }: { books: readonly ShelfBook[] }) {
           as Vocabulary and Practice are, never a second wide button that can sit right above the band. */}
       {showStarter && (
         <button type="button" class="start-row start-another-row" onClick={whileWorking(() => openStarterBook(starter))}>
-          <Icon name="open-book" size={22} />
+          <Icon name="open-book" size={24} />
           <span class="start-row-label">Start with this book</span>
           <Icon name="chevron-right" class="row-go" />
         </button>
@@ -708,11 +454,15 @@ function Links({ returning }: { returning: boolean }) {
       {!returning && (
         <p class="upload-links">
           <button type="button" class="upload-link" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
-            Vocabulary
+            {PLACE_NAMES.vocabulary}
           </button>
           <span aria-hidden="true"> · </span>
           <button type="button" class="upload-link" onClick={() => (modal.value = 'practice')}>
-            Practice
+            {PLACE_NAMES.practice}
+          </button>
+          <span aria-hidden="true"> · </span>
+          <button type="button" class="upload-link" onClick={openCopies}>
+            {PLACE_NAMES.copies}
           </button>
         </p>
       )}

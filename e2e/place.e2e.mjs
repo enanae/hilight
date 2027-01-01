@@ -46,17 +46,13 @@ async function deepInTheLargeBook(ctx, anchoring, fraction = 0.4) {
 
 /**
  * The first word on screen: its place among the section's words, its text, and how far its top is from the top of the
- * page, in lines. As the app counts it: the first word at least half visible. A word's box reaches below its letters
- * (the room for its mark), so the line above a place put at the top shows a sliver of empty box, not of text.
+ * page, in lines. As the app counts it: the first word that the top bar does not cut.
  */
 function firstWord(page) {
   return page.evaluate(() => {
     const words = window.__e2e.words();
     const box = window.__e2e.scroller().getBoundingClientRect();
-    const word = words.find((s) => {
-      const r = s.getBoundingClientRect();
-      return r.height > 0 && r.top + r.height / 2 > box.top && r.top < box.bottom;
-    });
+    const word = words.find((s) => window.__e2e.isUncut(s) && s.getBoundingClientRect().top < box.bottom);
     const line = parseFloat(getComputedStyle(word).lineHeight) || word.getBoundingClientRect().height;
     return { index: words.indexOf(word), text: word.textContent, linesDown: (word.getBoundingClientRect().top - box.top) / line };
   });
@@ -95,7 +91,9 @@ async function textSizeKeepsTheFirstWord(ctx, anchoring) {
     await change();
     await page.settled({ atLeast: 500 });
     const at = await linesDownOf(page, before.index);
-    assert.ok(at > -1 && at < 1, `after ${what}, "${before.text}" is within a line of the top of the page (${at.toFixed(2)} lines down)`);
+    // The word may begin almost a line down, under a line that the bar cuts, and the same place is more of a tighter line.
+    const moved = at - before.linesDown;
+    assert.ok(Math.abs(moved) < 1, `after ${what}, "${before.text}" stays within a line of its place (from ${before.linesDown.toFixed(2)} to ${at.toFixed(2)} lines down)`);
   }
 }
 

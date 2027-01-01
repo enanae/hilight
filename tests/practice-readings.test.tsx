@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { seen } from './helpers/seen-on-card';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PhraseCard, WordCard } from '../src/app/components/practice/StepCard';
 import { RECOGNISE, REMEMBER, PRODUCE, type Step } from '../src/practice/steps';
@@ -11,7 +12,7 @@ vi.mock('../src/text/word-reading', () => ({ readingOf: () => 'よみ' }));
 afterEach(cleanup);
 
 const found: LookupResult = { ok: true, entry: { word: '家', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'house' }] } };
-const reading = () => document.querySelector('.practice-reading')?.textContent ?? null;
+const reading = () => seen('.practice-reading')?.textContent ?? null;
 const turnOver = () => act(() => void fireEvent.click(document.querySelector('.practice-card')!));
 
 function word(step: Step, sentence: string | null) {
@@ -36,7 +37,7 @@ function word(step: Step, sentence: string | null) {
   );
 }
 
-function phrase(step: Step, sentence: string | null) {
+function phrase(step: Step, sentence: string | null, choices = step === RECOGNISE ? ['go home', 'eat', 'sleep'] : null) {
   render(
     <PhraseCard
       lang="ja"
@@ -46,7 +47,7 @@ function phrase(step: Step, sentence: string | null) {
       translation="go home"
       sentence={sentence}
       note={null}
-      choices={step === RECOGNISE ? ['go home', 'eat', 'sleep'] : null}
+      choices={choices}
       languageName="Japanese"
       onAnswer={() => {}}
       onShown={() => {}}
@@ -67,6 +68,14 @@ describe('readings on a turned-over card (FS9)', () => {
     expect(reading()).toBeNull();
     await turnOver();
     expect(reading()).toBe(' · よみ');
+  });
+
+  it('Recognise, while its answers are looked for: not yet, since the card may turn out to be Remember', () => {
+    word(RECOGNISE, null);
+    expect(reading()).toBeNull();
+    cleanup();
+    phrase(RECOGNISE, null, null);
+    expect(reading()).toBeNull();
   });
 
   it('a phrase at Recognise, Remember and Say it', async () => {

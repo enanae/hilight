@@ -38,11 +38,13 @@ async function untilWorkers(count, wanted, message, ms = 10_000) {
 }
 
 export async function eachTabComesBackWithItsOwnBook(ctx) {
-  // Both tabs are opened before either has a book: a new tab of a test starts with the settings of a new reader.
-  const first = await ctx.newPage();
-  await first.goto(ctx.appUrl);
-  const second = await ctx.newPage();
-  await second.goto(ctx.appUrl);
+  // Both tabs are made before HiLight is loaded in either, as a new tab of a test empties what the device keeps.
+  const [first, second] = [await ctx.newPage(), await ctx.newPage()];
+  // Both show the start page before either has a book: a tab that is still starting then opens the other tab's book.
+  for (const tab of [first, second]) {
+    await tab.goto(ctx.appUrl);
+    await tab.waitFor(() => document.querySelector('#upload-area:not(.hidden)') !== null, { message: 'the start page' });
+  }
   await first.openBook(ctx.books.spanish);
   await first.waitForBookKept();
   const spanish = await first.evaluate(title);

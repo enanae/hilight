@@ -1,47 +1,22 @@
 /**
- * The word in focus follows the definition the word panel shows for it here (Ane, 10 Dec: "the level should follow the
- * chosen definition for that context ... at least when the word is in focus"). A spelling's level belongs to one word
- * across the book, its usual dictionary form (src/forms/usual.ts); but where the panel's sentence or the reader's pick
- * shows the meanings of another dictionary form of it ("vino" read as "came", a form of venir), a level set on the word
- * in focus goes to that form, but only while the spelling has no mark of its own: a spelling the reader has marked
- * always sets its own mark. The span says so with data-follows while the panel is on it. The word keeps the level it
- * has on the page; one that is Unknown there shows that form's level until the panel leaves it (levelOf).
+ * A level pressed on the word in focus goes to the word whose definition the word panel shows for it here. A spelling's
+ * level belongs to one word across the book, its usual dictionary form (src/forms/usual.ts); but where the panel's
+ * sentence or the reader's pick shows the definitions of another dictionary form of it ("vino" read as "came", a form
+ * of venir), a level given there goes to that form, and the spelling reads as it from then on (keepReadingOf). Only
+ * while the spelling has no mark of its own: one the reader has marked always sets its own. The span says so with
+ * data-follows while the panel is on it.
+ *
+ * Until a level is pressed nothing changes: a word shows the same level whether it is selected or not, on the page and
+ * in the panel (Ane, 30 Dec 2026, in place of the choice of 10 Dec that the word in focus shows the level of the word
+ * its definition belongs to).
  */
-import { signal } from '@preact/signals';
 import { spellingKeyOf } from '../text/word-key';
 import { hasLevelOf } from '../forms/word-pairs';
 import { vocabulary } from '../vocab/vocabulary';
 import { forms } from '../phrases/forms';
-import type { Level } from '../types';
 
-/** The span in focus and the word its level follows there, while that is not the span's usual word. */
-export const followedHere = signal<{ span: HTMLElement; word: string } | null>(null);
-
-/** The word a span's level shows and sets: the one the panel chose for it here, else its own. */
-export function levelWordOf(span: HTMLElement): string | undefined {
-  return span.dataset.follows ?? span.dataset.word;
-}
-
-/**
- * The level a word in focus shows while it follows another word there: the one it has on the page, if it has one, so
- * that no word changes its level because it is selected, whatever the definition (Ane, 30 Dec 2026). Only a word that
- * is Unknown on the page shows the level of the word it follows. A level pressed goes to that word either way.
- */
-function levelOf(language: string, spelling: string, follows: string): Level {
-  return vocabulary.level(language, spelling) || vocabulary.level(language, follows);
-}
-
-/** The level the panel shows for a word: the one its word in focus follows here, else the word's own. */
-export function levelHere(language: string, word: string): Level {
-  const here = followedHere.value;
-  return here && here.span.dataset.word === word ? levelOf(language, word, here.word) : vocabulary.level(language, word);
-}
-
-/** Paint the span with the level of the word it follows now. */
-export function paintFollowed(language: string, span: HTMLElement): void {
-  const word = span.dataset.word;
-  if (word) span.dataset.level = String(levelOf(language, word, span.dataset.follows ?? word));
-}
+/** The span the word panel is on. */
+let following: HTMLElement | null = null;
 
 /**
  * Make the span in focus follow `chosen` (a dictionary form the panel's meaning belongs to), or its usual word when
@@ -50,7 +25,6 @@ export function paintFollowed(language: string, span: HTMLElement): void {
  * mata is the verb matar): a level set on it then makes the spelling its own word (keepReadingOf).
  */
 export function followHere(language: string, span: HTMLElement | null, chosen: string | null): void {
-  const earlier = followedHere.peek();
   const spelling = span?.dataset.word;
   const usual = spelling ? vocabulary.levelWord(language, spelling) : undefined;
   const lemma = chosen === null ? undefined : spellingKeyOf(chosen, language);
@@ -62,33 +36,25 @@ export function followHere(language: string, span: HTMLElement | null, chosen: s
   // word: the reading keeps it as itself (forms.formOf). "los pedidos", the noun pedido, "order", whose spelling alone
   // is usually pedir's participle, gave its level to the verb pedir (Ane, 10 Dec 2026).
   const followable = key === spelling || word === key || (spelling !== undefined && key !== undefined && forms.candidates(language, spelling).includes(key));
-  // A spelling that is a word of its own and that the reader has marked keeps that mark in focus too: the panel's
-  // sense never shows another word's level on it, nor sends a level there (Ane, 10 Dec: "fuera", marked, read as Known
-  // "ser" in the panel, looked Known until Next word moved on).
+  // A spelling that is a word of its own and that the reader has marked keeps that mark: the panel's definition never
+  // sends a level elsewhere (Ane, 10 Dec: "fuera", marked, read as "ser" in the panel).
   const marked = usual === spelling && spelling !== undefined && vocabulary.level(language, spelling) !== 0;
   const follows = span && usual !== undefined && key !== undefined && key !== usual && followable && !marked ? key : undefined;
-  if (earlier && (earlier.span !== span || follows === undefined)) {
-    delete earlier.span.dataset.follows;
-    paintFollowed(language, earlier.span);
-  }
-  if (!span || follows === undefined) {
-    if (earlier) followedHere.value = null;
-    return;
-  }
-  span.dataset.follows = follows;
-  paintFollowed(language, span);
-  if (earlier?.span !== span || earlier.word !== follows) followedHere.value = { span, word: follows };
+  if (following && following !== span) delete following.dataset.follows;
+  following = span;
+  if (!span) return;
+  if (follows === undefined) delete span.dataset.follows;
+  else span.dataset.follows = follows;
 }
 
 /**
  * A level set on the span in focus while it follows another word here tells how the reader reads this spelling: it
  * keeps following that word once the panel leaves it, everywhere in the book and after a reload (forms.readAs), so the
- * mark stays on it. Before (Ane, 10 Dec), "aguanta", whose table lists a rare noun of its own first, wore aguantar's
- * level only while in focus, and lost its new mark the moment Next word moved on. A spelling whose own word has a
- * level keeps its own: the reader has read it as that word before. A spelling that follows itself always becomes its
- * own word, since only then can its level be stored apart from its usual word's: "una mata" marked as a shrub gave
- * the level to matar (Ane, 10 Dec), and Practice then asked "mata" as "to kill". So does a spelling the reader read as
- * another word before: the reading given last wins.
+ * mark stays on it. Before (Ane, 10 Dec), "aguanta", whose table lists a rare noun of its own first, lost its new mark
+ * the moment Next word moved on. A spelling whose own word has a level keeps its own: the reader has read it as that
+ * word before. A spelling that follows itself always becomes its own word, since only then can its level be stored
+ * apart from its usual word's: "una mata" marked as a shrub gave the level to matar (Ane, 10 Dec), and Practice then
+ * asked "mata" as "to kill". So does a spelling the reader read as another word before: the reading given last wins.
  */
 export function keepReadingOf(language: string, span: HTMLElement | null): void {
   const follows = span?.dataset.follows;

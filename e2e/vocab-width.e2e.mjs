@@ -157,10 +157,10 @@ export async function desktopANameOfTwoLinesStaysInItsRowOfTheMenu(ctx) {
   const page = await openPanel(ctx);
   await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
   await settle(page);
-  // That row shows only once a chapter's rest was marked, so its name is put on another.
+  // That row shows only once a chapter's rest was marked, so its name, made longer than any menu is wide, is put on another.
   const rows = await page.evaluate(() => {
     const items = [...document.querySelectorAll('#vocab-panel .action-menu-item, .action-menu .action-menu-item')];
-    items[0].querySelector('.action-menu-label').textContent = 'Only words marked with the rest of a chapter';
+    items[0].querySelector('.action-menu-label').textContent = 'Only words marked with the rest of a chapter, in every one of the books';
     return items.map((item) => ({ row: item.getBoundingClientRect().height, name: item.querySelector('.action-menu-label').getBoundingClientRect().height }));
   });
   assert.ok(rows[0].name > rows[1].name, 'the long name takes two lines');

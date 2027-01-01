@@ -1,7 +1,7 @@
 {
-  "branch": "claude/project-thread-i24vlb",
-  "why": "Every page and sheet, which stopped last night before its first touch as Xcode never started the finger; it is now started again",
+  "branch": "claude/project-thread-7vcjkq",
+  "why": "The name of a word panel is seen above the keyboard on a phone on its side (30 Dec 2026), round 2: the Mac of round 1 never got to the first page",
   "runs": [
-    { "probe": "safari-walk.js", "pack": "es-places" }
+    { "probe": "typing.js", "pack": "es-side" }
   ]
 }

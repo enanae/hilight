@@ -46,6 +46,12 @@ function rowDrawing() {
   return { faded, shapes, rowBox: { left: rowBox.left, right: rowBox.right }, task: { left: task.left, right: task.right }, screen: innerWidth };
 }
 
+/** The row as drawn once the card says what to do: it says so only when it is known whether it has answers to pick from. */
+async function drawnRow(page) {
+  await page.waitFor(() => document.querySelector('.practice-task')?.textContent !== '', { timeout: 15_000, message: 'what to do on the card' });
+  return page.evaluate(rowDrawing);
+}
+
 /** No two dots drawn over each other or over the line that says what to do; that line whole on the screen; every whole dot big enough to see. */
 function checkRow(drawing, where) {
   assert.ok(drawing, `the row of dots (${where})`);
@@ -106,7 +112,7 @@ export async function phoneDotsNeverOverlap(ctx) {
   for (let card = 0; card <= CARDS; card++) {
     for (const width of PHONE_WIDTHS) {
       await setWidth(page, width, PHONE.height);
-      checkRow(await page.evaluate(rowDrawing), `${width} px, card ${card + 1}`);
+      checkRow(await drawnRow(page), `${width} px, card ${card + 1}`);
     }
     await setWidth(page, PHONE.width, PHONE.height);
     if (process.env.E2E_SHOTS && card % 4 === 3) await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
@@ -120,7 +126,7 @@ export async function laptopDotsNeverOverlap(ctx) {
   await openPlace(page, 'Practice', '.practice-content:is([open], .practice-column)');
   await startAllDue(page);
   for (let card = 0; card <= CARDS; card++) {
-    checkRow(await page.evaluate(rowDrawing), `laptop, card ${card + 1}`);
+    checkRow(await drawnRow(page), `laptop, card ${card + 1}`);
     if (!(await answer(page, card))) break;
   }
 }
@@ -137,7 +143,7 @@ export async function longSessionRowStaysWhole(ctx) {
   const LONG = 40;
   let bar = false;
   for (let card = 0; card < LONG; card++) {
-    checkRow(await page.evaluate(rowDrawing), `375 px, card ${card + 1}`);
+    checkRow(await drawnRow(page), `375 px, card ${card + 1}`);
     const look = await page.evaluate(() => {
       const missed = document.querySelector('.practice-run:not([data-bar]) > .practice-dot.missed');
       const style = missed && getComputedStyle(missed, '::before');

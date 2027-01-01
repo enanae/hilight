@@ -56,8 +56,8 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-180.png" />
   <!-- The status bar for System until the app sets the chosen scheme's colour (src/app/theme.ts). -->
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7" />
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141416" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f0e7d4" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#221e19" />
   <script>
     // The colour scheme before the first paint, as src/app/theme.ts sets it from then on; tests/theme.test.ts runs this against it.
     (function () {
@@ -162,8 +162,9 @@
   <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/ipad-9-7-landscape-dark.png" />
 </head>
 <body>
-  <!-- Keeps the iPhone from blurring the top of an app opened from its Home Screen (base.css). -->
-  <div class="blur-stopper" aria-hidden="true"></div>
+  <!-- What the iPhone takes the colour of its bars from; nobody sees them (base.css, .bar-colour). -->
+  <div class="bar-colour bar-colour-top" aria-hidden="true"></div>
+  <div class="bar-colour" aria-hidden="true"></div>
   <div id="app"></div>
   <!-- The page's frame until the app's script has run (loading.css, "Frame before the script"): the start
        screen's header, or, when a book was open at the end of the last visit, the reading screen with
@@ -187,16 +188,23 @@
         var tab = JSON.parse(sessionStorage.getItem('hilight-tab-book')) || (history.state && history.state['hilight-tab-book']);
         title = tab ? tab.title : localStorage.getItem('hilight-last-title');
       } catch (e) {}
+      var root = document.documentElement;
+      if (title !== null) {
+        root.setAttribute('data-boot', 'book');
+        // iOS keeps the launch picture an icon was made with, whatever comes later. The icon says which one that is: the
+        // manifest's start_url is kept with it. Icons without a number have the picture of 2.5.0 or earlier.
+        var pressed = performance.getEntriesByType('navigation')[0];
+        if (navigator.standalone && !/[?&]icon=\d/.test(location.search) && !(pressed && pressed.type === 'reload')) root.setAttribute('data-older-picture', '');
+      }
+      // The status bar in the chosen scheme's colour, as src/app/theme.ts keeps it from then on.
+      var colour = getComputedStyle(root).getPropertyValue('--desk').trim();
+      var bars = document.querySelectorAll('meta[name="theme-color"]');
+      for (var j = 0; colour && j < bars.length; j++) bars[j].setAttribute('content', colour);
       // Safari draws nothing of a page that still waits for its script and has too few letters: between the launch
       // picture and the app the screen was white (iPhone simulator, iOS 27.2). Nobody sees these letters (loading.css).
       var letters = document.querySelector('#boot-frame .boot-letters');
       letters.textContent = new Array(301).join('.');
       if (title === null) return;
-      document.documentElement.setAttribute('data-boot', 'book');
-      // iOS keeps the launch picture an icon was made with, whatever comes later. The icon says which one that is: the
-      // manifest's start_url is kept with it. Icons without a number have the picture of 2.5.0 or earlier.
-      var pressed = performance.getEntriesByType('navigation')[0];
-      if (navigator.standalone && !/[?&]icon=\d/.test(location.search) && !(pressed && pressed.type === 'reload')) document.documentElement.setAttribute('data-older-picture', '');
       var places = document.querySelectorAll('#boot-frame .boot-title');
       for (var i = 0; i < places.length; i++) places[i].textContent = title;
     })();
@@ -246,7 +254,7 @@
       // The theme's own colours (src/styles/theme-tokens.css), here because the app's styles may be what failed:
       // desk, text, muted text, main button and its text, a soft button's fill, the highlighter of the "Hi" mark.
       var COLOURS = {
-        light: ['#f4edde', '#1f1d1a', '#685b45', '#1f1d1a', '#fbfaf7', 'rgba(110,85,30,0.12)', '#f8cf4a'],
+        light: ['#f0e7d4', '#1f1d1a', '#685b45', '#1f1d1a', '#fbfaf7', 'rgba(110,85,30,0.12)', '#f8cf4a'],
         sepia: ['#e7dcc1', '#3b3126', '#62574a', '#3b3126', '#f4ecd8', 'rgba(70,50,20,0.14)', '#e9bf45'],
         dark: ['#221e19', '#e2dbcf', '#b9ab96', '#cfc8b8', '#1f1d1a', 'rgba(255,226,186,0.17)', '#c99a2e']
       };

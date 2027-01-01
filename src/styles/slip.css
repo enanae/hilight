@@ -2,8 +2,8 @@
    (TipLine.tsx) or a toast (Toasts.tsx), one at a time, drawn as the message line (message-line.css). --- */
 .slip-tip {
   position: absolute;
-  bottom: var(--hl-foot-h);
-  inset-inline: 0;
+  bottom: calc(var(--hl-foot-h) + var(--space-4));
+  inset-inline: var(--space-4);
   z-index: var(--z-menu);
 }
 

@@ -17,7 +17,8 @@
   z-index: 3;
 }
 .vt-word-head {
-  padding: 8px var(--space-6) 0;
+  /* The word's line at the height of the pages' titles. */
+  padding: 12px var(--space-6) 0;
 }
 /* The word, then "small · adjective" on the line under it (story IN2). */
 .vt-word-word {
@@ -198,7 +199,7 @@
   margin-top: var(--gap-sections);
 }
 .vt-define-kind {
-  margin: 0 0 var(--gap-rows) var(--gap-parts);
+  margin: 0 0 var(--gap-rows);
   font: var(--heading);
   color: var(--text);
 }
@@ -206,7 +207,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--gap-rows);
-  margin: 0 0 var(--gap-parts) var(--gap-parts);
+  margin: 0 0 var(--gap-parts);
 }
 .vt-define-other {
   font-size: var(--text-xl);
@@ -218,7 +219,7 @@
   color: var(--text-muted);
 }
 .vt-define-line {
-  margin: 0 0 var(--gap-rows) var(--gap-parts);
+  margin: 0 0 var(--gap-rows);
   font-size: var(--text-base);
   color: var(--ink2, var(--text));
 }
@@ -226,7 +227,7 @@
   font-weight: 600;
 }
 .vt-define-source {
-  margin: var(--gap-sections) 0 0 var(--gap-parts);
+  margin: var(--gap-sections) 0 0;
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -411,9 +412,8 @@
 }
 .vt-form-met {
   min-height: 32px;
-  /* Room for the highlight, which reaches 1 px past the word on each side. */
-  padding: 0 var(--space-1);
-  margin-inline: calc(-1 * var(--gap-parts));
+  padding: 0 var(--mark-room);
+  margin-inline: calc(-1 * var(--mark-room));
   border: 0;
   background: none;
   color: inherit;
@@ -527,22 +527,18 @@
   list-style: none;
   font: 17px var(--font-book);
 }
-/* The bottom bar: "Your level for this word", the level row, then ‹ prev, Back to list, next ›. */
+/* The bottom bar: the tabs, the level row and, where there is no Close row, the step back. */
 .vt-word-last {
   flex: none;
   padding: var(--gap-to-edge) var(--space-6) calc(var(--gap-to-edge) + env(safe-area-inset-bottom, 0px));
 }
-/* The last row holds Back to the list alone (no stepping to the words before and after it: Ane, 8 Dec), as wide as the
-   panel's Close under it. The word's page stops above the panel's Close row, so that Close is where it is on the list
-   and Back is just above it (Ane, 18 Dec: once Back has gone back, Close must not be under the finger). */
-.vt-word-nav {
-  display: flex;
-  margin-top: var(--gap-groups);
-}
+/* Back on the page itself, on a computer with a book open: there is no Close row to hold it. */
 .vt-word-back {
-  flex: 1 1 100%;
+  width: 100%;
+  margin-top: var(--gap-groups);
   justify-content: center;
 }
+/* The word's page stops above the panel's Close row. */
 .vocab-panel > .vt-word {
   bottom: var(--frame-last-h);
 }
@@ -553,7 +549,6 @@
 .vocab-panel.frame.showing-entry > .frame-last {
   position: relative;
   z-index: 22;
-  background: var(--layer-card);
 }
 /* Where the footline's Close stands for the panel's (a computer with a book open), there is no Close row to stop above. */
 @media (min-width: 600.02px) and (min-height: 500.02px) {

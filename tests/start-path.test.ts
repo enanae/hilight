@@ -82,7 +82,7 @@ describe('starting with a book stored from the last visit', () => {
     vi.mocked(loadBook).mockResolvedValue({ file: new File(['x'], 'book.epub'), name: 'book.epub', sectionIndex: 0, scrollFraction: 0 });
     vi.mocked(openEpub).mockResolvedValue(book('Cuentos de la selva'));
     expectLastBook();
-    expect(opening.value).toEqual({ title: 'Cuentos', step: 'unpack', first: true, file: { name: 'Cuentos', from: 'device', size: 0 } });
+    expect(opening.value).toEqual({ title: 'Cuentos', step: 'unpack', since: 0, first: true, file: { name: 'Cuentos', from: 'device', size: 0 } });
     await restoreLastBook();
     // Its place is kept: from unpacking straight to marking, with the file's name and size once it is read.
     expect(seen.opening).toEqual([{ title: 'Cuentos de la selva', step: 'mark', first: true, file: { name: 'book', from: 'device', size: 1 } }]);
@@ -164,6 +164,7 @@ describe("index.html's frame before the script", () => {
   function paint(): void {
     document.documentElement.removeAttribute('data-boot');
     document.documentElement.removeAttribute('data-older-picture');
+    document.head.innerHTML = '<style>:root { --bg: #fbfaf7; --desk: #f0e7d4 }</style><meta name="theme-color" content="" />';
     document.body.innerHTML = body.replace(/<script[\s\S]*?<\/script>/g, '');
     new Function(script)();
   }
@@ -178,6 +179,15 @@ describe("index.html's frame before the script", () => {
   it('is the start screen otherwise', () => {
     paint();
     expect(document.documentElement.dataset.boot).toBeUndefined();
+  });
+
+  it('gives the status bar the desk colour, as the app does, with a book or without', () => {
+    const bar = () => document.querySelector('meta[name="theme-color"]')?.getAttribute('content');
+    paint();
+    expect(bar()).toBe('#f0e7d4');
+    localStorage.setItem(LAST_TITLE_KEY, 'Cuentos');
+    paint();
+    expect(bar()).toBe('#f0e7d4');
   });
 
   it("glides from the older launch picture's edge only as an icon without a number is pressed", () => {

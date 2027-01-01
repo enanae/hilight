@@ -61,7 +61,9 @@ async function startPage(ctx, size) {
   await answers(ctx, page, 'Continue reading', '#upload-area', PLACE_OPENS);
   await page.waitForBook();
   await toStartPage(page);
-  await answers(ctx, page, 'Remove La casa de los relojes from recent books', '#upload-area');
+  await page.clickButton('See all books');
+  await page.clickButton('More about La casa de los relojes', { within: '.home-books' });
+  await answers(ctx, page, 'Remove from Home', '.home-books');
 }
 
 /**

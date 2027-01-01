@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 export const knownDefects = {};
 
-const startPage = (page) => page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current') !== null, { message: 'the start page with Continue reading' });
+const startPage = (page) => page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home-go') !== null, { message: 'the start page with Continue reading' });
 
 /** HiLight closed while a book in another language was opening: the book open before comes back in its own language. */
 export async function aBookOpenedAgainIsReadInItsOwnLanguage(ctx) {
@@ -43,7 +43,7 @@ export async function theStartPageKnowsWhatWasReadInAnotherTab(ctx) {
   await page.session.send('Page.bringToFront');
   // Headless Chrome shows every tab at once and gives none of them the focus event a reader's switch of tab does.
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await page.waitFor(() => document.querySelector('.start-recent-list .start-book-title')?.textContent.trim() === 'El reloj de la montaña', { message: 'the Spanish book first in the first tab too' });
+  await page.waitFor(() => document.querySelector('.home .start-book-title')?.textContent.trim() === 'El reloj de la montaña', { message: 'the Spanish book first in the first tab too' });
   await page.close();
   await other.close();
 }

@@ -49,8 +49,11 @@ export function blockOf(element: Element, root: Node | null = null): Element {
   return block;
 }
 
-/** The text under root as runs, in document order. Text inside elements matching `skip` is left out. */
-export function textRuns(root: Node, skip = NOT_TEXT): TextRun[] {
+/**
+ * The text under root as runs, in document order. Text inside elements matching `skip` is left out. With `part`, only
+ * from a node on, and no further than about so many characters: a long chapter is not read for a few lines.
+ */
+export function textRuns(root: Node, skip = NOT_TEXT, part?: { from: Node; enough: number }): TextRun[] {
   const doc = root.ownerDocument ?? (root as Document);
   const runs: TextRun[] = [];
   let run: TextRun | null = null;
@@ -58,7 +61,9 @@ export function textRuns(root: Node, skip = NOT_TEXT): TextRun[] {
   let raised: Element | null = null;
 
   const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+  if (part) walker.currentNode = part.from;
+  let left = part?.enough ?? Infinity;
+  for (let node = walker.nextNode(); node && left > 0; node = walker.nextNode()) {
     if (node.nodeType === Node.ELEMENT_NODE) {
       const name = (node as Element).localName;
       if (run && (name === 'br' || CODE.has(name))) run.text += ' ';
@@ -79,6 +84,7 @@ export function textRuns(root: Node, skip = NOT_TEXT): TextRun[] {
     run.nodes.push(node as Text);
     run.offsets.push(run.text.length);
     run.text += (node as Text).data;
+    left -= (node as Text).data.trim().length;
   }
   return runs;
 }

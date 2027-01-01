@@ -65,8 +65,7 @@ function page(shownDefinition?: string, word = 'bajo') {
       chapterOf={null}
       onReadThere={() => {}}
       family={null}
-      backLabel="Back to list"
-      onBack={() => {}}
+      back={null}
       onOpenWord={() => {}}
       shownDefinition={shownDefinition}
     />,

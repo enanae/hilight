@@ -10,42 +10,12 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { openSettingsAt } from './lib/settings.mjs';
-import { chooseDueOrNew } from './lib/practice-start.mjs';
+import { oneChooseCard } from './lib/choose-card.mjs';
 
 export const knownDefects = {};
 
 const shotsDir = process.env.E2E_SHOTS ?? null;
 const shot = (page, name) => (shotsDir ? page.screenshot(join(shotsDir, `${process.env.E2E_THEME ? `${process.env.E2E_THEME}-` : ''}${name}.png`)) : Promise.resolve());
-
-const DAY = 24 * 60 * 60 * 1000;
-
-/** Open the Spanish book, save hablaba, vivía and miraba as Learning, and set hablar at Choose (the others not due). */
-async function oneChooseCard(page, ctx) {
-  await page.goto(ctx.appUrl);
-  if (process.env.E2E_THEME) {
-    await page.evaluate((theme) => localStorage.setItem('hilight-theme', theme), process.env.E2E_THEME);
-    await page.reload();
-  }
-  await page.openBook(ctx.books.spanish);
-  for (const word of ['hablaba', 'vivía', 'miraba']) {
-    // The first word's card has a line on its form, which comes with the form table; the others have no definition here.
-    await page.markWord(word, 'Learning', { shows: word === 'hablaba' ? 'used to do' : null });
-    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to Learning` }, word);
-  }
-  await page.evaluate((day) => {
-    // Choose is stored under code 3 (src/practice/steps.ts, storedStep).
-    const later = { box: 3, due: Date.now() + 10 * day, step: 0, level: 1 };
-    return window.__e2e.givePractice({ es: { hablar: { box: 1, due: 0, step: 3, level: 1 }, vivir: later, mirar: later } });
-  }, DAY);
-  await page.openPlace('Practice');
-  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await chooseDueOrNew(page);
-  await page.clickButton('Start with 1 word', { within: '.practice' });
-  return page.waitFor(() => {
-    const buttons = [...document.querySelectorAll('.practice-choice')];
-    return buttons.length === 3 ? buttons.map((b) => b.querySelector('.practice-choice-text').textContent) : null;
-  }, { timeout: 15_000, message: 'a Choose card with three words' });
-}
 
 const sentence = (page) => page.evaluate(() => document.querySelector('.practice-sentence')?.textContent ?? null);
 
@@ -54,20 +24,19 @@ export async function chooseOnAPhone(ctx) {
   const options = await oneChooseCard(page, ctx);
   assert.deepEqual([...options].sort(), ['hablaba', 'miraba', 'vivía'], `the reader's own verbs in the same form: ${options}`);
   assert.equal(await page.evaluate(() => document.querySelector('.practice-task').textContent), 'Pick the word');
-  // A Choose card looks like one (R21 C): the sentence with its gap leads, the meaning small under it, the three words
+  // What is asked about leads on every card (Ane, 29 Dec): the definition, then the sentence with its gap; the three words
   // stacked, one full-width row each, so a long word never breaks in the middle (Ane, 10 Dec).
   // The start only: the list of everyday definitions is still being improved ("to speak, to talk" since 26 Dec 2026).
-  assert.match(await page.evaluate(() => document.querySelector('.practice-choose-meaning').textContent), /^to speak\b/);
+  assert.match(await page.evaluate(() => document.querySelector('.practice-meaning').textContent), /^to speak\b/);
   assert.match(await sentence(page), /^Su hermano Tomás ___ poco\.$/);
   const layout = await page.evaluate(() => ({
-    meaningUnder: document.querySelector('.practice-choose-meaning').getBoundingClientRect().top >= document.querySelector('.practice-sentence').getBoundingClientRect().bottom - 1,
+    sentenceUnder: document.querySelector('.practice-sentence').getBoundingClientRect().top >= document.querySelector('.practice-meaning').getBoundingClientRect().bottom - 1,
     tops: [...document.querySelectorAll('.practice-choice')].map((b) => Math.round(b.getBoundingClientRect().top)),
     oneLine: [...document.querySelectorAll('.practice-choice-text')].every((t) => t.getClientRects().length === 1),
   }));
   assert.ok(layout.oneLine, 'each word on one line');
-  assert.ok(layout.meaningUnder, 'the meaning under the sentence');
+  assert.ok(layout.sentenceUnder, 'the sentence under the definition');
   assert.equal(new Set(layout.tops).size, 3, `the three words stacked, one row each: ${layout.tops}`);
-  assert.equal(await page.evaluate(() => document.querySelector('.reason-line')?.textContent), 'Choose a word first');
   await shot(page, 'phone-1a-front');
 
   // A wrong pick: a cross on it, at full strength, and a line that says what the word is (Ane, 28 Dec); the right word is

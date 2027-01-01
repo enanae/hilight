@@ -1,7 +1,7 @@
 /** Opening and closing books: a file chosen or dropped, a book on the shelf, the last book read. */
-import { bookIsLeaving, bookLeaves } from '../book-card';
+import { bookLeaves } from '../book-card';
 import { hasTwoSetsOfCharacters } from '../languages/writing';
-import { untracked } from '@preact/signals';
+import { batch, untracked } from '@preact/signals';
 import { followFirstChineseBook } from './chinese-from-book';
 import { OPEN_ERRORS, whyNotOpened } from './open-errors';
 import { assumedLine } from './assumed-line';
@@ -12,7 +12,7 @@ import { loadVietnameseWords } from '../text/vietnamese-words';
 import { loadHyphenatedWords } from '../text/hyphenated-words';
 import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import type { Book } from '../types';
-import { clearBook, loadBook, openLast, removeShelfBook, renameShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
+import { clearBook, leftAt, loadBook, openLast, removeShelfBook, renameShelfBook, saveBook, shelfBookFile, shelfIdHolding, type ShelfBook } from '../vocab/db';
 import { keptPlace, type KeptPlace } from './kept-place';
 import { carriedPlace, ownPlace, type CarriedPlace } from './edition-places';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
@@ -39,6 +39,7 @@ import { offerTitlePage } from './sort-first';
 import {
   actionToast,
   bookKey,
+  bookLeaving,
   closeDialog,
   definition,
   lastLooked,
@@ -63,7 +64,7 @@ import { descriptionOf } from '../languages/all';
 import { prepareAhead } from './prepare-ahead';
 import { reader } from './book-reader';
 import { changeLanguage, dropLanguageSwitch, switchLanguage, useFormTable } from './book-language';
-import { savePlaceOnLeaving, saveReadingPosition } from './reading-place';
+import { placeOnItsWay, savePlaceOnLeaving, saveReadingPosition } from './reading-place';
 import { beginSplitFirst, type SplitFirst } from './split-first';
 import { noteTabBook, tabBook } from '../tab-book';
 
@@ -170,7 +171,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
       await askForWordList(lang, { title: titleOf(book), author: book.author });
       if (overtaken()) return;
       // The answer opened this book: the loading page stands there until it is ready, not the book open before.
-      openingStep('start', { first: true });
+      openingStep('start', { first: true, since: performance.now() });
     }
     // A book read before opens where it was left; a book from Project Gutenberg opens past its notice and title pages.
     // Each edition of a book keeps its own place; another edition's place is found here by its text (R22, graham-1).
@@ -650,7 +651,7 @@ async function loadGrammarWords(code: string): Promise<boolean> {
 }
 
 export function closeBook(): void {
-  if (bookIsLeaving()) return;
+  if (bookLeaving.peek()) return;
   // Also a book still opening: it does not come up over the start page once it is ready, nor does its language.
   turns++;
   dropLanguageSwitch();
@@ -660,15 +661,27 @@ export function closeBook(): void {
   definition.value = null;
   dismissUndo();
   const mine = turns;
+  const closed = openShelfId();
+  const at = Date.now();
+  // Before the book's card moves, so that Home is right as it comes into view, and never offers to go on with another book.
+  if (closed !== null) shelf.value = openLast(withPlaceLeft(shelf.peek()), closed, at);
   // Its card slides off the start page first, with its page still on it; another book opened meanwhile takes its place.
-  bookLeaves(() => {
-    if (turns === mine) putBookAway();
-  });
+  bookLeaving.value = bookLeaves(() =>
+    batch(() => {
+      bookLeaving.value = false;
+      if (turns === mine) putBookAway(closed, at);
+    }),
+  );
+}
+
+/** The shelf with the place just left in its book, which is still being stored. */
+function withPlaceLeft(books: readonly ShelfBook[]): readonly ShelfBook[] {
+  const place = placeOnItsWay();
+  return place === null ? books : books.map((book) => (book.id === place.bookId ? leftAt(book, place) : book));
 }
 
 /** The book closed, and the start page in its place. */
-function putBookAway(): void {
-  const closed = openShelfId();
+function putBookAway(closed: string | null, at: number): void {
   reader.close();
   referenceOpen.value = false;
   assumedLine.value = null;
@@ -676,9 +689,6 @@ function putBookAway(): void {
   forgetLastTitle();
   // The book's end may have been on screen: the footline it darkened goes back to its own tone (chapter-end.tsx).
   document.documentElement.removeAttribute('data-book-end-in-view');
-  const at = Date.now();
-  // At once, so that the start page never offers to go on with another book while this is stored.
-  if (closed !== null) shelf.value = openLast(shelf.peek(), closed, at);
   clearBook(closed, at).then(refreshShelf, () => {});
 }
 

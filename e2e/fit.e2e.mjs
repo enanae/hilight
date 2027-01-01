@@ -208,16 +208,10 @@ export async function largestTextWithPhoneTextAt200Fits(ctx) {
   for (const row of rows) assert.ok(row.ems >= 4 && !row.over, `"${row.name}" has room and nothing over it (${JSON.stringify(row)})`);
   await closeAll(page);
 
-  // Vocabulary: "when you began" under the bar, above the key, not on it.
+  // Vocabulary: the search and the order.
   await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-share'), { message: 'Vocabulary', timeout: 10_000 });
-  await look('Vocabulary', '.vt-share');
-  const share = await page.evaluate(() => {
-    const label = document.querySelector('#vocab-panel .vt-share-began-label')?.getBoundingClientRect();
-    const key = document.querySelector('#vocab-panel .vt-share-key').getBoundingClientRect();
-    return label ? { label: Math.round(label.bottom), key: Math.round(key.top) } : null;
-  });
-  if (share) assert.ok(share.label <= share.key, `"when you began" ends above the key (${JSON.stringify(share)})`);
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-orders'), { message: 'Vocabulary', timeout: 10_000 });
+  await look('Vocabulary', '.vt-orders');
   await closeAll(page);
 
   // Settings, Practice: the practice steps of each level, and the last row with "‹ Settings" and Close.

@@ -11,7 +11,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Level } from '../../../types';
 import { shownLevels } from '../../level-order';
-import { BackTo } from '../frame/FrameParts';
+import { FrameBackButton, type FrameBack } from '../frame/FrameParts';
 import { LevelMark } from '../LevelMark';
 import { useFollowFinger } from '../../level-row-slide';
 import { TAB_ICONS, TabFace, type TabName } from '../PlaceTabs';
@@ -45,8 +45,8 @@ export function SheetFrame<T extends string>(props: {
   levels: ComponentChildren;
   /** "word" or "phrase". */
   noun: 'word' | 'phrase';
-  backLabel: string;
-  onBack(): void;
+  /** The step back drawn on the page, where the frame has no last row for it. */
+  back: FrameBack | null;
   children: ComponentChildren;
 }): JSX.Element {
   const { tab, noun } = props;
@@ -86,9 +86,7 @@ export function SheetFrame<T extends string>(props: {
           ))}
         </div>
         {props.levels}
-        <div class="vt-word-nav">
-          <BackTo name={props.backLabel} class="vt-word-back" onBack={props.onBack} />
-        </div>
+        {props.back && <FrameBackButton back={props.back} class="vt-word-back" />}
       </div>
     </div>
   );

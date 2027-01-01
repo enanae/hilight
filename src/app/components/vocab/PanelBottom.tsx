@@ -2,13 +2,15 @@
  * Vocabulary's bottom bar: the levels to filter by, on a phone the search above them. While words are being chosen, it
  * holds the button that gives them a level.
  */
-import type { ComponentChildren, JSX } from 'preact';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
 import type { LevelConfig } from '../../../levels/config';
 import type { Level } from '../../../types';
 import { ReasonLine } from '../ReasonLine';
 import { LevelFilter } from './LevelFilter';
 import { ListFilter } from './ListFilter';
 import type { Choosing } from './use-choosing';
+import { useFoldingBars } from './use-folding-bars';
+import { KindBesideClose } from './TopBars';
 import type { ListChoices } from './use-list-choices';
 
 interface Props {
@@ -19,10 +21,10 @@ interface Props {
   counts: ReadonlyMap<Level, number>;
   /** A page or a review lies over the list. */
   covered: boolean;
-  /** The search with Words / Phrases, where it sits by the thumb; null where it stands at the top. */
-  thumbBars: ComponentChildren | null;
-  /** Those bars are folded away while the list scrolls. */
-  folded: boolean;
+  /** The search, where it sits by the thumb; null where it stands at the top. */
+  thumbBar: ComponentChildren | null;
+  /** The list that the search folds away with as it scrolls down; null where it stays in sight, also while a search is typed. */
+  foldsWith: RefObject<HTMLElement | null> | null;
   /** Changes what is listed, from its first page. */
   refilter(change: () => void): void;
 }
@@ -46,8 +48,10 @@ function GiveLevel({ choosing, chosen }: { choosing: Choosing; chosen: ReadonlyS
   );
 }
 
-function Filters({ config, bookMode, choices, counts, thumbBars, folded, refilter }: Props): JSX.Element {
-  const { showingPhrases, order, filter, setFilter, readerLists, shownList, setListShown, setListEdit } = choices;
+function Filters({ config, bookMode, choices, counts, covered, thumbBar, foldsWith, refilter }: Props): JSX.Element {
+  // Known here alone: a list of thousands of rows is not drawn again each time the finger turns (Ane, 31 Dec: it was empty for a second).
+  const folded = useFoldingBars(foldsWith);
+  const { kind, setKind, showingPhrases, order, filter, setFilter, readerLists, shownList, setListShown, setListEdit } = choices;
   const showList = (id: string | null) =>
     refilter(() => {
       setListShown(id);
@@ -55,9 +59,10 @@ function Filters({ config, bookMode, choices, counts, thumbBars, folded, refilte
     });
   return (
     <>
-      {thumbBars && (
+      {thumbBar && !covered && <KindBesideClose kind={kind} onPick={(value) => refilter(() => setKind(value))} />}
+      {thumbBar && (
         <div class={folded ? 'vt-thumb-bars vt-thumb-bars-folded' : 'vt-thumb-bars'} inert={folded}>
-          <div class="vt-thumb-bars-inner">{thumbBars}</div>
+          <div class="vt-thumb-bars-inner">{thumbBar}</div>
         </div>
       )}
       <LevelFilter
