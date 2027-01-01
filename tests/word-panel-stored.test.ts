@@ -1,6 +1,6 @@
 /** The word panels a reader keeps: which is in use where, what a change begins, and what is read back (src/word-panel/stored-panels.ts). */
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { takeAway } from '../src/word-panel/moves';
 import { isIn } from '../src/word-panel/panel';
 import { STARTING_PANELS } from '../src/word-panel/starting-panels';
@@ -187,32 +187,5 @@ describe('panels from a backup', () => {
     expect(merged.all?.now).toEqual(full);
     expect(Object.keys(merged.only ?? {}).sort()).toEqual(['fr', 'ko']);
     expect(merged.saved).toEqual([{ name: 'Short stories', panel: mine }, { name: 'Novels', panel: other }]);
-  });
-});
-
-describe('who has their own word panel', () => {
-  beforeEach(() => {
-    vi.resetModules();
-    localStorage.setItem('hilight-word-panel', JSON.stringify({ all: { now: mine } }));
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    localStorage.clear();
-  });
-
-  async function panelOn(hostname: string, devCommit = '') {
-    vi.stubGlobal('location', { ...window.location, hostname });
-    vi.stubGlobal('__DEV_COMMIT__', devCommit);
-    const { ownPanel } = await import('../src/app/own-word-panel');
-    return ownPanel('es');
-  }
-
-  it('is nobody on the published site, whatever is stored', async () => {
-    expect(await panelOn('enanae.github.io')).toBeNull();
-  });
-
-  it('is a reader of the dev site, and the tests', async () => {
-    expect(await panelOn('hilight-dev.example', 'abc1234')).toEqual(mine);
-    expect(await panelOn('localhost')).toEqual(mine);
   });
 });

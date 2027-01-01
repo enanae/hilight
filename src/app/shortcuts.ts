@@ -15,7 +15,7 @@ import { bookLevelsOpen, closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen 
 import { openText } from './focus';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
-import { moveAfterMark, startWordMode, stepRule, switchEveryWord } from './word-mode';
+import { moveAfterMark, openPanelToChange, startWordMode, stepRule, switchEveryWord } from './word-mode';
 import { shownLevels } from './level-order';
 import { openSort } from './sort';
 import { closePopup, shownPhrase } from './phrase-selection';
@@ -235,6 +235,12 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => {
       textSheetOpen.value = true;
     },
+  },
+  {
+    // E as in edit: W and P belong to the word panel and the book.
+    mode: 'reading', section: 'General', keys: ['e', 'E'], label: 'E',
+    help: 'Choose what is on the word panel', letter: true, needsClosedPanels: true, needsBook: true,
+    run: openPanelToChange,
   },
   {
     mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K',
