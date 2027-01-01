@@ -2,7 +2,7 @@
  * Makes docs/readme/social-preview.png (1280 × 640), the picture GitHub shows for the repository when its link is
  * shared (Settings > General > Social preview; GitHub offers no API for it, so it is uploaded by hand).
  * Left: the icon, the name and one line in the app's own marks. Right: two phone pictures from tools/readme-media.mjs
- * (a Japanese word's definition card, marked Learning, light; the top of a Practice card, dark), so run that first.
+ * (a word's definition card, marked Learning, light; the top of a Practice card, dark), so run that first.
  *
  * Run: node tools/social-preview.mjs  (needs ffmpeg)
  */
