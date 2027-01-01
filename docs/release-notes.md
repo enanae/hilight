@@ -11,6 +11,7 @@ Released on 1 January 2027, with the changes from 1 January.
 ### Looking up words
 
 - If you have downloaded the dictionary for a language, you now see its definitions at once. Before this version, you had to wait for Wiktionary at every new word, even with the dictionary downloaded.
+- Words that aren't in the download still have to wait for Wiktionary, and so do many German words at the start of a sentence.
 - HiLight still asks Wiktionary afterwards, because there is sometimes more on its page. You see that the next time you look up the word.
 
 ## HiLight 2.6.0
