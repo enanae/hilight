@@ -5,7 +5,7 @@ HiLight gets a new version number every Friday, with notes on what changed that 
 ## The numbers
 
 - **Every Friday** the middle number goes up by one and the last goes back to 0: 2.1.0, then 2.2.0.
-- **An urgent fix between Fridays** that readers should know about raises only the last number: 2.1.1.
+- **An urgent fix between Fridays** that readers should know about raises only the last number: 2.1.1. Its notes may be a single line.
 - **The first number** goes up only for a change readers must act on, such as a move to a new web address.
 
 ## Each Friday

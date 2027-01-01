@@ -4,8 +4,7 @@
  * same entries as English Wiktionary, the app's dictionary online, built by tools/build-dictionary.py into
  * public/dictionaries/<language>/: an index.json and the dictionary cut into small gzipped parts, each named by its
  * contents. The reader downloads it on the Data page of Settings; it is kept in a cache of its own
- * ('hilight-dictionaries') and used only when Wiktionary cannot answer (see wiktionary-lookup.ts), so a reader who
- * never downloads one looks words up as before.
+ * ('hilight-dictionaries') and answers before Wiktionary is asked (see fetchWiktionary in wiktionary-lookup.ts).
  *
  * A download stores every part before the index: a dictionary whose index is stored is whole. A lookup reads the one
  * part that holds the word (the parts are sorted, and the index names each part's first word), so it never holds the
