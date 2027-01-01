@@ -193,7 +193,8 @@ async function findAsAlone(
   // such as acordarse ("verb form of acordar") said "No definition found" for good (Ane, 10 Dec 2026). With nothing
   // to show at all, the look failed as the fetch did.
   if (missed) return hasMeanings(result.entry) ? result : { ok: false, reason: missed };
-  keep(key, language, word, source, result.entry);
+  // An entry kept from Wiktionary is renewed by Wiktionary's alone, not by the downloaded dictionary's.
+  if (!fresh || !result.entry.offline) keep(key, language, word, source, result.entry);
   return result;
 }
 
@@ -226,8 +227,8 @@ export async function fetchLemmas(
     words,
     MAX_CONCURRENT,
     async (word) => {
-      const answer = await fetchWiktionary(language, word, { signal: options.signal, limit });
-      // The downloaded dictionary's answer is not stored as Wiktionary's: the word is asked for again later.
+      const answer = await fetchWiktionary(language, word, { signal: options.signal, limit, passDownload: true });
+      // A starter book's own answer given offline is not stored as Wiktionary's: the word is asked for again later.
       if (answer.kind !== 'failed' && answer.offline) return;
       if (answer.kind === 'found') lemmas.set(word, answer.word === word ? lemmaOf(answer.sections, word, language) : word);
       else if (answer.kind === 'missing') lemmas.set(word, null);

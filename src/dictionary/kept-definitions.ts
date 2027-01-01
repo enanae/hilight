@@ -3,6 +3,7 @@
  * it, and how a new one is kept. The store itself, and the memory in front of it, are in definition-memory.ts.
  */
 import type { DictionaryEntry } from '../types';
+import { askLater } from './asked-later';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { isEarlierShape, memoryKey, remember } from './definition-memory';
 import { limiter } from '../limiter';
@@ -24,31 +25,12 @@ export function deleteOldSourcesLater(): void {
   void whenIdle(CLEANUP_WAIT_MS, CLEANUP_WAIT_MS).then(() => deleteDefinitionsFrom(OLD_WIKTIONARY_SOURCES)).catch(() => {});
 }
 
-/** Words waiting for a fresh copy of an entry read from an earlier cache key, one fetched at a time. */
-const refreshing = new Map<string, () => Promise<unknown>>();
-
-let refreshRunning = false;
-
 /**
- * Look the word up again in the background when its entry was read from an earlier cache key (isEarlierShape): the
- * reader sees the kept entry at once, and the next look finds the fresh one. One at a time, when the browser is idle,
- * so that it never competes with a lookup the reader is waiting for.
+ * Look the word up again later (asked-later.ts) when its entry was read from an earlier cache key (isEarlierShape): the
+ * reader sees the kept entry at once, and the next look finds the fresh one.
  */
 export function refreshLater(hit: DictionaryEntry, key: string, refresh: () => Promise<unknown>): void {
-  if (!isEarlierShape(hit) || refreshing.has(key)) return;
-  refreshing.set(key, refresh);
-  if (!refreshRunning) void refreshNext();
-}
-
-async function refreshNext(): Promise<void> {
-  refreshRunning = true;
-  while (refreshing.size > 0) {
-    await whenIdle(CLEANUP_WAIT_MS, 200);
-    const [key, refresh] = refreshing.entries().next().value!;
-    await refresh().catch(() => {});
-    refreshing.delete(key);
-  }
-  refreshRunning = false;
+  if (isEarlierShape(hit)) askLater(key, refresh);
 }
 
 /**

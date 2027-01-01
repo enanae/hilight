@@ -1,3 +1,4 @@
+import { askLater } from './asked-later';
 import { endpointPaused, pauseEndpoint } from './definition-endpoint';
 import type { Fetched } from './fetch-json';
 import type { Limit } from '../limiter';
@@ -22,7 +23,7 @@ import { starterSections } from './starter-definitions';
 
 export type WiktionaryAnswer =
   /** `word`: the page the sections come from, which differs from the word asked for after a "see" pointer. */
-  /** `offline`: the answer is the downloaded dictionary's (offline-dictionary.ts), given when Wiktionary could not answer. */
+  /** `offline`: the answer is the downloaded dictionary's (offline-dictionary.ts), given before Wiktionary is asked. */
   | { kind: 'found'; word: string; sections: Section[]; offline?: true }
   | { kind: 'missing'; offline?: true }
   /** `unreadable`: an error status other than 404, or a body that is not JSON. */
@@ -48,6 +49,8 @@ export interface RequestOptions {
    * endpoint only when the page has no entry: for an Arabic word printed with its vowels (see arabic-vowels.ts).
    */
   headwords?: boolean | undefined;
+  /** Wiktionary's own answer is wanted, to be stored as such: the downloaded dictionary is passed over. */
+  passDownload?: boolean | undefined;
 }
 
 const MISSING = { kind: 'missing' } as const;
@@ -67,6 +70,7 @@ const misses = new Set<string>();
 /** Forget the words remembered as missing. */
 export function forgetMisses(): void {
   misses.clear();
+  cameLater.clear();
 }
 
 function notData(fetched: Exclude<Fetched, { kind: 'data' }>): Failed {
@@ -223,26 +227,46 @@ async function fetchPage(language: string, word: string, options: RequestOptions
   }
 }
 
+/** Wiktionary's pages that came after the reader had the downloaded dictionary's answer, for the next look. */
+const cameLater = new Map<string, WiktionaryAnswer>();
+const CAME_LATER_KEPT = 200;
+
 /**
- * A word's entry in a language on the English Wiktionary. When the language's
- * section only points to another page ("see 電話"), that page is read
- * instead, one hop and no further. A word without an entry is remembered for
- * the session and costs no request the next time.
+ * A word's entry in a language. A dictionary the reader downloaded answers first, with or without a connection: asked
+ * only when Wiktionary failed, it left a reader who had it waiting for the connection at every new word (Ane, 1 Jan
+ * 2027: "even if i download wiktionary i still have to wait"). Wiktionary is then asked for the same page when nobody
+ * waits, since its page also has readings and headwords, and the next look shows that. A word the download lacks is
+ * looked up on Wiktionary at once, and remembered for the session when it has no entry there either.
  */
 export async function fetchWiktionary(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
   const key = `${language}\n${word}${options.headwords ? '\nheadwords' : ''}`;
-  if (misses.has(key)) return MISSING;
-  const starter = await fromStarterBook(language, word);
-  if (starter) return starter;
-  // Known to be offline: the downloaded dictionary answers at once, without waiting for a request to fail.
-  const offline = isOnline() ? null : await fromDownloadedDictionary(language, word);
-  if (offline) return offline;
+  const known = misses.has(key) ? MISSING : (cameLater.get(key) ?? (await fromStarterBook(language, word)));
+  if (known) return known;
+  const downloaded = options.passDownload ? null : await fromDownloadedDictionary(language, word);
+  if (!downloaded || (downloaded.kind === 'missing' && isOnline())) {
+    const answer = await askWiktionary(language, word, options);
+    if (answer.kind === 'missing') misses.add(key);
+    return answer.kind === 'failed' && !options.signal?.aborted ? (downloaded ?? answer) : answer;
+  }
+  if (isOnline()) askLater(key, () => keepForNextLook(key, askWiktionary(language, word, { headwords: options.headwords })));
+  return downloaded;
+}
+
+async function keepForNextLook(key: string, asked: Promise<WiktionaryAnswer>): Promise<void> {
+  const answer = await asked;
+  if (answer.kind !== 'found') return;
+  cameLater.set(key, answer);
+  if (cameLater.size > CAME_LATER_KEPT) cameLater.delete(cameLater.keys().next().value!);
+}
+
+/**
+ * A word's entry on the English Wiktionary itself. When the language's section only points to another page ("see 電話"),
+ * that page is read instead, one hop and no further.
+ */
+async function askWiktionary(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
   let answer = await fetchPage(language, word, options);
   if (answer.kind === 'see') answer = await fetchPage(language, answer.target, options);
   if (answer.kind === 'see') answer = MISSING;
-  // Not remembered as missing: online, Wiktionary may have an entry the downloaded copy lacks.
-  if (answer.kind === 'failed' && !options.signal?.aborted) return (await fromDownloadedDictionary(language, word)) ?? answer;
-  if (answer.kind === 'missing') misses.add(key);
   return answer;
 }
 
@@ -258,8 +282,7 @@ async function fromStarterBook(language: string, word: string): Promise<Wiktiona
 }
 
 /**
- * The word's entry from the language's dictionary on the device (offline-dictionary.ts), for when Wiktionary cannot
- * answer: null when none is downloaded, so the failure stands.
+ * The word's entry from the language's dictionary on the device (offline-dictionary.ts): null when none is downloaded.
  */
 async function fromDownloadedDictionary(language: string, word: string): Promise<WiktionaryAnswer | null> {
   const sections = await offlineSections(language, word).catch(() => null);

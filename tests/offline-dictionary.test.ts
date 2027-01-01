@@ -226,9 +226,11 @@ describe('looking a word up', () => {
     wiktionaryReachable = true;
     resetNetworkState();
     vi.mocked(putDefinition).mockClear();
-    const online = await lookupWord('es', 'casa');
-    expect(online.ok && online.entry.definitions[0]?.text).toBe('house, home (online)');
-    expect(online.ok && online.entry.offline).toBeUndefined();
+    await vi.waitFor(async () => {
+      const online = await lookupWord('es', 'casa');
+      expect(online.ok && online.entry.definitions[0]?.text).toBe('house, home (online)');
+      expect(online.ok && online.entry.offline).toBeUndefined();
+    });
     expect(vi.mocked(putDefinition).mock.calls.some(([, word, , entry]) => word === 'casa' && entry.offline === undefined)).toBe(true);
   });
 
@@ -244,12 +246,17 @@ describe('looking a word up', () => {
     expect(dictionaryAnsweredLately()).toBe(false);
   });
 
-  it('asks Wiktionary first whenever it can be reached', async () => {
+  // Ane, 1 Jan 2027: "even if i download wiktionary i still have to wait".
+  it('answers from the download with a connection too, and has Wiktionary’s page for the next look', async () => {
     server();
     await downloadDictionary('es');
     wiktionaryReachable = true;
-    const result = await lookupWord('es', 'casa');
-    expect(result.ok && result.entry.definitions[0]?.text).toBe('house, home (online)');
+    const first = await lookupWord('es', 'casa');
+    expect(first.ok && first.entry.definitions[0]?.text).toBe('house');
+    await vi.waitFor(async () => {
+      const next = await lookupWord('es', 'casa');
+      expect(next.ok && next.entry.definitions[0]?.text).toBe('house, home (online)');
+    });
   });
 });
 
