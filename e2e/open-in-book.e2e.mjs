@@ -61,6 +61,8 @@ export async function openInBookKeepsTheSavedPlace(ctx) {
   // the saved place has not moved.
   await page.clickButton('Close', { within: '#footline' });
   await settle(page, 600);
+  // The lines rewrap as Vocabulary closes. The page went back to where the reader was before it opened (Ane, 30 Dec 2026).
+  assert.ok((await shownInBook(page)).inView, 'the word is still in view once Vocabulary is closed');
   assert.ok(await page.evaluate(() => window.__e2e.button('Back to my place', document, true) !== null), 'Back to my place is offered after the look');
   // The place is saved a second after scrolling stops, and when the page is hidden.
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
