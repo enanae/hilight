@@ -14,9 +14,9 @@ export async function theMenuAndTheShelfLeadToTheStartPage(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.openDesk();
   const row = await page.evaluate(() => {
-    const places = [...document.querySelectorAll('#desk .desk-place')];
-    const home = places.at(-1);
-    const top = Math.min(...places.map((p) => p.getBoundingClientRect().top));
+    const home = [...document.querySelectorAll('#desk .desk-place')].at(-1);
+    // On top of its own group: the group beside it has had one row more since the word panel got its row (2.6.0).
+    const top = Math.min(...[...home.parentElement.children].map((p) => p.getBoundingClientRect().top));
     return { name: home.textContent, mark: home.querySelector('.home-mark .house-letters') !== null, atTop: home.getBoundingClientRect().top === top };
   });
   assert.deepEqual(row, { name: 'Home', mark: true, atTop: true }, 'Start page with the Hi mark heads the far group');
