@@ -135,9 +135,9 @@ export async function contextOpensASentenceNearTheReader(ctx) {
     });
     await page.close();
   }
-  const away = Math.abs(opened['a word'].sentence - 14);
-  assert.ok(away > 0 && away < 14, `the reader is at sentence 14, and the page opened ${opened['a word'].sentence}`);
-  // A page from the reader falls in the middle of a sentence, and a phrase's place is a word later than its first word's.
-  assert.ok(Math.abs(opened['a phrase'].sentence - opened['a word'].sentence) <= 1, `a phrase's page opened ${opened['a phrase'].sentence}, a word's ${opened['a word'].sentence}`);
-  assert.ok(opened['a phrase'].inView, 'the open sentence is in view');
+  for (const [name, { sentence, inView }] of Object.entries(opened)) {
+    const away = Math.abs(sentence - 14);
+    assert.ok(away > 0 && away < 12, `the reader is at sentence 14, and the page of ${name} opened ${sentence}`);
+    assert.ok(inView, `the open sentence of ${name} is in view`);
+  }
 }

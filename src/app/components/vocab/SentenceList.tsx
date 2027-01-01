@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Book } from '../../../types';
 import { reader } from '../../book-reader';
 import { chapterText, titleWithoutNumber, type ChapterName, type ChapterNamer } from '../../chapter-names';
+import { charsPerPage } from '../../chapter-place';
 import { onePage } from '../../contents';
 import { formatCount } from '../../format';
 import { usePressDrawn } from '../../use-press-drawn';
@@ -52,10 +53,10 @@ export function openAtFirst(shown: readonly ListedSentence[], book: Book | null)
   const place = book && reader.book?.peek() === book ? (reader.progress?.peek() ?? null) : null;
   if (place === null) return Math.max(0, shown.indexOf(story[0]!));
   const away = ({ at }: ListedSentence) => Math.abs(at - place);
-  const page = onePage(reader.sectionLengths?.peek() ?? null);
+  const page = onePage(reader.sectionLengths?.peek() ?? null, charsPerPage());
   const elsewhere = story.filter((sentence) => away(sentence) >= page);
-  const nearest = (elsewhere.length > 0 ? elsewhere : story).reduce<ListedSentence | null>((best, sentence) => (best && away(best) <= away(sentence) ? best : sentence), null);
-  return nearest ? shown.indexOf(nearest) : 0;
+  const [nearest] = [...(elsewhere.length > 0 ? elsewhere : story)].sort((a, b) => away(a) - away(b));
+  return Math.max(0, shown.indexOf(nearest!));
 }
 
 /** The sentences of running text; all of them when every one is an entry of a list (a word met only in the glossary). */
