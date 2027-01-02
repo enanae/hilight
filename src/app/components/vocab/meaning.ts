@@ -6,7 +6,7 @@
  */
 import type { RefObject } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { keptDefinition, peekKeptDefinition } from '../../../dictionary/cached-lookup';
+import { keptDefinition, peekKeptDefinition, peekLookup, readKeptDefinitions } from '../../../dictionary/cached-lookup';
 import { lookupWord } from '../../../dictionary/lookup';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import type { DictionaryEntry, LookupResult } from '../../../types';
@@ -202,7 +202,11 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
 
 /** Whether the definitions this device keeps of `words` have been read, so that a list can come in with them. Null: not yet known which words. */
 export function useDefinitionsRead(language: string, words: readonly string[] | null): boolean {
-  return useAnswer({ about: [language, words !== null], ask: words && (() => Promise.all(words.map((word) => keptDefinition(language, word))).then(() => true)) }) ?? false;
+  const read = useAnswer({
+    about: [language, words?.join('\n')],
+    ask: words && (() => readKeptDefinitions(language, words).then(() => true)),
+  });
+  return read ?? false;
 }
 
 /** The word's definition, looked up (from the cache when it has it); `attempt` above 0 looks it up online again. Null while it loads. */
@@ -212,7 +216,7 @@ export function useLookup(language: string, word: string, attempt: number): Look
     ask: (signal) => lookupWord(language, word, { fresh: attempt > 0, signal }).then((result) => withCompoundEntry(word, result)),
   });
   const kept = useMemo<LookupResult | null>(() => {
-    const entry = attempt > 0 ? null : peekKeptDefinition(language, word);
+    const entry = attempt > 0 ? null : peekLookup(language, word);
     return entry && { ok: true, entry };
   }, [language, word, attempt]);
   return found ?? kept;

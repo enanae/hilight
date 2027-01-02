@@ -155,6 +155,14 @@ export async function isDefinitionCached(language: string, word: string, source 
   return true;
 }
 
+/** The cached entry as lookupWord gives it, with HiLight's layers on top, without putting it in memory. */
+export async function cachedDefinition(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
+  const hit = await cachedEntry(language, word, source);
+  if (!hit) return null;
+  await Promise.all([loadLayers(language, word), loadLayersOfEntry(language, word, hit)]);
+  return withLayers(language, word, hit, isOwnDictionary(source));
+}
+
 export const rememberNoEntry = (key: string): void => void withoutEntry.add(key);
 
 /** Whether the dictionary answered in this session that it has nothing for the word. */
