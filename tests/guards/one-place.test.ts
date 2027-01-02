@@ -25,6 +25,12 @@ interface Rule {
 
 const RULES: readonly Rule[] = [
   {
+    rule: 'whether there is more to read above or below (markMoreToRead)',
+    home: 'src/app/more-to-read.ts',
+    decides: /data-more-(above|below)|dataset\.more(Above|Below)/,
+    still: [],
+  },
+  {
     rule: 'whether the reader is offline',
     home: 'src/dictionary/network.ts',
     decides: /navigator\.onLine/,

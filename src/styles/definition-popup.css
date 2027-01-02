@@ -73,7 +73,7 @@
 }
 /* More of the scrolling part below its lower edge: a hairline separates it from the controls, and its lines are cut
    there cleanly, with no fade (Ane, 15 Dec). */
-.hl-popup-body-more + .hl-popup-controls {
+.hl-popup-body[data-more-below] + .hl-popup-controls {
   box-shadow: 0 -1px 0 var(--border);
 }
 /* Too low for that part beside a little of the body (a wide window that is very low): the whole popup scrolls, as one. */

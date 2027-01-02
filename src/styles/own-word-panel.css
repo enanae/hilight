@@ -254,11 +254,11 @@
   background: linear-gradient(to top, var(--panel-head), transparent);
   pointer-events: none;
 }
-:not([data-below='button']) > .own-panel-below {
+.own-panel-scrolls:not([data-more-below][data-below='button']) > .own-panel-below {
   display: none;
 }
 /* With little room there is no button, and only the last line fades out. An iPhone draws what scrolls over what comes before it. */
-[data-below='fades']::before {
+[data-more-below][data-below='fades']::before {
   content: '';
   position: absolute;
   z-index: 1;
@@ -268,11 +268,11 @@
   pointer-events: none;
 }
 /* It belongs at the edge, which is still on its way. */
-.own-shows-more [data-below='fades']::before {
+.own-shows-more [data-more-below][data-below='fades']::before {
   display: none;
 }
 /* What is scrolled away above fades out too. */
-[data-more-above]::after {
+.own-panel-scrolls[data-more-above]::after {
   content: '';
   position: absolute;
   inset: calc(-1 * var(--space-2)) 0 auto;

@@ -292,13 +292,13 @@ export async function whatIsLongScrollsInThePanel(ctx) {
   const more = { ...PANEL.more, shown: ['definitions', 'forms', 'family', 'times', 'note'], rows: [as('name', 'lists'), as('name', 'fix')] };
   const page = await openOwn(ctx, { ...PANEL, letters: 3, shown: ['sentence'], more }, { formTables: 'real', height: 600 });
   await page.clickButton('More about this word', { within: '.hl-popup' });
-  await page.waitFor(() => document.querySelector('[data-below="button"]') !== null, { message: 'the button that says there is more' });
+  await page.waitFor(() => document.querySelector('[data-more-below][data-below="button"]') !== null, { message: 'the button that says there is more' });
   for (let press = 0; press < 6; press++) {
-    if (!(await page.evaluate(() => document.querySelector('[data-below="button"]') !== null))) break;
+    if (!(await page.evaluate(() => document.querySelector('[data-more-below][data-below="button"]') !== null))) break;
     await page.clickButton('Scroll down to see more of the panel', { within: '.hl-popup' });
     await wait(page, 400);
   }
-  assert.equal(await page.evaluate(() => document.querySelector('[data-below="button"]')), null, 'at the end the button is gone');
+  assert.equal(await page.evaluate(() => document.querySelector('[data-more-below][data-below="button"]')), null, 'at the end the button is gone');
   const end = await page.evaluate(() => [...document.querySelectorAll('.own-panel-info button')].at(-1).getBoundingClientRect().bottom - document.querySelector('.own-panel-info').getBoundingClientRect().bottom);
   assert.ok(end <= 1, `the last button is whole at the end: ${end} px under the edge`);
 }
@@ -307,7 +307,7 @@ export async function theWordStaysInSightInACardWithLittleRoom(ctx) {
   const more = { ...PANEL.more, shown: ['definitions', 'forms', 'family', 'times', 'note'] };
   const page = await openOwn(ctx, { ...PANEL, more }, { ...LAPTOP, formTables: 'real', height: 640 });
   await page.clickButton('More about this word', { within: '.hl-popup' });
-  await page.waitFor(() => document.querySelector('[data-below="button"]') !== null, { message: 'the button that says there is more' });
+  await page.waitFor(() => document.querySelector('[data-more-below][data-below="button"]') !== null, { message: 'the button that says there is more' });
   await wait(page, 300);
   const { body, card, info } = await page.evaluate(() => {
     const at = (selector) => document.querySelector(selector);
@@ -352,7 +352,7 @@ export async function whatIsReadEndsAtTheLevelsAtNextAndPrevious(ctx) {
   const texts = ['family', 'forms', 'sentence', 'history', 'note', 'definitions'];
   const [, ...levelsFirst] = PANEL.rows;
   const page = await openOwn(ctx, { ...PANEL, rows: levelsFirst, shown: texts, more: { ...PANEL.more, shown: [] } }, { formTables: 'real', motion: true, height: 740 });
-  await page.waitFor(() => document.querySelector('[data-below="button"]') !== null, { message: 'the button that says there is more' });
+  await page.waitFor(() => document.querySelector('[data-more-below][data-below="button"]') !== null, { message: 'the button that says there is more' });
   await wait(page, 400);
   const picturesAt = (name) =>
     page.evaluate(
@@ -529,7 +529,7 @@ export async function whatMoreOpensIsMeasuredWhereItWillStand(ctx) {
   const now = () =>
     page.evaluate(() => {
       const info = document.querySelector('.own-panel-info');
-      return { below: info.parentElement.dataset.below, scrolled: info.scrollTop, end: info.scrollHeight - info.clientHeight };
+      return { below: info.parentElement.hasAttribute('data-more-below') ? info.parentElement.dataset.below : 'nothing', scrolled: info.scrollTop, end: info.scrollHeight - info.clientHeight };
     });
   const press = async (name) => {
     const { left, top, height } = named(await places(page), name);
@@ -610,7 +610,7 @@ export async function whatIsCutAtTheFootIsSaidToGoOn(ctx) {
       info.style.maxHeight = `${info.scrollHeight - px}px`;
       await new Promise((resolve) => setTimeout(resolve, 100));
       const last = Math.max(...[...info.querySelectorAll('button, span')].map((one) => one.getBoundingClientRect().bottom));
-      return { below: info.parentElement.dataset.below, isCut: last > info.getBoundingClientRect().bottom - 1 };
+      return { below: info.parentElement.hasAttribute('data-more-below') ? info.parentElement.dataset.below : 'nothing', isCut: last > info.getBoundingClientRect().bottom - 1 };
     }, hidden);
   for (const hidden of [6, 8, 10, 12, 20]) {
     const { below, isCut } = await said(hidden);
