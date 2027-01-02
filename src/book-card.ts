@@ -68,9 +68,14 @@ function slide(on: boolean, done: () => void): boolean {
   return true;
 }
 
-/** The book just opened slides up over the start page. */
+/** The card of a book being opened stands below the screen, and the start page is still seen, until bookArrives. */
+export function bookWaits(): void {
+  if (slide(true, () => {})) move?.running.forEach((running) => running.pause());
+}
+
+/** The book being opened slides up over the start page. */
 export function bookArrives(): void {
-  slide(true, () => {});
+  move?.running.forEach((running) => running.play());
 }
 
 /** Draws the book's card back off the start page, then closes the book with `close`: at once with reduced motion. True while it slides. */

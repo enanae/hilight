@@ -38,7 +38,6 @@ import { stopWorkOnClosedBooks } from './closed-book';
 import { keepBookReads } from './keep-book-reads';
 import { watchChapterForms } from './chapter-forms';
 
-export { bookArrives } from '../book-card';
 export { PanelResizer } from './components/PanelResizer';
 export { ReaderArea } from './components/ReaderArea';
 export { restoreLastBook };

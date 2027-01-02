@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../book-reader';
 import { frameTitle, opening } from '../opening';
-import { cover, coverLong, coverSaysSteps } from '../cover';
+import { cover, coverLong, coverSaysSteps, pageCovered } from '../cover';
 import { OpeningPage, type PackStep } from './OpeningPage';
 import { analyserFor } from '../../text/analysers/index';
+import { bookArrives, bookWaits } from '../../book-card';
+import { useReadyToShow } from '../use-ready-to-show';
 import { usePageClickCloses } from '../page-click-closes';
 import { makeRoomForColumn } from '../page-room';
 import { PANEL_RESIZED } from '../panel-width';
@@ -37,12 +39,31 @@ function holdPressedWord(): boolean {
 export const MARKING_WORDS = 'Showing your marks…';
 
 /**
+ * A book opened from the start page slides up over it (book-card.ts) once its page is drawn: it came up empty, and its
+ * text popped in on the way (filmed 29 Dec 2026). A book that is there as this screen arrives lies there already:
+ * index.html drew the same page before the script ran, and moving it in again flashed (Ane, 17 Dec).
+ */
+function useBookSlidesIn(open: boolean): void {
+  const wasOpen = useRef(open);
+  useLayoutEffect(() => {
+    if (open && !wasOpen.current) bookWaits();
+    wasOpen.current = open;
+  }, [open]);
+  const ready = useReadyToShow(open, !pageCovered.value);
+  useLayoutEffect(() => {
+    if (ready) bookArrives();
+  }, [ready]);
+}
+
+/**
  * The reading screen. It stays mounted while no book is open (hidden), so
  * the reader has its elements before a book is restored.
  */
 export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): void }) {
   const scroller = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
+
+  useBookSlidesIn(open);
 
   // A layout effect runs during render(), before main.tsx restores the last book.
   useLayoutEffect(() => reader.mount({ scroller: scroller.current!, host: host.current! }), []);

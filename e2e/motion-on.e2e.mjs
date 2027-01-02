@@ -287,7 +287,9 @@ async function homeAndBack(ctx, size) {
     const start = document.querySelector('#upload-area');
     const book = document.querySelector('.reader-area.open .reader-content-area');
     const box = start.getBoundingClientRect();
-    return { book: book ? Math.round(book.getBoundingClientRect().top) : null, start: box.height > 0 ? Math.round(box.top) : null };
+    const top = book ? Math.round(book.getBoundingClientRect().top) : null;
+    const written = window.__e2e.words().length > 0 && !document.querySelector('.hl-loading-overlay.visible');
+    return { book: top, start: box.height > 0 ? Math.round(box.top) : null, empty: top !== null && top < innerHeight && !written };
   };
   const ways = [
     ['going Home', async () => (await page.openDesk(), await settle(page), await page.clickButton('Home', { within: '#desk' }))],
@@ -300,6 +302,7 @@ async function homeAndBack(ctx, size) {
     assert.ok(moving.length >= 4, `${way}: both are seen: ${JSON.stringify(frames)}`);
     assert.ok(Math.max(...books) - Math.min(...books) > 200, `${way}: the book's card slides: ${books}`);
     assert.equal(new Set(frames.filter((f) => f.start !== null).map((f) => f.start)).size, 1, `${way}: the start page stays where it is`);
+    assert.deepEqual(moving.filter((f) => f.empty), [], `${way}: the card in sight has its text, and is never an empty page`);
     await settle(page);
     assert.deepEqual(await page.evaluate(leftOver), [], `${way}: nothing of the move is left`);
   }
