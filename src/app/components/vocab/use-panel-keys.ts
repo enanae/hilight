@@ -1,5 +1,5 @@
 /** What each of the word list's keys does in Vocabulary (story W2), and the keyboard's focus that follows them. */
-import { useEffect } from 'preact/hooks';
+import { useLayoutEffect } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { Level, WordLevel } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
@@ -75,7 +75,8 @@ export function usePanelKeys({ open, reviewing, panel, listScroll, rows, focused
   useListKeys(open && !reviewing, { view: { rows, focused, peeked: null, entry: pageOpen }, search, clearSearch, act });
 
   // The row in focus takes the keyboard's focus and comes on screen; an entry opened from it gives focus to its Back.
-  useEffect(() => {
+  // Before the next picture: until the row has the focus, its frame is the keyboard's, also for a reader who tapped.
+  useLayoutEffect(() => {
     if (!open || focused === null) return;
     if (pageOpen) return void panel.current?.querySelector<HTMLElement>('.frame-back')?.focus({ preventScroll: true });
     const row = [...(listScroll.current?.querySelectorAll<HTMLElement>('.vb-row') ?? [])].find((r) => r.dataset.key === focused);

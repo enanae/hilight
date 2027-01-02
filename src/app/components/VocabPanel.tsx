@@ -219,7 +219,8 @@ export function VocabPanel(): JSX.Element {
   const rowProps: RowProps = {
     language: lang,
     levelOf: levelOfGroup,
-    focused,
+    // Under a word's page the keys are on that page, so no row wears their frame as the page comes in or goes.
+    focused: covered ? null : focused,
     cameBackTo,
     // The list's one Tab stop (roving tabindex): the row the keys are on, else the first row.
     tabStop: focused !== null && keyRows.includes(focused) ? focused : (keyRows[0] ?? null),

@@ -294,6 +294,25 @@ export async function phoneVocabularyComesInWithItsDefinitions(ctx) {
   assert.deepEqual(withRows.filter(({ rows, defined }) => defined < rows), [], 'no picture has a word without its definition');
 }
 
+/** Back from a word's page, its row has no frame: the keyboard's blue one showed round it for a picture after a tap. */
+export async function phoneNoFrameRoundTheRowComeBackTo(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await openWord(page, 300);
+  await page.key('2');
+  await page.clickButton('Next word', { within: '.hl-popup', partial: true });
+  await page.openPlace('Vocabulary');
+  await page.settled({ atLeast: 600 });
+  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
+  await page.click(row.x, row.y);
+  await page.waitFor(() => document.querySelector('#vocab-panel .frame-back'), { message: "the word's page" });
+  await page.settled({ atLeast: 600 });
+  const back = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .frame-back')));
+  const look = `() => [...document.querySelectorAll('#vocab-panel .vb-row-btn, #vocab-panel .frame-back')].map((button) => getComputedStyle(button)).filter(({ outlineStyle, outlineColor }) => outlineStyle !== 'none' && outlineColor !== 'rgba(0, 0, 0, 0)').length`;
+  const { seen } = await frames(page, look, () => page.click(back.x, back.y));
+  assert.ok(await page.evaluate(() => document.activeElement.matches('.vb-row-btn')), 'the row has the focus');
+  assert.deepEqual([...new Set(seen)], [0], 'and no frame, in any picture');
+}
+
 /** Practice started in Vocabulary comes up over it and goes back down off it: Vocabulary stands still under it (the iPhone's films of 30 Dec showed it slide, and the page under both). */
 export async function phoneVocabularyStandsStillUnderPractice(ctx) {
   const page = await openBook(ctx, PHONE);
