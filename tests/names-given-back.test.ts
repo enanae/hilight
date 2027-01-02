@@ -9,7 +9,7 @@ describe('splitMixedNames (Ane, 13 Dec)', () => {
   beforeEach(() => localStorage.clear());
 
   it('gives back an ordinary word glued onto a name, and keeps the name ignored', () => {
-    addNameRun('es', 'Ginny Ahora', { quiet: true });
+    addNameRun('es', 'Ginny Ahora');
     expect(splitMixedNames('es', isOrdinary, linking)).toEqual(['Ahora']);
     const { names, joins } = correctionsOf('es');
     expect(names).toEqual(['Ginny']);
@@ -17,9 +17,9 @@ describe('splitMixedNames (Ane, 13 Dec)', () => {
   });
 
   it('leaves names made only of names, or only of ordinary words', () => {
-    addNameRun('es', 'Harry Potter', { quiet: true });
-    addNameRun('es', 'Piedra Filosofal', { quiet: true });
-    addNameRun('es', 'Terrenos de Hogwarts', { quiet: true });
+    addNameRun('es', 'Harry Potter');
+    addNameRun('es', 'Piedra Filosofal');
+    addNameRun('es', 'Terrenos de Hogwarts');
     expect(splitMixedNames('es', isOrdinary, linking)).toEqual([]);
     expect(correctionsOf('es').names).toEqual(['Harry Potter', 'Piedra Filosofal', 'Terrenos de Hogwarts']);
   });

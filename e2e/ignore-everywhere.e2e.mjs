@@ -1,5 +1,5 @@
 /**
- * Ignore on a word that is all over a chapter: the panel goes on to the next word at once, and every paragraph follows
+ * Ignore on a word that is all over a chapter: the word is ignored in every paragraph
  * (src/reader/split-behind.ts: those away from the screen are split again a moment later, together). And Ignore on one
  * form of a word takes the others with it, in the book, Vocabulary and Practice (Ane, 28 Dec 2026).
  */
@@ -53,7 +53,7 @@ async function ignoreReachesTheWholeChapter(ctx, size) {
 
   await clear(page);
   await press(page, first);
-  await page.clickButton('Stop ignoring', { within: '.hl-popup' });
+  await page.clickButton('Undo', { within: '.hl-popup', partial: true });
   await page.waitFor((t) => window.__e2e.words().filter((w) => w.textContent === t).every((w) => w.dataset.skip === undefined), { message: `"${first}" back in every paragraph` }, first);
   // The word whose panel is open is on the page still, so that Next goes on from it.
   const open = await page.evaluate(() => window.__e2e.popup()?.textContent ?? '');
@@ -94,11 +94,11 @@ export async function ignoringOneFormIgnoresTheWholeWordAndStopIgnoringGivesItsL
   await clear(page);
 
   await page.openPlace('Vocabulary');
-  const list = await page.waitFor(() => document.querySelector('.vocab-names-btn') && [...document.querySelectorAll('.vb-row')].map((row) => row.dataset.key), { message: 'the ignored words under the list' });
+  const list = await page.waitFor(() => document.querySelector('.vt-level-row button[aria-label^="Ignored"]') && [...document.querySelectorAll('.vb-row')].map((row) => row.dataset.key), { message: 'the ignored words beside the levels' });
   assert.ok(!list.includes('bajar'), `bajar is not among the words (${list})`);
-  await page.clickButton('More', { within: '#vocab-panel' });
-  await page.clickButton('Ignored words', { partial: true });
+  await page.evaluate(() => document.querySelector('.vt-level-row button[aria-label^="Ignored"]').click());
   await page.clickButton('Stop ignoring');
+  await page.clickButton('Show all', { within: '#vocab-panel' });
   await page.waitFor(() => [...document.querySelectorAll('.vb-row')].some((row) => row.dataset.key === 'bajar'), { message: 'bajar is among the words again' });
   assert.equal(await stateOf(page, 'bajó'), '1', 'Learning, as before');
   await page.close();

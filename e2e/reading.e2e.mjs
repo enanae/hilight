@@ -385,8 +385,8 @@ export async function nameIsSetAside(ctx) {
   assert.equal(after.unknown, before.unknown - 1, 'the unknown count drops by one word');
 
   await page.openPlace('Vocabulary');
-  const text = await page.waitFor(() => document.querySelector('#vocab-panel.open .vocab-names-row')?.textContent ?? null, { message: 'the ignored words row in the word list' });
-  assert.match(text, /1 word ignored/);
+  const text = await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-level-row button[aria-label^="Ignored"]')?.getAttribute('aria-label') ?? null, { message: 'the ignored words beside the levels' });
+  assert.equal(text, 'Ignored, 1');
 }
 
 export async function popupSetsTheWordsStatus(ctx) {

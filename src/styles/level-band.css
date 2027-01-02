@@ -215,7 +215,9 @@
    the panel, on a phone (Give levels in Sort, whose Close is its frame's). */
 .hl-popup-sheet .hl-popup-moves.panel-nav-words:not(.panel-nav-vertical),
 .hl-popup-moves.panel-nav-words.panel-nav-sheet {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+  /* ‹ and Ignore as wide as each other, so that Next word is in the same place for either hand. */
+  --side: min(72px, 21%);
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
   grid-template-areas:
     'prev next ignore'
     'close close close';

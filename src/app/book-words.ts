@@ -16,7 +16,7 @@ import { refreshShelf, shelf, shelfIdOf } from './shelf';
 import { analyserDownloaded, analyserStates, bookSplitting, language, levels, shownBookSplitting } from './state';
 import { sittings } from './diary';
 import { levelsThen } from '../diary/then-levels';
-import { mostlyNames, namesOfBook, setBookNames, type CapitalCounts } from '../text/book-names';
+import { mostlyNames, namesOfBook, printedBothWays, setBookNames, type CapitalCounts } from '../text/book-names';
 import { commonWords } from '../phrases/grammar-words';
 import { ordinaryWord } from './ordinary-word';
 import { capitalisesNouns } from '../languages/writing';
@@ -78,19 +78,26 @@ const packIsBusy = computed(() => {
   return starting || shownBookSplitting.value?.language === lang;
 });
 
+/** The book whose names are kept now. */
+let bookOfNames: Book | null = null;
+
 function readOpenBook(): (() => void) | undefined {
   const book = reader.book.value;
   const lang = language.value;
   const splitting = bookSplitting.value;
-  // The last book's names are not this one's (text/book-names.ts): none until this book is read.
-  setBookNames(null, null);
+  // The last book's names are not this one's (text/book-names.ts): none until this book is read. Split anew, as after
+  // Ignore, a book keeps its names until it has been read again: the next word ignored may begin a sentence too.
+  if (book !== bookOfNames) setBookNames(null, null);
   if (!book || packIsBusy.value) return;
   let live = true;
   const read = (): Promise<void> =>
     // The one read of the book, shared with Vocabulary and Sort: made here while the reader reads, it is ready when they open.
     readBook({ book, language: lang, splitting })
       .then((read) => {
-        if (live) keepNames(lang, read.capitals);
+        if (live) {
+          keepNames(lang, read.capitals);
+          bookOfNames = book;
+        }
         return read.words;
       }, () => new Map<string, number>())
       .then((words) => {
@@ -107,7 +114,7 @@ function readOpenBook(): (() => void) | undefined {
 
 function keepNames(lang: string, capitals: CapitalCounts): void {
   const ordinary = ordinaryForNames(lang);
-  setBookNames(lang, { names: namesOfBook(capitals, ordinary), mostly: mostlyNames(capitals, lang, ordinary) });
+  setBookNames(lang, { names: namesOfBook(capitals, ordinary), mostly: mostlyNames(capitals, lang, ordinary), bothWays: printedBothWays(capitals) });
 }
 
 /**

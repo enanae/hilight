@@ -153,10 +153,10 @@ function WordLooks(): JSX.Element {
       })}
       <li>
         <span class="help-look-sample" lang={lang} dir={dir}>
-          <span class="help-look-ignored">{first}</span>
+          <span class="ignored-look">{first}</span>
         </span>
         <span>
-          <b>Ignored</b>: a name or a word in another language. It has a dotted underline and is left out of how much of the book you know.
+          <b>Ignored</b>: a name or a word in another language. It has a dotted underline and is left out of how much of the book you know. To see all your ignored words, {pointsWithMouse() ? 'click' : 'tap'} the dotted Aa in Vocabulary.
         </span>
       </li>
       <li>
@@ -397,7 +397,7 @@ function MarkKey(): JSX.Element {
     { word: words[0], name: name(UNKNOWN, 'Unknown'), look: <LevelMark level={UNKNOWN}>{words[0]}</LevelMark> },
     { word: words[1], name: name(LEARNING, 'Learning'), look: <LevelMark level={LEARNING}>{words[1]}</LevelMark> },
     { word: words[0], name: last?.name ?? 'Known', look: <LevelMark level={last?.id ?? KNOWN}>{words[0]}</LevelMark> },
-    { word: words[1], name: 'Ignored', look: <span class="help-look-ignored">{words[1]}</span> },
+    { word: words[1], name: 'Ignored', look: <span class="ignored-look">{words[1]}</span> },
   ];
   return (
     <ul class="help-key" aria-label="How words are marked">

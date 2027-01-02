@@ -34,7 +34,7 @@ import {
   stepWord,
   switchEveryWord,
   takeSentence,
-  toggleName,
+  toggleIgnore,
 } from './word-mode';
 
 /** The key of an action as event.key gives it with Shift up: its letter in lower case (action-keys.ts). */
@@ -239,7 +239,7 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
     case letter('ignore'):
       event.preventDefault();
       clearWordModeNote();
-      toggleName();
+      toggleIgnore();
       return true;
     case letter('wholePhrase'):
       return backToWordShownFrom(event) || pressPanelButton(keyOf(event).toUpperCase(), event);

@@ -109,14 +109,6 @@
   font: var(--text-base) / 1.6 var(--font-book);
   overflow-wrap: anywhere;
 }
-/* As book-words.css draws an ignored word and part of a phrase met in another shape. */
-.help-look-ignored {
-  text-decoration-line: underline;
-  text-decoration-style: dotted;
-  text-decoration-color: var(--name);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-}
 
 /* Help's two rows of buttons (writing to the maker): paper buttons, 8 px apart. */
 .help-buttons .contact-buttons {

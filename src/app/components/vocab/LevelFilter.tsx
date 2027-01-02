@@ -22,15 +22,17 @@ interface Props {
   onFilter: (filter: Level | 'all') => void;
   /** Known words are left out of the list (Most frequent). */
   knownLeftOut?: boolean;
+  /** The ignored words, behind a dotted "Aa" after the levels; not given where none is ignored. */
+  ignored?: { count: number; shown: boolean; onShow(): void } | undefined;
   /** The Lists button (TP3), beside the row, 8 px from it: one of the reader's lists as a filter. */
   lists?: ComponentChildren;
 }
 
-export function LevelFilter({ config, what, counts, inBook = false, filter, onFilter, knownLeftOut = false, lists }: Props): JSX.Element {
+export function LevelFilter({ config, what, counts, inBook = false, filter, onFilter, knownLeftOut = false, ignored, lists }: Props): JSX.Element {
   return (
     <div class={lists ? 'vt-levels vt-levels-with-lists' : 'vt-levels'}>
       <div class="joined-row icon-cells vt-level-row" role="group" aria-label={`Show ${what} at level`}>
-        <button type="button" class="vt-level-all" aria-pressed={filter === 'all'} aria-label={knownLeftOut ? 'All but Known' : 'All'} onClick={() => onFilter('all')}>
+        <button type="button" class="vt-level-all" aria-pressed={filter === 'all' && !ignored?.shown} aria-label={knownLeftOut ? 'All but Known' : 'All'} onClick={() => onFilter('all')}>
           All
         </button>
         {config.map((level) => {
@@ -54,6 +56,11 @@ export function LevelFilter({ config, what, counts, inBook = false, filter, onFi
             </button>
           );
         })}
+        {ignored && (
+          <button type="button" aria-pressed={ignored.shown} title="Ignored" aria-label={`Ignored, ${formatCount(ignored.count)}`} onClick={() => (ignored.shown ? onFilter('all') : ignored.onShow())}>
+            <span class="vt-level-sample ignored-look">Aa</span>
+          </button>
+        )}
       </div>
       {lists}
     </div>

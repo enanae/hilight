@@ -16,6 +16,7 @@ export const CATALOG = [
   ['popup-senses', 'popup-senses', BOTH, 'The definition popup for a word with several senses.'],
   ['popup-inflected', 'popup-inflected', BOTH, 'The popup for an inflected form, showing its dictionary form.'],
   ['popup-name', 'popup-name', BOTH, 'The popup for a word with no entry: "No definition found" and "This is a name".'],
+  ['popup-ignored', 'popup-ignored', BOTH, 'The popup after Ignore: what was ignored, and Undo in the place of Ignore.'],
   ['popup-fix', 'popup-fix', BOTH, 'The same word panel on its Fix tab.'],
   ['desk', 'desk', BOTH, "The desk open over the page, from the footline's ⋯."],
   ['shelf', 'shelf', BOTH, "The shelf open under the book's name."],

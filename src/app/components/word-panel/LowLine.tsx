@@ -81,12 +81,12 @@ export interface LowActions {
 
 /**
  * What the line offers about names (stories NM2, NM3 and NM5): Name for a word that looks like one, the whole name of
- * several words when the text shows one ("All of it is a name"), or Not a name on a word that is a name.
+ * several words when the text shows one ("All of it is a name"). An ignored word wears the dotted line it has on the page.
  */
 export type LowName =
-  | { kind: 'word'; onName(): void }
+  | { kind: 'word' }
   | { kind: 'run'; text: string; onName(): void }
-  | { kind: 'name'; onTakeBack(): void };
+  | { kind: 'ignored' };
 
 /** What the low panel shows of a word: HiLight's own (LowLine), and the reader's (own/OwnPanel.tsx). */
 export interface WordShown {
@@ -150,7 +150,7 @@ export function LowLine(shown: WordShown): JSX.Element {
             definition (Ane, 10 Dec). */}
         {!actions && <OpenInVocabulary onPress={onVocabulary} />}
       </div>
-      {name?.kind === 'run' && <NameButton name={name} />}
+      {name?.kind === 'run' && <WholeNameButton onName={name.onName} />}
       <PhraseHere shown={shown} />
       {showsParts(shown) && <PartsOfWord shown={shown} />}
       <LateOffers shown={shown} />
@@ -233,7 +233,7 @@ export function WordOnLine({ shown, article = true }: { shown: WordShown; articl
     <>
       {/* A noun as printed in its dictionary form takes its article before it; an inflected one has it before its form. */}
       {article && run === null && facts.article && !facts.base && <span class="word-panel-low-article book-lang" lang={lang}>{facts.article}</span>}
-      <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
+      <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'ignored' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
         {run === null ? <WordReading word={word} reading={facts.reading} lang={lang} /> : run}
         {run === null && facts.hanja && !facts.base && <span class="word-panel-low-hanja">({facts.hanja})</span>}
       </span>
@@ -254,8 +254,6 @@ export function DefinitionOnLine({ shown }: { shown: WordShown }): JSX.Element |
       {run !== null ? (
         // Short, so that the whole name and Ignore all of it fit beside it on a phone.
         <span class="word-panel-low-gloss word-panel-low-fact">Is it a name?</span>
-      ) : name?.kind === 'name' ? (
-        <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
       ) : covered ? (
         <ShowDefinitionButton onShow={onShow} />
       ) : card ? (
@@ -463,9 +461,8 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null, sentenceW
   );
 }
 
-/** The whole name's Ignore; a single word's Ignore and Stop ignoring are beside the levels (R18 Q7). */
-export function NameButton({ name }: { name: LowName }) {
-  const label = name.kind === 'name' ? 'Stop ignoring' : 'Ignore all of it';
+/** Ignore for the whole name, at the line's right end (NM2): its own press, which does not open the full panel. */
+export function WholeNameButton({ onName }: { onName(): void }) {
   return (
     <button
       type="button"
@@ -473,11 +470,10 @@ export function NameButton({ name }: { name: LowName }) {
       aria-keyshortcuts={ACTION_KEYS.ignore}
       onClick={(event) => {
         event.stopPropagation();
-        if (name.kind === 'name') name.onTakeBack();
-        else name.onName();
+        onName();
       }}
     >
-      {label}
+      Ignore all of it
     </button>
   );
 }

@@ -18,6 +18,8 @@ interface Props {
   what: 'words' | 'phrases';
   /** How many rows the list shows. */
   shown: number;
+  /** How many words are ignored, while the list shows those. */
+  ignored: number | null;
   /** Who marked the words shown, said as in "Showing only words …", when the list shows only those. */
   markedSaid: string | null;
   notesOnly: boolean;
@@ -65,9 +67,21 @@ function LevelButton({ count, inBook, everyBook, onEveryBook, onShowAllLevels }:
 }
 
 export function ListNotices(props: Props): JSX.Element {
-  const { config, lang, what, shown, markedSaid, notesOnly, level, levelCount, phrasesFound, search, bySentence, frequentFromHere } = props;
+  const { config, lang, ignored, what, shown, markedSaid, notesOnly, level, levelCount, phrasesFound, search, bySentence, frequentFromHere } = props;
   const words = what === 'words';
   const levelName = (id: Level) => config.find((l) => l.id === id)?.name ?? '';
+  if (ignored !== null) {
+    return (
+      <p class="vt-showing">
+        <span>
+          {formatCount(ignored)} <span class="ignored-look">ignored</span> {wordsOf(ignored)}
+        </span>
+        <button type="button" class="btn btn-secondary btn-small" onClick={props.onShowAllLevels}>
+          Show all
+        </button>
+      </p>
+    );
+  }
   return (
     <>
       {words && markedSaid !== null && (

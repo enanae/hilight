@@ -377,3 +377,6 @@
   font-weight: 600;
   line-height: 1.2;
 }
+.vt-level-sample.ignored-look {
+  font-weight: 400;
+}

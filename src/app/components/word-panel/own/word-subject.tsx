@@ -11,14 +11,16 @@ import { vocabulary } from '../../../../vocab/vocabulary';
 import { knownTranslation, targetLanguage } from '../../../../translate/translator';
 import { notes } from '../../../../notes/notes';
 import { textOf } from '../../../marked-phrase';
+import { ignoredInFocus } from '../../../ignored-here';
 import { definition, language } from '../../../state';
-import { toggleName } from '../../../word-mode';
+import { toggleIgnore } from '../../../word-mode';
 import { DefinitionText } from '../../BookPieces';
 import { ListsPicker } from '../../ListsPicker';
 import { PhraseTranslation } from '../../PhraseTranslation';
 import { ListenButton, TimesInBook, timesSaid } from '../LowButtons';
-import { DefinitionOnLine, factsBesideParts, FormFacts, hasParts, LateOffers, NameButton, onItsLine, PartsOfWord, PhraseHere, showsForm, showsParts, WordOnLine, type WordShown } from '../LowLine';
-import { giveWordLevel, LevelRow, useWordLevel } from '../PanelControls';
+import { DefinitionOnLine, factsBesideParts, FormFacts, hasParts, LateOffers, onItsLine, PartsOfWord, PhraseHere, showsForm, showsParts, WholeNameButton, WordOnLine, type WordShown } from '../LowLine';
+import { giveWordLevel, IgnoredLine, LevelRow, useWordLevel } from '../PanelControls';
+import { whyNoLevel, wordMarks } from '../word-level';
 import { WordNote } from '../WordNote';
 import { beginEditing } from './moves-on-screen';
 import { closeParts } from './opened-part';
@@ -26,21 +28,14 @@ import { faceOf } from './part-faces';
 import type { Subject } from './subject';
 import { FactInFull, FactInShort, FactSample, isFact, type FactId } from './WordFacts';
 
-/** What the level buttons need: whether the word takes a level, and why where it takes none. */
-export interface LevelOfWord {
-  word: string;
-  marks: boolean;
-  noLevel: string | null;
-  onStopIgnoring: (() => void) | null;
-}
-
 export interface WordHere {
   shown: WordShown;
-  level: LevelOfWord;
+  /** The word as its level is kept. */
+  key: string;
 }
 
 export function wordSubject(here: WordHere): Subject {
-  const { shown, level } = here;
+  const { shown, key } = here;
   const { word, lang, actions } = shown;
   return {
     kind: 'word',
@@ -52,7 +47,7 @@ export function wordSubject(here: WordHere): Subject {
     underLine: (on) => on('wordParts') && showsParts(shown) && <PartsOfWord shown={shown} />,
     inFull: (id, asked) => READ[id]?.full(shown, asked),
     sample: (id) => READ[id]?.sample(shown),
-    face: (id) => faceOf(id, lang),
+    face: (id) => (id === 'ignore' && ignoredInFocus() ? { ...faceOf(id, lang), name: 'Undo' } : faceOf(id, lang)),
     inShort: (id, name) => (isFact(id) ? <FactInShort id={id} shown={shown} name={name} /> : <span>{name}</span>),
     button(id, look) {
       if (id === 'listen') return actions ? <ListenButton say={actions.say} lang={lang} look={look} /> : null;
@@ -61,16 +56,17 @@ export function wordSubject(here: WordHere): Subject {
     press: {
       fix: () => actions?.onFix?.(),
       vocabulary: shown.onVocabulary,
-      ignore: toggleName,
+      ignore: toggleIgnore,
       edit: beginEditing,
       definition: shown.onShow,
     },
-    isOff: (id) => id === 'ignore' && !level.marks,
-    levels: (named) => <Levels named={named} level={level} />,
+    isOff: (id) => id === 'ignore' && !wordMarks(key),
+    levels: (named) => <Levels named={named} word={key} />,
     offers: (
       <>
-        {shown.name?.kind === 'run' && <NameButton name={shown.name} />}
+        {shown.name?.kind === 'run' && <WholeNameButton onName={shown.name.onName} />}
         <LateOffers shown={shown} />
+        <IgnoredLine />
       </>
     ),
     onResize: () => actions?.onResize(),
@@ -179,9 +175,9 @@ function Times(): JSX.Element | null {
   return times === null ? null : <span class="own-panel-times">{timesSaid(times)}</span>;
 }
 
-function Levels({ named, level }: { named: boolean; level: LevelOfWord }): JSX.Element {
-  const now = useWordLevel(level.word);
-  return <LevelRow level={now} marks={level.marks} noLevel={level.noLevel} onStopIgnoring={level.onStopIgnoring} label="Word level" onChoose={(chosen) => giveWordLevel(chosen, now)} names={named ? undefined : false} />;
+function Levels({ named, word }: { named: boolean; word: string }): JSX.Element {
+  const now = useWordLevel(word);
+  return <LevelRow level={now} marks={wordMarks(word)} noLevel={whyNoLevel(word)} label="Word level" onChoose={(chosen) => giveWordLevel(chosen, now)} names={named ? undefined : false} />;
 }
 
 /** How many definitions are shown before the reader asks for the rest. */

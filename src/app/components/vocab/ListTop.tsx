@@ -5,6 +5,7 @@ import { deleteList, renameList } from '../../../vocab/word-lists';
 import { ActionMenu, type MenuAction } from '../ActionMenu';
 import { Icon } from '../Icon';
 import { ListEditLine } from './ListFilter';
+import { ignoredCount } from './IgnoredWords';
 import { ListNotices } from './ListNotices';
 import { levelTotal } from './LevelTotal';
 import { MARKED_SAID } from './marked-filter';
@@ -76,7 +77,7 @@ interface Props {
 
 /** The bar under the title row (search, order), or the choose bar; wherever it sits above the list it scrolls with it. */
 export function ListTop({ lang, config, bookMode, choices, listed, phrases, choosing, covered, searchRow, refilter }: Props): JSX.Element {
-  const { showingPhrases, setKind, search, filter, setFilter, order, setOrder, jumping, markedFilter, setMarkedFilter, notesOnly, setNotesOnly, shownList, setListShown, listEdit, setListEdit, everyBook, setEveryBook } = choices;
+  const { showingPhrases, showingIgnored, setKind, search, filter, setFilter, order, setOrder, jumping, markedFilter, setMarkedFilter, notesOnly, setNotesOnly, shownList, setListShown, listEdit, setListEdit, everyBook, setEveryBook } = choices;
   const { closing, view, groups, wordCount } = listed;
   const { chosen, setChosen, reviewing } = choosing;
   const chooseAll = () => setChosen(new Set(groups.map((group) => group.key)));
@@ -95,7 +96,7 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
       <div class="vt-top vt-bar" inert={covered} hidden={chosen !== null}>
         {searchRow}
         {/* While A to Z goes where the search says, the order stays in sight, so the list reads as whole, not filtered. */}
-        {(!search || jumping) && (
+        {(!search || jumping) && !showingIgnored && (
           <div class="joined-row icon-cells one-line-names vt-orders" role="group" aria-label="Order">
             {orders.map((value) => (
               <button key={value} type="button" aria-pressed={order === value} onClick={() => order !== value && refilter(() => setOrder(value))}>
@@ -106,6 +107,7 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
         )}
         <PractiseRow lang={lang} config={config} choices={choices} closing={closing} words={groups} phrases={phrases.visible} />
         <ListNotices
+          ignored={showingIgnored ? ignoredCount(lang) : null}
           config={config}
           lang={lang}
           what={showingPhrases ? 'phrases' : 'words'}

@@ -5,7 +5,7 @@
  * the arrows. It starts from a tap, long press, right-click or Enter on a
  * word, and from Tab, which starts at the first word on screen the arrows stop at. It ends only when the
  * reader ends it: Escape, the popup's close button, or a click on the page
- * outside a word. Marking, "This is a name" and the Fix tab keep it on;
+ * outside a word. Marking, Ignore and the Fix tab keep it on;
  * "Whole sentence" opens the sentence's sheet in its place.
  *
  * Two settings, kept in localStorage: whether it stops on every word or only
@@ -23,7 +23,7 @@ import { computed, effect, signal } from '@preact/signals';
 import { keptSetting, onOrOff } from '../kept-setting';
 import { isVocabularySpan } from '../reader/highlighter';
 import { phraseCard } from './phrase-card';
-import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from './phrase-selection';
+import { closePopup, firstPiece, openSentence, shownPhrase } from './phrase-selection';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { StopRule } from '../reader/word-stops';
 import { setLevelBy, type LevelSource } from './level-source';
@@ -31,7 +31,9 @@ import { defineWord, openChunk } from './open-word';
 import { chunkWordsAround, placeInChunk } from '../phrases/chunks';
 import { pressedWordSpan, scrollerOf, wordPieces } from './pressed-word';
 import { reader } from './book-reader';
-import { addNameRun, ignoreWord, isIgnoredHere, stopIgnoring } from './corrections';
+import { say } from './announce';
+import { addNameRun, ignoreWord, stopIgnoring } from './corrections';
+import { ignoredInFocus, whatIgnoringDoes } from './ignored-here';
 import { definitionFound, guessName } from './name-guess';
 import { noteNoDefinition, pastSameNameCards } from './name-steps';
 import { isMostlyName } from '../text/book-names';
@@ -265,8 +267,7 @@ export function stepWord(dir: 1 | -1): void {
 /** The word a step along the text reaches from `from`, past the other words of a guessed name with the same card. */
 function wordAfterCard(from: HTMLElement, dir: 1 | -1): HTMLElement | null {
   const popup = definition.value;
-  const printed = popup?.context?.printed;
-  const guessed = printed !== undefined && definitionFound(popup?.result ?? null) === false && !isIgnoredHere(language.value, printed, popup!.word);
+  const guessed = popup?.context !== undefined && definitionFound(popup.result ?? null) === false && !ignoredInFocus();
   return reader.wordBeside(guessed ? pastSameNameCards(from, dir, language.value) : from, dir, stepRule.value);
 }
 
@@ -420,8 +421,7 @@ async function crossBack(from: HTMLElement): Promise<void> {
  * Mark the word in focus with the level at place `place` (1 for the first) of
  * the reader's levels. It stays on the word, unless `move` or the "move on
  * after marking" setting says to go on to the next word; Unknown, which puts
- * a word back as it was, always stays. A name or a grammar word has no level:
- * the key does nothing.
+ * a word back as it was, always stays. A word that was ignored is counted again.
  */
 export function markFocused(place: number, move = false): void {
   const level = shownLevels.value[place - 1];
@@ -449,6 +449,9 @@ export function rememberLevel(level: Level): void {
  * pause to show the mark reads as lag); `source`: a popup button or a key (level-source.ts).
  */
 export function markWith(level: Level, move: boolean, source: LevelSource): void {
+  const ignored = ignoredInFocus();
+  // A level counts the word again; a name of several words stays one word, which takes the level.
+  if (ignored) keepWordAfter(() => stopIgnoring(language.value, ignored.printed, ignored.key, { asOneWord: true }));
   const word = focusedWord();
   if (!word || !isVocabularySpan(word)) return;
   lastLevel = level;
@@ -515,109 +518,80 @@ function stepAfterMark(marked: HTMLElement, level: Level): void {
   }, 'move-on');
 }
 
-/**
- * Apply a correction to the word in focus (the Fix tab, "This is a
- * name"), which splits the chapter's words anew, and keep the mode on: on the
- * same place in the text, or, with `next`, on the next word after it.
- */
-export function keepWordAfter(change: () => void, then: 'same' | 'next' = 'same'): void {
+/** Apply a correction to the word in focus (the Fix tab, Ignore), which splits the chapter's words anew, and stay on the same place in the text. */
+export function keepWordAfter(change: () => void): void {
   // The undo it raises shows in the popup that opens after it, and keeps that popup on its word too.
   undoInPopup(
-    () => reopenAfter(change, then),
+    () => {
+      const word = focusedWord();
+      const place = word ? placeOf(word) : null;
+      change();
+      if (place) reader.finishMarking(spanAt(place));
+      const span = place ? spanAt(place) : null;
+      if (span) defineWord(span);
+      else definition.value = null;
+    },
     (undo) => async () => keepWordAfter(() => void undo()),
   );
 }
 
-function reopenAfter(change: () => void, then: 'same' | 'next'): void {
-  const word = focusedWord();
-  const place = word ? placeOf(word) : null;
-  change();
-  if (place) reader.finishMarking(spanAt(place));
-  const span = place ? spanAt(place) : null;
-  if (!span) {
-    definition.value = null;
-    return;
-  }
-  if (then === 'same') {
-    defineWord(span);
-    return;
-  }
-  const found = reader.wordBeside(span, 1, stepRule.value);
-  if (found) {
-    rememberStep(span, found);
-    open(found, 'move-on');
-  }
-  // The last word of the chapter was a name: the chapter is over.
-  else finishChapter(span);
-}
-
 /**
- * "This is a name" for the word in focus (also its key): the word is set
- * aside as a name and the mode moves to the next word, since a name has
- * nothing more to mark. On a word that is a name already, the name is undone
- * and the mode stays on it.
+ * Ignore, and Undo in its place on a word that is ignored (also the key I). The panel stays on the word and says what
+ * was ignored (design session, 28 Dec 2026: with the next word opened at once, simulated readers did not know what they
+ * had done).
  */
-export function toggleName(): void {
+export function toggleIgnore(): void {
   const popup = definition.value;
   const context = popup?.context;
   if (!popup || !context) {
-    // A phrase's card: the phrase is the name (NM4, NM6), where its Ignore is offered.
+    // A phrase's card: the phrase is ignored whole (NM4, NM6), where its Ignore is offered.
     if (shownPhrase()) phraseCard.current?.ignore?.();
     return;
   }
   const lang = language.value;
-  if (isIgnoredHere(lang, context.printed, popup.word)) {
-    keepWordAfter(() => stopIgnoring(lang, context.printed, popup.word));
+  const ignored = ignoredInFocus();
+  if (ignored) {
+    keepWordAfter(() => stopIgnoring(lang, ignored.printed, ignored.key));
     return;
   }
   // The whole name the line offers, when it guesses one of several words (NM3, NM6).
   const span = pressedWordSpan();
   const guess = guessName(span, lang, definitionFound(popup.result ?? null));
   if (guess?.kind === 'run') {
-    nameWholeRun(guess.text);
+    ignoreWholeName(guess.text);
     return;
   }
   // The first word of a sentence has a capital either way: the rest of the book tells whether it is a name there.
   const looksLikeAName = guess !== null || isMostlyName(lang, context.printed);
-  ignoreAndGoOn(() => {
+  ignore(() => {
     // Read as "quemar" in this sentence, "quema" is ignored as that word, as a level would be given to it.
     if (!looksLikeAName) keepReadingOf(lang, span);
     ignoreWord(lang, context.printed, popup.word, looksLikeAName);
   });
 }
 
-/**
- * Ignore the word in focus with `change`, then open the next word on its first tab: the Fix tab Ignore was pressed
- * in has nothing to fix on the next word (R18). No message and no Undo (Ane, 10 Dec): the word's underline goes, the
- * panel moves on, and Vocabulary's "Ignored words" (in ⋯) puts it back.
- */
-function ignoreAndGoOn(change: () => unknown): void {
+/** Ignore with `change`, and go to the next word where the reader has chosen that after a level. */
+function ignore(change: () => void): void {
+  // The key I works in the Fix step too, which has nothing to correct in an ignored word.
   if (wordTab.value === 'fix') wordTab.value = 'here';
-  keepWordAfter(change, 'next');
+  keepWordAfter(change);
+  const ignored = ignoredInFocus();
+  if (ignored) say(whatIgnoringDoes(ignored).map((piece) => (typeof piece === 'string' ? piece : piece.word)).join(''));
+  if (moveAfterMark.value) stepWord(1);
 }
 
-/** "Ignore all of it": the words printed as `text` around the word in focus become one name, then the word after it opens (NM3). */
-export function nameWholeRun(text: string): void {
-  ignoreAndGoOn(() => addNameRun(language.value, text, { quiet: true }));
+/** "Ignore all of it": the words printed as `text` around the word in focus become one name (NM3). */
+export function ignoreWholeName(text: string): void {
+  ignore(() => addNameRun(language.value, text));
 }
 
-/**
- * Name on a phrase's line (NM4): the phrase becomes one word that is a name, and is not saved as a phrase. The sheet
- * closes, and the word after the phrase opens; as for a word, no message or Undo (Ane, 10 Dec).
- */
-export function namePhrase(): void {
+/** Ignore on a phrase's card (NM4): the phrase becomes one ignored word, whose panel takes the place of the phrase's. */
+export function ignorePhrase(): void {
   const shown = shownPhrase();
-  const last = shown?.words.at(-1);
-  if (!shown || !last) return;
-  const place = placeOf(last);
-  closePhrase();
-  addNameRun(language.value, shown.text, { quiet: true });
-  reader.finishMarking();
-  const span = place ? spanAt(place) : null;
-  if (!span) return;
-  const found = reader.wordBeside(span, 1, stepRule.value);
-  if (found) open(found, 'move-on');
-  else defineWord(span);
+  const first = shown?.words[0];
+  if (!shown || !first) return;
+  defineWord(first);
+  ignoreWholeName(shown.text);
 }
 
 /**

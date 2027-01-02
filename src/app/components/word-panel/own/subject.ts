@@ -32,7 +32,7 @@ export interface Subject {
   press: Partial<Record<FacedPart, () => void>>;
   isOff(id: PartId): boolean;
   levels(named: boolean): JSX.Element;
-  /** Offers that can come after the panel has opened, such as a download. */
+  /** What can come after the panel has opened, above every button: an offer such as a download, or what ignoring the word does. */
   offers: ComponentChildren;
   onResize(): void;
   /** Just before something opens, so that a laptop's card grows upwards and the button stays under the pointer. */

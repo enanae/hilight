@@ -127,7 +127,7 @@ describe('choosing several words', () => {
     fireEvent.click(button('Give them a level…'));
     fireEvent.click(button('Ignore it instead'));
     await screen.findByText('1 word is now ignored', { selector: '.vb-all-message *' });
-    await waitFor(() => expect(button('1 word ignored')).toBeTruthy());
+    await waitFor(() => expect(button('Ignored, 1')).toBeTruthy());
   });
 
   it('forgets the ticks when Vocabulary is closed and opened again', async () => {

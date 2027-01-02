@@ -19,7 +19,8 @@ export const searchedOrFiltered = ({ search, markedFilter, notesOnly, shownList 
 
 /** What the empty search field says: what it searches, and how many of them there are. */
 export function searchHint(choices: ListChoices, { lang, bookMode, levelCounts, savedWords, levelNameOf }: Counted): string {
-  const { showingPhrases, filter, markedFilter, notesOnly, shownList } = choices;
+  const { showingPhrases, showingIgnored, filter, markedFilter, notesOnly, shownList } = choices;
+  if (showingIgnored) return 'Search words';
   // The count lives in the search field, not in the level row (one thing per cell, SP2): "Search 1,335 words". With one
   // level shown the field names the level instead, so it never disagrees with the list (GV2): "Search Learning words".
   // With a book open the search looks through every word of the book, the ones never marked too, and the field says

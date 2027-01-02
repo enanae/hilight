@@ -97,10 +97,14 @@ export function mostlyNames({ mid, lower }: CapitalCounts, language: string, ord
   return new Set([...mid.keys()].filter((key) => mid.get(key)! >= (lower.get(key) ?? 0) && !ordinary(key)));
 }
 
-/** What the open book's capitals tell, for one language: its names (namesOfBook), and the words of mostlyNames. */
+/** The lower-case keys the book prints both ways inside sentences: Rosa, a name, and rosa, a word. */
+export const printedBothWays = ({ mid, lower }: CapitalCounts): Set<string> => new Set([...mid.keys()].filter((key) => lower.has(key)));
+
+/** What the open book's capitals tell, for one language: its names (namesOfBook), the words of mostlyNames, and those of printedBothWays. */
 interface KeptNames {
   names: ReadonlySet<string>;
   mostly: ReadonlySet<string>;
+  bothWays: ReadonlySet<string>;
 }
 let kept: ({ language: string } & KeptNames) | null = null;
 
@@ -120,3 +124,6 @@ export const isBookName = (language: string, printed: string | undefined): boole
 
 /** Whether a word printed as `printed` is more likely a name than a word in the open book (mostlyNames). */
 export const isMostlyName = (language: string, printed: string): boolean => isKept('mostly', language, printed);
+
+/** Whether the open book prints the capitalised word `printed` in lower case too. */
+export const alsoInLowerCase = (language: string, printed: string): boolean => isKept('bothWays', language, printed);

@@ -16,7 +16,7 @@ export function LowPanel({ here, width, bodyRef }: { here: WordHere; width: numb
       head={null}
       corner={null}
       bodyRef={bodyRef}
-      controls={<PanelControls {...here.level} />}
+      controls={<PanelControls word={here.key} />}
     >
       <LowLine {...here.shown} />
     </PopupLayout>

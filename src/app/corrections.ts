@@ -13,7 +13,7 @@ import { setSkippedWords } from '../text/skipped-words';
 import { needsLanguagePack } from '../languages/words';
 import { ignoredForms, ignoredInEveryForm, ignoreInEveryForm, stopIgnoringForms } from '../vocab/ignored-words';
 import { levelForms } from '../vocab/level-forms';
-import { allNotForMe, notForMeVersion, setNotForMe } from '../vocab/not-for-me';
+import { allNotForMe, notForMeVersion } from '../vocab/not-for-me';
 import { openSettingsAt, showUndo, wordSplitting, type MessagePlace, type WordContext } from './state';
 
 const CORRECTIONS_KEY = 'hilight-corrections';
@@ -444,11 +444,6 @@ export function isName(language: string, printed: string, key: string): boolean 
   return namesOf(language, printed, key).length > 0;
 }
 
-/** A name as the reader sees it: as printed ("Albus") when that is what is stored, else as stored ("해리"). */
-export function shownName(language: string, printed: string, name: string): string {
-  return !keepsCase(name) && normalizeWord(printed, language) === name ? printed.trim() : name;
-}
-
 /** Whether the word pressed is ignored: this spelling of it as a name, or the word in every form. */
 export function isIgnoredHere(language: string, printed: string, key: string): boolean {
   return isName(language, printed, key) || ignoredInEveryForm(language)(key);
@@ -464,49 +459,42 @@ export function ignoredInSort(language: string): (key: string) => boolean {
  * Ignore on the word pressed (one Ignore, Ane, 6 Dec). A name (`looksLikeAName`: by the sentence, app/name-guess.ts, or
  * by the rest of the book, isMostlyName) is ignored only as it is printed, and any other word in every form (Ane, 28 Dec
  * 2026), also where it has a capital only as the first word of a sentence. In a language whose analyser gives the dictionary words (해리는, 해리), each word is kept as a name, which also
- * helps to divide the text. No message: the panel goes on to the next word.
+ * helps to divide the text. No message: the panel says what was ignored (ignored-here.ts).
  */
 export function ignoreWord(language: string, printed: string, key: string, looksLikeAName: boolean): void {
-  if (needsLanguagePack(language) || (looksLikeAName && keepsCase(printed))) addName(language, printed, key, { quiet: true });
+  if (needsLanguagePack(language) || (looksLikeAName && keepsCase(printed))) addName(language, printed, key);
   else ignoreInEveryForm(language, [key]);
 }
 
-/** Stop ignoring on the word pressed, however it was ignored, with an Undo. */
-export function stopIgnoring(language: string, printed: string, key: string): void {
-  if (isName(language, printed, key)) {
-    removeName(language, printed, key);
-    return;
-  }
-  const words = stopIgnoringForms(language, [key]);
-  showUndo(`${printed.trim()} is no longer ignored`, async () => setNotForMe(language, words, true));
+/** Stop ignoring the word pressed, however it was ignored: Rosa may be ignored as a name and also as a form of rosa. `asOneWord`: see removeName. */
+export function stopIgnoring(language: string, printed: string, key: string, options?: { asOneWord: boolean }): void {
+  removeName(language, printed, key, options);
+  stopIgnoringForms(language, [key]);
 }
 
-/** Ignore a word, kept as a name with its capital (one Ignore, Ane 6 Dec): "Albus: Ignored". */
-export function addName(language: string, printed: string, key: string, { quiet = false } = {}): void {
+/** Ignore a word, kept as a name with its capital (one Ignore, Ane 6 Dec). */
+export function addName(language: string, printed: string, key: string): void {
   const name = nameText(language, printed, key);
-  if (!name || isName(language, printed, key)) return;
-  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)}: Ignored`, quiet);
+  if (name && !isName(language, printed, key)) store(language, { removed: [], added: [{ kind: 'name', text: name }] });
 }
 
 /**
  * The word is no longer a name, whichever of its forms made it one. A name of several words made one word to be a
- * name (see addNameRun) goes back to its words too (story NM5).
+ * name (see addNameRun) goes back to its words too (story NM5), unless it is to stay `asOneWord`.
  */
-export function removeName(language: string, printed: string, key: string, { quiet = false } = {}): void {
-  const names = namesOf(language, printed, key);
-  const first = names[0];
-  if (first === undefined) return;
-  const removed = names.map((text): Correction => ({ kind: 'name', text }));
+export function removeName(language: string, printed: string, key: string, { asOneWord = false } = {}): void {
+  const removed = namesOf(language, printed, key).map((text): Correction => ({ kind: 'name', text }));
+  if (removed.length === 0) return;
   const joined = normalizeWord(printed, language);
-  if (/\s/u.test(joined) && correctionsOf(language).joins.includes(joined)) removed.push({ kind: 'join', text: joined });
-  change(language, { removed, added: [] }, `${shownName(language, printed, first)} is no longer ignored`, quiet);
+  if (!asOneWord && /\s/u.test(joined) && correctionsOf(language).joins.includes(joined)) removed.push({ kind: 'join', text: joined });
+  store(language, { removed, added: [] });
 }
 
 /**
  * Words printed one after the other (Tomás Ruiz, 山田太郎) kept as one name: one word, and a name with its capitals
  * (stories NM3 and NM4). A split of the same text or a shorter join inside it gives way, as in joinWords.
  */
-export function addNameRun(language: string, printed: string, { quiet = false } = {}): void {
+export function addNameRun(language: string, printed: string): void {
   const joined = normalizeWord(printed, language);
   const name = nameText(language, printed, joined);
   if (!joined || !name) return;
@@ -516,7 +504,7 @@ export function addNameRun(language: string, printed: string, { quiet = false } 
   if (!current.some((c) => c.kind === 'join' && c.text === joined)) added.push({ kind: 'join', text: joined });
   if (!current.some((c) => c.kind === 'name' && c.text === name)) added.push({ kind: 'name', text: name });
   if (removed.length === 0 && added.length === 0) return;
-  change(language, { removed, added }, `${shownName(language, printed, name)}: Ignored`, quiet);
+  store(language, { removed, added });
 }
 
 /**

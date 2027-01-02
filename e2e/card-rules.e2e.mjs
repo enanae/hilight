@@ -111,11 +111,13 @@ export async function aPressAtTheSideOnlyClosesTheCardOnAPhone(ctx) {
 export async function aKeyDoesOnlyWhatItsButtonOffers(ctx) {
   await onEveryKind(ctx, async (page) => {
     const offered = await page.evaluate(() => window.__e2e.popup().querySelector('button[aria-keyshortcuts="I"]:not(:disabled)') !== null);
-    const before = await label(page);
+    const state = () => page.evaluate(() => `${window.__e2e.popupLabel()} ${window.__e2e.popup()?.querySelector('.word-panel-ignored')?.textContent ?? ''}`);
+    const before = await state();
     await page.key('i');
     await page.settled({ atLeast: 350 });
-    const changed = (await label(page)) !== before;
-    assert.ok(changed === offered, offered ? 'Ignore is offered, and I did nothing' : `Ignore is not offered, and I went from "${before}" to "${await label(page)}"`);
+    const after = await state();
+    const changed = after !== before;
+    assert.ok(changed === offered, offered ? 'Ignore is offered, and I did nothing' : `Ignore is not offered, and I went from "${before}" to "${after}"`);
   });
 }
 

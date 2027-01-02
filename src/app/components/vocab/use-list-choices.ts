@@ -16,7 +16,13 @@ export function useListChoices(lang: string, bookOpen: boolean, open: boolean) {
   const [search, setSearch] = useState('');
   // In state.ts, so that the bottom bar's counts can open the panel filtered.
   const filter = vocabFilter.value;
-  const setFilter = (value: Filter) => (vocabFilter.value = value);
+  // The ignored words in place of the list, until a level is chosen or Vocabulary is closed.
+  const [ignoredAsked, setIgnoredAsked] = useState(false);
+  const setFilter = (value: Filter) => {
+    setIgnoredAsked(false);
+    vocabFilter.value = value;
+  };
+  useEffect(() => setIgnoredAsked(false), [open, lang]);
   // Recent by default (VT3); a choice is kept across closing and reopening: the panel stays mounted.
   const [chosenOrder, setOrder] = useState<ListOrder>('recent');
   // Who marked the words (KW12): the reader, or the app in one of its ways; null shows them all.
@@ -27,10 +33,20 @@ export function useListChoices(lang: string, bookOpen: boolean, open: boolean) {
   const [listShown, setListShown] = useState<string | null>(null);
   // Renaming or deleting the list shown, from ⋯ (TP1).
   const [listEdit, setListEdit] = useState<'rename' | 'delete' | null>(null);
+  // The ignored words stand in place of the list, so nothing that narrows the list stays chosen beside them.
+  const showIgnored = () => {
+    setFilter('all');
+    setMarkedFilter(null);
+    setNotesOnly(false);
+    setListShown(null);
+    setListEdit(null);
+    setIgnoredAsked(true);
+  };
   void listsVersion.value;
   const readerLists = wordLists(lang);
   const shownList = listShown === null ? null : (readerLists.find((list) => list.id === listShown) ?? null);
   const showingPhrases = kind === 'phrases';
+  const showingIgnored = ignoredAsked && !showingPhrases;
   // With a book open, the words at this level are listed from all the reader's books, not only the open one. Only until
   // another level is picked or Vocabulary is closed: the list is the open book's again.
   const [everyBookAt, setEveryBookAt] = useState<Level | null>(null);
@@ -45,7 +61,7 @@ export function useListChoices(lang: string, bookOpen: boolean, open: boolean) {
   // flick through 20,000 words went from "a" to "aco", R22 mats-6). The other orders still filter.
   const jumping = order === 'az' && !showingPhrases && search.trim() !== '';
   return {
-    kind, setKind, showingPhrases, bookMode, everyBook, setEveryBook, search, setSearch, filter, setFilter, chosenOrder, setOrder, order, jumping,
+    kind, setKind, showingPhrases, showingIgnored, showIgnored, bookMode, everyBook, setEveryBook, search, setSearch, filter, setFilter, chosenOrder, setOrder, order, jumping,
     markedFilter, setMarkedFilter, notesOnly, setNotesOnly, readerLists, shownList, setListShown, listEdit, setListEdit,
   };
 }

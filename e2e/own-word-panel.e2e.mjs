@@ -89,6 +89,25 @@ export async function whatAButtonOpensMovesNoButton(ctx) {
   await page.waitFor(() => window.__e2e.popup().querySelector('.own-panel-more') === null, { message: 'the panel as it was' });
 }
 
+export async function ignoreStaysOnTheWordAndBecomesUndo(ctx) {
+  for (const device of [{}, LAPTOP]) {
+    const page = await openOwn(ctx, PANEL, device, "localStorage.setItem('hilight-word-mode-move-on', 'off');");
+    const before = named(await places(page), 'Ignore');
+    await page.clickButton('Ignore word', { within: '.hl-popup' });
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-ignored')?.textContent.startsWith('This word is not counted'), { message: 'what ignoring does' });
+    await wait(page, 400);
+    const ignored = await places(page);
+    assertNothingIsCutOrCovered(ignored);
+    const undo = named(ignored, 'Undo');
+    assert.ok(Math.abs(undo.top - before.top) <= 2 && Math.abs(undo.left - before.left) <= 1, `Undo is where Ignore was (${before.left}, ${before.top}; now ${undo.left}, ${undo.top})`);
+    if (process.env.SHOT) await page.screenshot(process.env.SHOT + (device.width ?? 393) + '.png');
+    await page.clickButton('Undo', { within: '.hl-popup' });
+    await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.word-panel-ignored'), { message: 'counted again' });
+    named(await places(page), 'Ignore');
+    await page.close();
+  }
+}
+
 export async function aPanelWithoutCloseIsClosedBesideIt(ctx) {
   const rows = PANEL.rows.map((row) => row.filter((button) => button.id !== 'close'));
   const page = await openOwn(ctx, { ...PANEL, rows });
