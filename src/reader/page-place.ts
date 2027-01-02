@@ -33,6 +33,7 @@ type PlaceHolder = ReturnType<typeof createPlaceHolder>;
 
 /** Holds one place at a time while the page settles: a new hold ends the one before. */
 function createPlaceHolder(host: PlaceHost) {
+  const { open } = host;
   /** Stops keeping the place held now. */
   let releasePlace: (() => void) | null = null;
   return {
@@ -43,14 +44,14 @@ function createPlaceHolder(host: PlaceHost) {
      * place at the end stays at the end below it) and as the fonts arrive; see place-hold.ts. Returns what lets go.
      */
     hold(keep: () => void, atRest = false): () => void {
-      const { scroller, view, endOffer } = host.shown()!;
+      const { scroller, view, endOffer } = open.screen!;
       const watched = endOffer ? [view.content, endOffer.row] : [view.content];
       const stop: () => void = holdWhileSettling(scroller, watched, keep, {
-        offset: () => scrollAxis(host.vertical()).offset(scroller),
-        halfScreen: () => (host.vertical() ? scroller.clientWidth : scroller.clientHeight) / 2,
-        length: () => (host.vertical() ? scroller.scrollWidth : scroller.scrollHeight),
+        offset: () => scrollAxis(open.vertical.value).offset(scroller),
+        halfScreen: () => (open.vertical.value ? scroller.clientWidth : scroller.clientHeight) / 2,
+        length: () => (open.vertical.value ? scroller.scrollWidth : scroller.scrollHeight),
         ms: HOLD_PLACE_MS,
-        settling: () => host.marking(),
+        settling: () => open.marking.peek(),
         atRest,
         onReleased: () => {
           if (releasePlace === stop) releasePlace = null;
@@ -68,16 +69,17 @@ function createPlaceHolder(host: PlaceHost) {
  * 268 px as the lines above it got shorter (24 Dec 2026).
  */
 function holdWord(host: PlaceHost, holder: PlaceHolder, word: HTMLElement): void {
-  const mounted = host.shown();
+  const { open } = host;
+  const mounted = open.screen;
   holder.release();
   if (!mounted) return;
   const { scroller } = mounted;
   // Its first line: a word broken over two lines by the rewrap has its middle between them, and went up by half a line.
-  const line = () => lineOnPage(word.getClientRects()[0] ?? word.getBoundingClientRect(), scroller, host.vertical());
+  const line = () => lineOnPage(word.getClientRects()[0] ?? word.getBoundingClientRect(), scroller, open.vertical.value);
   const at = line();
   const stop = holder.hold(() => {
     if (!word.isConnected) return stop();
-    const axis = scrollAxis(host.vertical());
+    const axis = scrollAxis(open.vertical.value);
     const moved = line() - at;
     if (Math.abs(moved) >= 1) axis.setOffset(scroller, axis.offset(scroller) + moved);
   });
@@ -97,7 +99,8 @@ function heldText(arrival: Arrival): number | undefined {
 export type PagePlace = ReturnType<typeof createPagePlace>;
 
 export function createPagePlace(host: PlaceHost) {
-  const axis = () => scrollAxis(host.vertical());
+  const { open } = host;
+  const axis = () => scrollAxis(open.vertical.value);
   const holder = createPlaceHolder(host);
   const now = createPlaceNow(host);
   const scrolls = createPageScrolls(host);
@@ -117,7 +120,7 @@ export function createPagePlace(host: PlaceHost) {
    * reflow push the text and that row down off the screen.
    */
   function holdPlace(textOffset?: number, lineShift = 0, { fromBelow = false, atRest = false } = {}): void {
-    const mounted = host.shown();
+    const mounted = open.screen;
     holder.release();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
@@ -148,7 +151,7 @@ export function createPagePlace(host: PlaceHost) {
     const held = () => placeBox() ?? word?.getBoundingClientRect() ?? null;
     const lineOf = () => {
       const box = held();
-      return box ? lineOnPage(box, scroller, host.vertical()) : 0;
+      return box ? lineOnPage(box, scroller, open.vertical.value) : 0;
     };
     const at = lineOf();
     const short = restored && atSectionEnd();
@@ -176,10 +179,10 @@ export function createPagePlace(host: PlaceHost) {
    * first word on screen where it is (late-layout.ts): scrolling back up then never meets a paragraph that grows.
    */
   function layOutPassed(): boolean {
-    const mounted = host.shown();
-    if (!mounted || host.vertical() || mounted.view.content.dataset.hlLong === undefined) return false;
-    host.farText()?.follow();
-    const word = firstVisibleWord(host.markedSpans());
+    const mounted = open.screen;
+    if (!mounted || open.vertical.value || mounted.view.content.dataset.hlLong === undefined) return false;
+    open.farText?.follow();
+    const word = firstVisibleWord(open.words.spans);
     if (!word) return false;
     const before = word.getBoundingClientRect().top;
     if (!layOutUpTo(mounted.view.content, word)) return false;
@@ -194,7 +197,7 @@ export function createPagePlace(host: PlaceHost) {
    * reader had scrolled to went down a line at a time meanwhile (25 Dec 2026).
    */
   function holdWhileMarking(): void {
-    if (host.marking() && !holder.holds()) holdPlace(undefined, 0, { atRest: true });
+    if (open.marking.peek() && !holder.holds()) holdPlace(undefined, 0, { atRest: true });
   }
 
   /** A scroll has come to rest: what it passed is laid out, and the text now on screen stays where it is. */
@@ -205,7 +208,7 @@ export function createPagePlace(host: PlaceHost) {
 
   /** Whether the place is a kept button scrolled into the section: that place is held while the page settles, as the end is. */
   function keptBelowTheTop(arrival: Arrival): boolean {
-    const mounted = host.shown();
+    const mounted = open.screen;
     return typeof arrival === 'object' && 'keep' in arrival && !!mounted && axis().offset(mounted.scroller) > 0;
   }
 
