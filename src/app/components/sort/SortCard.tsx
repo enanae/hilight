@@ -125,7 +125,7 @@ function SortDefinition({ item, sentence, lang }: { item: SortItem; sentence: st
   const result = useCardDefinition(item, lang, sentence, tries);
   // Definitions the reader saw being waited for fade in where the grey bars stood (motion round 8, 3C).
   const arrived = useArrivesAfterWait(result === null);
-  const fromSentence = wordFromSentence(translations);
+  const fromSentence = wordFromSentence(translations, around?.word);
   return (
     <div class={`sort-definition${arrived ? ' hl-arrived' : ''}`} aria-live="polite">
       {result === null ? (

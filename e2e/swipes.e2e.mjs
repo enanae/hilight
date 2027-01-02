@@ -71,6 +71,38 @@ export async function aSortCardSwipeThatDriftsHoldsThePageStill(ctx) {
   await page.close();
 }
 
+/** Ane, 30 Dec: the label "Unknown" was too pale to see at first, and then outside the screen. */
+export async function theAnswerOfADraggedSortCardIsReadAllTheWay(ctx) {
+  const page = await openSpanish(ctx);
+  await page.openPlace('Sort words');
+  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('Sort 5 words');
+  await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
+  // Each frame of the drag: how far the card is, and the label of the side it heads for.
+  await page.evaluate(() => {
+    window.__labels = [];
+    const card = document.querySelector('.sort-card:not(.under)');
+    const look = () => {
+      const x = new DOMMatrix(getComputedStyle(card).transform).e;
+      const label = card.querySelector(x < 0 ? '.sort-swipe-no' : '.sort-swipe-yes');
+      const { left, right } = label.getBoundingClientRect();
+      if (card.classList.contains('dragging')) window.__labels.push({ x, seen: Number(getComputedStyle(label).opacity), inside: left >= 0 && right <= innerWidth });
+      if (card.isConnected) requestAnimationFrame(look);
+    };
+    look();
+  });
+  const card = await page.evaluate(() => window.__e2e.rect(document.querySelector('.sort-card:not(.under)')));
+  const middle = { x: card.x, y: card.y };
+  // Far to the left, and back past the middle far to the right, and home.
+  const stops = [middle, { ...middle, x: middle.x - 170 }, { ...middle, x: middle.x + 170 }, middle];
+  await page.dragFinger(stops.slice(1).flatMap((to, i) => pointsAlong(stops[i], to, { count: 12 })));
+  const far = (await page.evaluate(() => window.__labels)).filter(({ x }) => Math.abs(x) >= 30);
+  assert.ok(far.some(({ x }) => x < -100) && far.some(({ x }) => x > 100), 'dragged far both ways');
+  assert.deepEqual(far.filter(({ seen, inside }) => seen < 1 || !inside), [], 'the label is whole and on the screen all the way');
+  await page.close();
+}
+
 export async function aPracticeCardSwipeThatDriftsHoldsThePageStillAndADragUpScrolls(ctx) {
   const page = await openSpanish(ctx);
   // Three words to practise: a hold opens each one's panel, where Learning is pressed.

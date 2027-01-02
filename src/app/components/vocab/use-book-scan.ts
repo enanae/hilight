@@ -22,7 +22,7 @@ export function useBookScan(open: boolean, book: Book | null, lang: string, spli
   const [scanState, setScan] = useState<Scan | null>(null);
   const isCurrent = (s: Scan | null): s is Scan => s?.book === book && s.language === lang && s.splitting === splitting;
   let scan = isCurrent(scanState) ? scanState : null;
-  // Read already (the usual case): listed on the panel's first frame, with no "Reading through the book…" between.
+  // Read already (the usual case): listed on the panel's first frame, with no "Listing the words in the book…" between.
   // Else under way from that frame on: it said for a moment that the book has no words (30 Dec 2026).
   if (!scan && open && book) scan = { book, language: lang, splitting, progress: 0, index: bookReadNow({ book, language: lang, splitting }) };
 

@@ -25,8 +25,9 @@ A difference between two screens can be meant. Then the one file says so, with t
 
 | Rule | Decided in | Held by |
 |---|---|---|
+| Which colour the iPhone gives its bars at the top and foot of the screen, on every page | `.bar-colour` in `src/styles/base.css`; the browser's bar elsewhere: `src/app/theme.ts` | `e2e/bar-colour.e2e.mjs`, `tests/theme.test.tsx` |
 | Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language; looking a word up changes none of it | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
-| How the page moves when the app scrolls the book, and where it will come to rest | `src/glide.ts` | `tests/glide.test.ts`, `e2e/page-glides.e2e.mjs` |
+| How the page moves when the app scrolls the book or the text on a full word panel, and where it will come to rest | `src/glide.ts` | `tests/glide.test.ts`, `e2e/page-glides.e2e.mjs` |
 | How a part, or a sheet, that gets higher or lower goes to its new place | `src/app/on-its-way.ts`; what stands under the part: `src/app/use-makes-room.ts`; a sheet with a higher next screen: `src/app/use-sheet-rises.ts`; the word panel: `src/app/components/word-panel/use-top-edge.ts` | `e2e/every-picture.e2e.mjs`, `e2e/page-glides.e2e.mjs` |
 | How a thing swiped sideways goes on or back when it is let go | `src/swipe-release.ts`; when a page turns: `src/swipe-to-turn.ts` | `e2e/swipes.e2e.mjs`, `e2e/vertical-swipe.e2e.mjs` |
 | That a word is filed under one word, never under the several its dictionary names (vorm is not "vor dem"; Vietnamese người yêu is one word) | `oneWordForm` in `src/text/word-key.ts` | `tests/levels-from-phrases.test.ts` |
@@ -46,11 +47,11 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Where a part on such a panel can go, and what happens when a row is full | `src/word-panel/moves.ts` | `tests/word-panel-moves.test.ts` |
 | Which place a finger means while it drags something on such a panel, and whether there is room there | `src/word-panel/places.ts` | `tests/word-panel-places.test.ts` |
 | What a change to the panel of a word does to the parts that only phrases have, and the other way round | `src/word-panel/both-kinds.ts` | `tests/word-panel-moves.test.ts` |
+| What counts as a press on the top of such a panel, which opens More, and when it is for the button beside it | `src/app/components/word-panel/own/use-press-on-top.ts` | `e2e/own-word-panel.e2e.mjs` |
 | Which panels a reader keeps: in use, own, earlier, and saved with a name | `src/word-panel/stored-panels.ts` | `tests/word-panel-stored.test.ts` |
 | Which parts have something to say about a word, and what each says and does | `src/app/components/word-panel/own/word-subject.tsx` | `e2e/own-word-panel.e2e.mjs` |
 | The same about a phrase | `src/app/components/word-panel/own/OwnPhrasePanel.tsx` | `e2e/own-phrase-panel.e2e.mjs` |
 | The word panels a reader can start from | `src/word-panel/starting-panels.ts` | `tests/word-panel-stored.test.ts` |
-| Who has such a panel: only the dev website for now | `src/app/own-word-panel.ts` | `tests/word-panel-stored.test.ts` |
 | What every page of a word or a phrase in Vocabulary does: its keys, the way back, and the card it came from | `goBack` in `src/app/components/VocabPanel.tsx`, `src/app/components/vocab/step-back.ts` for where it leads and where its button stands, `src/app/word-in-vocabulary.ts` for the card | `e2e/vocabulary-page-rules.e2e.mjs` |
 | That Home is right from the moment a closed book slides off it: the book, its place and lines, the language, today's words | `closeBook` in `src/app/open-book.ts` puts the place on the shelf before the slide, `bookLeaving` in `src/app/what-is-open.ts` says that it slides | `e2e/home-behind-the-book.e2e.mjs` |
 | How a word's or a phrase's sentences are listed on its page, and which one is open at first | `src/app/components/vocab/SentenceList.tsx` | `e2e/vocabulary-page-rules.e2e.mjs` |
@@ -64,6 +65,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which earlier pages the Reading log offers to read again, and which page of a session is the hardest | `src/diary/earlier-page.ts`; whether the book can be read for it: `hasItsBook` in `src/app/earlier-page.ts` | `tests/earlier-page.test.ts` |
 | How many words were looked up for every 100 read in a chapter | `chapterRates` in `src/diary/look-ups.ts` | `tests/progress.test.ts` |
 | Whether the reader is offline | `src/dictionary/network.ts` | `tests/guards/one-place.test.ts` |
+| Which dictionary answers first: the one the reader downloaded, then Wiktionary | `fetchWiktionary` in `src/dictionary/wiktionary-lookup.ts`; `lookupWord` then has the entry renewed from Wiktionary | `tests/offline-dictionary.test.ts`, `e2e/offline-dictionary.e2e.mjs` |
+| Whether a Japanese particle belongs to the word before it | `src/app/joined-particles.ts`, with what each adds in `src/text/japanese-particles.ts` | `tests/joined-particles.test.ts` |
 | What is downloaded, when, and what works without internet: [`downloads.md`](downloads.md) | `src/downloads/` fetches, checks, stores and removes. `src/app/download-state.ts` says how far a download is | `tests/guards/one-place.test.ts` |
 | What is the definition and what is the explanation in brackets after it, on a short line and in a definition made of two words ("banana + leaf") | `src/dictionary/explanation.ts` | `tests/compound-entry.test.ts`, `tests/word-panel-senses.test.ts` |
 | Which pieces of a Korean word may be its parts, and what each means there | `src/dictionary/korean-parts.ts` | `tests/korean-parts.test.ts` |
@@ -74,6 +77,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |
 | Which words are ignored, on the page, in every count and list, in Sort and in Practice: a name as it is printed, any other word in all its forms | `src/vocab/ignored-words.ts`; whether the word pressed is a name, `toggleName` in `src/app/word-mode.ts`: by its own sentence, `src/app/name-guess.ts`; when it begins the sentence, by the whole book, `mostlyNames` in `src/text/book-names.ts` | `tests/ignored-words.test.ts`, `e2e/ignore-everywhere.e2e.mjs` |
 | Which level a word has | `src/vocab/vocabulary.ts` | its unit tests |
+| Which word a level pressed in the word panel goes to; the word shows the same level whether it is selected or not | `src/app/context-word.ts`, with `wordOfMeaning` in `src/app/components/word-panel/senses.ts` | `tests/level-agreement.test.ts`, `e2e/level-when-selected.e2e.mjs` |
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
 | Which pages of the open book count as read: for the sentence on a card in Practice, and for the words on the Family page | `src/app/pages-read.ts` | `tests/card-sentence-read.test.ts`, `tests/pages-read.test.ts` |
 | Which words of a family the reader has read, which come later in the book, and which are not in it, and in what order they are shown | `src/families/family-places.ts` | `tests/family-places.test.ts` |
@@ -119,6 +123,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What Home says about the backups, and when it warns | `homeSentence` and `muchToLose` in `src/app/backup-risk.ts` | `tests/backup-risk.test.ts`, `tests/start-copies.test.tsx` |
 | The text of the page where the reader stopped, which Home shows | kept with the place, `pageTextHere` in `src/app/reading-place.ts` | `tests/start-screen.test.tsx`, `tests/page-text.test.ts` |
 | What a backup contains, for every name stored on the device | `src/app/left-out-of-backup.ts` and the backup | `tests/backup-every-key.test.ts` |
+| Which settings a reader keeps or changes when they add from a backup | `isReadersSetting` and `withoutSettings` in `src/app/backed-up-settings.ts` | `tests/backup.test.ts` |
 | What HiLight knows about a language ([what stays elsewhere](language-descriptions.md)) | the language's two files, in `src/languages/` and `src/languages/reading/` | `tests/language-descriptions.test.ts` |
 | What the code asks about each language | [`language-questions.md`](language-questions.md) | `node tools/language-questions/build.mjs` |
 | Whether a word is a comparative or a superlative, and what the word panel says about it (“more”, “most”) | `src/forms/comparison.ts`, with each language's endings under `wordPage.comparison` in `src/languages/reading/` | `tests/comparison.test.ts` |

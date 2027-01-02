@@ -16,8 +16,10 @@ export interface PlaceKeeper {
   hold(at?: PlaceOnScreen): void;
   /** Hold the word the reader pressed where it is; false when none is on screen. */
   holdPressed(): boolean;
+  /** Counts the times the app took the reader somewhere else in the book (the reader's jumps). */
+  jumps(): number;
 }
-const NO_PLACE: PlaceKeeper = { onScreen: () => null, hold: () => {}, holdPressed: () => false };
+const NO_PLACE: PlaceKeeper = { onScreen: () => null, hold: () => {}, holdPressed: () => false, jumps: () => 0 };
 
 /** Wider than this, the column lies over the margin; narrower, the panel covers the screen and nothing moves. */
 const WIDE = WIDER_THAN_PHONE;
@@ -25,6 +27,8 @@ const WIDE = WIDER_THAN_PHONE;
 const MIN_LEFT_GAP = 16;
 /** The CSS property the host's transform reads (page-room.css). */
 export const PAGE_SHIFT_PROPERTY = '--hl-page-shift';
+/** On the scroller while the page in it is moved aside (page-room.css). */
+export const PAGE_ASIDE_ATTRIBUTE = 'data-page-aside';
 /**
  * In vertical text the block of columns is the scroller itself (story V5), so the scroller moves, by this property.
  * Not the host's: the host would inherit it and move twice.
@@ -159,7 +163,9 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
   const resize = new ResizeObserver(() => schedule());
 
   /** What moves: the page in horizontal text, the block of columns in vertical text. */
-  let moved: { element: HTMLElement; property: string } = { element: host, property: PAGE_SHIFT_PROPERTY };
+  const pageTarget = { element: host, property: PAGE_SHIFT_PROPERTY };
+  const blockTarget = { element: scroller, property: BLOCK_SHIFT_PROPERTY };
+  let moved = pageTarget;
   const apply = (next: number, target = moved) => {
     if (next === shift && target === moved) return;
     if (target !== moved) moved.element.style.removeProperty(moved.property);
@@ -167,17 +173,19 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
     shift = next;
     if (shift === 0) moved.element.style.removeProperty(moved.property);
     else moved.element.style.setProperty(moved.property, `${shift}px 0`);
+    scroller.toggleAttribute(PAGE_ASIDE_ATTRIBUTE, shift !== 0 && moved === pageTarget);
   };
   let roomWidth = 0;
   /** The text's own width, measured while it is not rewrapped: what a slide has to clear. */
   let natural = 0;
   /**
-   * The place as it was before the first rewrap, kept until the reader moves the page. Each rewrap holds this same
+   * The place as it was before the first rewrap, kept until the reader moves the page, or goes to another place in the
+   * book from the column: closing Vocabulary after Open in book brought back the place left (Ane, 30 Dec 2026). Each rewrap holds this same
    * place, not the first word on screen at the time: in the narrower lines another word was first, and holding that one
    * through the rewrap back left the page half a line off where the reader had it (place-events, tablet, Sort looked
    * at, 15 Dec).
    */
-  let before: PlaceOnScreen | null = null;
+  let before: { at: PlaceOnScreen | null; jumps: number } | null = null;
   const moves = ['wheel', 'pointerdown', 'touchstart', 'keydown'] as const;
   const forget = () => {
     before = null;
@@ -187,16 +195,14 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
   const rewrap = (width: number) => {
     if (width === roomWidth) return;
     const opening = roomWidth === 0;
-    before ??= place.onScreen();
-    if (!(opening && place.holdPressed())) place.hold(before ?? undefined);
+    if (before?.jumps !== place.jumps()) before = { at: place.onScreen(), jumps: place.jumps() };
+    if (!(opening && place.holdPressed())) place.hold(before.at ?? undefined);
     if (width === 0) before = null;
     roomWidth = width;
     host.toggleAttribute(NARROW_ROOM_ATTRIBUTE, width > 0 && width < JUSTIFIED_FROM);
     if (width === 0) host.style.removeProperty(ROOM_WIDTH_PROPERTY);
     else host.style.setProperty(ROOM_WIDTH_PROPERTY, `${width}px`);
   };
-  const pageTarget = moved;
-  const blockTarget = { element: scroller, property: BLOCK_SHIFT_PROPERTY };
 
   const measure = () => {
     frame = 0;

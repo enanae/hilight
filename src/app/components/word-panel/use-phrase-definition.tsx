@@ -169,7 +169,7 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
     </div>
   ) : null;
   const waiting = shown === null && (looking || made.kind === 'working');
-  return { shown, waiting, sentenceWaits: waiting && device !== 'ready', onLine, needs, box: ownBox, download, needsDownload: missing && reason?.kind === 'download' };
+  return { shown, waiting, sentenceWaits: shown === null && reason === null && device !== 'ready', onLine, needs, box: ownBox, download, needsDownload: missing && reason?.kind === 'download' };
 }
 
 /**

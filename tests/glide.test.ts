@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { glideThrough, isGliding, rectAtRest, stopGlide, topAtRest } from '../src/glide';
+import { endGlide, glideThrough, isGliding, rectAtRest, stopGlide, topAtRest } from '../src/glide';
 
 const SCREEN = 600;
 let frames: FrameRequestCallback[] = [];
@@ -27,8 +27,11 @@ describe('the book scrolled by the app (glide.ts)', () => {
     frames = [];
     now = 0;
     reduceMotion(false);
-    vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => frames.push(frame));
-    vi.stubGlobal('cancelAnimationFrame', () => (frames = []));
+    vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => {
+      frames.push(frame);
+      return frame;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (frame: FrameRequestCallback) => (frames = frames.filter((one) => one !== frame)));
   });
   afterEach(() => {
     stopGlide();
@@ -50,10 +53,29 @@ describe('the book scrolled by the app (glide.ts)', () => {
     expect(isGliding(box)).toBe(false);
   });
 
+  it('lets the book and what is read on a word panel go on their way at the same time', () => {
+    const [book, panel] = [page(), page()];
+    const host = document.createElement('div');
+    const word = document.createElement('span');
+    word.getBoundingClientRect = () => new DOMRect(10, 500 - book.scrollTop, 40, 20);
+    host.attachShadow({ mode: 'open' }).append(word);
+    book.append(host);
+    glideThrough(book, () => (book.scrollTop = 300));
+    draw(book, 3);
+    glideThrough(panel, () => (panel.scrollTop = 100));
+    draw(panel, 3);
+    expect(rectAtRest(word).top).toBeCloseTo(200, 6);
+    endGlide(panel);
+    expect([panel.scrollTop, isGliding(panel), isGliding(book)]).toEqual([100, false, true]);
+    draw(book, 60);
+    expect(book.scrollTop).toBe(300);
+  });
+
   it('gives places as they will be once the page rests, from the first moment', () => {
     const box = page();
     const word = document.createElement('span');
     word.getBoundingClientRect = () => new DOMRect(10, 500 - box.scrollTop, 40, 20);
+    box.append(word);
     glideThrough(box, () => (box.scrollTop = 300));
     draw(box, 5);
     expect(rectAtRest(word).top).toBeCloseTo(200, 6);

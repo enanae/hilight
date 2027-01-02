@@ -81,8 +81,8 @@ export interface ReaderOptions {
    * else its own.
    */
   shownIn?: { book: Signal<Book | null>; vertical: Signal<boolean>; rtl?: Signal<boolean>; marking?: Signal<boolean> };
-  /** A tap on a word, before the reader changes its level: returns true when it took the tap (the word-by-word mode moves there). */
-  onTapWord?(span: HTMLElement, finger: boolean): boolean;
+  /** A tap or a click on a word. */
+  onTapWord?(span: HTMLElement, finger: boolean): void;
   /** The ring of levels (see WordGestureHandlers): offered only for a word with a level (not a name or a grammar word). */
   onRingStart?: WordGestureHandlers['onRingStart'];
   onRingMove?: WordGestureHandlers['onRingMove'];
@@ -329,8 +329,8 @@ export interface Reader {
    * Returns what takes it away; it goes too when another section is shown. Null when no words are on screen.
    */
   showLead(draw: (box: HTMLElement | null) => void): (() => void) | null;
-  /** Move a word span's level on to the next in the configured order: unknown, the reader's levels, known, unknown. */
-  cycle(span: HTMLElement): Promise<void>;
+  /** The level that the next click on a word gives it, in the configured order: unknown, the reader's levels, known, unknown. */
+  levelAfter(span: HTMLElement): Level;
   /** The first word on screen, or null when no section is shown (Settings' book card starts its text there). */
   firstWordOnScreen(): HTMLElement | null;
   /**
@@ -613,7 +613,6 @@ export function createReader(options: ReaderOptions): Reader {
 
   const setLevel = (span: HTMLElement, level: Level): Promise<void> => saveLevelOf(span, level, open.language, vocabulary);
 
-  /** The level that the next tap on a word gives it. */
   function levelAfter(span: HTMLElement): Level {
     const now = Number(span.dataset.level) || 0;
     return nextLevelOption ? nextLevelOption(now) : nextLevel(levels(), now);
@@ -805,7 +804,7 @@ export function createReader(options: ReaderOptions): Reader {
     wordsOnScreen: () => onScreenNow.words(),
     markedWordsFrom: (from, count) => onScreenNow.wordsFrom(from, count),
 
-    cycle: (span) => setLevel(span, levelAfter(span)),
+    levelAfter,
 
     setLevel,
 

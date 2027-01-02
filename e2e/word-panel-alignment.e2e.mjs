@@ -189,6 +189,8 @@ export async function everyIconIsInTheMiddleOfItsButton(ctx) {
 export async function everythingOnTheWordsLineIsLevel(ctx) {
   for (const ids of inTwos(FOR_THE_LINE)) {
     const page = await openMostraba(ctx, panelWith([...as('line', 'word'), ...as('icon', ids[0]), ...atEnd(...ids.slice(1))]));
+    // The times in the book come once its words are counted.
+    await page.waitFor((all) => all.every((id) => document.querySelector(`.hl-popup [data-panel-part="${id}"]`)), { message: `${ids.join(' and ')} on the panel` }, ids);
     await assertCentred(page, '.word-panel-low-line', 'the word’s line');
     const now = await boxes(page);
     for (const id of ids) near(now[id].middle, now.word.middle, `${id} is level with the word`, 1);

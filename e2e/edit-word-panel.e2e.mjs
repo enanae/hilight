@@ -310,8 +310,60 @@ export async function theOutlineOfTheChosenOneTouchesNothingElse(ctx) {
         const isApart = other === id || box.left >= outline.right || box.right <= outline.left || box.top >= outline.bottom || box.bottom <= outline.top;
         assert.ok(isApart, `the outline of ${id} does not touch ${other}`);
       }
+      if (id !== 'definition') continue;
+      const text = await page.evaluate(() => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector('.hl-popup [data-panel-chosen]'));
+        return range.getBoundingClientRect().left;
+      });
+      assert.ok(text - outline.left >= 2 + 3, `3 px and more between the frame's line and the definition: ${text - outline.left - 2}`);
     }
   }
+}
+
+/** 30 Dec 2026, on an iPhone: the definition got larger from its middle when it came loose, and its first letter was cut off at the panel's edge. */
+export async function theHeldDefinitionKeepsItsFirstLetter(ctx) {
+  const page = await openPanel(ctx, { formTables: 'real' }, LONG_PANEL);
+  await edit(page);
+  const { definition } = await parts(page);
+  await page.touch('touchStart', [definition]);
+  await page.waitFor(() => document.querySelector('.own-loose') !== null, { message: 'the definition is loose' });
+  await wait(page, SETTLED_MS);
+  const left = await page.evaluate(() => document.querySelector('.own-loose').getBoundingClientRect().left);
+  await page.touch('touchEnd', []);
+  assert.ok(Math.abs(left - definition.left) < 0.5, `the text begins where it did: ${left}, ${definition.left}`);
+}
+
+/** 30 Dec 2026, on an iPhone: the texts beside the place were drawn over what fell into it. */
+export async function whatIsPutDownIsInFrontOfWhatItPasses(ctx) {
+  const page = await openPanel(ctx, { height: 852, formTables: 'real', motion: true }, { ...LONG_PANEL, shown: ['family', 'forms', 'history'] });
+  const { family, forms } = await parts(page);
+  await page.touch('touchStart', [{ x: 60, y: family.y }]);
+  await page.waitFor(() => document.querySelector('.own-loose') !== null, { message: 'the word family is loose' });
+  for (const at of steps({ x: 60, y: family.y }, { x: 60, y: forms.bottom + 8 })) await page.touch('touchMove', [at]);
+  assert.equal(await shown(page), 'row');
+  const covered = page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const look = () => {
+          const falls = document.querySelector('.hl-popup [data-panel-part="family"]');
+          const move = falls.getAnimations().find(({ id }) => id === 'own-panel-moves');
+          if (!move) return requestAnimationFrame(look);
+          move.pause();
+          move.currentTime = 40;
+          // The levels, and the button over them, are the edge that it is seen to.
+          const foot = Math.min(...['.own-panel-below', '.word-panel-controls-low'].map((one) => document.querySelector(one).getBoundingClientRect().top || Infinity));
+          const [box, { top }] = [falls.getBoundingClientRect(), document.querySelector('.own-panel-info').getBoundingClientRect()];
+          const over = [];
+          for (let y = Math.max(box.top, top) + 2; y < Math.min(box.bottom, foot) - 2; y += 4) if (!falls.contains(document.elementFromPoint(box.left + 30, y))) over.push(Math.round(y));
+          move.play();
+          resolve(over);
+        };
+        look();
+      }),
+  );
+  await page.touch('touchEnd', []);
+  assert.deepEqual(await covered, [], 'nothing lies over it');
 }
 
 const named = (page) => page.evaluate(() => document.querySelector('.panel-choices-steps b').textContent);
@@ -515,6 +567,79 @@ export async function theListHasItsRoomOverALongPanel(ctx) {
   await page.clickButton('Back', { within: '.edit-panel-bar' });
   await wait(page, SETTLED_MS);
   assert.ok(Math.abs((await parts(page)).word.top - before.top) <= 1, 'the panel has its height again');
+}
+
+/** 30 Dec 2026, on an iPhone: the text was cut short at once, with an empty gap down to the levels, and "Scroll down to see more" lay over a line on its way. */
+export async function whatIsReadEndsAtTheLevelsAllTheWay(ctx) {
+  const page = await openPanel(ctx, { width: 402, height: 740, formTables: 'real', motion: true }, { ...LONG_PANEL, shown: ['family', 'forms', 'sentence', 'history', 'note', 'definitions'] });
+  await edit(page);
+  const pictures = (name) =>
+    page.evaluate(
+      (label) =>
+        new Promise((resolve) => {
+          const seen = [];
+          const panel = document.querySelector('.hl-popup');
+          const [read, button, levels] = ['.own-panel-info', '.own-panel-below', '.word-panel-controls-low'].map((one) => panel.querySelector(one));
+          [...document.querySelectorAll('.hl-popup button')].find((one) => one.textContent === label).click();
+          const look = () => {
+            const top = levels.getBoundingClientRect().top;
+            seen.push({ text: Math.round(top - read.getBoundingClientRect().bottom), button: Math.round(top - button.getBoundingClientRect().bottom) });
+            if (seen.length > 3 && panel.getAnimations({ subtree: true }).length === 0) resolve(seen);
+            else requestAnimationFrame(look);
+          };
+          requestAnimationFrame(look);
+        }),
+      name,
+    );
+  const assertNoGap = async (name) => {
+    const seen = await pictures(name);
+    assert.ok(seen.length > 5, `${name} moves the panel`);
+    const [least, most] = [Math.min, Math.max].map((of) => of(...seen.map((one) => one.button)));
+    assert.ok(least >= 0 && most <= 12, `${name}: the button stays at the levels: ${JSON.stringify(seen)}`);
+    assert.ok(seen.every(({ text }) => text <= 12), `${name}: no gap under the text: ${JSON.stringify(seen)}`);
+  };
+  await assertNoGap('Add');
+  await assertNoGap('Back');
+  await assertNoGap('Panel and text size');
+  await page.clickButton('Back', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  const isWhole = await page.evaluate(async () => {
+    const frames = async (count) => {
+      for (let i = 0; i < count; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    };
+    [...document.querySelectorAll('.edit-panel-bar button')].find((one) => one.textContent === 'Add').click();
+    await frames(5);
+    document.querySelector('.hl-popup [data-panel-part="definition"] > *').click();
+    await frames(4);
+    const [read, levels] = ['.own-panel-info', '.word-panel-controls-low'].map((one) => document.querySelector(one).getBoundingClientRect());
+    return { gap: levels.top - read.bottom, isCut: getComputedStyle(document.querySelector('.hl-popup-body')).overflowY !== 'visible' };
+  });
+  assert.ok(!isWhole.isCut && isWhole.gap <= 12, `no gap either when something else is opened on the way: ${JSON.stringify(isWhole)}`);
+}
+
+/** 30 Dec 2026, on an iPhone: the list lay over the word for five pictures, until the panel had made room for it. */
+export async function theListComesDownAsThePanelMakesRoom(ctx) {
+  const page = await openPanel(ctx, { width: 375, height: 667, formTables: 'real', motion: true }, LONG_PANEL);
+  await edit(page);
+  const seen = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const pictures = [];
+        const panel = document.querySelector('.hl-popup');
+        [...document.querySelectorAll('.edit-panel-bar button')].find((one) => one.textContent === 'Add').click();
+        const look = () => {
+          const list = document.querySelector('.edit-panel-choices');
+          if (list) pictures.push({ list: Math.round(list.getBoundingClientRect().bottom), panel: Math.round(panel.getBoundingClientRect().top) });
+          if (pictures.length > 3 && panel.getAnimations({ subtree: true }).length === 0) resolve(pictures);
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+  );
+  assert.deepEqual(seen.filter(({ list, panel }) => list > panel), [], `the list is never over the panel: ${JSON.stringify(seen)}`);
+  assert.ok(seen.at(-1).panel > seen[0].panel, `the panel made room: ${JSON.stringify([seen[0], seen.at(-1)])}`);
+  await page.evaluate(() => void (document.querySelector('.edit-panel-choices').scrollTop = 40));
+  await page.waitFor(() => document.querySelector('.edit-panel-choices').hasAttribute('data-more-above'), { message: 'what is scrolled away above fades out' });
 }
 
 /** 30 Dec 2026, on an iPhone: with the definition between two texts, the lower one got smaller, and More opened between them. */

@@ -61,11 +61,11 @@ describe('the reader with the reader\'s levels', () => {
     return { reader, vocab, setting, span, done };
   }
 
-  it('cycles a tapped word through every level in order', async () => {
+  it('moves a clicked word through every level in order', async () => {
     const { reader, span, done } = await open(FOUR, []);
     const seen: string[] = [];
     for (let i = 0; i < 4; i++) {
-      await reader.cycle(span('one'));
+      await reader.setLevel(span('one'), reader.levelAfter(span('one')));
       seen.push(span('one').dataset.level!);
     }
     expect(seen).toEqual(['1', '3', '2', '0']);

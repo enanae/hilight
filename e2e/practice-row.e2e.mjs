@@ -29,8 +29,10 @@ async function startSession(ctx, size) {
   return { page, most };
 }
 
-const rowNow = (page) =>
-  page.evaluate(() => {
+/** The row as it is once the card says what to do: it does so when its word has been looked up. */
+async function rowNow(page) {
+  await page.waitFor(() => document.querySelector('.practice-end-title') || document.querySelector('.practice-task')?.textContent !== '', { timeout: 15_000, message: 'what to do on the card' });
+  return page.evaluate(() => {
     const row = document.querySelector('.practice-dots');
     const box = row.getBoundingClientRect();
     const dots = [...row.querySelectorAll('.practice-dot')];
@@ -60,6 +62,7 @@ const rowNow = (page) =>
       cardTop: Math.round(card.top),
     };
   });
+}
 
 async function answer(page) {
   if (await page.evaluate(() => document.querySelectorAll('.practice-choice').length > 0)) {

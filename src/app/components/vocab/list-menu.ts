@@ -4,7 +4,7 @@ import type { MenuAction } from '../ActionMenu';
 import { backUpIcon } from '../back-up-icon';
 import { openSettingsAt } from '../../what-is-open';
 import { ignoredCount } from './IgnoredRow';
-import { sortUnknown } from './KnownNote';
+import { sortUnknown } from './unknown-met';
 import { MARKED_FILTERS, MARKED_ICON, MARKED_MENU } from './marked-filter';
 import type { ListChoices } from './use-list-choices';
 import type { ListedRows } from './use-listed-rows';

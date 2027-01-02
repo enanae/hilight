@@ -1,7 +1,7 @@
 /**
  * A Known figure's part of the book, drawn (R21 B): the book's chapters as a strip of small segments, those read
  * filled, and under it a lens that widens from the part the figure counts down to the bar below: from one lit chapter
- * (the chapter end, Practice's start). Vocabulary's figure counts the whole book, so it has no strip: the bar is the book.
+ * (the chapter end, Practice's start).
  */
 import type { JSX } from 'preact';
 import type { Strip } from '../chapter-strip';

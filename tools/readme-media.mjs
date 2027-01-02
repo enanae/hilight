@@ -1,6 +1,6 @@
 /**
  * Makes the pictures at the top of README.md, from the real app on a phone-sized screen:
- *   docs/readme/marking.gif  (light) a word's definition opens, it is marked Learning, the next two Known
+ *   docs/readme/marking.gif  (light) a word's definition opens, it is marked Learning, the next ones Known or Learning
  *   docs/readme/dark.png     (dark)  the same page afterwards
  *   docs/readme/start.png    the start page with the free starter book
  *   docs/readme/sort.png     Sort words, a few words in
@@ -24,12 +24,14 @@ const OUT = new URL('../docs/readme/', import.meta.url).pathname;
 const WIDTH = 480;
 
 /** A phone-sized page on a fresh device, Spanish chosen, with Wiktionary reachable. */
-async function newReader(browser, theme, language = 'es') {
+async function newReader(browser, theme) {
   const context = await browser.newContext({ ...devices['iPhone 15'], colorScheme: theme });
-  await context.addInitScript(([scheme, code]) => {
-    Object.defineProperty(navigator, 'languages', { get: () => ['en-GB', code] });
+  await context.addInitScript((scheme) => {
+    Object.defineProperty(navigator, 'languages', { get: () => ['en-GB', 'es'] });
     localStorage.setItem('hilight-theme', scheme);
-  }, [theme, language]);
+    // The tip for a page full of underlined words would lie over the page.
+    localStorage.setItem('hilight-beginner-slip-shown', '["es"]');
+  }, theme);
   // Wiktionary is fetched by Node and handed over, so the browser needs no proxy settings of its own.
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
@@ -55,14 +57,12 @@ async function newReader(browser, theme, language = 'es') {
   return page;
 }
 
-/** Opens a starter book (Spanish unless told) as a new reader, ready on its first page. */
-async function openStarterBook(browser, theme, language = { code: 'es', name: 'Spanish' }) {
-  const page = await newReader(browser, theme, language.code);
+/** Opens the Spanish starter book as a new reader, ready on its first page. */
+async function openStarterBook(browser, theme) {
+  const page = await newReader(browser, theme);
   await page.getByRole('button', { name: 'Start with a free book' }).click();
-  // Japanese, Chinese and Korean books first ask to download their word analyser.
-  await page.getByRole('button', { name: 'Download and start reading' }).click({ timeout: 2000 }).catch(() => {});
   await page.waitForTimeout(2500);
-  // The "Opened at …" note's close button (the book that needed a download has no such note).
+  // The "Opened at …" note's close button.
   await page.locator('p, div', { hasText: /^Opened at/ }).last().locator('xpath=..').getByRole('button').last().click({ timeout: 3000 }).catch(() => {});
   await page.waitForTimeout(1500);
   return page;
@@ -76,9 +76,10 @@ async function markWords(page) {
   };
   await page.waitForTimeout(800);
   await tap(page.locator('span', { hasText: /^gusta$/ }).nth(1));
-  await tap(page.getByRole('button', { name: 'Learning', exact: true }).first());
-  await tap(page.getByRole('button', { name: 'Known', exact: true }).first());
-  await tap(page.getByRole('button', { name: 'Known', exact: true }).first());
+  for (const level of ['Learning', 'Known', 'Learning', 'Known']) {
+    await tap(page.getByRole('button', { name: level, exact: true }).first());
+    await tap(page.getByRole('button', { name: 'Next word', exact: true }).first());
+  }
   await tap(page.getByRole('button', { name: 'Close', exact: true }).last());
   await page.waitForTimeout(500);
 }
@@ -117,7 +118,7 @@ async function markLearning(page, words) {
     await page.getByRole('button', { name: 'Learning', exact: true }).first().tap();
     await page.waitForTimeout(600);
     await page.getByRole('button', { name: 'Close', exact: true }).last().tap();
-    await page.getByRole('button', { name: 'Dismiss' }).first().click().catch(() => {});
+    await page.getByRole('button', { name: 'Dismiss' }).first().click({ timeout: 500 }).catch(() => {});
     await page.waitForTimeout(600);
   }
 }
@@ -131,46 +132,7 @@ async function shootLearningCard(browser, theme, name) {
   await markLearning(page, PRACTICE_WORDS);
   await wordInText(page, PRACTICE_WORDS[0]).tap();
   await page.waitForTimeout(1500);
-  await saveShot(page, name);
-}
-
-const JAPANESE = { code: 'ja', name: 'Japanese' };
-
-/** The small definition card of a Japanese word just marked Learning: mark it, then step back to it. */
-/** Words on the first Japanese page a reader is still learning; the rest of the page they know. */
-const JAPANESE_LEARNING = ['暮方', '雨やみ', '丹塗', '円柱', 'きりぎりす', '朱雀', '烏帽子', '地震', '饑饉'];
-const JAPANESE_CARD_WORD = '下人';
-
-/** The open definition card's word. */
-const cardWord = (page) => page.locator('.word-panel-low-word').first().innerText().then((text) => text.trim());
-
-/**
- * The small definition card of a Japanese word just marked Learning, on a page mostly known: steps through the
- * page's words from the first one, then marks the card's word and steps back to it.
- */
-async function shootJapaneseCard(browser, theme, name) {
-  const page = await openStarterBook(browser, theme, JAPANESE);
-  await page.locator('span', { hasText: /^或$/ }).first().tap();
-  await page.waitForTimeout(1200);
-  for (let i = 0; i < 90; i += 1) {
-    const word = await cardWord(page);
-    if (word.startsWith('災')) break;
-    const choice = word === JAPANESE_CARD_WORD ? 'Next word' : JAPANESE_LEARNING.includes(word) ? 'Learning' : 'Known';
-    await page.getByRole('button', { name: choice, exact: true }).first().tap();
-    await page.waitForTimeout(350);
-  }
-  await page.getByRole('button', { name: 'Close', exact: true }).last().tap();
-  await page.waitForTimeout(800);
-  await page.locator('span', { hasText: new RegExp(`^${JAPANESE_CARD_WORD}$`) }).first().tap();
-  await page.waitForTimeout(2500);
-  await page.getByRole('button', { name: 'Learning', exact: true }).first().tap();
-  await page.waitForTimeout(800);
-  await page.getByRole('button', { name: 'Previous word' }).tap();
-  await page.waitForTimeout(1000);
-  await page.getByRole('button', { name: 'Show definition' }).tap().catch(() => {});
-  await page.waitForTimeout(3000);
-  // The Undo message, so the card stands alone.
-  await page.getByRole('button', { name: /^Undo / }).locator('xpath=..').getByRole('button', { name: 'Dismiss' }).tap({ timeout: 2000 });
+  await page.getByRole('button', { name: 'Show definition' }).tap({ timeout: 1000 }).catch(() => {});
   await page.waitForTimeout(800);
   await saveShot(page, name);
 }
@@ -181,7 +143,7 @@ async function shootPractice(browser, theme, name) {
   await markLearning(page, PRACTICE_WORDS);
   await page.getByRole('button', { name: 'Menu' }).tap();
   await page.getByRole('button', { name: 'Practice', exact: true }).tap();
-  await page.getByRole('button', { name: /to practise today/ }).tap();
+  await page.getByRole('button', { name: /^Words (not practised yet|to practise today)/ }).tap();
   await page.getByRole('button', { name: /^Start with/ }).tap();
   await page.waitForTimeout(3500);
   await saveShot(page, name);
@@ -222,6 +184,6 @@ await saveShot(await newReader(browser, 'light'), 'start.png');
 await shootSort(browser);
 await shootPractice(browser, 'light', 'practice.png');
 await shootPractice(browser, 'dark', 'practice-dark.png');
-await shootJapaneseCard(browser, 'light', 'card.png');
+await shootLearningCard(browser, 'light', 'card.png');
 await browser.close();
 console.log(`Wrote the pictures in ${OUT}`);

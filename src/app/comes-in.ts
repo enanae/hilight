@@ -37,8 +37,8 @@ export function comeInFromClosed(panel: HTMLElement): void {
 /**
  * On a phone, where such a panel is a whole page (Vocabulary), its card slides on to the table as it opens and off it
  * as it closes (page-card.ts); on a computer the stylesheet's transition moves it. Until what it opens on is `known`, its
- * card would come in with the title of something else, or with rows that are moved a moment later. Under
- * Practice it stands still, both as that comes up over it and as it goes down off it. Returns whether it is shown yet (useReadyToShow).
+ * card would come in with the title of something else, or with rows that are moved a moment later. Under Practice it
+ * stands still, both as that comes up over it and as it goes down off it. Returns whether it is shown yet (useReadyToShow).
  */
 export function usePageCard(open: boolean, panel: RefObject<HTMLElement | null>, known: boolean): boolean {
   const layUnder = vocabularyLayUnder.value;

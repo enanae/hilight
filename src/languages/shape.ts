@@ -773,6 +773,8 @@ export interface WordPage {
   familyWordsForYou: Answer<readonly AddressGroup[]>;
   /** The verb and what the sentence turns on often come at its end, and a word is a character or two. */
   wholeSentenceInPanel: YesNo;
+  /** Particles are words of their own to the analyser, and are shown as part of the word before them: Japanese 本を. */
+  particlesJoinTheWordBefore: YesNo;
 }
 
 export interface Practice {

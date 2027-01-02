@@ -1,9 +1,9 @@
 {
-  "branch": "claude/project-thread-w0oj2y",
-  "why": "Films of the word panel, its editor and Sort on the iPhone (Ane, 29 Dec 2026: still quite glitchy), round 1",
+  "branch": "claude/project-thread-qe8p7p",
+  "why": "Memory with a long Chinese book of which every paragraph is its own, and with the voice (1 Jan 2027)",
   "runs": [
-    { "probe": "film-walk.js", "pack": "es-panel" },
-    { "probe": "film-walk.js", "pack": "es-sort" },
-    { "probe": "film-walk.js", "pack": "es-panel", "device": "iPhoneSmall" }
+    {"probe": "long-book.js", "pack": "zh-distinct", "app": "1c65a87d379cd150444e214dab935f5d0b1719c0"},
+    {"probe": "long-book.js", "pack": "zh-distinct", "app": "9b4473a7d91b691d0cbe7a1ca36923d731ace535"},
+    {"probe": "long-book.js", "pack": "zh-distinct-listen", "app": "1c65a87d379cd150444e214dab935f5d0b1719c0"}
   ]
 }

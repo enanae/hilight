@@ -651,6 +651,8 @@ export function writeBooks(dir) {
     russian: oneChapterBook('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
     // A form of птах "bird" that is a rarer noun of its own too, also "bird" (Ane, 28 Dec 2026).
     ukrainianBird: oneChapterBook('uk', 'Розділ перший', 'Вони вирішили зліпити птаха з воску. Хлопчики винесли того птаха на гору. На світанку птах злетів у небо.'),
+    // Ane, 30 Dec: свої, a form of свій with a definition of HiLight's own.
+    ukrainianOwn: oneChapterBook('uk', 'Розділ перший', 'Люди калічили свої босі ноги об уламки скла. Вони мили свої руки.'),
     // Forms of one pronoun, я "I".
     germanMe: oneChapterBook('de', 'Erstes Kapitel', 'Ich warte im Garten. Mein Bruder sieht mich nicht. Er hört mich auch nicht.'),
     russianMe: oneChapterBook('ru', 'Глава первая', 'Мама любит меня. Она дала мне книгу. Папа видит меня.'),
@@ -689,6 +691,7 @@ export function writeBooks(dir) {
     spanishUnder: oneChapterBook('es', 'Capítulo uno', 'El gato duerme debajo de la mesa.'),
     // Grammar patterns (Ane, 12 Dec): 〜なければならない and 要……了 are one phrase each, in any form, around any verb.
     japanesePattern: oneChapterBook('ja', '第一章', '明日は早く行かなければならない。今日も勉強しなければなりませんでした。'),
+    japaneseParticles: oneChapterBook('ja', '第一章', '本を読むのが好き！昨日は友達と公園に行ったから、とても楽しかった。'),
     chinesePattern: oneChapterBook('zh', '第一章', '天要下雨了。我们快要走了。'),
     // A pattern around a whole clause (Ane, 17 Dec: 趁……的時候, whose panel listed every word inside it).
     chineseChen: oneChapterBook('zh', '第一章', '兔子對火說：「趁河馬從水裡出來吃草的時候，你就去燒他的草地！」火答應了。'),

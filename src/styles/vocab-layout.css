@@ -22,11 +22,6 @@
     /* Over the word panel, which stands there again as the card goes down off it. */
     z-index: calc(var(--z-popup) + 1);
   }
-  /* The status bar shows the page's own background: the desk tone while Vocabulary is open. */
-  html:has(#vocab-panel.open),
-  html:has(#vocab-panel.open) body {
-    background: var(--desk);
-  }
   .vocab-panel.open::before {
     content: '';
     position: absolute;
@@ -146,9 +141,6 @@
 }
 .vt-review-save {
   flex: 1;
-}
-.vt-share-item {
-  padding: var(--space-1) var(--space-6) 8px;
 }
 
 /* === A wide computer (VT10): the list and the open word side by side ===
@@ -285,22 +277,6 @@
       height: var(--target-min);
     }
   }
-}
-
-/* Under the band (story PG4): how often the reader looks words up, and what "% known" counts. A clear gap
-   from the level buttons and the list below. */
-.vt-known-note {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--gap-rows);
-  margin: var(--gap-groups) 0 16px;
-}
-.vt-lookups {
-  margin: 0;
-  font-size: var(--text-base);
-  line-height: 1.45;
-  color: var(--text);
 }
 
 /* The word's last practice answers under its definition (R21 D, M3): a session's dots (PracticeDot), on one line. */

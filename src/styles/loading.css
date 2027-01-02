@@ -7,7 +7,7 @@
   inset: var(--top-blur) 0 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background: var(--desk);
 }
 
 /* === An icon made with 2.5.0 or earlier ===
@@ -84,7 +84,6 @@
    tone above, the page's paper rounded at its top, and the book's name on the footline's darker card over its foot. */
 [data-boot='book'] #boot-frame {
   inset: 0;
-  background: var(--desk);
 }
 
 .boot-book .boot-page {

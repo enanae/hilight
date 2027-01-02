@@ -94,6 +94,37 @@
 .edit-panel-choices > * {
   flex: none;
 }
+/* While a name is typed with a phone's keyboard open (use-out-of-sight.ts): between the top of what is seen and the keyboard. */
+.above-keyboard > .edit-panel-choices {
+  --card-top: max(var(--space-4), env(safe-area-inset-top, 0px));
+  top: calc(var(--above-screen) + var(--card-top));
+  max-height: calc(100% - var(--above-screen) - var(--behind-keyboard) - var(--card-top) - var(--space-4));
+}
+/* On its side, a phone has 60 to 105 px left over the keyboard: all of them for the field. */
+@media (max-height: 500px) {
+  .above-keyboard > .edit-panel-choices {
+    --card-top: 0px;
+    max-height: calc(100% - var(--above-screen) - var(--behind-keyboard));
+    padding-block: var(--space-3) 0;
+  }
+  .above-keyboard > .edit-panel-choices > h2,
+  .above-keyboard > .edit-panel-choices::after {
+    display: none;
+  }
+}
+/* What is scrolled away above fades out too. */
+.edit-panel-choices[data-more-above]::before {
+  --fade: min(var(--scrolled-away), var(--space-8));
+  content: '';
+  position: sticky;
+  z-index: 1;
+  top: calc(-1 * var(--space-5));
+  flex: none;
+  height: var(--fade);
+  margin-bottom: calc(-1 * var(--fade) - var(--gap-rows));
+  background: linear-gradient(to bottom, var(--desk), transparent);
+  pointer-events: none;
+}
 /* The card's lower edge: what goes on below it fades out there. At the end of the list it is the space under the last thing. */
 .edit-panel-choices::after {
   content: '';
@@ -287,9 +318,11 @@
   scale: 1.08;
   transition: scale var(--dur-fast) ease-out;
 }
-/* What is read is as wide as the panel, and would be cut at its edges. */
-.own-panel-info .own-loose {
+/* What is read is as wide as the panel, and would be cut at its edges. Its first letter stays where it is. */
+.own-panel-info .own-loose,
+.own-line .own-loose:not(button) {
   scale: 1.02;
+  transform-origin: 0 50%;
 }
 /* Where it stood is an empty place until it is let go. */
 /* Lit up when something is put down, and an empty place while it is held: the shape of the button in it. */
@@ -306,6 +339,11 @@
 }
 .own-gone * {
   visibility: hidden;
+}
+/* It goes to its place in front of everything it passes, also what is on its way back from making room. */
+.own-falls {
+  position: relative;
+  z-index: 1;
 }
 /* What stands on both sides of the place makes way. */
 .own-panel :is(.own-panel-place, .own-panel-part, .own-panel-row, .word-panel-low-line *) {

@@ -110,12 +110,12 @@ export const MARK_BY = {
   },
 };
 
-/** Every word of the page with the levels its places show, but for one the open card reads as another word there. */
+/** Every word of the page with the levels its places show, the selected one's too. */
 export const shownLevels = (page) =>
   page.evaluate(() => {
     const shown = {};
     for (const span of window.__e2e.words()) {
-      if (span.dataset.follows !== undefined || span.dataset.word === undefined) continue;
+      if (span.dataset.word === undefined) continue;
       (shown[span.dataset.word] ??= new Set()).add(span.dataset.level);
     }
     return Object.fromEntries(Object.entries(shown).map(([word, levels]) => [word, [...levels].join(' and ')]));

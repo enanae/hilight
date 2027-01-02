@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOOK_SPAN, bookRates, chapterRates, countOf, rateSaid, roundTwo, wordsPerLookUp } from '../src/diary/look-ups';
 import { cleanSitting, withOpened, withRead, type Sitting } from '../src/diary/sittings';
-import { lookUpLine } from '../src/app/components/vocab/KnownNote';
+import { lookUpLine } from '../src/app/components/diary/OverTime';
 import { daysRead, daysReadSaid, levelsThen } from '../src/diary/then-levels';
 import { compareShares, comparisonSaid, shortTitle } from '../src/vocab/compare-books';
 import type { Level } from '../src/types';
@@ -47,7 +47,17 @@ describe('the look-up rate (PG3)', () => {
   it('says nothing under 1,000 words read, and how many words were read with no look-ups', () => {
     expect(rateSaid({ read: 999, looked: 3, walked: 0 })).toBeNull();
     expect(rateSaid({ read: 1000, looked: 40, walked: 0 })).toEqual({ every: 25 });
-    expect(rateSaid({ read: 2412, looked: 0, walked: 0 })).toEqual({ none: 'You read 2,400 words without looking any up.' });
+    expect(rateSaid({ read: 2412, looked: 0, walked: 0 })).toEqual({ none: 2400 });
+  });
+
+  it('gives the words read without a look-up in a rounded number', () => {
+    const none = { read: 2412, looked: 0, walked: 0 };
+    expect(lookUpLine(none, { read: 1000, looked: 40, walked: 0 }, true)).toBe(
+      'Lately in this book you read 2,400 words without looking any up. When you began it, you looked up 1 word in every 25.',
+    );
+    expect(lookUpLine({ read: 1000, looked: 40, walked: 0 }, none, false)).toBe(
+      'In this book you look up about 1 word in every 25 you read. Earlier in this book, you read 2,400 words without looking any up.',
+    );
   });
 
   it('adds words read to a sitting and keeps them through storage', () => {
@@ -96,7 +106,7 @@ describe('only words the reader opened themselves are look-ups (10 Dec)', () => 
   });
 });
 
-describe('the look-up line on Vocabulary (PG4)', () => {
+describe('the look-up line in the Reading log (PG4)', () => {
   it('says "when you began it" only when the counted sittings start with the book', () => {
     const counted = [sitting(START + DAY, 2000, 80), sitting(START + 2 * DAY, 2000, 20)];
     const fromStart = bookRates(counted, 'es', 'reloj')!;

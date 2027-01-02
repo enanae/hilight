@@ -2,7 +2,7 @@
  * A card that follows the finger sideways and answers when let go far enough (stories SP4 and SP13): right past a
  * third of the card's width, or with a fast flick, is one answer, left the other. A drag that goes more up or down
  * than sideways is not a swipe, and the card goes back. While it moves the card leans a little, and `--yes` and `--no`
- * (0 to 1) say how near each answer is, for the labels in its corners. Only a finger or a pen drags: a mouse uses the
+ * (0 to 1) say how much of each answer's label in its corners is seen. Only a finger or a pen drags: a mouse uses the
  * buttons and keys.
  */
 import type { RefObject } from 'preact';
@@ -16,6 +16,9 @@ const FLICK_SPEED = 0.6;
 const FLICK_MIN_PX = 30;
 /** A move this many times longer up or down than sideways is not a swipe (a swipe may drift, Ane 8 Dec). */
 const VERTICAL_SHARE = 1.5;
+
+/** After this many px the answer's label is seen whole, long before the card is let go (Ane, 30 Dec: too pale to see). */
+const LABEL_SEEN_PX = 24;
 
 /** The card `dx` px from its place: it leans the way it goes. */
 const leaning = (dx: number): Keyframe & { transform: string } => ({ transform: `translateX(${dx}px) rotate(${dx / 20}deg)` });
@@ -78,10 +81,9 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
         el.classList.add('dragging');
       }
       start.speed.add(e.clientX, e.timeStamp);
-      const third = el.offsetWidth / 3 || 1;
       el.style.transform = leaning(dx).transform;
-      el.style.setProperty('--yes', String(Math.max(0, Math.min(1, dx / third))));
-      el.style.setProperty('--no', String(Math.max(0, Math.min(1, -dx / third))));
+      el.style.setProperty('--yes', String(Math.max(0, Math.min(1, dx / LABEL_SEEN_PX))));
+      el.style.setProperty('--no', String(Math.max(0, Math.min(1, -dx / LABEL_SEEN_PX))));
     };
     const up = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;

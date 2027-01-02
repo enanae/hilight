@@ -135,6 +135,7 @@ type LanguagePicks = ReadonlyMap<string, ReadonlyMap<string, 'copy' | 'here'>>;
 
 function CopyQuestion({ preview, answer, replaceFirst = false }: { preview: CopyPreview; answer(open: CopyAnswer | null): void; replaceFirst?: boolean }): JSX.Element {
   const [picks, setPicks] = useState<LanguagePicks>(new Map());
+  const [keepSettings, setKeepSettings] = useState(false);
   // Replace asks first (KW9): which language, when the backup holds several, then the numbers. A copy kept before an
   // update opens at that question: Add keeps the newer change of each word, so it could not undo what an update did.
   const replaceAt = (): string | 'which' => (preview.languages.length === 1 ? preview.languages[0]!.language : 'which');
@@ -152,7 +153,7 @@ function CopyQuestion({ preview, answer, replaceFirst = false }: { preview: Copy
     preview.booksNew && count(preview.booksNew, 'book', 'books'),
   ].filter((part): part is string => Boolean(part));
   const nothingNewer = noWordNewer && extras.length === 0;
-  const add = () => answer({ kind: 'add', picks });
+  const add = () => answer({ kind: 'add', picks, keepSettings });
   const pick = (language: string, word: string, side: 'copy' | 'here') => {
     const next = new Map(picks);
     next.set(language, new Map(picks.get(language)).set(word, side));
@@ -184,6 +185,7 @@ function CopyQuestion({ preview, answer, replaceFirst = false }: { preview: Copy
         </p>
       )}
       <p class="try-hint">Where a word differs, the newer change is kept. Notes from both are kept.</p>
+      {preview.settingsChange && <SettingsQuestion names={preview.settingsChange} keep={keepSettings} onPick={setKeepSettings} />}
       {/* A backup with nothing newer makes keeping the words as they are the main answer (step 1 walk, Priya). */}
       <div class="copies-actions">
         {nothingNewer ? (
@@ -211,7 +213,6 @@ function CopyQuestion({ preview, answer, replaceFirst = false }: { preview: Copy
           </button>
         )}
       </div>
-      {preview.settingsChange && <p class="try-hint copies-settings-change">{settingsChangeText(preview.settingsChange)}</p>}
     </div>
   );
 }
@@ -219,10 +220,28 @@ function CopyQuestion({ preview, answer, replaceFirst = false }: { preview: Copy
 /** Settings named before Add changes them; more than this are counted (D-054: one short line). */
 const SETTINGS_NAMED = 3;
 
-/** "These settings will change to match the backup: text size and colours." Only those with another value here (D-054). */
+/** Whether the settings change with the words: on a new device they should, and a reader who wants only the words keeps their own. */
+function SettingsQuestion({ names, keep, onPick }: { names: readonly string[]; keep: boolean; onPick(keep: boolean): void }): JSX.Element {
+  return (
+    <div class="copies-settings">
+      <p class="copies-settings-change" id="copies-settings-change">{settingsChangeText(names)}</p>
+      <PickOne
+        labelledBy="copies-settings-change"
+        options={[
+          { value: false, label: 'Match the backup' },
+          { value: true, label: 'Keep my settings' },
+        ]}
+        value={keep}
+        onChange={onPick}
+      />
+    </div>
+  );
+}
+
+/** "These settings are different in the backup: text size and colours." Only those with another value here (D-054). */
 export function settingsChangeText(names: readonly string[]): string {
   const named = names.length <= SETTINGS_NAMED + 1 ? [...names] : [...names.slice(0, SETTINGS_NAMED), `${formatCount(names.length - SETTINGS_NAMED)} more`];
-  return `These settings will change to match the backup: ${joinAnd(named)}.`;
+  return `${names.length === 1 ? 'This setting is' : 'These settings are'} different in the backup: ${joinAnd(named)}.`;
 }
 
 /** What the file is called: an older word list holds words only, and is not called a backup. */
