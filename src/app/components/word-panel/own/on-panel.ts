@@ -3,6 +3,7 @@
  * can be put down.
  */
 import { topAtRest } from '../../../../glide';
+import { markMoreToRead } from '../../../more-to-read';
 import type { DrawnArea, DrawnPanel, DrawnPart, DrawnRow } from '../../../../word-panel/places';
 import { areaOf, type AreaName, type Panel } from '../../../../word-panel/panel';
 import type { PartId } from '../../../../word-panel/parts';
@@ -96,8 +97,8 @@ export function drawingOf(popup: HTMLElement, panel: Panel): DrawnPanel {
 
 const edges = ({ left, right, top, bottom }: DOMRect): { left: number; right: number; top: number; bottom: number } => ({ left, right, top, bottom });
 
-/** px. The least space there is under the last text or button. Where no more than this is under the edge, all can be read. */
-const SPACE_AT_END = 6;
+/** px. So much of what is under the last text or button is empty: with only that under the edge, all can be read. */
+const EMPTY_AT_END = 4;
 /** px. With less room than this the button would cover most of what there is to read, so the last line only fades out there. */
 const LEAST_WITH_BUTTON = 96;
 
@@ -111,14 +112,7 @@ export function below(scrolling: HTMLElement): number {
 /** Shows at the edges of the part that scrolls whether there is more above and below (ScrollsInPanel.tsx). While its height is on its way, what was shown for the height it goes to stays. */
 export function showWhatIsHidden(scrolling: HTMLElement): void {
   if (scrolling.getAnimations().length > 0) return;
-  const isAll = below(scrolling) <= SPACE_AT_END;
   const frame = scrolling.parentElement!;
-  frame.dataset.below = isAll ? 'nothing' : scrolling.clientHeight >= LEAST_WITH_BUTTON ? 'button' : 'fades';
-  showWhatIsAbove(scrolling, frame);
-}
-
-/** Marks `frame` while something in it is scrolled away above. The fade is no higher than what is scrolled away, so a little of that does not make a whole line pale. */
-export function showWhatIsAbove(scrolling: HTMLElement, frame: HTMLElement): void {
-  frame.toggleAttribute('data-more-above', scrolling.scrollTop > 1);
-  frame.style.setProperty('--scrolled-away', `${scrolling.scrollTop}px`);
+  frame.dataset.below = scrolling.clientHeight >= LEAST_WITH_BUTTON ? 'button' : 'fades';
+  markMoreToRead(scrolling, frame, below(scrolling) - EMPTY_AT_END);
 }

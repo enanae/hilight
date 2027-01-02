@@ -257,14 +257,14 @@
   --fade-above: 0px;
   --fade-below: 0px;
 }
-/* Where it goes on out of sight (use-more-below.ts) it fades out, so that no letters are cut through (Ane, 30 Dec 2026). */
-.sort-card-text.hl-popup-body-more-above {
+/* Where it goes on out of sight (more-to-read.ts) it fades out, so that no letters are cut through (Ane, 30 Dec 2026). */
+.sort-card-text[data-more-above] {
   --fade-above: var(--space-8);
 }
-.sort-card-text.hl-popup-body-more {
+.sort-card-text[data-more-below] {
   --fade-below: var(--space-8);
 }
-.sort-card-text:is(.hl-popup-body-more-above, .hl-popup-body-more) {
+.sort-card-text:is([data-more-above], [data-more-below]) {
   mask-image: linear-gradient(transparent, #000 var(--fade-above), #000 calc(100% - var(--fade-below)), transparent);
 }
 .sort-card.under {

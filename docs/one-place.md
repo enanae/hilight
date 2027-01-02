@@ -113,6 +113,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What the places in the app are called | `src/app/place-names.ts` | `tests/guards/one-place.test.ts`, `tests/place-names.test.ts` |
 | How long a press may be the second of a double press, on a new control or a red button | `src/app/press-guard.ts` | `tests/press-guard.test.ts` |
 | When the book takes no press, as its card slides | `src/app/press-guard.ts` | `tests/press-guard.test.ts`, `e2e/motion-on.e2e.mjs` |
+| Whether there is more to read above or below the edge of what scrolls | `src/app/more-to-read.ts`, which marks the part; what the cue looks like is in the styles of each part | `tests/guards/one-place.test.ts`, `tests/more-to-read.test.ts` |
 | How a part of the screen asks for what it has to wait for (a definition, a sentence, a count): begun before the screen is drawn, the answer about another word never shown, a late answer left out | `useAnswer` in `src/app/use-answer.ts` | `tests/guards/asked-for-one-way.test.ts`, `tests/use-answer.test.tsx` |
 | How the words of a wait (“Looking up…”) are shown | `src/app/components/WaitWords.tsx` | `tests/guards/one-place.test.ts`, `e2e/every-picture.e2e.mjs` |
 | Where the page's edge is in the launch picture an icon was made with | the number in `start_url` in `public/manifest.webmanifest`, read by the boot script in `index.html`; the glide in `src/styles/loading.css` | `tests/start-path.test.ts`, `loading-page:phoneOlderIconGlidesFromItsLaunchPicture` |

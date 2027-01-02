@@ -14,7 +14,8 @@ import { useOutOfSight } from '../../use-out-of-sight';
 import { WordPanelIcon } from '../WordPanelIcon';
 import { AddList, type AddListProps } from './AddList';
 import { glide, jiggle, noteStanding } from './moves-on-screen';
-import { bringIntoSight, elementsOf, scrollingPart, showWhatIsAbove } from './on-panel';
+import { useMoreBelow } from '../use-more-below';
+import { bringIntoSight, elementsOf, scrollingPart } from './on-panel';
 import { atRest, chosenPart, openInEditor, type OpenInEditor } from './open-in-editor';
 import { endOfEditing } from './opened-part';
 import { PanelChoices } from './PanelChoices';
@@ -179,8 +180,9 @@ function ListCard({ popup, title, beside, isAboveKeyboard = false, children }: {
   }, []);
   // Before the panel is drawn at its new height.
   useLayoutEffect(() => void (!beside && stand()));
+  useMoreBelow(card);
   return (
-    <section ref={card} class={`edit-panel-choices${beside ? '' : ' edit-panel-choices-above'}`} aria-label={title} style={isAboveKeyboard ? { left: place.left, width: place.width } : place} onTouchMove={canBeHeldStill} onScroll={() => showWhatIsAbove(card.current!, card.current!)}>
+    <section ref={card} class={`edit-panel-choices${beside ? '' : ' edit-panel-choices-above'}`} aria-label={title} style={isAboveKeyboard ? { left: place.left, width: place.width } : place} onTouchMove={canBeHeldStill}>
       {title && <h2>{title}</h2>}
       {children}
     </section>

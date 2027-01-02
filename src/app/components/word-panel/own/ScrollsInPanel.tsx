@@ -74,7 +74,7 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
     return () => watcher.disconnect();
   }, []);
   return (
-    <div class="own-panel-scrolls" data-below="nothing" onClick={(event) => event.stopPropagation()}>
+    <div class="own-panel-scrolls" onClick={(event) => event.stopPropagation()}>
       <div ref={box} class="own-panel-info" {...{ [SCROLLS_ITSELF]: true }} onScroll={look}>
         <div ref={inside}>{children}</div>
       </div>

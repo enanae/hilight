@@ -179,7 +179,7 @@ function sheetRoom(page) {
       top: b.top,
       bottom: b.bottom,
       scrolls: body.scrollHeight > body.clientHeight + 1,
-      cue: body.classList.contains('hl-popup-body-more'),
+      cue: body.hasAttribute('data-more-below'),
       sheet: popup.getBoundingClientRect().height,
       visible: window.visualViewport?.height ?? innerHeight,
       fixed,
