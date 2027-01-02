@@ -617,6 +617,32 @@ export async function whatIsReadEndsAtTheLevelsAllTheWay(ctx) {
   assert.ok(!isWhole.isCut && isWhole.gap <= 12, `no gap either when something else is opened on the way: ${JSON.stringify(isWhole)}`);
 }
 
+/** 30 Dec 2026, on an iPhone: as the settings of another part opened, they covered Undo, Back and Done for 0.1 s. */
+export async function theSettingsOfAnotherPartComeUpBehindTheBar(ctx) {
+  const page = await openPanel(ctx, { width: 402, height: 740, formTables: 'real', motion: true }, LONG_PANEL);
+  await edit(page);
+  const coveredAsOpens = (part) =>
+    page.evaluate(
+      (id) =>
+        new Promise((resolve) => {
+          const pictures = [];
+          document.querySelector(`.hl-popup [data-panel-part="${id}"] button, .hl-popup [data-panel-part="${id}"] > *`).click();
+          const look = () => {
+            const { left, right, top, bottom } = document.querySelector('.edit-panel-bar:not(.own-leaves *) .edit-panel-done').getBoundingClientRect();
+            pictures.push(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)?.closest('.edit-panel-done') != null);
+            if (pictures.length < 20) requestAnimationFrame(look);
+            else resolve(pictures.filter((isSeen) => !isSeen).length);
+          };
+          requestAnimationFrame(look);
+        }),
+      part,
+    );
+  for (const part of ['more', 'definition', 'more']) {
+    assert.equal(await coveredAsOpens(part), 0, `${part}: pictures in which Done is covered`);
+    await wait(page, SETTLED_MS);
+  }
+}
+
 /** 30 Dec 2026, on an iPhone: the list lay over the word for five pictures, until the panel had made room for it. */
 export async function theListComesDownAsThePanelMakesRoom(ctx) {
   const page = await openPanel(ctx, { width: 375, height: 667, formTables: 'real', motion: true }, LONG_PANEL);
