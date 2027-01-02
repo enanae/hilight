@@ -28,6 +28,8 @@ import { bookFinished } from '../shelf';
 import { titlePageShown } from '../sort-first';
 import { chapterPlace, pagesLeftOnScreen } from '../chapter-place';
 import { percentText } from '../../percent';
+import { leaveAfterRemoval, staysUnderTheNext } from '../../leaving';
+import { PHONE_SCREEN, screenMatches } from '../../screen-size';
 import { storyProgress } from '../story-range';
 import { openCopies } from '../copies';
 import { wordListQuestion } from '../analysers';
@@ -203,6 +205,13 @@ export function Footline() {
     if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
     deskOpen.value = false;
     place.run();
+    // On a phone what has opened covers the menu, which stands there until then, or the bare page showed in between (30 Dec 2026).
+    const menu = root.current?.querySelector<HTMLElement>('.tools-menu');
+    const opened = openedFromDesk() || modal.value !== null;
+    if (menu && opened && screenMatches(PHONE_SCREEN)) {
+      staysUnderTheNext('menu');
+      leaveAfterRemoval(menu, 'down', 'menu');
+    }
   };
 
   return (

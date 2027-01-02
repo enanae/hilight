@@ -4,7 +4,7 @@
  * (page-card.ts); anything else goes in one piece.
  */
 import { canAnimate, motionEase, motionMs } from './motion';
-import { CARD_RESTS, isWholePage, PageCard } from './page-card';
+import { isWholePage, PageCard, whenTheNextRests } from './page-card';
 
 /**
  * Where something goes when it leaves: back down to the bottom of the screen, out to the right edge, or, for a small
@@ -31,8 +31,6 @@ export const WORD_PANEL = 'word-panel';
 
 /** Places whose next leave is to stand still under what comes over them (staysUnderTheNext). */
 const standingStill = new Set<string>();
-/** The longest that one stands there, ms: the card over it has long come to rest, or never came. */
-const STANDS_FOR = 1000;
 
 /**
  * The next time `place` goes, it stands where it is until the card of the place that comes in over it rests: two
@@ -91,8 +89,7 @@ export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: st
   };
   if (stands) {
     keepScroll(copy, scrolls);
-    document.addEventListener(CARD_RESTS, remove, { once: true });
-    setTimeout(remove, STANDS_FOR);
+    whenTheNextRests(remove);
     return;
   }
   // The first frame draws the page without the place, which can take a slow phone a quarter of a second: the copy is

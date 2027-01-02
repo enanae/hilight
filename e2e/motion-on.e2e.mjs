@@ -622,12 +622,13 @@ export async function phoneSortUndoFadesTheWordInWhereItWas(ctx) {
     () => {
       const card = document.querySelector('.sort-card:not(.under)');
       const r = card.getBoundingClientRect();
-      return { word: card.querySelector('.sort-word')?.textContent, opacity: Number(getComputedStyle(card).opacity), at: [Math.round(r.left), Math.round(r.top)] };
+      return { word: card.querySelector('.sort-word')?.textContent, opacity: Number(getComputedStyle(card.querySelector('.sort-card-text')).opacity), card: Number(getComputedStyle(card).opacity), at: [Math.round(r.left), Math.round(r.top)] };
     },
     () => page.clickButton('Undo', { partial: true }),
   );
   const back = frames.filter((f) => f.word === first);
   assert.ok(back.some((f) => f.opacity > 0.05 && f.opacity < 0.95), `the word fades in: ${back.map((f) => f.opacity.toFixed(2))}`);
+  assert.ok(back.every((f) => f.card === 1), `on a card that is there at once: ${back.map((f) => f.card.toFixed(2))}`);
   assert.ok(back.every((f) => f.at[0] === before[0] && f.at[1] === before[1]), `where it was, without moving: ${JSON.stringify(back.map((f) => f.at))}`);
   await page.close();
 }

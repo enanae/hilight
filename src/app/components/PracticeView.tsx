@@ -75,10 +75,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // The words of the start page's round (practice-round.ts), taken once: it starts at once with exactly those.
   const [roundWords] = useState(() => (request ? null : practiceRoundWords.peek()));
   const [ahead, setAhead] = useState<PagesAhead | null>(request?.ahead ?? null);
-  // The pages ahead are read a moment after Practice opens. It is shown once they are, so that it neither comes in empty
-  // nor has their row put in while it slides up (29 Dec 2026).
   const [aheadRead, setAheadRead] = useState(request !== null);
-  const startReady = useReadyToShow(true, aheadRead);
   // Opened from Vocab while it lists My phrases: that session is chosen (FS4).
   const [asked] = useState(() => practiceSource.peek());
   // The last choice made here is chosen again (TP4); a first-time reader starts on the warm-up when there is one.
@@ -100,6 +97,11 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const startsAtOnce = request !== null || roundWords !== null;
   const round = usePracticeRun({ lang, config, starts, ahead, now, savedWords, dueCountOf: items.dueCountOf, run: begun, setRun, startsAtOnce, cards });
   const run = useRunShown(begun, cards, startsAtOnce);
+  const item = run?.session.queue[0];
+  // It is shown once it is known what it opens on. On a session: what the first card asks, or the card came at half its
+  // height with no button (the iPhone's films of 30 Dec 2026). On its start: the pages ahead, which are read a moment
+  // after Practice opens, or their row was put in while it slid up.
+  const ready = useReadyToShow(true, item === undefined ? aheadRead && !startsAtOnce : !cards.cardOf(item).undecided);
   const toStart = () => {
     setPage('start');
     round.toStart();
@@ -120,8 +122,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     return () => void (live = false);
   }, [lang]);
 
-  // From the start page's round, or a chapter's end with the size chosen there: start at once.
-  useEffect(() => {
+  // From the start page's round, or a chapter's end with the size chosen there: start at once, before anything is drawn,
+  // or the start's own "Choose words" stood beside Close for a picture.
+  useLayoutEffect(() => {
     practiceRoundWords.value = null;
     if (roundWords && roundWords.length > 0) round.start({ source: 'any', size: roundWords.length, from: practiceRoundFrom.peek() === 'home' ? 'menu' : 'book', items: roundWords });
     if (!request) return;
@@ -147,7 +150,6 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const close = closePractice;
   const done = practiceToday(lang, now()).done;
   const pageBefore = page === 'make' && done ? 'choose' : 'start';
-  const item = run?.session.queue[0];
   let body: JSX.Element;
   if (page === 'make' && !run) {
     body = <MakeSession config={config} levels={items.practisedLevels} lists={items.lists} lang={lang} available={(made) => items.sessionItems(made).length} onStart={startMade} />;
@@ -201,7 +203,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       onClose={close}
       // At a session's end too, so that the button is where it was on the cards (Ane, 29 Dec, number 22).
       back={run && run.from === 'menu' ? { label: PLACE_NAMES.practice, onBack: toStart } : page !== 'start' && !run ? { label: pageBefore === 'choose' ? CHOOSE_WORDS : PLACE_NAMES.practice, onBack: () => setPage(pageBefore) } : null}
-      ready={startReady || run !== null}
+      ready={ready}
     >
       <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PreviousCardAction.Provider value={round.back}>

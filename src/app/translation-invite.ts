@@ -58,8 +58,8 @@ export function downloadDeclined(language: string): void {
 const acceptedNow = new Set<string>();
 
 /**
- * What a translation nobody pressed for does when it needs a download: offers it once, goes on with one accepted, and
- * is left out after No thanks. One accepted in an earlier visit, and not here now, was cut off or deleted in Settings since:
+ * What a translation nobody pressed for does when it needs a download: offers it with a button, goes on with one accepted,
+ * and is left out after No thanks. One accepted in an earlier visit, and not here now, was cut off or deleted in Settings since:
  * it is offered again, as many MB are never fetched without a press. Sort's card offered it again at every definition (8 of 8 simulated readers, 28 Dec 2026).
  */
 export function downloadUnasked(language: string): 'offer' | 'start' | 'leave out' {

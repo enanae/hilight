@@ -17,7 +17,7 @@ import { writtenWithoutSpaces } from '../../languages/writing';
 import { nextLevelOnPath } from '../level-order';
 import { Modal } from './Modal';
 import { ScreenPicture } from './page-picture';
-import { HomeScreenHelp } from './HomeScreenMove';
+import { HomeScreenHelp } from './HomeScreenHelp';
 import { PracticeLevelsHelp } from './practice/PracticeLevelsHelp';
 import { WhereDataGoes } from './settings/WhereDataGoes';
 import { TipDemoDrawing } from './TipLine';

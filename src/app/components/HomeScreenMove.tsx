@@ -15,52 +15,10 @@ import { useAnswer } from '../use-answer';
  */
 
 /** The backup code is fetched only when a button needs it. */
-const saveWordsAndBooks = whileWorking(() => import('../backup').then((m) => m.downloadBackup({ withBooks: true })));
+export const saveWordsAndBooks = whileWorking(() => import('../backup').then((m) => m.downloadBackup({ withBooks: true })));
 /** On the start screen no book is open, so the restored language can be switched to at once (see restoreBackupFile). */
-const restoreFile = (file: File, onStartScreen: boolean) =>
+export const restoreFile = (file: File, onStartScreen: boolean) =>
   import('../backup').then((m) => m.restoreBackupFile(file, onStartScreen ? changeLanguage : undefined));
-
-const WHY = 'On iPhone and iPad, HiLight on the Home Screen keeps its words and books separate from HiLight in Safari.';
-
-/** The steps from Safari to the Home Screen app. */
-function MoveSteps() {
-  return (
-    <ol class="home-screen-steps start-tile-text">
-      <li>In Safari, open HiLight and tap Back up now (on HiLight’s Home page, or in Help).</li>
-      <li>Choose Save to Files, or Download if you see that instead. Either way, the file is then in the Files app.</li>
-      <li>Open HiLight from the Home Screen and tap Choose the backup file.</li>
-    </ol>
-  );
-}
-
-/**
- * A button that asks for a backup file and restores it; `restored` runs once
- * it is done. `onStartScreen`: no book is open (Help may be open over one).
- */
-function ChooseFileButton({ class: className, onStartScreen, restored }: { class: string; onStartScreen: boolean; restored?(): void }) {
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <>
-      <button type="button" class={className} onClick={() => input.current?.click()}>
-        Choose the backup file
-      </button>
-      <input
-        ref={input}
-        type="file"
-        accept=".json"
-        hidden
-        onChange={async (e) => {
-          const target = e.currentTarget;
-          const file = target.files?.[0];
-          if (!file) return;
-          await restoreFile(file, onStartScreen);
-          target.value = '';
-          restored?.();
-        }}
-      />
-    </>
-  );
-}
 
 /** Story O6, mockup 3B; reworded after the walks of 21 Dec 2026 (a reader who never made a backup got no hint how). */
 const WELCOME = 'Welcome to HiLight on your Home Screen';
@@ -219,27 +177,5 @@ export function HomeScreenNote() {
         <Icon name="close" size={18} />
       </button>
     </section>
-  );
-}
-
-/** Help's part about the Home Screen, on an iPhone or iPad only. */
-export function HomeScreenHelp() {
-  const place = currentPlace();
-  if (place === 'elsewhere') return null;
-  return (
-    <div class="help-touch help-home-screen">
-      <h3>On the Home Screen</h3>
-      <p>{`${WHY} When you add HiLight to the Home Screen, it starts empty there. To bring your words and books along:`}</p>
-      <MoveSteps />
-      <p class="help-note">
-        {place === 'ios-browser' ? (
-          <button type="button" class="btn btn-secondary" onClick={saveWordsAndBooks}>
-            Back up now
-          </button>
-        ) : (
-          <ChooseFileButton class="btn btn-secondary" onStartScreen={false} />
-        )}
-      </p>
-    </div>
   );
 }

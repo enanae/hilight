@@ -104,8 +104,13 @@
   z-index: var(--z-modal);
 }
 .frame.leaving,
+.tools-menu.leaving,
 .hl-popup.leaving {
   pointer-events: none;
+}
+/* What came in with a movement inside the place has had it: the copy would begin it again. */
+.leaving * {
+  animation-duration: 0s !important;
 }
 /* The dimmed backdrop of a modal place (Sort's low sheet) fades out under its copy (motion.ts). */
 .leaving-backdrop {
@@ -160,6 +165,9 @@
   /* The band stands above the place while that is lower down. Nor can Safari then scroll the place up, title and all:
      it scrolls to the button that takes focus a moment after the place opens, still below the screen with its card. */
   overflow: visible !important;
+}
+.frame-page.card-moving.card-moving.stands-still {
+  background: var(--desk) !important;
 }
 .card-edge {
   position: absolute;

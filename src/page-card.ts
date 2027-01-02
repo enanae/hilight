@@ -17,8 +17,12 @@ import { PHONE_SCREEN, screenMatches } from './screen-size';
 
 /** On the place while its card is off its resting place, and on the reading screen while the book's card is (motion.css). */
 const OFF_PLACE = 'card-moving';
+/** On a place that stands still under the next one: the page under both does not show through it (motion.css). */
+const STANDS = 'stands-still';
 /** Sent from a place when its card has come to rest, on the table or off it, as a CSS animation sends `animationend`. */
 export const CARD_RESTS = 'cardrests';
+/** The longest that a place stands still under the next one, ms: the card over it has long come to rest, or never came. */
+const STANDS_FOR = 1000;
 /** A piece this close to the band's foot, in px, starts there: its top corners are the card's. */
 const TOUCHING_PX = 2;
 
@@ -32,6 +36,18 @@ const up = (px: number): Keyframe => down(-px);
 
 /** A move's frames, each made from how far down the card is in it, and how long it takes (drag-motion.ts). */
 type Spring = (frame: (px: number) => Keyframe) => { frames: Keyframe[]; duration: number };
+
+/** Calls `done`, perhaps twice, once what comes in over the page rests: a whole page's card, or a low sheet (motion.css moves that). */
+export function whenTheNextRests(done: () => void): void {
+  const over = new AbortController();
+  const rested = ({ type, target }: Event) => {
+    if (type !== CARD_RESTS && !(target as Element).matches('.frame-low, .frame-sheet')) return;
+    over.abort();
+    done();
+  };
+  for (const sign of [CARD_RESTS, 'animationend', 'transitionend']) document.addEventListener(sign, rested, over);
+  setTimeout(done, STANDS_FOR);
+}
 
 /** A box drawn for the length of a move only: nothing presses or reads it. */
 export function standIn(box: HTMLElement): HTMLElement {
@@ -198,6 +214,13 @@ export class PageCard {
     });
   }
 
+  /** Stands where it is under the place that comes up over it, and is gone once that rests. Only its title goes before. */
+  standUnderTheNext(): void {
+    this.place.classList.add(STANDS);
+    this.fadeTitle();
+    whenTheNextRests(() => this.rest());
+  }
+
   /** Let go by a finger: slides as `spring` says, off the screen when it `leaves`, else back to rest. */
   release(spring: Spring, leaves: boolean, done: () => void): void {
     const from = this.shift();
@@ -210,9 +233,13 @@ export class PageCard {
 
   /** The title fades from the table and the book's card goes back up to its place, as this card goes. */
   private goWith(timing: KeyframeAnimationOptions, pushed: number): void {
-    // Quicker than the card, so that two titles are hardly seen over each other.
-    this.band?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: motionMs('--dur-fast'), fill: 'forwards' });
+    this.fadeTitle();
     this.book?.slide(Math.max(0, pushed), 0, timing);
+  }
+
+  /** Quicker than the card, so that two titles are hardly seen over each other. */
+  private fadeTitle(): void {
+    this.band?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: motionMs('--dur-fast'), fill: 'forwards' });
   }
 
   /** The place by `frames`, and what stands still by as much the other way. */
@@ -234,7 +261,7 @@ export class PageCard {
     for (const box of [this.place, ...this.still]) box.style.removeProperty('translate');
     for (const part of this.parts) part.style.removeProperty('clip-path');
     this.added.forEach((box) => box.remove());
-    this.place.classList.remove(OFF_PLACE);
+    this.place.classList.remove(OFF_PLACE, STANDS);
     this.place.dispatchEvent(new Event(CARD_RESTS, { bubbles: true }));
   }
 }
@@ -254,4 +281,9 @@ export function pageLeaves(place: HTMLElement): void {
   const card = PageCard.lift(place);
   card.moveTo(from);
   card.leave(from, () => {});
+}
+
+/** Lets `place`, just closed, stand where it is until the whole page that comes up over it rests. */
+export function pageStaysUnder(place: HTMLElement): void {
+  if (isWholePage(place) && canAnimate(place)) PageCard.lift(place).standUnderTheNext();
 }
