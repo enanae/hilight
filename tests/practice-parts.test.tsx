@@ -7,7 +7,7 @@ import type { LookupResult } from '../src/types';
 import { SPANISH } from './family-fixtures';
 import { seen } from './helpers/seen-on-card';
 
-vi.mock('../src/families/families', async (actual) => ({ ...(await actual<object>()), loadFamilies: async () => SPANISH }));
+vi.mock('../src/families/families', async (actual) => ({ ...(await actual<object>()), loadFamilies: async () => SPANISH, loadedFamilies: () => SPANISH }));
 
 afterEach(cleanup);
 
