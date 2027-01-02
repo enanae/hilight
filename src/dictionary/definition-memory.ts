@@ -155,21 +155,12 @@ export async function isDefinitionCached(language: string, word: string, source 
   return true;
 }
 
-/**
- * The word's definitions as a reader sees them, from this device alone: what peekDefinition gives, else the cached
- * entry with HiLight's layers on top. The cached entry on its own (cachedEntry) lacks them: Vocabulary's list showed
- * "wool" for German wollen, whose page said "want (to)" (three visits of a simulated reader, 25 Dec 2026).
- */
-export async function keptDefinition(language: string, word: string): Promise<DictionaryEntry | null> {
-  // Before the layers are read, an entry this session remembers lacks them too.
-  await loadLayers(language, word);
-  const seen = peekDefinition(language, word);
-  if (seen) return seen;
-  const { source } = sourceOf(language);
-  const kept = await cachedEntry(language, word, source);
-  if (!kept) return null;
-  await loadLayersOfEntry(language, word, kept);
-  return withLayers(language, word, kept, isOwnDictionary(source));
+/** The cached entry as lookupWord gives it, with HiLight's layers on top, without putting it in memory. */
+export async function cachedDefinition(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
+  const hit = await cachedEntry(language, word, source);
+  if (!hit) return null;
+  await Promise.all([loadLayers(language, word), loadLayersOfEntry(language, word, hit)]);
+  return withLayers(language, word, hit, isOwnDictionary(source));
 }
 
 export const rememberNoEntry = (key: string): void => void withoutEntry.add(key);

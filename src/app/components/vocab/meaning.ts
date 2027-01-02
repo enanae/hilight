@@ -6,7 +6,7 @@
  */
 import type { RefObject } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { keptDefinition, peekDefinition } from '../../../dictionary/definition-memory';
+import { keptDefinition, peekKeptDefinition, peekLookup, readKeptDefinitions } from '../../../dictionary/cached-lookup';
 import { lookupWord } from '../../../dictionary/lookup';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import type { DictionaryEntry, LookupResult } from '../../../types';
@@ -143,10 +143,8 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
   // The word type text uses most, as the word page lists it first (src/dictionary/word-types.ts).
   const types = useWordTypes(language);
   const glossOf = (entry: DictionaryEntry) => shortGloss(entry, { language, word }, types);
-  const [gloss, setGloss] = useState(() => {
-    const entry = peekDefinition(language, word);
-    return entry ? glossOf(entry) : '';
-  });
+  const [gloss, setGloss] = useState('');
+  const remembered = gloss ? null : peekKeptDefinition(language, word);
   useEffect(() => {
     let stale = false;
     let seen: IntersectionObserver | null = null;
@@ -179,8 +177,6 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
       triesLeft--;
       dwell = setTimeout(() => visible && lookUp(), ROW_TRY_AGAIN_MS);
     };
-    const entry = peekDefinition(language, word);
-    if (entry) setGloss(glossOf(entry));
     void keptDefinition(language, word).then((found) => {
       if (stale) return;
       if (found) return setGloss(glossOf(found));
@@ -201,7 +197,16 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
       controller.abort();
     };
   }, [language, word, picked, types]);
-  return gloss;
+  return remembered ? glossOf(remembered) : gloss;
+}
+
+/** Whether the definitions this device keeps of `words` have been read, so that a list can come in with them. Null: not yet known which words. */
+export function useDefinitionsRead(language: string, words: readonly string[] | null): boolean {
+  const read = useAnswer({
+    about: [language, words?.join('\n')],
+    ask: words && (() => readKeptDefinitions(language, words).then(() => true)),
+  });
+  return read ?? false;
 }
 
 /** The word's definition, looked up (from the cache when it has it); `attempt` above 0 looks it up online again. Null while it loads. */
@@ -211,7 +216,7 @@ export function useLookup(language: string, word: string, attempt: number): Look
     ask: (signal) => lookupWord(language, word, { fresh: attempt > 0, signal }).then((result) => withCompoundEntry(word, result)),
   });
   const kept = useMemo<LookupResult | null>(() => {
-    const entry = attempt > 0 ? null : peekDefinition(language, word);
+    const entry = attempt > 0 ? null : peekLookup(language, word);
     return entry && { ok: true, entry };
   }, [language, word, attempt]);
   return found ?? kept;

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { whenIdle } from '../../../browser-turns';
-import { cachedEntry, peekDefinition, sourceOf } from '../../../dictionary/definition-memory';
+import { keptDefinition } from '../../../dictionary/cached-lookup';
 import { useWordTypes, type WordTypes } from '../../../dictionary/word-types';
 import { withoutAccents } from '../../../text/word-key';
 import { readingOf } from '../../../text/word-reading';
@@ -51,7 +51,7 @@ const NONE_READ: ReadonlyMap<string, RowDetails> = new Map();
 /** The definition shown beside the row (useRowGloss), where this device keeps it, and the row's reading. */
 async function detailsOf(lang: string, group: WordGroup, types: WordTypes | null): Promise<RowDetails> {
   const word = writtenWord(group);
-  const entry = peekDefinition(lang, word) ?? (await cachedEntry(lang, word, sourceOf(lang).source));
+  const entry = await keptDefinition(lang, word);
   const gloss = entry ? shortGloss(entry, { language: lang, word }, types) : '';
   return { definition: searchedDefinition(gloss), reading: searchedReading(readingOf(word, lang) ?? '') };
 }

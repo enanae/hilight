@@ -1,7 +1,8 @@
 // @vitest-environment node
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { keptDefinition, memoryKey, remember, remembers } from '../src/dictionary/definition-memory';
+import { keptDefinition, peekKeptDefinition, readKeptDefinitions } from '../src/dictionary/cached-lookup';
+import { memoryKey, remember, remembers } from '../src/dictionary/definition-memory';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import { useUsualSenses } from '../src/dictionary/usual-senses';
 import { WIKTIONARY_SOURCE } from '../src/stored-versions';
@@ -27,5 +28,14 @@ describe('remembered entries and the app’s own senses', () => {
     await putDefinition('de', 'wollen', WIKTIONARY_SOURCE, { word: 'wollen', phonetic: '', definitions: [{ partOfSpeech: 'Adjective', text: 'wool; woolen' }] });
     expect((await keptDefinition('de', 'wollen'))?.definitions.map((definition) => definition.text)).toEqual(['want (to)', 'wool; woolen']);
     expect(await keptDefinition('de', 'never looked up')).toBeNull();
+  });
+
+  it.each(['capital', 'either'])('a German noun read in a book (%s) is found again by a list, in lower case or as the dictionary writes it', async (casing) => {
+    await putDefinition('de', `mutter${casing}`, `${WIKTIONARY_SOURCE}#${casing}`, { word: 'Mutter', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'mother' }] });
+    const asListed = [`mutter${casing}`, `Mutter${casing}`];
+    for (const word of asListed) expect((await keptDefinition('de', word))?.definitions[0]?.text).toBe('mother');
+    expect(peekKeptDefinition('de', asListed[0]!)).toBeNull();
+    await readKeptDefinitions('de', asListed);
+    for (const word of asListed) expect(peekKeptDefinition('de', word)?.definitions[0]?.text).toBe('mother');
   });
 });

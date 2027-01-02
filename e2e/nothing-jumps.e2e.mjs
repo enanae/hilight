@@ -267,6 +267,70 @@ export async function phoneARoundOpensOnItsWholeFirstCard(ctx) {
   }
 }
 
+/** The definitions this phone keeps are there from the first picture of Vocabulary: they used to come in half a second late, and German nouns were looked up anew each time. */
+export async function phoneVocabularyComesInWithItsDefinitions(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await openWord(page, 300);
+  const marked = new Set();
+  for (let words = 0; words < 8; words++) {
+    await page.waitFor(() => document.querySelector('.hl-popup .word-panel-low-gloss')?.textContent, { message: 'a definition' });
+    await page.key('2');
+    marked.add(await page.evaluate(() => document.querySelector('.hl-popup .word-panel-low-word').textContent));
+    await page.clickButton('Next word', { within: '.hl-popup', partial: true });
+    await page.settled({ atLeast: 300 });
+  }
+  assert.ok([...marked].some((word) => /^\p{Lu}/u.test(word)), `a noun is among them (${[...marked]})`);
+  await page.key('Escape');
+  await page.settled({ atLeast: 600 });
+  await page.openPlace('Vocabulary');
+  // The rows in sight once the list is shown, and those of them that say what their word means.
+  const look = `() => { const rows = [...document.querySelectorAll('#vocab-panel:not(.not-ready) .vb-row')].filter((row) => row.getBoundingClientRect().top < innerHeight); return { rows: rows.length, defined: rows.filter((row) => row.querySelector('.vb-row-gloss').textContent).length }; }`;
+  await page.waitFor(() => { const rows = [...document.querySelectorAll('#vocab-panel .vb-row-gloss')]; return rows.length > 0 && rows.every((gloss) => gloss.textContent); }, { message: 'every definition' });
+  await page.reload();
+  await page.waitFor(() => window.__e2e.words().length > 0);
+  const { seen } = await frames(page, look, () => page.openPlace('Vocabulary'));
+  const withRows = seen.filter(({ rows }) => rows > 0);
+  assert.ok(withRows.length > 0, 'Vocabulary comes in with words');
+  assert.deepEqual(withRows.filter(({ rows, defined }) => defined < rows), [], 'no picture has a word without its definition');
+}
+
+/** Back from a word's page, its row has no frame: the keyboard's blue one showed round it for a picture after a tap. */
+export async function phoneNoFrameRoundTheRowComeBackTo(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await openWord(page, 300);
+  await page.key('2');
+  await page.clickButton('Next word', { within: '.hl-popup', partial: true });
+  await page.openPlace('Vocabulary');
+  await page.settled({ atLeast: 600 });
+  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
+  await page.click(row.x, row.y);
+  await page.waitFor(() => document.querySelector('#vocab-panel .frame-back'), { message: "the word's page" });
+  await page.settled({ atLeast: 600 });
+  const back = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .frame-back')));
+  const look = `() => [...document.querySelectorAll('#vocab-panel .vb-row-btn, #vocab-panel .frame-back')].map((button) => getComputedStyle(button)).filter(({ outlineStyle, outlineColor }) => outlineStyle !== 'none' && outlineColor !== 'rgba(0, 0, 0, 0)').length`;
+  const { seen } = await frames(page, look, () => page.click(back.x, back.y));
+  assert.ok(await page.evaluate(() => document.activeElement.matches('.vb-row-btn')), 'the row has the focus');
+  assert.deepEqual([...new Set(seen)], [0], 'and no frame, in any picture');
+}
+
+/** A book opened from the list of books comes up over the list: both moved the book's page, whose text was in place before its bottom bar, with Home's buttons between them (2 Jan 2027). */
+export async function phoneBookComesUpOverTheListOfBooks(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await page.waitForBookKept();
+  await page.openDesk();
+  await page.clickButton('Home', { within: '#desk' });
+  await page.settled({ atLeast: 800 });
+  await page.clickButton('See all books');
+  await page.settled({ atLeast: 800 });
+  const look = `() => { const box = (part) => document.querySelector(part)?.getBoundingClientRect(); const text = box('.reader-area.open > .reader-content-area'); return { list: box('.home-books')?.top ?? null, gap: text ? Math.round(box('.reader-area > .footline').top - text.bottom) : 0, text: text?.top ?? innerHeight }; }`;
+  const { seen } = await frames(page, look, () => page.evaluate(() => document.querySelector('.home-books .start-recent-open').click()));
+  const rest = seen.at(-1);
+  assert.ok(seen.some(({ text, list }) => list !== null && text > rest.text + 50 && text < 800), 'the book is seen coming while the list is there');
+  assert.deepEqual([...new Set(seen.map(({ list }) => list))], [0, null], 'the list stands still, and goes once');
+  assert.ok(seen.every(({ text, list }) => list !== null || text === rest.text), 'when the book covers it');
+  assert.deepEqual([...new Set(seen.map(({ gap }) => gap))], [rest.gap], 'the text and the bar under it come as one page');
+}
+
 /** Practice started in Vocabulary comes up over it and goes back down off it: Vocabulary stands still under it (the iPhone's films of 30 Dec showed it slide, and the page under both). */
 export async function phoneVocabularyStandsStillUnderPractice(ctx) {
   const page = await openBook(ctx, PHONE);
