@@ -15,7 +15,8 @@ import { startSortAhead } from '../../sort-ahead';
 import { useSheetRises } from '../../use-sheet-rises';
 import { language } from '../../state';
 import { PLACE_NAMES } from '../../place-names';
-import { PracticeFrame, practiceInColumn } from '../practice/PracticeFrame';
+import { opensInColumn } from '../frame/frame-place';
+import { PracticeFrame } from '../practice/PracticeFrame';
 import { footersMoved } from '../Toasts';
 import { GiveLevelCard } from './GiveLevelCard';
 import { SortEnd } from './SortEnd';
@@ -83,7 +84,7 @@ function SortScreens({ sources, refresh, root }: PileProps & { root: RefObject<H
   const [chosen, setChosen] = useState<SourceId | null>(null);
   useSheetRises(root, sorting ? (current?.step ?? '') : 'start');
   // Chosen once, as the frame is.
-  const [inColumn] = useState(practiceInColumn);
+  const [inColumn] = useState(opensInColumn);
   // A pressed button the next screen does not have takes the focus with it: it comes back to the sort, for its keys.
   useEffect(() => {
     if (document.activeElement === document.body) document.querySelector<HTMLElement>('.sort')?.focus({ preventScroll: true });

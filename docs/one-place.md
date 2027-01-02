@@ -56,6 +56,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | That Home is right from the moment a closed book slides off it: the book, its place and lines, the language, today's words | `closeBook` in `src/app/open-book.ts` puts the place on the shelf before the slide, `bookLeaving` in `src/app/what-is-open.ts` says that it slides | `e2e/home-behind-the-book.e2e.mjs` |
 | How a word's or a phrase's sentences are listed on its page, and which one is open at first | `src/app/components/vocab/SentenceList.tsx` | `e2e/vocabulary-page-rules.e2e.mjs` |
 | Where the parts of a Practice card stand, and that the word stays where it is while the card is answered | `src/app/components/practice/use-still-card.ts`, sizes in `src/styles/practice-card.css` | `e2e/practice-still.e2e.mjs`, `e2e/practice-one-kind.e2e.mjs` |
+| Where a round of Practice stands on a computer, and its Close | `src/styles/practice-round.css`, `src/app/components/practice/RoundInMiddle.tsx` | `e2e/practice-round.e2e.mjs` |
+| Which clicks on an answer in Practice count: the second one goes on, a double click and one click too many do nothing | `PickCard` in `src/app/components/practice/StepCard.tsx` | `e2e/practice-round.e2e.mjs` |
 | What every card in Practice has and does: Previous and one button that goes on under it, F, the reader's own note | `src/app/components/practice/StepCard.tsx` | `tests/practice-card-rules.test.tsx` |
 | How a question before deleting ends: the red button, how long it waits, and “You cannot undo this.” | `src/app/components/DeleteButton.tsx` | `tests/guards/one-place.test.ts` |
 | Whether a level goes on to the next word, for a word and a phrase | `marksMoveOn` in `src/app/word-mode.ts` | `e2e/card-rules.e2e.mjs` |

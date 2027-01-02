@@ -10,7 +10,7 @@
 
 @keyframes hl-arrive-from-left {
   from {
-    translate: calc(-100% - 24px) 0;
+    translate: calc(-100% - var(--to-edge, 24px)) 0;
   }
 }
 
@@ -27,7 +27,8 @@
     box-shadow: none;
     transform: translateX(calc(-100% - var(--layers-gap)));
   }
-  :root[data-book-dir='rtl'] .modal.frame-column {
+  /* A round of Practice stands in the middle, whichever way the book runs (practice-round.css). */
+  :root[data-book-dir='rtl'] .modal.frame-column:not(.practice-round) {
     inset: calc(var(--frame-top) + var(--layers-gap)) auto calc(var(--hl-foot-h) + var(--layers-gap)) var(--layers-gap);
     box-shadow: var(--shadow-panel-left);
   }

@@ -174,10 +174,10 @@ export async function warmUpOnADesktop(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.message-line')), null, 'no message line after an answer');
   assert.equal(await page.evaluate(() => document.querySelector('#practice-column .practice-prev')?.disabled), false, 'Previous can go back');
   await shot(page, 'desktop-03-after-answer');
-  // On a computer practice sits in the column beside the book, with no darkened dialog, and the footline's Close closes it (CS12).
+  // On a computer practice sits in the column beside the book, with no darkened dialog, and the Close beside its card closes it (practice-round.e2e.mjs).
   assert.ok(await page.evaluate(() => document.querySelector('#practice-column[open]') !== null && document.querySelector('dialog:modal') === null), 'practice in the column, no modal dialog');
-  await page.clickButton('Close', { within: '#footline' });
-  await page.waitFor(() => !document.querySelector('#practice-column'), { message: 'the footline closed practice' });
+  await page.clickButton('Close', { within: '.practice-round' });
+  await page.waitFor(() => !document.querySelector('#practice-column'), { message: 'Close closed practice' });
 }
 
 /**

@@ -17,9 +17,6 @@ import { Modal } from '../Modal';
  */
 export const frameIsDialog = signal(false);
 
-/** Whether practice opens in the column now. */
-export const practiceInColumn = opensInColumn;
-
 interface Props {
   title: string;
   onClose: () => void;
@@ -39,11 +36,13 @@ interface Props {
   /** Whether what it opens on is known, and whether it comes in and goes out (Modal.tsx). */
   ready?: boolean;
   moves?: boolean;
+  /** A round is under way or has just ended: on a computer it is one card in the middle of the window (RoundInMiddle.tsx). */
+  round?: boolean;
 }
 
-export function PracticeFrame({ title, onClose, children, columnClass, low = false, back = null, ready = true, moves = true }: Props): JSX.Element {
+export function PracticeFrame({ title, onClose, children, columnClass, low = false, back = null, ready = true, moves = true, round = false }: Props): JSX.Element {
   // The same choice Modal makes when it opens.
-  const [column] = useState(practiceInColumn);
+  const [column] = useState(opensInColumn);
   useEffect(() => {
     if (column) return;
     frameIsDialog.value = true;
@@ -54,7 +53,7 @@ export function PracticeFrame({ title, onClose, children, columnClass, low = fal
   return (
     <Modal
       title={title}
-      class={['practice-content', columnClass, low && !column && 'frame-low'].filter(Boolean).join(' ')}
+      class={['practice-content', columnClass, low && !column && 'frame-low', round && 'practice-round'].filter(Boolean).join(' ')}
       columnId="practice-column"
       place={columnClass ? 'sort' : 'practice'}
       slots={low && !column}
