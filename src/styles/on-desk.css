@@ -1,7 +1,7 @@
 /* === Buttons on the desk tone, in light (Ane, 29 Dec 2026) ===
    A soft fill is hardly seen on the light desk, so what is pressed there is the colour of the paper. In sepia and dark
    the soft fill shows, and stays. A bar on the desk joins by being listed here. */
-:root[data-theme='light'] :is(.app-header, .home-head, .frame-head, .frame-last, .diary-nav, .vt-bottom, .vt-word-top, .vt-word-last, .practice-actions, .sort-band, .hl-popup.word-panel) {
+:root[data-theme='light'] :is(.app-header, .home-head, .frame-head, .frame-last, .diary-nav, .vt-bottom, .vt-word-top, .vt-word-last, .practice-actions, .practice-close-beside, .sort-band, .hl-popup.word-panel) {
   --fill: var(--paper);
   --fill-strong: color-mix(in srgb, var(--paper) 88%, rgb(110, 85, 30));
   --control: var(--paper);

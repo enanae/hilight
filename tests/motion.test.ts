@@ -16,7 +16,7 @@ describe('the one motion rule (motion.ts)', () => {
 
   it('leaves back down on a phone and out to the right on a laptop', () => {
     expect(leavingFrames('down').at(-1)).toEqual({ translate: '0 100%' });
-    expect(leavingFrames('right').at(-1)).toEqual({ translate: 'calc(100% + 24px) 0' });
+    expect(leavingFrames('right').at(-1)).toEqual({ translate: 'calc(100% + var(--to-edge, 24px)) 0' });
   });
 
   it('leaves no copy behind where nothing can be animated', () => {

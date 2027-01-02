@@ -39,11 +39,12 @@ import { DefinitionsSheet } from './practice/DefinitionsSheet';
 import { MakeSession, type MadeSession } from './practice/MakeSession';
 import { PhraseDefinitionSheet } from './practice/PhraseDefinitionSheet';
 import { PracticeFrame } from './practice/PracticeFrame';
+import { RoundInMiddle } from './practice/RoundInMiddle';
 import { PreviousCardAction, PreviousCardName } from './practice/PreviousCard';
 import { RoundEnd } from './practice/RoundEnd';
 import { SessionCard } from './practice/SessionCard';
 import type { Source } from './practice/StartChoice';
-import { GivenAnswerContext, useHidesAnswer } from './practice/StepCard';
+import { dropOneClickTooMany, GivenAnswerContext, useHidesAnswer } from './practice/StepCard';
 import type { FindSentence } from './practice/card-parts';
 import type { Run } from './practice/run';
 import { StartWhenDone } from './practice/StartWhenDone';
@@ -202,8 +203,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       // At a session's end too, so that the button is where it was on the cards (Ane, 29 Dec, number 22).
       back={run && run.from === 'menu' ? { label: PLACE_NAMES.practice, onBack: toStart } : page !== 'start' && !run ? { label: pageBefore === 'choose' ? CHOOSE_WORDS : PLACE_NAMES.practice, onBack: () => setPage(pageBefore) } : null}
       ready={startReady || run !== null}
+      round={run !== null}
     >
-      <div ref={practiceBox} class="practice" tabIndex={-1}>
+      <RoundInMiddle round={run !== null} onClose={close} />
+      <div ref={practiceBox} class="practice" tabIndex={-1} onClickCapture={dropOneClickTooMany}>
         <PreviousCardAction.Provider value={round.back}>
           <PreviousCardName.Provider value={round.previousName}>
             <GivenAnswerContext.Provider value={round.given}>{body}</GivenAnswerContext.Provider>

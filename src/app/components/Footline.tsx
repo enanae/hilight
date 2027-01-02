@@ -22,6 +22,7 @@ import { HomeMark } from './HouseMark';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { analyserStates, bookKey, closeDialog, language, languageName, modal, openPractice, openVocabulary, panel } from '../state';
 import { columnPlace } from './frame/frame-place';
+import { closeBesideRound } from './practice/RoundInMiddle';
 import { bottomBarShows, type BottomBarShows } from '../bottom-bar';
 import { readingOf } from '../book-reading';
 import { bookFinished } from '../shelf';
@@ -206,7 +207,7 @@ export function Footline() {
   };
 
   return (
-    <div ref={root} id="footline" class={['footline', open && 'desk-open', paged && 'footline-paged'].filter(Boolean).join(' ')}>
+    <div ref={root} id="footline" class={['footline', open && 'desk-open', paged && 'footline-paged', closeBesideRound.value && 'footline-under-round'].filter(Boolean).join(' ')}>
       {paged && <PageButton />}
       {open && <ToolsMenu go={go} />}
       {levelsShown && !open && <BookLevelsPanel />}

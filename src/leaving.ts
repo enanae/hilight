@@ -17,9 +17,10 @@ export function leavingFrames(way: LeaveWay, from = '0 0'): Keyframe[] {
   // The way the card rose (hl-rise, motion.css), backwards.
   if (way === 'sink') return [{ translate: from, opacity: 1 }, { translate: '0 16px', opacity: 0 }];
   // Past a laptop card's 12 px margin and its shadow (laptop-layers.css), so that no edge of it shows at the end.
+  // A card that stands farther in says how far it has to go (--to-edge: practice-round.css).
   // A right-to-left book's columns open on the left (column-side.css): they leave that way.
   const left = typeof document !== 'undefined' && document.documentElement.dataset.bookDir === 'rtl';
-  const off = way === 'down' ? '0 100%' : left ? 'calc(-100% - 24px) 0' : 'calc(100% + 24px) 0';
+  const off = way === 'down' ? '0 100%' : left ? 'calc(-100% - var(--to-edge, 24px)) 0' : 'calc(100% + var(--to-edge, 24px)) 0';
   return [{ translate: from }, { translate: off }];
 }
 

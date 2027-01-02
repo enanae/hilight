@@ -24,6 +24,8 @@ import { digitOf } from '../../popup-keys';
 import { hasMeanings } from '../../../dictionary/meanings';
 import { PlacedMessage } from '../PlacedMessage';
 import { PreviousCard } from './PreviousCard';
+import { PRESS_GUARD_MS } from '../../press-guard';
+import { wideScreen } from '../frame/frame-place';
 import { practiceAnswerHidden } from '../../state';
 import { Reading } from '../Reading';
 import { readingOf } from '../../../text/word-reading';
@@ -207,6 +209,20 @@ const RECOGNISE_PICK: PickKind = { question: 'Which definition?' };
 const NOT_KNOWN = '';
 /** "I don’t know" stands where the button of the card before was: a press this soon was meant for that one. */
 const TOO_SOON_MS = 500;
+/** After a click on an answer went on, one more click from a pointer that lay still, this soon, was not meant for the next card, ms. */
+const SAME_CLICKS_MS = 1000;
+/** How far a pointer that lies still may slip between two clicks, px. */
+const LIES_STILL_PX = 8;
+
+/** The click on an answer that last went on to the next card. */
+let wentOn = { at: -Infinity, x: 0, y: 0 };
+/**
+ * Drops `click` when it is one too many of those that went on: it would answer the next card unread, or start five more
+ * words on the last screen (simulated readers, 2 Jan 2027). For all that is in Practice (PracticeView).
+ */
+export function dropOneClickTooMany(click: MouseEvent): void {
+  if (performance.now() - wentOn.at < SAME_CLICKS_MS && Math.hypot(click.clientX - wentOn.x, click.clientY - wentOn.y) <= LIES_STILL_PX) click.stopPropagation();
+}
 
 /**
  * Three choices to pick from (Recognise: meanings; Choose: words); once one is picked, the right one and a wrong pick
@@ -220,12 +236,22 @@ function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, child
   useStillCard(card);
   const drawnAt = useRef(performance.now());
   const next = useRef<HTMLButtonElement>(null);
+  const pickedAt = useRef(-Infinity);
   // At Choose the card asks for the word: the book beside it must not show it (F1).
   useHidesAnswer(kind.lang !== undefined && picked === null);
   const pick = (choice: string) => {
     if (picked !== null) return;
+    pickedAt.current = performance.now();
     setPicked(choice);
     onShown();
+  };
+  /** On a computer a second click on the answer picked goes on, so that the pointer need not travel to Next (Ane, 29 Dec 2026). */
+  const press = (choice: string, click: MouseEvent) => {
+    if (picked === null) return pick(choice);
+    const doubleClick = click.detail > 1 || performance.now() - pickedAt.current < PRESS_GUARD_MS;
+    if (choice !== picked || doubleClick || !wideScreen()) return;
+    wentOn = { at: performance.now(), x: click.clientX, y: click.clientY };
+    onAnswer(picked === right, picked);
   };
   const notKnown = () => {
     if (performance.now() - drawnAt.current >= TOO_SOON_MS) pick(NOT_KNOWN);
@@ -266,7 +292,7 @@ function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, child
               lang={kind.lang}
               aria-pressed={picked === choice}
               disabled={picked !== null && picked !== choice && choice !== right}
-              onClick={() => pick(choice)}
+              onClick={(click) => press(choice, click)}
             >
               <kbd>{i + 1}</kbd> <span class="practice-choice-text">{choice}</span>
               {/* The fill shows the right one, with no tick beside it (Ane, 10 Dec), and a cross the wrong one that was

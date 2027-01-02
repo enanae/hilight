@@ -1,0 +1,79 @@
+/* === A round of Practice on a computer: one card in the middle of the window (Ane, 29 Dec 2026, number 3) ===
+   Practice's first screen stays in the column beside the book; the cards and the last screen lie in the middle, so that
+   the eyes and the pointer stay in one place. The card's foot is at one height from the first card to the last screen,
+   so Continue reading stands where Next was. Close is beside the card, level with Next (RoundInMiddle.tsx). */
+@media (min-width: 600.02px) and (min-height: 500.02px) {
+  .modal.practice-content.practice-round {
+    --round-w: min(560px, 100vw - 2 * var(--layers-gap));
+    --round-h: 544px;
+    --round-foot: max(68px, 50vh - 264px);
+    --round-side: calc(50% - var(--round-w) / 2);
+    /* It comes in over the window's edge and leaves there, with its shadow (motion.css, leaving.ts). */
+    --to-edge: calc(50vw - var(--round-w) / 2 + var(--layers-gap));
+    inset: auto var(--round-side) var(--round-foot);
+    /* Over the width a reader has given the column by its edge, which is written on the element (PanelResizer.tsx). */
+    width: auto !important;
+    height: auto;
+    min-height: min(var(--round-h), 100vh - var(--round-foot) - 52px);
+    max-height: calc(100vh - var(--round-foot) - 52px);
+  }
+  /* A card keeps one height; only the last screen grows, upwards, with what it says. */
+  .modal.practice-content.practice-round:has(.practice-card) {
+    height: min(var(--round-h), 100vh - var(--round-foot) - 52px);
+  }
+  .modal.practice-content.practice-round > .panel-resizer {
+    display: none;
+  }
+  /* With no book open Close is in the card's own last row, under the answers, and takes that much more. */
+  .modal.practice-content.practice-round.frame-modal {
+    --round-h: 600px;
+    --round-foot: max(20px, 50vh - 320px);
+    box-shadow: 0 0 0 1px var(--edge, var(--border-control));
+  }
+  .modal.practice-content.practice-round::backdrop {
+    background: var(--desk);
+  }
+  /* The book's page is hidden while a round runs: what shows round the card is the desk. */
+  .epub-viewer.answer-hidden,
+  .footline-under-round {
+    background: var(--desk);
+  }
+  /* "Did not know" shows its key, an arrow to the left: a › beside it pointed the other way (simulated readers, 2 Jan 2027). */
+  .practice-content.practice-round .practice-actions > :is(.practice-missed, .practice-knew) .btn-arrow {
+    display: none;
+  }
+  .practice-round .practice-choice[aria-pressed='true'] {
+    cursor: pointer;
+  }
+}
+.practice-close-beside {
+  display: none;
+}
+/* Wide enough for Close beside the card; in a narrower window Close stays in the bar at the bottom. */
+@media (min-width: 800px) and (min-height: 500.02px) {
+  .practice-close-beside {
+    position: fixed;
+    display: inline-flex;
+    justify-content: center;
+    left: calc(50% + var(--round-w) / 2 + 16px);
+    bottom: calc(var(--round-foot) + var(--gap-to-edge));
+    min-width: 96px;
+    height: 40px;
+    /* There once the card has come to rest (RoundInMiddle.tsx). */
+    animation: hl-fade-in var(--dur-fast) var(--ease-arrive) var(--dur-panel) backwards;
+  }
+  .footline-under-round .footline-menu {
+    visibility: hidden;
+  }
+}
+/* The last screen in full without scrolling in most windows: its parts stand closer than in the column. */
+.modal.practice-round .practice-end {
+  gap: var(--gap-rows);
+}
+.modal.practice-round .word-stairs {
+  margin-top: 0;
+}
+.modal.practice-round .word-stairs-words {
+  min-height: 32px;
+  padding-block: 2px;
+}
