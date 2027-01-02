@@ -1,6 +1,7 @@
 import { endpointPaused, pauseEndpoint } from './definition-endpoint';
 import type { Fetched } from './fetch-json';
 import type { Limit } from '../limiter';
+import { isFromWiktionaryOnly } from './limit';
 import { deviceSaysOffline, isOnline } from './network';
 import { offlineSections } from './offline-dictionary';
 import { fetchWiktionaryJson } from './wiktionary-client';
@@ -22,7 +23,7 @@ import { starterSections } from './starter-definitions';
 
 export type WiktionaryAnswer =
   /** `word`: the page the sections come from, which differs from the word asked for after a "see" pointer. */
-  /** `offline`: the answer is the downloaded dictionary's (offline-dictionary.ts), given when Wiktionary could not answer. */
+  /** `offline`: the answer is the downloaded dictionary's (offline-dictionary.ts), given before Wiktionary is asked. */
   | { kind: 'found'; word: string; sections: Section[]; offline?: true }
   | { kind: 'missing'; offline?: true }
   /** `unreadable`: an error status other than 404, or a body that is not JSON. */
@@ -41,7 +42,7 @@ type EndpointAnswer = WiktionaryAnswer | { kind: 'refused'; failure: Failed };
 
 export interface RequestOptions {
   signal?: AbortSignal | undefined;
-  /** Caps how many requests run at once. */
+  /** Caps how many requests run at once, and says whether only Wiktionary may answer (fromWiktionaryOnly). */
   limit?: Limit | undefined;
   /**
    * Read the page itself first, for the headword of each part of speech (see Section.headword), and the definition
@@ -224,25 +225,32 @@ async function fetchPage(language: string, word: string, options: RequestOptions
 }
 
 /**
- * A word's entry in a language on the English Wiktionary. When the language's
- * section only points to another page ("see 電話"), that page is read
- * instead, one hop and no further. A word without an entry is remembered for
- * the session and costs no request the next time.
+ * A word's entry in a language. A dictionary the reader downloaded answers first, with or without a connection: asked
+ * only when Wiktionary failed, it left a reader who had it waiting for the connection at every new word (Ane, 1 Jan
+ * 2027: "even if i download wiktionary i still have to wait"). lookup.ts then has the entry renewed from Wiktionary,
+ * whose page also has readings and headwords. A word the download lacks is looked up on Wiktionary at once, and
+ * remembered for the session when it has no entry there either.
  */
 export async function fetchWiktionary(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
-  const key = `${language}\n${word}${options.headwords ? '\nheadwords' : ''}`;
-  if (misses.has(key)) return MISSING;
   const starter = await fromStarterBook(language, word);
   if (starter) return starter;
-  // Known to be offline: the downloaded dictionary answers at once, without waiting for a request to fail.
-  const offline = isOnline() ? null : await fromDownloadedDictionary(language, word);
-  if (offline) return offline;
+  const downloaded = isFromWiktionaryOnly(options.limit) ? null : await fromDownloadedDictionary(language, word);
+  if (downloaded && (downloaded.kind === 'found' || !isOnline())) return downloaded;
+  const key = `${language}\n${word}${options.headwords ? '\nheadwords' : ''}`;
+  if (misses.has(key)) return MISSING;
+  const answer = await askWiktionary(language, word, options);
+  if (answer.kind === 'missing') misses.add(key);
+  return answer.kind === 'failed' && !options.signal?.aborted ? (downloaded ?? answer) : answer;
+}
+
+/**
+ * A word's entry on the English Wiktionary itself. When the language's section only points to another page ("see 電話"),
+ * that page is read instead, one hop and no further.
+ */
+async function askWiktionary(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
   let answer = await fetchPage(language, word, options);
   if (answer.kind === 'see') answer = await fetchPage(language, answer.target, options);
   if (answer.kind === 'see') answer = MISSING;
-  // Not remembered as missing: online, Wiktionary may have an entry the downloaded copy lacks.
-  if (answer.kind === 'failed' && !options.signal?.aborted) return (await fromDownloadedDictionary(language, word)) ?? answer;
-  if (answer.kind === 'missing') misses.add(key);
   return answer;
 }
 
@@ -258,8 +266,7 @@ async function fromStarterBook(language: string, word: string): Promise<Wiktiona
 }
 
 /**
- * The word's entry from the language's dictionary on the device (offline-dictionary.ts), for when Wiktionary cannot
- * answer: null when none is downloaded, so the failure stands.
+ * The word's entry from the language's dictionary on the device (offline-dictionary.ts): null when none is downloaded.
  */
 async function fromDownloadedDictionary(language: string, word: string): Promise<WiktionaryAnswer | null> {
   const sections = await offlineSections(language, word).catch(() => null);

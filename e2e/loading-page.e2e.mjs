@@ -46,7 +46,7 @@ const SAMPLER = `window.__frames = [];
     steps: steps ? Math.round(steps.getBoundingClientRect().top) : null,
     paper: paper ? Math.round(paper.getBoundingClientRect().top) : null,
     foot: foot ? Math.round(foot.getBoundingClientRect().top) : null,
-    bar: paper ? (document.documentElement.dataset.top ?? 'page') + ' ' + document.querySelector('meta[name="theme-color"]').content : null,
+    bar: paper ? document.querySelector('meta[name="theme-color"]').content : null,
     fades: reader ? reader.getAnimations().length > 0 : false,
     blank: reader !== null && reader.checkVisibility() && !covered && words === 0 && !document.querySelector('.open-failure, .word-list-question, dialog[open]'),
   });

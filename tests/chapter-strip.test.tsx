@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 // R21 B (lucia-8, kasia-6): every Known figure sits on a strip of the book's chapters, the read ones filled, with a
-// lens from the part it counts: one lit chapter at the chapter end and Practice's start, the whole strip in Vocabulary.
+// lens from the part it counts: one lit chapter at the chapter end and Practice's start.
 import { cleanup, render } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Book } from '../src/types';
@@ -13,7 +13,6 @@ vi.mock('../src/app/book-reader', async () => {
 const { stripOf } = await import('../src/app/chapter-strip');
 const { updateReading } = await import('../src/app/book-reading');
 const { KnownShareBar } = await import('../src/app/components/practice/KnownShareBar');
-const { KnownTextShare } = await import('../src/app/components/vocab/KnownTextShare');
 const { shelfReadText, shelfStrip } = await import('../src/app/shelf');
 const { bookReading, cleanBookReading } = await import('../src/app/book-reading');
 const { ChapterStrip } = await import('../src/app/components/ChapterStrip');
@@ -38,7 +37,6 @@ describe('the chapter strip (R21 B)', () => {
     updateReading(book, (entry) => ({ ...entry, read: ['0', '1'] }));
     const strip = stripOf(book, 2)!;
     expect(strip).toEqual({ chapters: 5, read: new Set([0, 1]), lit: 2 });
-    expect(stripOf(book, null)?.lit).toBe(null);
     render(<KnownShareBar readiness={{ total: 10, known: 7, lately: 0, learning: 1, unknown: 2 }} strip={strip} />);
     const segments = [...document.querySelectorAll('.known-share .chapter-strip-row > i')];
     expect(segments.map((s) => (s.hasAttribute('data-lit') ? 'lit' : s.hasAttribute('data-read') ? 'read' : '-'))).toEqual(['read', 'read', 'lit', '-', '-']);
@@ -48,12 +46,6 @@ describe('the chapter strip (R21 B)', () => {
     expect(lens.style.clipPath).toContain('* 0.6 - var(--strip-gap))');
     // The strip comes before the bar.
     expect(document.querySelector('.chapter-strip + .known-share-bar')).not.toBeNull();
-  });
-
-  it('draws no strip over the whole-book bar in Vocabulary (nightly clutter review, guideline 15)', () => {
-    render(<KnownTextShare known={0.77} before={null} strip={stripOf(book, null)} />);
-    expect(document.querySelector('.vt-share .chapter-strip')).toBeNull();
-    expect(document.querySelector('.vt-share .chapter-strip-lens')).toBeNull();
   });
 
   it('is left out for a book of one chapter', () => {

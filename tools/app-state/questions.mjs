@@ -140,7 +140,7 @@ export const QUESTIONS = [
     ask: 'Which word or phrase card is open, and on which page?',
     kept: [
       'app/definition-card.ts#definition', 'app/definition-card.ts#lastLooked', 'app/phrase-selection.ts#phrase', 'app/panel-state.ts#wordTab', 'app/panel-state.ts#panelStepBack', 'app/panel-state.ts#fixStep', 'app/components/word-panel/own/opened-part.ts#opened', 'app/components/word-panel/own/open-in-editor.ts#openInEditor', 'app/components/word-panel/own/dragged.ts#dragged', 'app/components/word-panel/own/dragged.ts#isGrasped', 'app/panel-state.ts#definitionsFromFix',
-      'app/panel-state.ts#fixOpensOn', 'app/panel-state.ts#headerNote', 'app/panel-state.ts#recall', 'app/word-mode.ts#wordModeNote', 'app/context-word.ts#followedHere', 'app/level-ring.ts#levelRing', 'app/side-panel.ts#cardBeside', 'app/foot-margin.ts#lowPanelHeight', 'hilight-low-panel-height',
+      'app/panel-state.ts#fixOpensOn', 'app/panel-state.ts#headerNote', 'app/panel-state.ts#recall', 'app/word-mode.ts#wordModeNote', 'app/level-ring.ts#levelRing', 'app/side-panel.ts#cardBeside', 'app/foot-margin.ts#lowPanelHeight', 'hilight-low-panel-height',
     ],
     agree: 'open',
     how: 'The word card and the phrase card are two values, and the page of the word card is five more that are put back one by one.',

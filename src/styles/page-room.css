@@ -33,11 +33,12 @@
   transition: translate var(--dur-panel) var(--ease-arrive);
 }
 /* A page moved right reaches past the window's right edge, by its empty margin alone: nothing there to scroll to, so no
-   scroll bar, until the page is back. */
+   scroll bar, until the page is back. The scroller has an attribute of its own for it: asked by :has() of the host's
+   style, Chrome looked again at each change of any element's style (30 Dec 2026). */
 .epub-scroller:not([data-writing='vertical-rl']) {
   transition: overflow-x var(--dur-leave) step-end allow-discrete;
 }
-.epub-scroller:has(> .book-host[style*='--hl-page-shift']) {
+.epub-scroller[data-page-aside] {
   overflow-x: hidden;
   transition: none;
 }

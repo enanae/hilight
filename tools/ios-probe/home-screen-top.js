@@ -1,5 +1,5 @@
 // The top of HiLight in an app opened from the iPhone's Home Screen, which iOS 27 blurs unless a fixed strip in one colour
-// lies at the top of the page (base.css, .blur-stopper). The hand puts HiLight on the Home Screen from Safari and opens it
+// lies at the top of the page (base.css, .bar-colour). The hand puts HiLight on the Home Screen from Safari and opens it
 // there; then the reading screen and what opens over it are pictured, cut out at full size (top-*.png), and once more
 // without the strip, to see that iOS still blurs there and the strip is what stops it. `pack` ends in the colour scheme:
 // es-light or es-dark. Run with the iphone-probe workflow, on the Mac with iOS 27 ("mac": "xcode-27").
@@ -46,7 +46,7 @@
       await press('Close', closeIn);
     }
     await picture('reading-again');
-    document.querySelector('.blur-stopper').remove();
+    document.querySelectorAll('.bar-colour-top').forEach((strip) => strip.remove());
     await picture('without-the-strip');
     await post('/probe/report', { step: 'done', faults: [] });
     await window.hand.end();

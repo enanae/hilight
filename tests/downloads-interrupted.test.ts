@@ -169,9 +169,18 @@ describe('a device without room', () => {
 });
 
 describe('the engine files of the voices', () => {
+  /** The file behind an address of Vite's. With node_modules linked from another folder, the address is /@fs/ and its whole path. */
+  function fileOf(url: string): string {
+    const { pathname } = new URL(url, location.href);
+    return pathname.startsWith('/@fs/') ? pathname.slice('/@fs'.length) : `.${pathname}`;
+  }
+
   it('have the sizes a download is checked against', async () => {
     const { ENGINE_FILES } = await import('../src/voice/built-in-voice');
-    for (const { url, size } of Object.values(ENGINE_FILES)) expect([url, statSync(`.${new URL(url, location.href).pathname}`).size]).toEqual([url, size]);
+    for (const { url, size } of Object.values(ENGINE_FILES)) {
+      const file = fileOf(url);
+      expect(statSync(file).size, `the size of ${file}: run "npm ci" if its package is older than package.json asks for; after an update of it, correct the size in src/voice/built-in-voice.ts`).toBe(size);
+    }
   });
 });
 

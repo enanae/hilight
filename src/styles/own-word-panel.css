@@ -90,6 +90,9 @@
 .own-line > .word-panel-low-row {
   grid-area: word;
 }
+.own-line[data-word-whole] > .word-panel-low-row {
+  flex-wrap: nowrap;
+}
 .own-definition {
   grid-area: definition;
   display: flex;
@@ -198,6 +201,7 @@
 /* It scrolls when there is much of it, so that the panel leaves the text its room and every button stays in sight. */
 .own-panel > .own-panel-scrolls {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
@@ -212,7 +216,7 @@
   min-height: 0;
   margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4));
   padding: var(--space-2) var(--space-4);
-  max-height: min(40vh, var(--own-read-most, 40vh));
+  max-height: min(40vh, var(--own-read-most, 40vh) + 2 * var(--space-2));
   overflow-y: auto;
   overscroll-behavior: contain;
   /* ScrollsInPanel.tsx keeps a pressed button in its place, since Safari does not. */
@@ -253,14 +257,19 @@
 :not([data-below='button']) > .own-panel-below {
   display: none;
 }
-/* With little room there is no button, and only the last line fades out. */
+/* With little room there is no button, and only the last line fades out. An iPhone draws what scrolls over what comes before it. */
 [data-below='fades']::before {
   content: '';
   position: absolute;
+  z-index: 1;
   inset: auto 0 calc(-1 * var(--space-2) - 1px);
   height: var(--space-8);
   background: linear-gradient(to top, var(--panel-head), transparent);
   pointer-events: none;
+}
+/* It belongs at the edge, which is still on its way. */
+.own-shows-more [data-below='fades']::before {
+  display: none;
 }
 /* What is scrolled away above fades out too. */
 [data-more-above]::after {
@@ -276,6 +285,12 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+/* What is read ends behind the levels while they come up over it (own/moves-on-screen.ts). */
+.word-panel-low-sheet > .hl-popup-body.own-shows-more,
+.own-shows-more > .word-panel-low.own-panel {
+  min-height: 0;
+  overflow: visible;
 }
 .word-panel-low.own-panel {
   flex: 0 1 auto;

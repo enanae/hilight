@@ -71,7 +71,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### Which word or phrase card is open, and on which page?
 
-- **Kept in:** 15 values in memory and 1 name on the device.
+- **Kept in:** 14 values in memory and 1 name on the device.
 - **Changed in:** 22 files. **Read in:** 47 files.
 - **Can two places disagree?** The word card and the phrase card are two values, and the page of the word card is five more that are put back one by one.
 - **What a reader would notice:** No fault found so far.
@@ -83,7 +83,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/components/word-panel/own/open-in-editor.ts#openInEditor`: changed in 5 files, read in 3 files
 - `app/components/word-panel/own/dragged.ts#dragged`: changed in 1 file, read in 2 files
 - `app/components/word-panel/own/dragged.ts#isGrasped`: changed in 1 file, read in 3 files
-- `app/context-word.ts#followedHere`: changed in 1 file, read in 1 file
 - `app/definition-card.ts#definition`: changed in 7 files, read in 26 files
 - `app/definition-card.ts#lastLooked`: changed in 5 files, read in 6 files
 - `app/foot-margin.ts#lowPanelHeight`: changed in 1 file, read in 1 file

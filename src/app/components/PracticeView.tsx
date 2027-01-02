@@ -32,6 +32,7 @@ import { firstChoice } from '../focus';
 import { lastInput } from '../input-modality';
 import { closePractice, language, levels, practiceRoundFrom, practiceRoundWords, practiceSource, vocabularyVersion } from '../state';
 import { phraseIdOf } from '../../practice/items';
+import { useReadyToShow } from '../use-ready-to-show';
 import { MIN_WARM_UP, pagesAheadNow, practisedStarts, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { ChooseSession } from './practice/ChooseSession';
 import { DefinitionsSheet } from './practice/DefinitionsSheet';
@@ -64,9 +65,6 @@ interface Props {
   formsFor?: (word: string, language: string, warmUpTo?: number) => Promise<readonly FormMet[]>;
 }
 
-/** How long Practice's start waits for the pages ahead before it is shown without them, ms: a very long chapter on a slow phone. */
-const START_WAITS_MS = 400;
-
 export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookWordsFor = bookWords, formsFor = formsMet }: Props) {
   const lang = language.value;
   const config = levels.value;
@@ -79,7 +77,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const [ahead, setAhead] = useState<PagesAhead | null>(request?.ahead ?? null);
   // The pages ahead are read a moment after Practice opens. It is shown once they are, so that it neither comes in empty
   // nor has their row put in while it slides up (29 Dec 2026).
-  const [startReady, setStartReady] = useState(request !== null);
+  const [aheadRead, setAheadRead] = useState(request !== null);
+  const startReady = useReadyToShow(true, aheadRead);
   // Opened from Vocab while it lists My phrases: that session is chosen (FS4).
   const [asked] = useState(() => practiceSource.peek());
   // The last choice made here is chosen again (TP4); a first-time reader starts on the warm-up when there is one.
@@ -111,18 +110,14 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     practiceSource.value = null;
     if (request) return;
     let live = true;
-    const longEnough = setTimeout(() => setStartReady(true), START_WAITS_MS);
-    void pagesAheadNow(lang).finally(() => live && setStartReady(true)).then((found) => {
+    void pagesAheadNow(lang).finally(() => live && setAheadRead(true)).then((found) => {
       if (!live || !found) return;
       setAhead(found);
       // The warm-up is the first choice only when the pages ahead have enough to practise, as at the chapter end: a new
       // reader who marked three words was offered "Warm up with 1 word" first (first-hour walk, 9 Dec).
       if (remembered === null && warmUpItems(found, levels.peek(), practicePhrases.peek() !== 'off', now()).length >= MIN_WARM_UP) setChosenSource((current) => (current === 'any' ? 'ahead' : current));
     });
-    return () => {
-      live = false;
-      clearTimeout(longEnough);
-    };
+    return () => void (live = false);
   }, [lang]);
 
   // From the start page's round, or a chapter's end with the size chosen there: start at once.

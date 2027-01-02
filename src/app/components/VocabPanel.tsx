@@ -1,18 +1,17 @@
 /**
  * Vocabulary (stories VT1 to VT16): the reader's words, those of the open book or all saved when none is open, by
  * dictionary form. Two surfaces: a top bar and a bottom bar that stay put on the desk tone, and the list between them
- * on paper, which alone scrolls (VT16). The top bar holds the title with Words / Phrases, the search with Choose, the
- * share of the book's text known, and the order (Recent, Most frequent, A to Z); the bottom bar the level row and Close.
+ * on paper, which alone scrolls (VT16). The top bar holds the title with Words / Phrases, the search with Choose, and the
+ * order (Recent, Most frequent, A to Z); the bottom bar the level row and Close. How much of the book is Known is in the
+ * reading page's bottom bar and the Reading log, not here (Ane, 30 Dec).
  */
 import { useBookScan } from './vocab/use-book-scan';
 import { useLemmas } from './vocab/use-lemmas';
 import { useSavedPhrases } from './vocab/use-saved-phrases';
-import { percentText } from '../../percent';
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { KNOWN, type Level } from '../../types';
 import { ReviewSheet } from './vocab/ReviewSheet';
-import { useCoverageOf } from '../book-coverage';
 import { sittings } from '../diary';
 import { ActionMenu } from './ActionMenu';
 import { PanelResizer } from './PanelResizer';
@@ -56,7 +55,6 @@ import { ListRows } from './vocab/ListRows';
 import { listMenu } from './vocab/list-menu';
 import { searchHint } from './vocab/search-hint';
 import { choosePhraseLevel } from './vocab/phrase-changes';
-import { ShareRoom } from './vocab/ShareRoom';
 import { IgnoredRow, useIgnoredList } from './vocab/IgnoredRow';
 import { FindNames } from './vocab/FindNames';
 import { MARKED_HOW } from './vocab/marked-filter';
@@ -97,8 +95,7 @@ export function VocabPanel(): JSX.Element {
   const choosing = useChoosing({ open, book, lang, levelNameOf }, position, setEntries);
   const { chosen, setChosen, reviewing, setReviewing } = choosing;
   const sought = useSoughtWord({ open, book, lang }, choices, position, pages, refilter);
-  const { openPhraseId, openedFromCard, phraseFromBook, closePhrasePage } = sought;
-  usePageCard(open, panelElement, !sought.pageComing);
+  const { openPhraseId, pageAsked, openedFromCard, phraseFromBook, closePhrasePage } = sought;
   // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
   useBackCloses(open, () => (panel.value = null));
   useBackCloses(open && chosen !== null, () => setChosen(null));
@@ -108,23 +105,23 @@ export function VocabPanel(): JSX.Element {
 
   const scan = useBookScan(open, book, lang, splitting);
   const index = scan?.index ?? null;
-  const bookWords = index?.words ?? null;
 
   // The cached dictionary forms; the missing ones of saved words are fetched for the rows on screen.
-  const { lemmas, loaded: lemmasLoaded } = useLemmas(open, lang, panelElement);
+  const { lemmas, loaded: lemmasLoaded, known: lemmasKnown } = useLemmas(open, lang, panelElement);
+  // A book's rows are its words, joined under their dictionary forms: read a moment later, they moved the list. As read
+  // at an earlier opening is enough to come in with; `settled` waits for this opening's own.
+  const rowsKnown = !bookMode || showingPhrases || (index !== null && lemmasKnown);
+  const ready = usePageCard(open, panelElement, !sought.pageComing && (pageAsked || rowsKnown));
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phrases = useSavedPhrases({ open, lang, search, filter, config, order });
-  const { saved: savedPhrases } = phrases;
   // Each saved phrase as a dictionary lists it (Ane, 10 Dec): "dejar caer" for "dejó caer".
-  const phraseForm = usePhraseForms(open, lang, savedPhrases);
+  const phraseForm = usePhraseForms(open, lang, phrases.saved);
 
   // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
   const sideBySide = useMediaQuery(SIDE_BY_SIDE);
   const { listWaits, pageOnly } = useListWaits({ sideBySide, coming: sought.cardPageComing, covering: entries.length > 0 && openedFromCard.current });
   const listed = useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown: shownVersion.current.sittings, pinned, pageOnly }, choices, position);
   const { view, groups, allGroups, marked, levelOfGroup } = listed;
-  // Counted as the bottom bar counts it, worked out again when a level is left out of practice too (known-share.ts).
-  const coverage = useCoverageOf(book ? bookWords : null, lang, listVersion);
   // A filter for a level that was removed falls back to All; so does Known in Most frequent, which leaves Known out.
   useEffect(() => {
     if (filter !== 'all' && !config.some((level) => level.id === filter)) setFilter('all');
@@ -136,7 +133,7 @@ export function VocabPanel(): JSX.Element {
   const findNames = book !== null && suggestsNames(lang);
   const page = useWordPage({ open, book, lang, entry, allGroups, read: index });
   const { entryGroup } = page;
-  const { openPhrase, showPhrase, forgetOpenPhrase } = useOpenPhrase(savedPhrases, sought, () => setEntries([]));
+  const { openPhrase, showPhrase, forgetOpenPhrase } = useOpenPhrase(phrases.saved, sought, () => setEntries([]));
   /** Whether a word's or a phrase's page is open. */
   const pageOpen = entryGroup !== null || openPhrase !== null;
   /** Something is open over the list: the list and its bars are left alone until it closes. */
@@ -160,7 +157,7 @@ export function VocabPanel(): JSX.Element {
 
   // While the list waits it has no rows, which says nothing about whether the word looked for is in it.
   const settled = !listWaits && (!bookMode || (index !== null && lemmasLoaded));
-  const scroll = useListScroll({ open, book, lang, settled, elsewhere: entries.length > 0 || openPhraseId !== null || chosen !== null }, choices, position, listed);
+  const scroll = useListScroll({ open, book, lang, settled, begin: sought.beginAtLastWord, elsewhere: pageAsked || chosen !== null }, choices, position, listed);
 
   /** The reader moves the list, presses in it or uses a key: it is not taken back to where they were, and the row they came back to lets go of its fill. */
   const onListTouched = () => {
@@ -214,12 +211,8 @@ export function VocabPanel(): JSX.Element {
     giveLevels,
     givePhraseLevel: entryGroup ? null : givePhraseLevel,
   });
-  const { inScroll, searchBelow, kindBesideTitle, barsFolded, shortcuts, goToSearch } = useBarPlaces({ open, listScroll, choosing: chosen !== null, search });
+  const { inScroll, searchBelow, kindBesideTitle, shortcuts, goToSearch } = useBarPlaces({ listScroll, choosing: chosen !== null });
   const outOfSight = useOutOfSight(panelElement, FIELDS_IN_THE_LIST, open);
-  const reading = book && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
-  const shareShown = !showingPhrases && !search;
-  const shareWaiting = shareShown && book !== null && coverage === null;
-  const shareLine = shareShown && (shareWaiting || (coverage && coverage.total > 0)) ? <ShareRoom coverage={coverage} book={book} reading={reading} /> : null;
   const rowProps: RowProps = {
     language: lang,
     levelOf: levelOfGroup,
@@ -260,8 +253,6 @@ export function VocabPanel(): JSX.Element {
       choosing={choosing}
       covered={covered}
       searchRow={!searchBelow && searchRow}
-      shareLine={!inScroll && shareLine}
-      reading={shareWaiting ? '' : reading}
       refilter={refilter}
     />
   );
@@ -270,7 +261,7 @@ export function VocabPanel(): JSX.Element {
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '') + (outOfSight ? ' above-keyboard' : '')}
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (open && !ready ? ' not-ready' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '') + (outOfSight ? ' above-keyboard' : '')}
       style={outOfSight ?? undefined}
       inert={!open}
       role="region"
@@ -287,7 +278,6 @@ export function VocabPanel(): JSX.Element {
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
       <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onScroll={scroll.onListScroll} onWheel={onListTouched} onTouchMove={onListTouched} onPointerDown={onListTouched} onKeyDown={onListTouched}>
         {inScroll && topParts}
-        {inScroll && shareLine && <div class="vt-share-item">{shareLine}</div>}
         {/* A right-to-left book's words run and align right. */}
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
           <ListRows
@@ -308,7 +298,7 @@ export function VocabPanel(): JSX.Element {
             refilter={refilter}
           />
         </div>
-        {/* Shown once the words above it are listed, so that it never moves from under a finger. */ !showingPhrases && findNames && book && !reading && (
+        {/* Shown once the words above it are listed, so that it never moves from under a finger. */ !showingPhrases && findNames && book && index && (
           <div class="vocab-names-row">
             <FindNames book={book} lang={lang} />
           </div>
@@ -323,7 +313,7 @@ export function VocabPanel(): JSX.Element {
         counts={levelCounts}
         covered={covered || reviewing}
         thumbBar={searchBelow && searchRow}
-        folded={barsFolded}
+        foldsWith={open && searchBelow && search === '' ? listScroll : null}
         refilter={refilter}
       />
       {/* The one Close, at the bottom where ⋯ was, with the step back beside it in an entry (round E, CF2, CF3), unless

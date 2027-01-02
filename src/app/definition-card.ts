@@ -15,9 +15,10 @@ export interface CameFrom {
 /**
  * How a word came to be opened: by the reader (`reader`), or with a click on it while another word's card was open
  * (`click`); with Next, Previous or a line up or down (`step`); by the panel, which goes on after a mark (`move-on`);
- * or only to show the tip beside the first word a click marked (`tip`, tips.ts).
+ * or only to show the tip beside the first word a click marked (`tip`, tips.ts), or the panel that the reader arranges
+ * (`arrange`).
  */
-export type OpenedBy = 'reader' | 'click' | 'step' | 'move-on' | 'tip';
+export type OpenedBy = 'reader' | 'click' | 'step' | 'move-on' | 'tip' | 'arrange';
 
 export interface DefinitionPopup {
   /** What is looked up: the word as saved, its dictionary form when the analyser knows it. */
@@ -66,8 +67,10 @@ export interface DefinitionPopup {
   /** Null while the lookup is running. */
   result: LookupResult | null;
 }
-/** Whether the reader asked for the word: one the panel went on to, or opened for a tip, is not looked up. */
-export const isAskedFor = (openedBy: OpenedBy = 'reader'): boolean => openedBy !== 'move-on' && openedBy !== 'tip';
+const UNASKED: readonly OpenedBy[] = ['move-on', 'tip', 'arrange'];
+
+/** Whether the reader asked for the word: one the panel went on to, or opened for a tip or to arrange the panel, is not looked up. */
+export const isAskedFor = (openedBy: OpenedBy = 'reader'): boolean => !UNASKED.includes(openedBy);
 
 export const definition = signal<DefinitionPopup | null>(null);
 

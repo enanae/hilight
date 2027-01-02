@@ -11,7 +11,7 @@ export const timeouts = {
   aDigitGivesTheLevelOnEveryPage: 240_000,
   everyWayBackFromAPageGoesToTheCardItWasOpenedFrom: 300_000,
   everyWayBackFromALinkedWordGoesToThePageItWasOpenedFrom: 240_000,
-  contextOpensTheSentenceNearestTheReader: 120_000,
+  contextOpensASentenceNearTheReader: 120_000,
 };
 
 /** A whole sentence has no page in Vocabulary. The other kinds are left out where their page is of a kind already listed. */
@@ -108,8 +108,11 @@ export async function openInBookLeavesTheCardClosed(ctx) {
   }, PAGE_KINDS.filter((kind) => ['word', 'phrase'].includes(kind.id)));
 }
 
-/** Until 27 Dec 2026 a phrase's page opened the first sentence of the book, wherever the reader was. */
-export async function contextOpensTheSentenceNearestTheReader(ctx) {
+/**
+ * Until 27 Dec 2026 a phrase's page opened the first sentence of the book, wherever the reader was. Since 1 Jan 2027 the
+ * sentence is near the reader, but not on the page being read: Open in book seemed to go nowhere from there.
+ */
+export async function contextOpensASentenceNearTheReader(ctx) {
   const opened = {};
   for (const [name, last] of [['a word', 'lluvia'], ['a phrase', 'fina']]) {
     const page = await openCardKinds(ctx, 'laptop');
@@ -132,7 +135,9 @@ export async function contextOpensTheSentenceNearestTheReader(ctx) {
     });
     await page.close();
   }
-  assert.ok(Math.abs(opened['a word'].sentence - 14) <= 2, `the reader is at sentence 14, and the page opened ${opened['a word'].sentence}`);
-  assert.deepEqual(opened['a phrase'], opened['a word'], "a phrase's page and a word's open the same sentence");
-  assert.ok(opened['a phrase'].inView, 'the open sentence is in view');
+  for (const [name, { sentence, inView }] of Object.entries(opened)) {
+    const away = Math.abs(sentence - 14);
+    assert.ok(away > 0 && away < 12, `the reader is at sentence 14, and the page of ${name} opened ${sentence}`);
+    assert.ok(inView, `the open sentence of ${name} is in view`);
+  }
 }

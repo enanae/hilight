@@ -28,6 +28,29 @@ export async function phoneWordStaysInSightAsItsDefinitionArrives(ctx) {
   assert.ok(Math.max(...seen.map(({ cut }) => cut)) <= 0, 'and none of it is cut off');
 }
 
+/** The words after the open one are looked up ahead: when the dictionary has nothing for one ("Simbegwires"), its panel says so from the first picture. */
+export async function phoneNoDefinitionIsSaidAtOnce(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await openWord(page, 250);
+  const press = (name) => page.clickButton(name, { within: '.hl-popup', partial: true });
+  const look = `() => { const line = document.querySelector('.hl-popup[role=dialog] .word-panel-low-line'); return line && { word: line.querySelector('.word-panel-low-word').textContent, said: line.textContent.includes('No definition was found.') }; }`;
+  const word = 'Simbegwires';
+  const saidAtOnce = async (name) => {
+    const { seen } = await frames(page, look, () => press(name));
+    const pictures = seen.filter((picture) => picture.word === word);
+    assert.ok(pictures.length > 0, `${name} goes to ${word}`);
+    assert.ok(pictures.every((picture) => picture.said), `${name}: said from the first picture of ${word}`);
+  };
+  while (!(await page.evaluate(() => document.querySelector('.hl-popup .word-panel-low-word').textContent === 'traurig'))) {
+    await press('Next word');
+    await page.settled({ atLeast: 600 });
+  }
+  await saidAtOnce('Next word');
+  await press('Next word');
+  await page.settled({ atLeast: 600 });
+  await saidAtOnce('Previous word');
+}
+
 /** A panel of the reader's own that shows the word's family, which some words have much of and some none. */
 const WITH_FAMILY = {
   letters: 2,
@@ -177,4 +200,37 @@ export async function phoneTheRightAnswerHasItsColoursAtOnce(ctx) {
   const rightAnswer = `() => { const right = document.querySelector('.practice-choice.right'); return right && getComputedStyle(right).color + getComputedStyle(right).backgroundColor; }`;
   const { seen: looks } = await frames(page, rightAnswer, () => page.key('1'));
   assert.equal(new Set(looks.filter(Boolean)).size, 1, 'the right answer has its colours at once, so that its words are never lost in them');
+}
+
+/** With the word looked at last far down the list, and a button over it: both were seen to jump on 30 Dec 2026. */
+export async function phoneVocabularyComesAndGoesAsOnePage(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await openWord(page, 250);
+  for (let i = 0; i < 14; i++) {
+    await page.key('2');
+    await pause(150);
+    await page.clickButton('Next word', { within: '.hl-popup', partial: true });
+    await pause(250);
+  }
+  await page.key('Escape');
+  await page.settled({ atLeast: 300 });
+  const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((word) => word.dataset.level === '1')));
+  await page.click(first.x, first.y);
+  await page.settled({ atLeast: 600 });
+  await page.key('Escape');
+  await page.settled({ atLeast: 300 });
+  // How far down the list is scrolled, and where a row stands on the page, whichever way the page itself moves.
+  const look = `() => { const list = document.querySelector('#vocab-panel .vocab-scroll'); const row = list?.querySelector('.vb-row'); const page = row && getComputedStyle(document.querySelector('#vocab-panel')); return page && page.opacity !== '0' && page.visibility === 'visible' ? Math.round(row.getBoundingClientRect().top - list.getBoundingClientRect().top) : null; }`;
+  const standsStill = async (what, action) => {
+    const { seen } = await frames(page, look, action);
+    const places = new Set(seen.filter((place) => place !== null));
+    assert.equal(places.size, 1, `the list stands still on its page while Vocabulary ${what} (${[...places]})`);
+  };
+  await standsStill('comes in', () => page.openPlace('Vocabulary'));
+  await standsStill('goes out', () => page.key('Escape'));
+  await standsStill('comes in again', () => page.openPlace('Vocabulary'));
+  // As soon as the book is opened, so that its words are still being read.
+  await page.reload();
+  await page.waitFor(() => window.__e2e.words().length > 0, { message: 'the book opened again' });
+  await standsStill('comes in while the book is read', () => page.openPlace('Vocabulary'));
 }

@@ -197,8 +197,8 @@ interface Share {
 /** What is read on the panel gets no higher than this (own-word-panel.css). */
 const READ_MOST = '--own-read-most';
 
-/** The height of the panel without what scrolls in it. */
-const aroundWhatIsRead = (panel: HTMLElement): number => panel.offsetHeight - (scrollingPart(panel)?.offsetHeight ?? 0);
+/** The height of the panel without what scrolls in it, whose own height may be on its way (moves-on-screen.ts). */
+const aroundWhatIsRead = (panel: HTMLElement): number => panel.offsetHeight - (scrollingPart(panel)?.parentElement!.offsetHeight ?? 0);
 
 /** What goes on below the list's lower edge is seen to: the edge is at the middle of a row, never at a sliver of one. */
 function endInARow(card: HTMLElement, height: number): number {

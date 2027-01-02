@@ -81,12 +81,13 @@ describe('readings kept in another tab', () => {
     await Promise.resolve();
     // Another tab adds one, and says so as browsers do.
     localStorage.setItem(READ_AS_KEY, JSON.stringify({ nl: { liep: 'lopen', was: 'zijn' } }));
-    const heard: string[] = [];
-    const stop = forms.subscribe((_language, words) => heard.push(...words));
+    const heard: unknown[] = [];
+    const stop = forms.subscribe((_language, words, _all, reread) => heard.push(...words, reread));
     window.dispatchEvent(new StorageEvent('storage', { key: READ_AS_KEY }));
     stop();
     expect(forms.formOf('nl', 'was')).toBe('zijn');
-    expect(heard).toEqual(['was']);
+    // Told as read in another way, so that the page here shows the word's level again (vocab/join-forms.ts).
+    expect(heard).toEqual(['was', true]);
     // One it has not said yet stays too.
     localStorage.setItem(READ_AS_KEY, JSON.stringify({ nl: { liep: 'lopen', was: 'zijn', at: 'eten' } }));
     forms.readAs('nl', 'gaf', 'geven');

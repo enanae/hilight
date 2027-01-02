@@ -4,46 +4,57 @@ import { gestureScheme } from '../src/app/gesture-scheme';
 import { clickChangesLevel } from '../src/app/level-ring';
 import { definition } from '../src/app/state';
 
-const { captured } = vi.hoisted(() => ({ captured: { onTapWord: undefined as undefined | ((span: HTMLElement) => boolean) } }));
+const { captured } = vi.hoisted(() => ({ captured: { onTapWord: undefined as undefined | ((span: HTMLElement) => void), setLevel: vi.fn(async () => {}) } }));
 vi.mock('../src/reader/reader', () => ({
-  createReader: (options: { onTapWord: (span: HTMLElement) => boolean }) => {
+  createReader: (options: { onTapWord: (span: HTMLElement) => void }) => {
     captured.onTapWord = options.onTapWord;
-    return { book: { value: null }, close: vi.fn(), setLanguage: vi.fn() };
+    return { book: { value: null }, close: vi.fn(), setLanguage: vi.fn(), stepsStartAt: vi.fn(), levelAfter: () => 1, setLevel: captured.setLevel };
   },
 }));
 await import('../src/app/actions');
 
-const word = () => document.createElement('span');
+const word = () => {
+  const span = document.createElement('span');
+  span.className = 'hl-word';
+  span.dataset.word = 'casa';
+  return span;
+};
 
 beforeEach(() => {
   closeLightSurfaces();
   definition.value = null;
+  captured.setLevel.mockClear();
+  gestureScheme.value = 'ring';
+  clickChangesLevel.value = true;
 });
 
 describe('a tap on a word while the desk, the shelf or the Text sheet is open', () => {
   it('only closes the desk, and does not change the word', () => {
     deskOpen.value = true;
-    expect(captured.onTapWord!(word())).toBe(true);
+    captured.onTapWord!(word());
+    expect(captured.setLevel).not.toHaveBeenCalled();
+    expect(definition.value).toBeNull();
     expect(deskOpen.value).toBe(false);
   });
 
   it('only closes the shelf', () => {
     shelfOpen.value = true;
-    expect(captured.onTapWord!(word())).toBe(true);
+    captured.onTapWord!(word());
+    expect(captured.setLevel).not.toHaveBeenCalled();
+    expect(definition.value).toBeNull();
     expect(shelfOpen.value).toBe(false);
   });
 
   it('only closes the Text sheet', () => {
     textSheetOpen.value = true;
-    expect(captured.onTapWord!(word())).toBe(true);
+    captured.onTapWord!(word());
+    expect(captured.setLevel).not.toHaveBeenCalled();
+    expect(definition.value).toBeNull();
     expect(textSheetOpen.value).toBe(false);
   });
 
-  it("leaves an ordinary tap to the reader when nothing is open, where a tap and a click change the level", () => {
-    gestureScheme.value = 'ring';
-    clickChangesLevel.value = true;
-    expect(captured.onTapWord!(word())).toBe(false);
-    gestureScheme.value = 'hold-menu';
-    clickChangesLevel.value = false;
+  it('changes the level when nothing is open, where a click does that', () => {
+    captured.onTapWord!(word());
+    expect(captured.setLevel).toHaveBeenCalledOnce();
   });
 });

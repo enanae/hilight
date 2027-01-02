@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ColourChoice } from '../src/app/components/settings/PageTab';
-import { isTheme, readingScreen, theme, THEMES, type Theme } from '../src/app/state';
+import { isTheme, theme, THEMES, type Theme } from '../src/app/state';
 import { resolveTheme, SCHEME_COLOURS, startTheme } from '../src/app/theme';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
@@ -89,28 +89,14 @@ describe('applying the scheme', () => {
     expect(html.dataset.theme).toBe('sepia');
   });
 
-  it('gives the status bar the page colour of the scheme shown, as the bars below it', () => {
+  it('gives the status bar the desk colour of the scheme shown, as the top of every page', () => {
     fakeDevice(true);
     stop = startTheme();
-    expect(metaColours()).toEqual(['#fbfaf7', '#fbfaf7']);
+    expect(metaColours()).toEqual(['#f0e7d4', '#f0e7d4']);
     theme.value = 'dark';
-    expect(metaColours()).toEqual([SCHEME_COLOURS.dark.bg, SCHEME_COLOURS.dark.bg]);
+    expect(metaColours()).toEqual([SCHEME_COLOURS.dark.desk, SCHEME_COLOURS.dark.desk]);
     theme.value = 'sepia';
-    expect(metaColours()).toEqual([SCHEME_COLOURS.sepia.bg, SCHEME_COLOURS.sepia.bg]);
-  });
-
-  it('gives the band behind the status bar the desk tone while the reading screen is shown', () => {
-    fakeDevice(true);
-    document.documentElement.style.setProperty('--desk', '#f3ecdf');
-    stop = startTheme();
-    expect(html.dataset.top).toBeUndefined();
-    readingScreen.value = true;
-    expect(html.dataset.top).toBe('desk');
-    expect(metaColours()).toEqual(['#f3ecdf', '#f3ecdf']);
-    readingScreen.value = false;
-    expect(html.dataset.top).toBeUndefined();
-    expect(metaColours()).toEqual(['#fbfaf7', '#fbfaf7']);
-    document.documentElement.style.removeProperty('--desk');
+    expect(metaColours()).toEqual([SCHEME_COLOURS.sepia.desk, SCHEME_COLOURS.sepia.desk]);
   });
 
   it('stops listening to the device when stopped', () => {
@@ -161,7 +147,7 @@ describe('the copies of the palette in theme.ts', () => {
     for (const [scheme, colours] of Object.entries(SCHEME_COLOURS)) {
       const block = new RegExp(`:root\\[data-theme='${scheme}'\\] \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
       const value = (name: string) => new RegExp(`${name}:\\s*([^;]+);`).exec(block)?.[1];
-      expect({ scheme, bg: value('--bg'), text: value('--text') }).toEqual({ scheme, ...colours });
+      expect({ scheme, bg: value('--bg'), desk: value('--desk'), text: value('--text') }).toEqual({ scheme, ...colours });
     }
   });
 });

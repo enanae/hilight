@@ -78,7 +78,7 @@ export interface FormStore {
    * when any word's may have (a table of forms added or removed). Returns a
    * function that stops listening.
    */
-  subscribe(listener: (language: string, words: string[], all?: boolean) => void): () => void;
+  subscribe(listener: (language: string, words: string[], all?: boolean, reread?: boolean) => void): () => void;
   /** Whether the word's dictionary form is known: from a lookup, the lemma cache or the table (also when it is the word itself). */
   known(language: string, word: string): boolean;
   /** The dictionary forms the word could follow: the table's (the word itself included when the table lists it) and a lookup's answer, in that order. */
@@ -280,7 +280,7 @@ export function createFormStore({
   /** Per language: the words whose form has been written to the lemma cache by keep() or learn(). */
   const kept = new Map<string, Set<string>>();
   const loading = new Map<string, Promise<void>>();
-  const listeners = new Set<(language: string, words: string[], all: boolean) => void>();
+  const listeners = new Set<(language: string, words: string[], all: boolean, reread: boolean) => void>();
 
   const of = (language: string) => made(forms, language, () => new Map());
   const reverseOf = (language: string) => made(reverse, language, () => new Map());
@@ -298,8 +298,8 @@ export function createFormStore({
       made(back, form, () => new Set()).add(word);
     }
   };
-  const notify = (language: string, words: string[], all = false) => {
-    if (words.length > 0 || all) for (const listener of [...listeners]) listener(language, words, all);
+  const notify = (language: string, words: string[], all = false, reread = false) => {
+    if (words.length > 0 || all) for (const listener of [...listeners]) listener(language, words, all, reread);
   };
   const itselfOf = (language: string) => made(itself, language, () => new Set());
 
@@ -388,7 +388,7 @@ export function createFormStore({
   readings.subscribe?.(() =>
     readAsKept.takeIn((language, words) => {
       forget(language);
-      notify(language, words.flatMap((word) => withDependents(language, word)));
+      notify(language, words.flatMap((word) => withDependents(language, word)), false, true);
     }),
   );
 
@@ -530,7 +530,7 @@ export function createFormStore({
       forget(language);
       if (earlier !== undefined) reverse.get(language)?.get(earlier)?.delete(word);
       readAsKept.set(language, word, form);
-      notify(language, withDependents(language, word));
+      notify(language, withDependents(language, word), false, true);
     },
 
     subscribe(listener) {

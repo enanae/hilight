@@ -156,7 +156,8 @@ describe('a level digit in the word-by-word mode', () => {
     expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 3);
   });
 
-  it('works with focus inside the popup too, and leaves Num Lock off and Ctrl or Cmd alone', () => {
+  it('works with focus inside the popup too, and leaves Num Lock off and Ctrl or Cmd alone', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     const popup = open();
     press({ key: 'End', code: 'Numpad1' }, popup);
     press({ key: '1', code: 'Digit1', metaKey: true }, popup);
@@ -257,6 +258,7 @@ describe('a level digit in the word-by-word mode', () => {
   });
 
   it('Unknown stays on the word with the setting, as a correction (owner, 2026-12-01)', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     moveAfterMark.value = true;
     open();
     press({ key: '1', code: 'Digit1' });
@@ -309,7 +311,8 @@ describe('+ in the layouts of different countries (27 Dec)', () => {
     expect(mocked.setLevel).not.toHaveBeenCalled();
   });
 
-  it('keeps the level where + is on its key, and takes = there', () => {
+  it('keeps the level where + is on its key, and takes = there', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     open();
     expect(pressing('hu', '=')).toBe('lists');
     expect(pressing('cz', '=')).toBe('lists');

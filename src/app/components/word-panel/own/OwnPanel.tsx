@@ -38,6 +38,8 @@ export interface OwnPanelPlace {
 
 /** px at each side of `.word-panel-low`, which its outlines need. */
 const LINE_PADDING = 8;
+/** px between two buttons (--gap-buttons). */
+const BUTTON_GAP = 8;
 
 export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: OwnPanelPlace & { subject: Subject }): JSX.Element {
   const width = whole - 2 * GUTTER;
@@ -156,12 +158,19 @@ function Line({ line, subject }: { line: readonly Placed[]; subject: Subject }):
 
 /**
  * The definition stands beside the word where all of it fits there on one line. Otherwise it is below everything that
- * belongs to the word, and as wide as the panel, also under the buttons in the corner.
+ * belongs to the word, and as wide as the panel, also under the buttons in the corner. Listen then stays beside the word when
+ * the buttons in the corner have room there too: the texts in the corner go to the line below, not Listen (Ane, 30 Dec: it
+ * was alone under "relacionadas").
  */
 function putDefinition(line: HTMLElement): void {
   line.dataset.definition = 'measured';
-  const width = line.offsetWidth;
-  line.dataset.definition = width <= line.parentElement!.clientWidth - 2 * LINE_PADDING ? 'beside' : 'below';
+  const room = line.parentElement!.clientWidth - 2 * LINE_PADDING;
+  const fits = line.offsetWidth <= room;
+  const [row, corner] = [line.querySelector<HTMLElement>('.word-panel-low-row')!, line.querySelector<HTMLElement>('.own-corner')!];
+  const buttons = [...corner.querySelectorAll('button')].reduce((sum, { offsetWidth }) => sum + offsetWidth + BUTTON_GAP, 0);
+  // With no button there, the texts have no line below to go to.
+  line.toggleAttribute('data-word-whole', !fits && row.offsetWidth + (buttons || corner.offsetWidth) <= room);
+  line.dataset.definition = fits ? 'beside' : 'below';
 }
 
 /** What is read under the line: what is always shown, `rows` with texts among them, then what a button has opened. */

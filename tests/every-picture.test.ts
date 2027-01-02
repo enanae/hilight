@@ -27,4 +27,8 @@ describe('glitchesIn', () => {
     const later = (ms: number) => [48 + ms, { word: [0, 280] }] as const;
     expect(glitchesIn([...pictures(300, 300, 300, 300), later(100), later(116), later(132)])).toEqual([]);
   });
+  it('takes one picture looked at twice for one', () => {
+    const twice = [48, { word: [0, 260] }] as const;
+    expect(glitchesIn([...pictures(300, 300, 300, 260), twice, [64, { word: [0, 230] }], [80, { word: [0, 210] }]])).toEqual([]);
+  });
 });

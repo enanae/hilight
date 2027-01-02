@@ -6,8 +6,10 @@ import { ordinaryWord } from './ordinary-word';
 import { slipCover } from './slip';
 import { createAssumedLine } from './assumed-line';
 import { directionOf } from './book-direction';
+import { wordOfParticle } from './joined-particles';
 import { nextLevelOnPath } from './level-order';
 import { computed } from '@preact/signals';
+import { answerShownAs } from '../reader/joined-words';
 import { createReader, type ReaderOptions } from '../reader/reader';
 import { forms } from '../phrases/forms';
 import { createChunkSource } from '../phrases/recognise';
@@ -19,6 +21,7 @@ import { pressClosedPanel } from './press-closed-panel';
 import {
   fontSize,
   justify,
+  language,
   levels,
   lineSpacing,
   referenceOpen,
@@ -47,6 +50,8 @@ export function answerReader(given: ReaderAnswers): void {
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
+
+answerShownAs((span) => wordOfParticle(span, language.peek()) ?? span);
 
 export const reader = createReader({
   vocabulary,

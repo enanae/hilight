@@ -1,7 +1,7 @@
 /**
  * The word panel drawn from what the reader has put together (Ane, 27 Dec 2026): the parts stand in the reader's order,
  * what a button opens comes above the buttons so that none of them moves, and what is not on the panel is under
- * "More about this word". Only the dev website and these tests have it.
+ * "More about this word".
  */
 import assert from 'node:assert/strict';
 import { openCasa } from './low-sheet.e2e.mjs';
@@ -142,9 +142,9 @@ export async function theCardOnAComputerHasTheSameParts(ctx) {
   for (const name of ['Listen', 'More about this word', 'Next', 'Ignore', 'Close']) named(now, name);
 }
 
-/** From the menu in the book; `{}` is what is stored where nothing has been chosen yet. */
+/** From the menu in the book, where nothing has been chosen yet. */
 async function openChoices(ctx, settings = {}) {
-  const page = await openCasa(ctx, { ...settings, setup: "if (!localStorage.getItem('hilight-word-panel')) localStorage.setItem('hilight-word-panel', '{}')" });
+  const page = await openCasa(ctx, settings);
   await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel is closed' });
   await page.clickButton('Menu');
@@ -204,7 +204,7 @@ export async function undoGivesBackThePanelFromBefore(ctx) {
 /** Ane, 29 Dec 2026: who already uses HiLight keeps the panel they have, until they change it themselves. */
 export async function withoutAChangeTheWordPanelIsHiLightsOwn(ctx) {
   const choices = `localStorage.setItem('hilight-word-sheet-definition', 'tap')`;
-  const page = await openCasa(ctx, { formTables: 'real', setup: `${choices}; if (!localStorage.getItem('hilight-word-panel')) localStorage.setItem('hilight-word-panel', '{}')` });
+  const page = await openCasa(ctx, { formTables: 'real', setup: choices });
   const drawn = () => page.evaluate(() => window.__e2e.popup().innerText.replace(/\s*Definition loaded\.$/, ''));
   const isOwn = () => page.evaluate(() => document.querySelector('.hl-popup .own-panel, .hl-popup [data-panel-part]') !== null);
   // The article is written out once the tables of word forms have come.
@@ -255,6 +255,22 @@ export async function thePanelSaysHowOftenTheWordIsInTheBook(ctx) {
   const capital = await page.wordRect('La', 0, { scroll: true });
   await page.longPress(capital.x, capital.y);
   await page.waitFor(() => /^\d+ times in this book$/.test(document.querySelector('.own-panel-times')?.textContent ?? ''), { message: 'how often “La” is in the book' });
+}
+
+/** Ane, 31 Dec: "favorece" and "favoreciera" were each said to be in the book once. */
+export async function everyFormOfTheWordIsCounted(ctx) {
+  const page = await openOwn(ctx, { ...PANEL, shown: ['times'] }, { formTables: 'real' });
+  const timesOf = async (form) => {
+    await page.key('Escape');
+    const word = await page.wordRect(form, 0, { scroll: true });
+    await page.longPress(word.x, word.y);
+    await page.waitFor((text) => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent === text, { message: `the panel of "${form}"` }, form);
+    return page.waitFor(() => document.querySelector('.own-panel-times')?.textContent, { message: `how often "${form}" is in the book` });
+  };
+  const one = await timesOf('piedra');
+  assert.match(one, /^\d+ times in this book$/);
+  assert.equal(await timesOf('piedras'), one, 'both forms are said to be there as often');
+  await page.close();
 }
 
 export async function formsFamilyAndHistoryAreOpenedWithTheirButtons(ctx) {
@@ -427,10 +443,16 @@ export async function onlyAPressOnTheTopItselfOpensMore(ctx) {
   assert.ok(!(await isMoreOpen(covered)), 'and the second of two quick presses opens nothing more');
 }
 
+/** On a busy computer the family and the forms came after the press on More, and moved what it had opened (30 Dec 2026). */
+const whenFull = (page) =>
+  page.waitFor(() => ['family', 'forms'].every((id) => document.querySelector(`.own-panel-info [data-panel-part="${id}"]`)?.offsetHeight > 0), { message: 'the family and the forms on the panel' });
+const whenMoreIsOpen = (page) => page.waitFor(() => document.querySelector('.own-panel-more') !== null, { message: 'More open' });
+
 /** What is on its way is measured where it will stand. */
 export async function whatMoreOpensIsMeasuredWhereItWillStand(ctx) {
   const more = { line: [], shown: ['times'], rows: [as('name', 'definitions'), as('name', 'lists')] };
   const page = await openOwn(ctx, { ...PANEL, shown: ['family', 'forms', 'sentence', 'history'], more }, { formTables: 'real', width: 402, height: 600, motion: true });
+  await whenFull(page);
   const now = () =>
     page.evaluate(() => {
       const info = document.querySelector('.own-panel-info');
@@ -442,10 +464,24 @@ export async function whatMoreOpensIsMeasuredWhereItWillStand(ctx) {
     await wait(page, 700);
     return Math.abs(named(await places(page), name).top - top);
   };
+  const tops = page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const seen = [];
+        const look = () => (seen.push(document.querySelector('.own-panel-info').scrollTop) < 60 ? requestAnimationFrame(look) : resolve(seen));
+        look();
+      }),
+  );
   await press('More');
+  const seen = await tops;
+  await whenMoreIsOpen(page);
+  assert.ok(seen.every((top, i) => i === 0 || top >= seen[i - 1] - 1) && new Set(seen).size > 4, `it scrolls there, and is not at the end first: ${seen}`);
   const opened = await now();
   assert.ok(opened.scrolled > 0, JSON.stringify(opened));
   assert.equal(opened.below, opened.end - opened.scrolled <= 6 ? 'nothing' : 'button', `whether there is more below is right when it has come to rest: ${JSON.stringify(opened)}`);
+  // The texts under More can come once it is open, and then its last button is further down.
+  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop = 9999));
+  await wait(page, 200);
   assert.ok((await press('Add to a list')) <= 1, 'a button under More stays under the finger');
   const { top } = named(await places(page), 'Add to a list');
   await page.evaluate(() => void (document.querySelector('.own-panel-more').previousElementSibling.style.paddingBottom = '40px'));
@@ -492,6 +528,7 @@ export async function whatMoreOpensIsSeenInAFullPanel(ctx) {
   const more = { line: [], shown: ['definitions', 'times', 'note'], rows: [as('name', 'lists')] };
   const full = { ...PANEL, shown: ['family', 'forms', 'sentence', 'history'], more };
   const page = await openOwn(ctx, full, { formTables: 'real', width: 402, height: 560 });
+  await whenFull(page);
   const now = () =>
     page.evaluate(() => {
       const box = document.querySelector('.own-panel-info');
@@ -506,6 +543,7 @@ export async function whatMoreOpensIsSeenInAFullPanel(ctx) {
   await wait(page, 200);
   const before = await now();
   assert.ok((await press('More')) <= 1, 'the button stays under the finger');
+  await whenMoreIsOpen(page);
   const { box, more: opened } = await now();
   assert.ok(opened.top >= box.top && opened.top < box.top + 60, `it is seen from its beginning: ${JSON.stringify({ box, opened })}`);
   await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop = 9999));
@@ -514,7 +552,9 @@ export async function whatMoreOpensIsSeenInAFullPanel(ctx) {
   await press('More');
   assert.equal((await now()).scrolled, before.scrolled, 'and the panel goes back to where it was read');
   const byTheLine = await openOwn(ctx, { ...full, ...WITHOUT_MORE, shown: full.shown, more }, { formTables: 'real', width: 402, height: 560 });
+  await whenFull(byTheLine);
   await tap(byTheLine, (await topOf(byTheLine)).word);
+  await whenMoreIsOpen(byTheLine);
   const seen = await byTheLine.evaluate(() => ['.own-panel-info', '.own-panel-more'].map((one) => document.querySelector(one).getBoundingClientRect().top));
   assert.ok(seen[1] >= seen[0] && seen[1] < seen[0] + 60, `so it is with a press on the word's line: ${seen}`);
 }

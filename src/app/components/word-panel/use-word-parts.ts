@@ -66,6 +66,12 @@ export function lowRow(parts: ShownParts, span: HTMLElement | null, patternEnd: 
   return { kind: 'parts', parts: patternEnd ? withPattern(endings, patternEnd) : endings };
 }
 
+/** The row with the particles printed after the word (joined-particles.ts) at its end: 〜ている is doing + 〜から because, so. */
+export function withParticles(row: ShownParts, particles: readonly WordPart[]): ShownParts {
+  if (particles.length === 0 || row?.kind === 'shared') return row;
+  return { kind: 'parts', parts: [...(row?.parts ?? []), ...particles] };
+}
+
 /**
  * A Japanese word's endings where its end is a grammar pattern's (変えなければ of 変えなければならない): the pattern
  * first, with what it means, in place of the endings it is written with, which read on their own would mislead

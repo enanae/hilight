@@ -21,6 +21,8 @@ const READ = [
 ].join();
 /** What stands above all that, and goes with the top edge too. */
 const ABOVE = ':scope > .panel-message-line, :scope > .word-panel-state';
+/** The paper under it all: its round top, and the plain rest (word-panel-low.css). */
+const PAPER = ['::before', '::after'];
 /** Returns what to call when the panel may have grown with no render of it. */
 export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): () => void {
   /** The low panel's height when last seen, null while it is not one at rest, or is being arranged (own/moves-on-screen.ts). */
@@ -51,7 +53,7 @@ export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): (
         const paper = going.frames(lowered);
         const options = { duration: going.duration };
         return [
-          el!.animate(paper, { ...options, pseudoElement: '::before' }),
+          ...PAPER.map((pseudoElement) => el!.animate(paper, { ...options, pseudoElement })),
           ...[...el!.querySelectorAll(ABOVE)].map((part) => part.animate(paper, options)),
           ...read.map((part, i) => part.animate(going.frames((px) => ({ ...lowered(px), ...cutAtFoot(px - (foot - bottoms[i]!)) })), options)),
         ];
