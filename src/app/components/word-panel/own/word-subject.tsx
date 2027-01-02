@@ -18,7 +18,7 @@ import { ListsPicker } from '../../ListsPicker';
 import { PhraseTranslation } from '../../PhraseTranslation';
 import { ListenButton, TimesInBook, timesSaid } from '../LowButtons';
 import { DefinitionOnLine, FormFacts, LateOffers, onItsLine, PhraseHere, showsForm, showsParts, WholeNameButton, WordOnLine, type WordShown } from '../LowLine';
-import { giveWordLevel, LevelRow, useWordLevel } from '../PanelControls';
+import { giveWordLevel, IgnoredLine, LevelRow, useWordLevel } from '../PanelControls';
 import { whyNoLevel, wordMarks } from '../word-level';
 import { WordNote } from '../WordNote';
 import { WordPartsLine } from '../WordPartsLine';
@@ -66,6 +66,7 @@ export function wordSubject(here: WordHere): Subject {
       <>
         {shown.name?.kind === 'run' && <WholeNameButton onName={shown.name.onName} />}
         <LateOffers shown={shown} />
+        <IgnoredLine />
       </>
     ),
     onResize: () => actions?.onResize(),

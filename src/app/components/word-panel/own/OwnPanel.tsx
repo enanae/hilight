@@ -16,7 +16,6 @@ import { OverPage } from '../../OverPage';
 import { PopupLayout } from '../../PopupLayout';
 import { isRightToLeft } from '../../../../languages/writing';
 import { LineRow } from '../LowLine';
-import { IgnoredLine } from '../PanelControls';
 import { Dragging } from './Dragging';
 import { EditPanel } from './EditPanel';
 import { glide } from './moves-on-screen';
@@ -67,10 +66,7 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
         <>
           {foot > read && <div class={`hl-popup-controls own-panel-rows ${letters}`} style={bookSize}>{rows(panel.rows.slice(read, foot))}</div>}
           <div class={`hl-popup-controls word-panel-controls word-panel-controls-low ${letters}`}>
-            <div class="word-panel-band own-panel-rows">
-              {subject.kind === 'word' && <IgnoredLine />}
-              {rows(panel.rows.slice(foot))}
-            </div>
+            <div class="word-panel-band own-panel-rows">{rows(panel.rows.slice(foot))}</div>
           </div>
           {isChangingPanel() && <EditPanel popup={popup} subject={subject} width={width} onPress={pressInList} />}
           <OverPage>
