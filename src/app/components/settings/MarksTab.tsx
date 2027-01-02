@@ -43,6 +43,7 @@ import { LevelSample } from '../LevelSample';
 import { heldInPlace, useHeldOrder } from './held-order';
 import { TickRow, SmallAction } from './parts';
 import { OWN_WORDS } from '../../typing-help';
+import { useAnswer } from '../../use-answer';
 
 const STYLE_NAMES: Record<LevelStyle, string> = { underline: 'Underline', highlight: 'Highlight', text: 'Coloured text', none: 'No mark' };
 const COLOUR_NAMES: Record<CuratedColour, string> = { violet: 'Violet', blue: 'Blue', teal: 'Teal', green: 'Green', amber: 'Amber', orange: 'Orange', red: 'Red', grey: 'Grey' };
@@ -274,16 +275,11 @@ function readyForAName(card: HTMLElement): void {
 
 /** Asked inside the card before a level goes; the list then says what moved, with Undo. */
 function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous: LevelDef; onKeep(): void }): JSX.Element {
-  const [words, setWords] = useState<{ language: string; n: number }[] | null>(null);
+  const words = useAnswer({ about: [level.id], ask: () => wordCountsAtLevel(level.id) });
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let stale = false;
-    void wordCountsAtLevel(level.id).then((found) => stale || setWords(found));
-    return () => void (stale = true);
-  }, [level.id]);
   // Counted as Vocabulary's level totals count them, per language (wordCountsAtLevel).
   const total = words?.reduce((sum, { n }) => sum + n, 0) ?? 0;
-  const what = words === null ? '' : total === 0 ? 'It has no words yet.' : `Its ${wordsInLanguages(words)} ${total === 1 ? 'goes' : 'go'} back to ${previous.name}.`;
+  const what = words === undefined ? '' : total === 0 ? 'It has no words yet.' : `Its ${wordsInLanguages(words)} ${total === 1 ? 'goes' : 'go'} back to ${previous.name}.`;
   return (
     <div class="level-remove" role="alertdialog" aria-label={`Remove ${level.name}?`}>
       <p>
@@ -295,7 +291,7 @@ function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous
           Keep it
         </button>
         <DeleteButton
-          disabled={busy || words === null}
+          disabled={busy || words === undefined}
           onClick={whileWorking(async () => {
             setBusy(true);
             await removeReaderLevel(level.id, previous.id);

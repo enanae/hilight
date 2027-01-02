@@ -21,12 +21,12 @@
  */
 import { known } from '../languages/shape';
 import { readingDescriptionOf } from '../languages/reading/all';
-import { useEffect, useState } from 'preact/hooks';
 import type { ExpressionAt } from '../phrases/expressions';
 import { grammarWords } from '../phrases/grammar-words';
 import { grammarLists } from '../text/grammar-lists';
 import { phraseInSentence } from '../phrases/translate-phrase';
 import { targetLanguage, translate, translationSupport } from '../translate/translator';
+import { useAnswer } from './use-answer';
 
 /** The expression's part of its sentence's translation, where it is machine-defined and that part can be read; else null. */
 export async function expressionInItsSentence(expression: ExpressionAt, sentence: string | null, from: string): Promise<string | null> {
@@ -153,15 +153,11 @@ export async function expressionForSentence(expression: ExpressionAt, sentence: 
 
 /** expressionForSentence for a screen: the expression as given at once (expressionUntranslated), then as its sentence reads it once known. */
 export function useExpressionForSentence<T extends ExpressionAt>(expression: T | null, sentence: string | null, from: string): T | null {
-  const [read, setRead] = useState<{ key: string; expression: ExpressionAt } | null>(null);
-  const key = expression ? `${from}\n${expression.printed}\n${expression.definition}\n${sentence ?? ''}` : '';
-  useEffect(() => {
-    if (!expression || !readInItsSentence(expression, from)) return;
-    let live = true;
-    void expressionForSentence(expression, sentence, from).then((found) => live && setRead({ key, expression: found }));
-    return () => void (live = false);
-  }, [key]);
+  const read = useAnswer({
+    about: [from, expression?.printed, expression?.definition, sentence],
+    ask: expression && readInItsSentence(expression, from) ? () => expressionForSentence(expression, sentence, from) : null,
+  });
   if (!expression) return null;
-  if (read && read.key === key) return { ...expression, ...read.expression } as T;
+  if (read) return { ...expression, ...read };
   return expressionUntranslated(expression, from);
 }

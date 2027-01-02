@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { hasSavedWords, shelfBooks } from '../../vocab/db';
 import { changeLanguage, openShelfBook } from '../later-actions';
 import { currentPlace, hideHomeScreenNote, homeScreenNoteHidden } from '../../home-screen';
 import { whileWorking } from '../while-working';
 import { Icon } from './Icon';
+import { useAnswer } from '../use-answer';
 
 /**
  * Moving words and books between Safari and the Home Screen app on an iPhone
@@ -39,21 +40,13 @@ export type WelcomeState = 'checking' | 'shown' | 'hidden';
  * word saved and no book kept. 'checking' while that is read, so that the start page does not show first.
  */
 export function useHomeScreenWelcome(): WelcomeState {
-  const [empty, setEmpty] = useState<boolean | null>(null);
   const place = currentPlace();
-  useEffect(() => {
-    if (place !== 'ios-home-screen') return;
-    let current = true;
-    Promise.all([hasSavedWords(), shelfBooks()]).then(
-      ([words, books]) => current && setEmpty(!words && books.length === 0),
-      () => current && setEmpty(false),
-    );
-    return () => {
-      current = false;
-    };
-  }, [place]);
+  const empty = useAnswer({
+    about: [place],
+    ask: place === 'ios-home-screen' ? () => Promise.all([hasSavedWords(), shelfBooks()]).then(([words, books]) => !words && books.length === 0, () => false) : null,
+  });
   if (place !== 'ios-home-screen' || welcomePutAway.value || empty === false) return 'hidden';
-  return empty === null ? 'checking' : 'shown';
+  return empty === undefined ? 'checking' : 'shown';
 }
 
 /** Restore the file made in Safari, then open the book read last there, at its place. */

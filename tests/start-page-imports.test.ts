@@ -53,8 +53,10 @@ function chainTo(seen: Map<string, string | null>, file: string): string {
 /**
  * How much code the first download may hold, in characters of source without comments. Before you raise it, see whether
  * what was added can be fetched later: 10,000 characters are about 2 kB for every reader to fetch before the start page.
+ * It was 670,000 until 30 Dec 2026: the shared way to ask for an answer (use-answer.ts, 1,400) is needed on the start page
+ * too, and takes the place of 6,000 characters in the parts that are fetched later.
  */
-const MOST_CODE = 670_000;
+const MOST_CODE = 671_500;
 
 const COMMENTS = /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm;
 

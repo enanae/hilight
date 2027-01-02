@@ -1,6 +1,6 @@
 /** The copies of the reader's words kept before each update (docs/keeping-words-safe.md, threat 4). */
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import { addToGroup } from '../../../groups';
 import { isStoredLevel, type WordLevel } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -12,23 +12,16 @@ import { LANGUAGES } from '../../state';
 import { listUpdateCopies, updateCopies, type UpdateCopy } from '../../update-copy';
 import { whileWorking } from '../../while-working';
 import { BookSection } from '../settings/parts';
+import { useAnswer } from '../../use-answer';
 
 /** The copies HiLight kept just before each of its last updates, each restored as a backup is; nothing until one is kept. */
 export function UpdateCopiesSection(): JSX.Element | null {
   const list = updateCopies.value;
   // Words are counted under their dictionary form, which needs each language's words read first (N-home-01).
-  const [, setLoaded] = useState(0);
   useEffect(() => {
     void listUpdateCopies();
   }, []);
-  useEffect(() => {
-    let live = true;
-    const languages = new Set(list.flatMap((copy) => [...copyRowsByLanguage(copy.backup.words).keys()]));
-    void Promise.all([...languages].map((language) => vocabulary.load(language))).then(() => live && setLoaded((n) => n + 1));
-    return () => {
-      live = false;
-    };
-  }, [list]);
+  useAnswer({ about: [list], ask: () => Promise.all(list.flatMap((copy) => [...copyRowsByLanguage(copy.backup.words).keys()]).map((language) => vocabulary.load(language))) });
   if (list.length === 0) return null;
   const restore = (copy: UpdateCopy): Promise<boolean> => {
     const name = `HiLight words, before the update of ${dayAndTime(copy.saved)}.json`;

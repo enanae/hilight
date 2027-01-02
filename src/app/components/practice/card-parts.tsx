@@ -1,7 +1,7 @@
 /** Pieces the practice cards share: the sentence with the word marked or blanked, the definitions, the placeholder. */
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
-import { formIn, missingSentence, type MissingSentence } from '../../card-sentence';
+import { useState } from 'preact/hooks';
+import { formIn, missingSentence } from '../../card-sentence';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import { bookText } from '../../../text/script';
 import { tokenize, wordKey } from '../../../text/tokenizer';
@@ -17,6 +17,8 @@ import { loadPatterns } from '../../../phrases/grammar-patterns';
 import type { SavedPhrase } from '../../../phrases/store';
 import { reader } from '../../book-reader';
 import { wordSplitting } from '../../state';
+import { useAnswer } from '../../use-answer';
+import { useStartAgain } from '../../use-start-again';
 import { usePhrasePlaces } from '../use-phrase-places';
 import { PanelWord } from '../vocab/PanelWord';
 import { hintText, type FormHintParts } from '../word-panel/FormCard';
@@ -36,21 +38,18 @@ interface CardSentenceFound {
 
 /** The sentence for a word's card. */
 export function useCardSentenceSearch(word: string, lang: string, find: FindSentence): CardSentenceFound {
-  const [found, setFound] = useState<{ word: string; text: string | null } | null>(null);
-  // Before the card is drawn: a sentence found at once came one picture after its word, which then jumped up to make room.
-  useLayoutEffect(() => {
-    const controller = new AbortController();
-    const show = (text: string | null) => controller.signal.aborted || setFound({ word, text });
-    const result = find(word, lang, controller.signal);
-    if (result instanceof Promise) result.then(show, () => show(null));
-    else show(result);
-    return () => controller.abort();
-  }, [word, lang, find]);
+  const text = useAnswer({ about: [word, lang], again: [find], ask: sentenceFrom(find, word, lang) });
   // The words are cut again once the language pack is in use: only then is 寝る found in "妹は寝ている".
   void wordSplitting.value;
-  if (found?.word !== word) return { text: null, searched: false, wordFound: false };
-  return { text: found.text, searched: true, wordFound: found.text !== null && formIn(found.text, word, lang) !== null };
+  if (text === undefined) return { text: null, searched: false, wordFound: false };
+  return { text, searched: true, wordFound: text !== null && formIn(text, word, lang) !== null };
 }
+
+/** What useAnswer asks for a word's sentence. A search that fails has found none. */
+export const sentenceFrom = (find: FindSentence, word: string, lang: string) => (signal: AbortSignal): string | null | Promise<string | null> => {
+  const found = find(word, lang, signal);
+  return found instanceof Promise ? found.catch(() => null) : found;
+};
 
 /**
  * Where a card's sentence would be, when none was found in the chapters read (Ane, 10 Dec): why, in one line, and,
@@ -59,15 +58,9 @@ export function useCardSentenceSearch(word: string, lang: string, find: FindSent
  * book, the line says so as an error.
  */
 export function MissingSentenceLine({ word, lang, level, blank }: { word: string; lang: string; level: Level; blank: boolean }): JSX.Element | null {
-  const [why, setWhy] = useState<{ word: string; missing: MissingSentence | null } | null>(null);
   const [shown, setShown] = useState<string | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    setShown(null);
-    void missingSentence(word, lang, controller.signal).then((missing) => controller.signal.aborted || setWhy({ word, missing }));
-    return () => controller.abort();
-  }, [word, lang]);
-  const missing = why?.word === word ? why.missing : null;
+  useStartAgain(() => setShown(null), [word, lang]);
+  const missing = useAnswer({ about: [word, lang], ask: (signal) => missingSentence(word, lang, signal) });
   if (!missing) return null;
   if (shown !== null && shown === missing.later) return <CardSentence text={shown} word={word} lang={lang} level={level} blank={blank} />;
   // Not an error: the word may have been saved from another book (Ane, 10 Dec: the red line read as something broken).
@@ -357,13 +350,8 @@ export function usePatternSentence(row: SavedPhrase | null): SentencePiece[] | n
   const book = pattern ? reader.book.value : null;
   const places = usePhrasePlaces(book, row?.language ?? '', pattern ? row : null);
   const [pick] = useState(() => Math.random());
-  const [, arrived] = useState(0);
-  useEffect(() => {
-    if (!pattern || !row) return;
-    let live = true;
-    void Promise.all([loadPatterns(row.language), forms.load(row.language)]).then(() => live && arrived((n) => n + 1));
-    return () => void (live = false);
-  }, [pattern, row?.language]);
+  // Drawn anew once they are read: the sentence is cut by them.
+  useAnswer({ about: [row?.language], ask: pattern && row ? () => Promise.all([loadPatterns(row.language), forms.load(row.language)]) : null });
   if (!pattern || !row) return null;
   const piecesIn = (sentence: string) => patternPiecesIn(sentence, row.language, row, (word) => forms.formOf(row.language, word), (printed) => forms.candidates(row.language, printed));
   // Only from the chapters read, as a word's card sentence (card-sentence.ts): one further on may give the story away.
