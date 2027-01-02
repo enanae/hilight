@@ -3,7 +3,7 @@
  * under Data, on "Undo recent changes".
  */
 import { Fragment, type JSX } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { withArticle } from '../../../device-kind';
 import type { Level } from '../../../types';
 import { KEEP_CHANGES_DAYS, changesVersion, forgetChange, listChanges, planUndo, undoChange, type ChangeRecord, type UndoPlan } from '../../../vocab/changes';
@@ -18,46 +18,33 @@ import { levelName as nameOfLevel } from '../LevelMark';
 import { PlacedMessage } from '../PlacedMessage';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { PanelWord } from '../vocab/PanelWord';
+import { useAnswer } from '../../use-answer';
 
 /** Changes shown before "See all". */
 const FIRST_CHANGES = 3;
 
 /** The changes still kept, newest first, once the words of each are counted; null until then. */
 function useRecentChanges(): ChangeRecord[] | null {
-  const version = changesVersion.value;
-  const [list, setList] = useState<ChangeRecord[] | null>(null);
-  useEffect(() => {
-    let live = true;
-    // Each change's words are counted under the word whose level they show: its language's words are read first.
-    void listChanges()
-      .then(async (found) => {
-        await Promise.all([...new Set(found.map((record) => record.language))].map((language) => vocabulary.load(language)));
-        return found;
-      })
-      .then((found) => live && setList(found));
-    return () => {
-      live = false;
-    };
-  }, [version]);
-  return list;
+  return useAnswer({ about: [], again: [changesVersion.value], ask: changesCounted }) ?? null;
+}
+
+/** Each change's words are counted under the word whose level they show: its language's words are read first. */
+async function changesCounted(): Promise<ChangeRecord[]> {
+  const found = await listChanges();
+  await Promise.all([...new Set(found.map((record) => record.language))].map((language) => vocabulary.load(language)));
+  return found;
 }
 
 /** The newest change that can be undone, in the words of its line, or null for none; undefined while it is looked up. */
 export function useLastChange(): string | null | undefined {
-  const version = changesVersion.value;
-  const [title, setTitle] = useState<string | null>();
-  useEffect(() => {
-    let live = true;
-    void (async () => {
-      const last = (await listChanges()).find((record) => record.cause.kind !== 'joined');
-      if (last) await vocabulary.load(last.language);
-      if (live) setTitle(last ? changeTitle(last) : null);
-    })();
-    return () => {
-      live = false;
-    };
-  }, [version]);
-  return title;
+  return useAnswer({ about: [], again: [changesVersion.value], ask: lastChange });
+}
+
+async function lastChange(): Promise<string | null> {
+  const last = (await listChanges()).find((record) => record.cause.kind !== 'joined');
+  if (!last) return null;
+  await vocabulary.load(last.language);
+  return changeTitle(last);
 }
 
 /** What can be undone, each with an Undo that asks first; `all` lists every one at once. */

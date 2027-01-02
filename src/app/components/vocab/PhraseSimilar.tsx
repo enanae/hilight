@@ -9,13 +9,15 @@
  */
 import type { JSX } from 'preact';
 import { whileWorking } from '../../while-working';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { isKept, shapesInBook, type SeenShape } from '../../../phrases/also-seen';
 import { forms } from '../../../phrases/forms';
 import { phraseStore, type PhraseVariant, type SavedPhrase } from '../../../phrases/store';
 import { withDeclined, withVariant, withoutVariant } from '../../../phrases/variants';
 import type { Book } from '../../../types';
 import { bookSplitting } from '../../state';
+import { useAnswer } from '../../use-answer';
+import { useStartAgain } from '../../use-start-again';
 import { LevelMark } from '../LevelMark';
 import { WaitWords } from '../WaitWords';
 
@@ -24,28 +26,27 @@ function variantOfShape(shape: SeenShape): PhraseVariant {
   return { text: shape.text, words: shape.words, forms: shape.key.split(' '), sentence: shape.sentence, added: new Date().toISOString() };
 }
 
+async function similarIn(book: Book, row: SavedPhrase, signal: AbortSignal): Promise<SeenShape[]> {
+  const { language } = row;
+  try {
+    await forms.load(language);
+    return await shapesInBook({ book, language, splitting: bookSplitting.peek() }, row, (word) => forms.formOf(language, word), signal);
+  } catch {
+    return [];
+  }
+}
+
 export function PhraseSimilar({ row, form, book }: { row: SavedPhrase; form: string; book: Book | null }): JSX.Element {
   // Looked for once per phrase and book: an answer changes the row, and the list stays as it was found, so that the
   // row answered stays under the finger with its Undo.
-  const [found, setFound] = useState<{ id: string; shapes: SeenShape[] } | null>(null);
+  const shapes = useAnswer({ about: [book, row.id], isLong: true, ask: book ? (signal) => similarIn(book, row, signal) : null });
   // The row before each answer given here, for its Undo; the answer, by the shape's key.
   const [answered, setAnswered] = useState<ReadonlyMap<string, { before: SavedPhrase; counted: boolean }>>(new Map());
-  useEffect(() => {
-    setAnswered(new Map());
-    if (!book) return setFound(null);
-    const controller = new AbortController();
-    const lang = row.language;
-    void forms
-      .load(lang)
-      .then(() => shapesInBook({ book, language: lang, splitting: bookSplitting.peek() }, row, (word) => forms.formOf(lang, word), controller.signal))
-      .then((shapes) => !controller.signal.aborted && setFound({ id: row.id, shapes }))
-      .catch(() => !controller.signal.aborted && setFound({ id: row.id, shapes: [] }));
-    return () => controller.abort();
-  }, [book, row.id]);
+  useStartAgain(() => setAnswered(new Map()), [book, row.id]);
 
   if (!book) return <p class="vt-word-empty">Open a book to see other forms of this phrase in it.</p>;
-  if (found?.id !== row.id) return <p class="vt-word-empty"><WaitWords>Looking through the book…</WaitWords></p>;
-  if (found.shapes.length === 0) return <p class="vt-word-empty">No other forms of this phrase in this book.</p>;
+  if (shapes === undefined) return <p class="vt-word-empty"><WaitWords>Looking through the book…</WaitWords></p>;
+  if (shapes.length === 0) return <p class="vt-word-empty">No other forms of this phrase in this book.</p>;
 
   const now = () => phraseStore.get(row.language, row.id) ?? row;
   // A phrase not saved yet (opened from the phrase panel) is saved only when a level is picked: no answers until then.
@@ -80,7 +81,7 @@ export function PhraseSimilar({ row, form, book }: { row: SavedPhrase; form: str
       </p>
       {!saved && <p class="vt-info vt-similar-unsaved">Pick a level to save this phrase. Then you can count these as the same phrase.</p>}
       <ul class="vt-sentence-list">
-        {found.shapes.map((shape) => {
+        {shapes.map((shape) => {
           const given = answered.get(shape.key);
           const counted = given ? given.counted : isKept(row, shape);
           return (

@@ -4,10 +4,10 @@
  * that language opened last on this device's shelf is read (not opened in the reader), once, and kept while the page
  * may ask again.
  */
-import { useEffect, useState } from 'preact/hooks';
 import { openEpub } from '../../../epub/epub';
 import { shelfBookFile, type ShelfBook } from '../../../vocab/db';
 import { shelf } from '../../shelf';
+import { useAnswer } from '../../use-answer';
 import type { Book } from '../../../types';
 
 export interface ShelfRead {
@@ -34,18 +34,6 @@ function readShelfBook(id: string): Promise<Book | null> {
 /** The book of `language` opened last on the shelf, read while `wanted`; null when there is none, or not wanted. */
 export function useShelfBook(wanted: boolean, language: string): ShelfRead | null {
   const entry = wanted ? (shelf.value.find((book) => book.language === language) ?? null) : null;
-  const [read, setRead] = useState<{ id: string; book: Book | null } | null>(null);
-  useEffect(() => {
-    if (!entry) return;
-    let current = true;
-    void readShelfBook(entry.id).then((book) => {
-      if (current) setRead({ id: entry.id, book });
-    });
-    return () => {
-      current = false;
-    };
-  }, [entry?.id]);
-  if (!entry) return null;
-  const done = read?.id === entry.id;
-  return { entry, book: done ? read.book : null, reading: !done };
+  const book = useAnswer({ about: [entry?.id], isLong: true, ask: entry ? () => readShelfBook(entry.id) : null });
+  return entry && { entry, book: book ?? null, reading: book === undefined };
 }
