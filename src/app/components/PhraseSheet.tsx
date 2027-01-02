@@ -41,6 +41,7 @@ import { patternDefinition, patternNamed, patternWords, type GrammarPattern } fr
 import { chunkWordsAround, isSavedPattern } from '../../phrases/chunks';
 import { keepApartFromPatterns } from '../fold-patterns';
 import { patternPiecesBetween, patternSlotWords, slotWordOf } from '../expression-here';
+import { useAnswer } from '../use-answer';
 
 /** What the panel says when the phrase was cut short. */
 export function limitText(limit: PhraseLimit): string {
@@ -70,10 +71,7 @@ export function PhraseSheet({
   // when it is saved (PD2, PD4).
   const found = useRef<Found>(NOTHING_FOUND);
   const lang = phrase.saved?.language ?? language.value;
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    void phraseStore.load(lang).then(() => setReady(true));
-  }, [lang]);
+  const ready = useAnswer({ about: [lang], ask: () => phraseStore.load(lang).then(() => true) }) ?? false;
   useLayoutEffect(onResize, [ready]);
   // A sentence of one word is not a phrase to save (a phrase has two words or more): it has no level.
   const single = !phrase.saved && phrase.words.length < 2;

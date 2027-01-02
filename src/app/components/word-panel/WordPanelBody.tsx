@@ -39,6 +39,7 @@ import { joinedParticles } from '../../joined-particles';
 import { lowRow, withParticles, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-parts';
 import { joinedRow, joinedSplit } from './joined-row';
 import { useFormRow } from './use-form-row';
+import { useVerbParts } from './VerbPartsLine';
 import { useRememberedDefinition } from './use-remembered-definition';
 import { ignoredAsName, ignoredInFocus } from '../../ignored-here';
 import { wordLookedUp } from '../../translation-invite';
@@ -152,7 +153,9 @@ export function WordPanelBody(props: {
   const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null, lowGuess, shownAsName);
   // The parts row (WP1): not for a word the reader knows, whose parts they need no help with.
   // Neither waits for the dictionary: the family file is on the device (walkthrough, root cause 2).
-  const wordParts = useWordParts(lang, low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
+  const takenApart = low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null;
+  const wordParts = useWordParts(lang, takenApart);
+  const verbParts = useVerbParts(lang, takenApart);
   // A verb in another form says what the form adds, as Japanese and Korean endings do (word panel family round, 17 Dec):
   // only where the word has no row of its own, and only on the word's own line, not an expression's.
   // A word with other words written onto it names them (joined-row.ts); its own form is read without them.
@@ -187,6 +190,7 @@ export function WordPanelBody(props: {
       name,
       actions: { say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } },
       parts,
+      verbParts,
       senses,
       asksHanja: hanjaToAsk ? { word: headword, hanja: hanjaToAsk } : null,
     });

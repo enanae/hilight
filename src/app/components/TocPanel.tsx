@@ -26,6 +26,7 @@ import { scrollWithin } from '../scroll-within';
 import { CHAPTER_WORDS } from '../../text/chapter-words';
 import { useKeptInView } from './use-kept-in-view';
 import { PLACE_NAMES } from '../place-names';
+import { useAnswer } from '../use-answer';
 
 /** A table of contents with at most this many entries, nested ones included, opens fully expanded. */
 const SMALL_TOC = 60;
@@ -233,17 +234,15 @@ export function TocPanel() {
 function useCoverBehind(book: Book | null, toc: TocItem[], path: number[] | null, section: number): boolean {
   const at = path ? entryAt(toc, path)?.location?.sectionIndex : undefined;
   const earlier = book !== null && at !== undefined && at < section ? at : null;
-  const [empty, setEmpty] = useState<{ book: Book; at: number; empty: boolean } | null>(null);
-  useEffect(() => {
-    if (earlier === null || !book) return;
-    let stale = false;
-    void Promise.resolve()
-      .then(() => book.textBlocks(earlier))
-      .then((blocks) => !stale && setEmpty({ book, at: earlier, empty: blocks.length === 0 }))
-      .catch(() => {});
-    return () => void (stale = true);
-  }, [book, earlier]);
-  return earlier !== null && empty?.book === book && empty.at === earlier && empty.empty;
+  return useAnswer({ about: [book, earlier], ask: book && earlier !== null ? () => hasNoText(book, earlier) : null }) ?? false;
+}
+
+async function hasNoText(book: Book, section: number): Promise<boolean> {
+  try {
+    return (await book.textBlocks(section)).length === 0;
+  } catch {
+    return false;
+  }
 }
 
 function entryAt(items: TocItem[], path: number[]): TocItem | undefined {

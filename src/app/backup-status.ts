@@ -1,11 +1,11 @@
 /** When the reader last backed up and what is only on this device since, in sentences (Settings, Data). */
-import { useEffect, useState } from 'preact/hooks';
 import { deviceNoun } from '../device-kind';
 import { storedNotes } from '../notes/store';
 import { changesSinceBackup, countsText, lastCopySaved, savedChanges } from './backup-tally';
 import { backupNotes } from './backup-settings';
 import { dayName, isSameDay } from '../days';
 import { formatCount } from './format';
+import { useAnswer } from './use-answer';
 
 /** "Your last backup was on Wednesday 16 December." */
 export function lastBackupLine(now = Date.now()): string {
@@ -34,18 +34,7 @@ export function sinceBackupLine(words: number | null): string | null {
 
 /** How many notes the reader has written, or null while they are counted. */
 export function useNoteCount(): number | null {
-  const [count, setCount] = useState<number | null>(null);
-  useEffect(() => {
-    let live = true;
-    void storedNotes().then(
-      (notes) => live && setCount(notes.length),
-      () => live && setCount(0),
-    );
-    return () => {
-      live = false;
-    };
-  }, []);
-  return count;
+  return useAnswer({ about: [], ask: () => storedNotes().then((notes) => notes.length, () => 0) }) ?? null;
 }
 
 /** What a backup made now would hold, for the sentences that promise it: notes only when there are some and they are included. */

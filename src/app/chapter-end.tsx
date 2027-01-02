@@ -83,7 +83,7 @@ import { bookIdOf, currentSitting, openDiary, sittings, phrasesOf } from './diar
 import { PanelWord } from './components/vocab/PanelWord';
 import { PhraseName } from './components/vocab/PhraseName';
 import { dateSaid, daysRead, daysReadSaid, levelsThen } from '../diary/then-levels';
-import { firstPageOf, type PagePiece } from './first-page';
+import { firstPageOf } from './first-page';
 import type { StoryEdge } from './book-reading';
 import { PanelTapHint } from './components/vocab/PanelTapHint';
 import { UndoMarks } from './components/diary/UndoMarks';
@@ -93,6 +93,7 @@ import { formsToAsk, leaveFormsApart, matchFormsAt } from './forms-apart';
 import { bookText } from '../text/script';
 import { useArrivesAfterWait } from './use-arrives-after-wait';
 import { holdPlace } from './keep-under-finger';
+import { useAnswer } from './use-answer';
 
 /**
  * The book runs to the left (right-to-left text, vertical text): an arrow on the way on points left, as "Go on to … ←"
@@ -190,15 +191,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
   const lang = language.value;
   const book = reader.book.peek();
   // Undefined while the chapter after this one is looked for; null at the end of the book.
-  const [ahead, setAhead] = useState<PagesAhead | null | undefined>(undefined);
-  useEffect(() => {
-    if (!book) return;
-    let live = true;
-    void nextChapter(book, lang, sectionIndex).then((found) => live && setAhead(found));
-    return () => {
-      live = false;
-    };
-  }, [sectionIndex, lang]);
+  const ahead = useAnswer({ about: [book, sectionIndex, lang], isLong: true, ask: book && (() => nextChapter(book, lang, sectionIndex)) });
   const counted = useUnmarked();
   const questions = useSignal(0);
   // Drawn whole once the next chapter is found and the words are counted, and faded in when that took a while: before,
@@ -1447,14 +1440,7 @@ function FirstPageThenToday({ book, since }: { book: Book; since: number | null 
   const lang = language.value;
   const edges = storyEdges.value;
   settledVocabularyVersion.value;
-  const [page, setPage] = useState<PagePiece[] | null>(null);
-  useEffect(() => {
-    let live = true;
-    void firstPageOf(book, lang, edges?.start ?? null).then((pieces) => live && setPage(pieces), () => live && setPage([]));
-    return () => {
-      live = false;
-    };
-  }, [book, lang, edges?.start]);
+  const page = useAnswer({ about: [book, lang], again: [edges?.start], isLong: true, ask: () => firstPageOf(book, lang, edges?.start ?? null).catch(() => []) });
   const config = levels.value;
   const bookSittings = sittingsOf(sittings.value, lang, bookIdOf(book));
   const opened = since ?? bookSittings.at(-1)?.start ?? null;

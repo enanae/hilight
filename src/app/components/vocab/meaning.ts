@@ -5,7 +5,7 @@
  * mockup); and the entry's full definition, looked up when the entry opens.
  */
 import type { RefObject } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { keptDefinition, peekDefinition } from '../../../dictionary/definition-memory';
 import { lookupWord } from '../../../dictionary/lookup';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
@@ -17,6 +17,7 @@ import { definitionOf, firstUsuallyMeant, isRarelyMeant, type WordShown } from '
 import { defineGroups, flatSenses } from './define-groups';
 import { useWordTypes, type WordTypes } from '../../../dictionary/word-types';
 import { deviceSaysOffline } from '../../../dictionary/network';
+import { useAnswer } from '../../use-answer';
 
 /** A gloss longer than this is cut at its last comma or space before it. */
 const GLOSS_MAX = 32;
@@ -205,15 +206,13 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
 
 /** The word's definition, looked up (from the cache when it has it); `attempt` above 0 looks it up online again. Null while it loads. */
 export function useLookup(language: string, word: string, attempt: number): LookupResult | null {
-  const [result, setResult] = useState<LookupResult | null>(() => {
-    const entry = peekDefinition(language, word);
-    return entry ? { ok: true, entry } : null;
+  const found = useAnswer({
+    about: [language, word, attempt],
+    ask: (signal) => lookupWord(language, word, { fresh: attempt > 0, signal }).then((result) => withCompoundEntry(word, result)),
   });
-  useEffect(() => {
-    const controller = new AbortController();
-    if (attempt > 0) setResult(null);
-    void lookupWord(language, word, { fresh: attempt > 0, signal: controller.signal }).then((found) => controller.signal.aborted || setResult(withCompoundEntry(word, found)));
-    return () => controller.abort();
+  const kept = useMemo<LookupResult | null>(() => {
+    const entry = attempt > 0 ? null : peekDefinition(language, word);
+    return entry && { ok: true, entry };
   }, [language, word, attempt]);
-  return result;
+  return found ?? kept;
 }

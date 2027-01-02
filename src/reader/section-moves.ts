@@ -3,7 +3,6 @@
  * next one ahead. What showing a section does to the page is reader.ts's render; what counts as the latest move is
  * open-section.ts's.
  */
-import type { ReadonlySignal, Signal } from '@preact/signals-core';
 import { whenIdle } from '../browser-turns';
 import type { Book } from '../types';
 import { turnChapter } from './chapter-turn';
@@ -25,12 +24,8 @@ type Target = number | null | Promise<number | null>;
 
 interface Page {
   open: OpenSection;
-  book: ReadonlySignal<Book | null>;
-  sectionIndex: Signal<number>;
-  busy: Signal<boolean>;
-  vertical: ReadonlySignal<boolean>;
   search: Pick<SectionSearch, 'withWords'>;
-  part: Pick<ShownPart, 'words' | 'onScreen' | 'update'>;
+  part: Pick<ShownPart, 'onScreen' | 'update'>;
   place: Pick<PagePlace, 'laidOut' | 'release' | 'scrollToStartOf' | 'holdPlace'>;
   /** Notes which section is asked for, until it is shown (on-screen.ts), and passes its number on. */
   goingTo(target: Target, arrival: Arrival): Target;
@@ -55,19 +50,21 @@ export interface SectionMoves {
    * not the book's files, which skipped ten stories of one book at once (bug check, 4 Dec). Returns whether it moved.
    */
   stepPart(dir: 1 | -1): boolean;
+  /** To the next part of the section on screen, or else to the next section. */
+  next(): Promise<void>;
 }
 
-export function createSectionMoves({ open, book, sectionIndex, busy, vertical, search, part, place, goingTo, drawFrame, render, whenMarked, updateProgress }: Page): SectionMoves {
+export function createSectionMoves({ open, search, part, place, goingTo, drawFrame, render, whenMarked, updateProgress }: Page): SectionMoves {
   /** The next / previous section press being loaded; a second press meanwhile does nothing. */
   let stepping: Promise<void> | null = null;
 
   async function show(target: Target, arrival: Arrival): Promise<boolean> {
-    const b = book.value;
+    const b = open.book.value;
     if (!b) return false;
     open.jumped();
     const token = open.beginMove();
     const going = goingTo(target, arrival);
-    busy.value = true;
+    open.busy.value = true;
     try {
       // The dimmed page and the pressed control are drawn before the work starts: a long section's
       // work fills the main thread, and nothing would show that the press was taken until it ends.
@@ -83,15 +80,15 @@ export function createSectionMoves({ open, book, sectionIndex, busy, vertical, s
         await drawFrame();
         if (!open.isLatest(token)) return false;
       }
-      const before = open.shown ? sectionIndex.value : null;
+      const before = open.shown ? open.sectionIndex.value : null;
       open.show({ section, arrival, long });
-      sectionIndex.value = index;
+      open.sectionIndex.value = index;
       render();
-      if (before !== null && Math.abs(index - before) === 1 && open.screen && place.laidOut()) turnChapter(open.screen.view.content, open.screen.scroller, vertical.value);
+      if (before !== null && Math.abs(index - before) === 1 && open.screen && place.laidOut()) turnChapter(open.screen.view.content, open.screen.scroller, open.vertical.value);
       readAhead(b, index, token);
       return true;
     } finally {
-      if (open.isLatest(token)) busy.value = false;
+      if (open.isLatest(token)) open.busy.value = false;
     }
   }
 
@@ -104,13 +101,13 @@ export function createSectionMoves({ open, book, sectionIndex, busy, vertical, s
     void whenMarked()
       .then(() => whenIdle())
       .then(() => {
-        if (open.isLatest(token) && book.value === b) void b.section(index + 1).catch(() => {});
+        if (open.isLatest(token) && open.book.value === b) void b.section(index + 1).catch(() => {});
       });
   }
 
   function stepPart(dir: 1 | -1): boolean {
-    const { spans, parts } = part.words();
-    if (!open.screen || busy.value || parts.length < 2) return false;
+    const { spans, parts } = open.words;
+    if (!open.screen || open.busy.value || parts.length < 2) return false;
     const beside = parts[part.onScreen() + dir];
     if (!beside) return false;
     const target = beside.start ?? spans[beside.from];
@@ -127,7 +124,7 @@ export function createSectionMoves({ open, book, sectionIndex, busy, vertical, s
 
   function step(dir: 1 | -1, arrival: Arrival = dir === 1 ? 'top' : 'bottom'): Promise<void> {
     if (stepping) return stepping;
-    const loading = show(search.withWords(sectionIndex.value + dir, dir), arrival).then(() => {});
+    const loading = show(search.withWords(open.sectionIndex.value + dir, dir), arrival).then(() => {});
     stepping = loading;
     const done = () => {
       if (stepping === loading) stepping = null;
@@ -136,5 +133,7 @@ export function createSectionMoves({ open, book, sectionIndex, busy, vertical, s
     return loading;
   }
 
-  return { show, step, stepPart };
+  const next = (): Promise<void> => (stepPart(1) ? Promise.resolve() : step(1));
+
+  return { show, step, stepPart, next };
 }

@@ -48,3 +48,7 @@ script where the two differ. Only common words were kept, in the order of how of
 Chinese by the word counts in words/zh.txt.gz (see its own notice); for Japanese by the word list of
 wordfreq (Robyn Speer, https://github.com/rspeer/wordfreq, data CC BY-SA 4.0), of which only the order of
 the words was used; neither list is part of these files. Built by tools/build-character-families.mjs.
+
+Ukrainian, Russian and Polish (uk.json.gz, ru.json.gz, pl.json.gz) also say which verb a finished (perfective) verb is
+the finished form of (випити: пити): the partners that Wiktionary names in the headings of its verbs, one chosen where
+it names several, and those found wrong left out. Built by tools/verb-partners.mjs. Licence as above, CC BY-SA 4.0.

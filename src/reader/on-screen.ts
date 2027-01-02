@@ -1,28 +1,24 @@
 /** What of the shown section is on screen: its words, the share of its text, and the place to keep for coming back. */
+import type { OpenSection } from './open-section';
 import type { PagePlace } from './page-place';
 import type { Arrival } from './place-host';
 import type { ReadingPlace, ScreenSpan } from './reader';
 import { insideBox } from './screen-words';
-import type { createSectionWordIndex, SectionWords } from './section-word-index';
+import type { SectionWordIndex } from './section-word-index';
 
 interface Options {
-  shown: () => { scroller: HTMLElement; view: { content: HTMLElement } } | null;
-  /** How the shown section was opened, or null with no section. */
-  arrival: () => Arrival | null;
-  sectionIndex: () => number;
-  busy: () => boolean;
-  parts: () => SectionWords['parts'];
-  index: Pick<ReturnType<typeof createSectionWordIndex>, 'shownSpans' | 'markedOffsets' | 'offsetOf'>;
+  open: OpenSection;
+  index: Pick<SectionWordIndex, 'shownSpans' | 'markedOffsets' | 'offsetOf'>;
   place: Pick<PagePlace, 'firstVisibleWord' | 'firstWordOffset' | 'firstWordShift' | 'scrollFraction' | 'atSectionStart' | 'atSectionEnd'>;
   /** Whether the box above the first paragraph (lead-row.ts) is shown. */
   leadShown: () => boolean;
 }
 
-export function createOnScreen({ shown, arrival, sectionIndex, busy, parts, index, place, leadShown }: Options) {
+export function createOnScreen({ open, index, place, leadShown }: Options) {
   const { shownSpans, markedOffsets, offsetOf } = index;
 
   function words(): { span: HTMLElement; at: number }[] {
-    const screen = shown();
+    const screen = open.screen;
     if (!screen) return [];
     const box = screen.scroller.getBoundingClientRect();
     if (box.width === 0 && box.height === 0) return [];
@@ -36,8 +32,8 @@ export function createOnScreen({ shown, arrival, sectionIndex, busy, parts, inde
 
   /** The first word's place in the text: read from the page only once the section on screen is the one counted, else where it was opened. */
   function firstWord(): { textOffset?: number | undefined; lineShift?: number | undefined } {
-    const opened = arrival();
-    if (opened !== null && shown() && !busy()) {
+    const opened = open.shown?.arrival ?? null;
+    if (opened !== null && open.screen && !open.busy.value) {
       const textOffset = place.firstWordOffset();
       return textOffset === undefined ? {} : { textOffset, lineShift: place.firstWordShift() };
     }
@@ -46,7 +42,7 @@ export function createOnScreen({ shown, arrival, sectionIndex, busy, parts, inde
 
   /** Whether the section's text ends with this word, but for its punctuation: false while its words are still being marked. */
   function endsWith(word: HTMLElement): boolean {
-    const content = shown()?.view.content;
+    const content = open.screen?.view.content;
     if (!content || !markedOffsets() || shownSpans().at(-1) !== word) return false;
     const after = content.ownerDocument.createRange();
     after.setStartAfter(word);
@@ -70,9 +66,9 @@ export function createOnScreen({ shown, arrival, sectionIndex, busy, parts, inde
 
     /** The place that will be shown once the section being loaded is there, or null when none is or the book is only being opened. */
     headedFor(): ReadingPlace | null {
-      if (!busy() || arrival() === null) return null;
+      if (!open.busy.value || !open.shown) return null;
       const { sectionIndex: going = null, arrival: to = 'top' } = asked ?? {};
-      if (going === null || going === sectionIndex()) return null;
+      if (going === null || going === open.sectionIndex.value) return null;
       if (typeof to === 'object' && 'fraction' in to) {
         const { fraction, ...at } = to;
         return { sectionIndex: going, scrollFraction: fraction, ...at };
@@ -88,7 +84,7 @@ export function createOnScreen({ shown, arrival, sectionIndex, busy, parts, inde
     },
 
     position(): ReadingPlace {
-      const kept: ReadingPlace = { sectionIndex: sectionIndex(), scrollFraction: place.scrollFraction() };
+      const kept: ReadingPlace = { sectionIndex: open.sectionIndex.value, scrollFraction: place.scrollFraction() };
       const { textOffset, lineShift } = firstWord();
       if (textOffset === undefined) return kept;
       kept.textOffset = textOffset;
@@ -97,8 +93,8 @@ export function createOnScreen({ shown, arrival, sectionIndex, busy, parts, inde
     },
 
     span(): ScreenSpan | null {
-      const screen = shown();
-      if (!screen || arrival() === null || busy()) return null;
+      const screen = open.screen;
+      if (!screen || !open.shown || open.busy.value) return null;
       const total = markedOffsets()?.total ?? screen.view.content.textContent?.length ?? 0;
       if (total === 0) return null;
       const share = (node: Node) => Math.min(1, offsetOf(node) / total);
@@ -108,8 +104,8 @@ export function createOnScreen({ shown, arrival, sectionIndex, busy, parts, inde
       if (!last && leadShown() && !place.atSectionEnd()) return null;
       const from = place.atSectionStart() || !first ? 0 : share(first);
       const to = place.atSectionEnd() || !last || endsWith(last) ? 1 : Math.min(1, (offsetOf(last) + (last.textContent?.length ?? 0)) / total);
-      const several = parts().length > 1 ? parts() : [];
-      return { sectionIndex: sectionIndex(), from, to: Math.max(from, to), parts: several.map(({ fragment, start }) => ({ fragment: fragment ?? null, from: start ? share(start) : 0 })) };
+      const several = open.words.parts.length > 1 ? open.words.parts : [];
+      return { sectionIndex: open.sectionIndex.value, from, to: Math.max(from, to), parts: several.map(({ fragment, start }) => ({ fragment: fragment ?? null, from: start ? share(start) : 0 })) };
     },
   };
 }
