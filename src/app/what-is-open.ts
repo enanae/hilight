@@ -69,6 +69,15 @@ export const practiceRoundWords = signal<readonly string[] | null>(null);
 const backToVocabulary = signal(false);
 
 /**
+ * Vocabulary is open again because Practice, which had come over it, was closed. It is there at once, and only Practice
+ * moves: it slid up as Practice slid down, with the page under both between them (the iPhone's films of 30 Dec 2026).
+ */
+export const vocabularyLayUnder = signal(false);
+effect(() => {
+  if (panel.value !== 'vocab') vocabularyLayUnder.value = false;
+});
+
+/**
  * Where the round was started: on Home, which offers Practice itself, so that a step back leads to Practice's start; or
  * beside the words it asks for, in Vocabulary or at a chapter's end, where the reader goes back to those.
  */
@@ -89,7 +98,9 @@ export function closePractice(): void {
   if (modal.value !== 'practice') return;
   const back = backToVocabulary.value;
   modal.value = null;
-  if (back) panel.value = 'vocab';
+  if (!back) return;
+  panel.value = 'vocab';
+  vocabularyLayUnder.value = true;
 }
 
 // Practice closed some other way (another place opened over it): the next opening is an ordinary one.

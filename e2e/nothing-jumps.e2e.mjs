@@ -234,3 +234,83 @@ export async function phoneVocabularyComesAndGoesAsOnePage(ctx) {
   await page.waitFor(() => window.__e2e.words().length > 0, { message: 'the book opened again' });
   await standsStill('comes in while the book is read', () => page.openPlace('Vocabulary'));
 }
+
+/** Vocabulary, open on a few words being learned, which it offers to practise. */
+async function vocabularyWithARound(page) {
+  await openWord(page, 250);
+  for (let i = 0; i < 6; i++) {
+    await page.key('2');
+    await pause(150);
+    await page.clickButton('Next word', { within: '.hl-popup', partial: true });
+    await pause(250);
+  }
+  await page.key('Escape');
+  await page.openPlace('Vocabulary');
+  await page.settled({ atLeast: 600 });
+}
+
+/** Practice opened on a round: first seen with its whole first card, also after the empty frame that stands there while its code is fetched (the iPhone's films of 30 Dec showed an empty page, half a card and the whole one). */
+export async function phoneARoundOpensOnItsWholeFirstCard(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await vocabularyWithARound(page);
+  const look = `() => { const place = document.querySelector('.practice-content'); const body = place?.querySelector('.frame-body'); if (!body?.querySelector('.practice') || getComputedStyle(place).opacity === '0' || getComputedStyle(body).opacity === '0') return null; return { word: body.querySelector('.practice-word') !== null, waits: body.querySelector('.practice-choices-waiting') !== null, start: place.textContent.includes('Choose words') }; }`;
+  for (const when of ['opened', 'opened after a reload']) {
+    const { seen } = await frames(page, look, () => page.clickButton('Practise ', { within: '#vocab-panel', partial: true }));
+    const pictures = seen.filter(Boolean);
+    assert.ok(pictures.length > 0, `${when}: Practice is seen`);
+    assert.deepEqual(pictures.find(({ word, waits, start }) => !word || waits || start), undefined, `${when}: no picture without the whole card`);
+    await page.reload();
+    await page.waitFor(() => window.__e2e.words().length > 0, { message: 'the book opened again' });
+    await page.openPlace('Vocabulary');
+    await page.waitFor(() => document.querySelector('#vocab-panel .vt-practise'), { message: 'the round in Vocabulary' });
+    await page.settled({ atLeast: 600 });
+  }
+}
+
+/** Practice started in Vocabulary comes up over it and goes back down off it: Vocabulary stands still under it (the iPhone's films of 30 Dec showed it slide, and the page under both). */
+export async function phoneVocabularyStandsStillUnderPractice(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await vocabularyWithARound(page);
+  const look = `() => { const list = document.querySelector('#vocab-panel'); const drawn = getComputedStyle(list); const place = document.querySelector('.modal[open]:not(.leaving)'); return { covered: Boolean(place && !place.matches('.card-moving, .not-ready')), going: document.querySelector('.modal.leaving') !== null, list: drawn.opacity !== '0' && drawn.visibility === 'visible' ? Math.round(list.getBoundingClientRect().top) : null }; }`;
+  const standsStill = (seen, when) => assert.deepEqual([...new Set(seen.filter(({ covered }) => !covered).map(({ list }) => list))], [0], `Vocabulary stands still as Practice ${when}`);
+  const opened = await frames(page, look, () => page.clickButton('Practise ', { within: '#vocab-panel', partial: true }));
+  standsStill(opened.seen, 'comes up');
+  assert.deepEqual(opened.seen.at(-1), { covered: true, going: false, list: null }, 'Vocabulary is closed under it');
+  const closed = await frames(page, look, () => page.clickButton('Close', { within: '.modal[open]' }));
+  assert.ok(closed.seen.some(({ going }) => going), 'Practice is seen going');
+  standsStill(closed.seen, 'goes down');
+}
+
+/** What the menu opens comes up over the menu, never over the bare page (the iPhone's films of 30 Dec showed the page for 4 pictures). */
+export async function phoneMenuStandsUntilWhatItOpensCoversIt(ctx) {
+  const page = await openBook(ctx, PHONE);
+  const look = `() => { const menu = document.querySelector('.tools-menu')?.getBoundingClientRect(); const tops = [...document.querySelectorAll('.modal[open]:not(.leaving) .frame-body, .toc-panel.open, .text-sheet.open')].map((box) => box.getBoundingClientRect().top); return { menu: menu ? Math.round(menu.top) : null, over: Math.round(Math.min(...tops, innerHeight)) }; }`;
+  for (const place of ['Sort words', 'Practice', 'Contents', 'Settings', 'Text']) {
+    await page.clickButton('Menu');
+    await page.settled({ atLeast: 400 });
+    const { menu } = await page.evaluate(`(${look})()`);
+    const { seen } = await frames(page, look, () => page.clickButton(place, { within: '.tools-menu' }));
+    const bare = seen.filter((picture) => picture.menu === null && picture.over > menu);
+    assert.equal(bare.length, 0, `${place}: ${bare.length} pictures of the bare page`);
+    assert.equal(seen.at(-1).menu, null, `${place}: the menu is gone under it`);
+    await page.key('Escape');
+    await page.settled({ atLeast: 600 });
+  }
+}
+
+/** Undo in Sort: the card is there at once, so that the next card's text never shows through the text that comes back. */
+export async function phoneUndoInSortCoversTheNextCard(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await page.openPlace('Sort words');
+  await page.settled({ atLeast: 600 });
+  await page.clickButton('Sort ', { partial: true, within: '.sort' });
+  await page.settled({ atLeast: 600 });
+  await page.clickButton('Learning', { within: '.sort-band, .sort-beside' });
+  await page.settled({ atLeast: 600 });
+  const look = `() => [...document.querySelectorAll('.sort-card:not(.under)')].map((card) => ({ back: card.classList.contains('came-back'), card: +getComputedStyle(card).opacity, text: +getComputedStyle(card.querySelector('.sort-card-text')).opacity }))`;
+  const undone = (await frames(page, look, () => page.clickButton('Undo', { partial: true }))).seen.flat().filter((card) => card.back);
+  assert.ok(undone.length > 0 && undone.every(({ card }) => card === 1), 'the card that comes back is whole from the first picture');
+  assert.ok(undone.some(({ text }) => text < 1), 'and its text fades in');
+  const closing = (await frames(page, look, () => page.key('Escape'))).seen.flat();
+  assert.ok(closing.every(({ card, text }) => card === 1 && text === 1), 'nothing fades in again as Sort closes');
+}

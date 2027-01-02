@@ -58,6 +58,7 @@ describe('PhraseTranslation before an on-device download', () => {
     language.value = 'nb';
     const card = () => render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} needsDownload={downloadUnasked('nb')} />);
     card();
+    fireEvent.click(await screen.findByText('Translate the sentence'));
     fireEvent.click(await screen.findByText('No thanks'));
     cleanup();
     const { container } = card();
