@@ -1,9 +1,13 @@
-/** How the reader's own word panel moves when something on it is put down, added or taken back: nothing jumps. */
+/**
+ * How the reader's own word panel moves when something on it is put down, added or taken back: nothing jumps. While it is
+ * read too, what is read ends at the levels all the way (`endAtTheLevels`, which use-top-edge.ts calls at Next word).
+ */
 import { beginChangingPanel } from '../../../own-word-panel';
 import { endGlide } from '../../../../glide';
+import { beginTogether, lowered } from '../../../on-its-way';
 import { reducedMotion } from '../../popup-place';
 import type { PartId } from '../../../../word-panel/parts';
-import { boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight, scrollingPart, showWhatIsHidden } from './on-panel';
+import { below, boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight, heightAtRest, scrollingPart, showWhatIsHidden } from './on-panel';
 
 /** Names what this file sets going, so that it stops nothing else. */
 const OURS = 'own-panel-moves';
@@ -92,13 +96,16 @@ function moveToPlaces(): void {
     const risen = was.box.top - popup.getBoundingClientRect().top;
     // All is measured before anything is set going, since a box is measured where it is drawn.
     const ways = waysOf(popup, was, layers, risen);
-    if (scrolling) goWithTheEdge(scrolling, ways[0]![1]);
+    const toLevels = ways[0]![1];
+    if (scrolling && Math.abs(toLevels) > 1) endAtTheLevels(scrolling, (element, drawn) => element.animate([drawn(toLevels), drawn(0)], GLIDES));
     slide(popup, risen);
     for (const [element, way] of ways) slide(element, way);
     closeLayers(popup, was, layers, risen);
-    if (!was.hasList) comeDown(openList());
   }
   if (fallen) fall(popup, elementsOf(fallen.id), fallen.from);
+  // The list is over the page, not in the panel.
+  const list = was.hasList || reducedMotion() ? undefined : comeDown(openList());
+  beginTogether([...movesOf(popup, (id) => id === OURS), ...(list ? [list] : [])]);
 }
 
 /**
@@ -111,20 +118,28 @@ function lookAtTheFootAgain(): void {
   requestAnimationFrame(() => nothing.remove());
 }
 
-function slide(element: HTMLElement, y: number): void {
-  if (Math.abs(y) > 1) element.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], GLIDES);
+function slide(element: HTMLElement, y: number): Animation | undefined {
+  return Math.abs(y) > 1 ? element.animate([lowered(y), { transform: 'none' }], GLIDES) : undefined;
 }
 
-/** What is read ends at the levels under it all the way, which come from `px` further down. The button that says there is more stays at that edge. */
-function goWithTheEdge(scrolling: HTMLElement, px: number): void {
-  slide(scrolling.nextElementSibling as HTMLElement, px);
-  if (px < 1) return;
-  const { scrollHeight, clientHeight, scrollTop, offsetHeight } = scrolling;
-  // At the end of its text there is nothing under the edge to show.
-  const less = Math.min(px, scrollHeight - clientHeight - scrollTop);
-  const margin = parseFloat(getComputedStyle(scrolling).marginBottom);
-  const height = (more: number): Keyframe => ({ height: `${offsetHeight + more}px`, maxHeight: 'none', flexShrink: 0, marginBottom: `${margin - more}px` });
-  whileItMoves(scrolling.closest('.hl-popup-body')!, 'own-shows-more', scrolling.animate([height(less), height(0)], GLIDES), () => showWhatIsHidden(scrolling));
+/** What is `drawn` for each place on the way to 0, where a place is how far below its own the levels still are, in px. */
+type OnTheWay = (element: HTMLElement, drawn: (px: number) => Keyframe) => Animation;
+
+/**
+ * What is read ends at the levels under it all the way, also while they are not in their place yet, and the button that
+ * says there is more stays at that edge.
+ */
+export function endAtTheLevels(scrolling: HTMLElement, go: OnTheWay): Animation[] {
+  showWhatIsHidden(scrolling);
+  // At the end of its text there is nothing under the edge to show. The space under it is as wide as above it, and that is not on its way.
+  const [height, most] = [heightAtRest(scrolling), below(scrolling)];
+  const margin = parseFloat(getComputedStyle(scrolling).marginTop);
+  const text = go(scrolling, (px) => {
+    const more = Math.max(-height, Math.min(px, most));
+    return { height: `${height + more}px`, maxHeight: 'none', flexShrink: 0, marginBottom: `${margin - more}px` };
+  });
+  whileItMoves(scrolling.closest('.hl-popup-body')!, 'own-shows-more', text);
+  return [text, go(scrolling.nextElementSibling as HTMLElement, lowered)];
 }
 
 const isSheet = (popup: HTMLElement): boolean => popup.classList.contains('hl-popup-sheet');
@@ -144,8 +159,8 @@ function closeLayers(popup: HTMLElement, was: Standing, now: Standing['layers'],
 }
 
 /** A list comes down from the edge of the screen as the panel under it makes room, and is never over it. */
-function comeDown(list: HTMLElement | null): void {
-  if (list) slide(list, -list.getBoundingClientRect().bottom);
+function comeDown(list: HTMLElement | null): Animation | undefined {
+  return list ? slide(list, -list.getBoundingClientRect().bottom) : undefined;
 }
 
 /** What was closed is drawn until it is out of sight, behind the bar or under the edge of the screen. */
@@ -184,13 +199,11 @@ function fall(popup: HTMLElement, elements: readonly HTMLElement[], from: DOMRec
 const newest = new WeakMap<Element, Animation>();
 
 /** A browser tells that a move was cancelled in the next frame, when another one can be on its way. */
-function whileItMoves(element: Element, name: 'own-falls' | 'own-shows-more', move: Animation, whenThere: () => void = () => {}): void {
+function whileItMoves(element: Element, name: 'own-falls' | 'own-shows-more', move: Animation): void {
   newest.set(element, move);
   element.classList.add(name);
   move.onfinish = move.oncancel = () => {
-    if (newest.get(element) !== move) return;
-    element.classList.remove(name);
-    whenThere();
+    if (newest.get(element) === move) element.classList.remove(name);
   };
 }
 
@@ -213,8 +226,10 @@ export function shake(elements: readonly HTMLElement[]): void {
   for (const one of elements) one.animate({ translate: ['0', '-6px', '5px', '-4px', '3px', '0'] }, SHAKES);
 }
 
+const movesOf = (popup: HTMLElement, isOne: (id: string) => boolean): Animation[] => popup.getAnimations({ subtree: true }).filter(({ id }) => isOne(id));
+
 function stop(popup: HTMLElement, isOne: (id: string) => boolean): void {
-  for (const one of popup.getAnimations({ subtree: true })) if (isOne(one.id)) one.cancel();
+  for (const one of movesOf(popup, isOne)) one.cancel();
 }
 
 /** Nothing is tilted once a hand is on the panel, so what is pressed is where it is seen. */

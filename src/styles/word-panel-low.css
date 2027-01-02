@@ -46,7 +46,8 @@
 .word-panel-low-sheet[data-edge-moves]::after {
   content: '';
   position: absolute;
-  z-index: -1;
+  /* Under what the panel holds, which can be under the levels itself (own-word-panel.css). */
+  z-index: -2;
   background: var(--panel-head);
 }
 .word-panel-low-sheet[data-edge-moves]::after {
