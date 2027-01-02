@@ -17,7 +17,7 @@ import { DefinitionText } from '../../BookPieces';
 import { ListsPicker } from '../../ListsPicker';
 import { PhraseTranslation } from '../../PhraseTranslation';
 import { ListenButton, TimesInBook, timesSaid } from '../LowButtons';
-import { DefinitionOnLine, FormFacts, hasParts, LateOffers, NameButton, onItsLine, PartsOfWord, PhraseHere, showsForm, showsParts, WordOnLine, type WordShown } from '../LowLine';
+import { DefinitionOnLine, factsBesideParts, FormFacts, hasParts, LateOffers, NameButton, onItsLine, PartsOfWord, PhraseHere, showsForm, showsParts, WordOnLine, type WordShown } from '../LowLine';
 import { giveWordLevel, LevelRow, useWordLevel } from '../PanelControls';
 import { WordNote } from '../WordNote';
 import { beginEditing } from './moves-on-screen';
@@ -98,7 +98,8 @@ function onLine(id: PartId, on: (id: PartId) => boolean, shown: WordShown): JSX.
   if (id === 'definition') return <DefinitionOnLine shown={shown} />;
   if (id === 'word') return <WordOnLine shown={shown} article={on('article')} />;
   if (onItsLine(shown).run !== null) return null;
-  if (id === 'dictionaryForm') return <FormFacts facts={on('article') ? shown.facts : { ...shown.facts, article: null }} lang={shown.lang} showsBase={showsForm(shown)} />;
+  const facts = on('wordParts') ? factsBesideParts(shown) : shown.facts;
+  if (id === 'dictionaryForm') return <FormFacts facts={on('article') ? facts : { ...facts, article: null }} lang={shown.lang} showsBase={showsForm(shown)} />;
   return id === 'times' ? <Times /> : null;
 }
 

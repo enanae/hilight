@@ -176,7 +176,7 @@ export function WordPanelBody(props: {
     return low.draw({
       word: popup.joined ?? printed,
       lang,
-      facts: { ...facts, ...head, after: verbParts ? null : head.after, hanja: shownHanja(popup.hanja, head.hanja ?? fileHanja) },
+      facts: { ...facts, ...head, hanja: shownHanja(popup.hanja, head.hanja ?? fileHanja) },
       result,
       sense: machine ? null : sense,
       ownSense: inExpression ? own.sense : null,

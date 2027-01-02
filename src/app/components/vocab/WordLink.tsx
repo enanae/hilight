@@ -11,13 +11,13 @@ interface Props {
   word: string;
   language: string;
   /** The word is in the open book. */
-  inBook?: boolean;
+  inBook: boolean;
   /** The word whose page this is. */
   current?: boolean;
   onOpen(word: string): void;
 }
 
-export function WordLink({ word, language, inBook = false, current = false, onOpen }: Props): JSX.Element {
+export function WordLink({ word, language, inBook, current = false, onOpen }: Props): JSX.Element {
   const level = vocabulary.level(language, word);
   const open = (event?: Event) => {
     event?.stopPropagation();

@@ -25,6 +25,7 @@ import { WordPartsLine } from './WordPartsLine';
 import { VerbPartsLine } from './VerbPartsLine';
 import type { ShownParts } from './use-word-parts';
 import type { VerbParts } from '../../../families/verb-parts';
+import { openBookWords } from '../../book-words';
 import { openFromCard } from '../../word-in-vocabulary';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { ListsPicker } from '../ListsPicker';
@@ -132,7 +133,7 @@ export interface WordShown {
 }
 
 export function LowLine(shown: WordShown): JSX.Element {
-  const { word, lang, facts, onVocabulary, name, actions = null } = shown;
+  const { word, lang, onVocabulary, name, actions = null } = shown;
   const { run } = onItsLine(shown);
   return (
     // The book's size, which the word and its definition follow at the larger text sizes (focus group, 9 Dec).
@@ -142,7 +143,7 @@ export function LowLine(shown: WordShown): JSX.Element {
           <WordOnLine shown={shown} />
           {/* Beside the word it says, as on the computer's word card (word panel focus group, 9 Dec). */}
           {actions && <ListenButton say={run ?? actions.say} lang={lang} />}
-          {run === null && <FormFacts facts={facts} lang={lang} showsBase={showsForm(shown)} />}
+          {run === null && <FormFacts facts={factsBesideParts(shown)} lang={lang} showsBase={showsForm(shown)} />}
           <DefinitionOnLine shown={shown} />
         </LineRow>
         {/* With a row of buttons under the line, Open in Vocabulary ends that row and the line keeps its whole width for the
@@ -202,20 +203,24 @@ export function onItsLine({ name, sense, machine, result, covered, marked, expre
 export const showsForm = (shown: WordShown): boolean => !onItsLine(shown).card && !shown.marked;
 
 /**
- * One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
- * dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec).
+ * Under the line, either the name or the word's parts: the name comes first, as its choice is asked of the reader. The
+ * parts can be two rows: what the word's form adds, and what a finished verb is made of. The word's other dictionary form
+ * is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec).
  * A word with no definition (asked "Is it a name?" on the line) keeps it: its grammar is all the help it has.
  */
 export const showsParts = (shown: WordShown): boolean => hasParts(shown) && (!shown.name || shown.name.kind === 'word') && !shown.expression && !shown.marked;
 
 export const hasParts = ({ parts, verbParts }: WordShown): boolean => !!(parts ?? verbParts);
 
+/** The facts on the line where the word's parts are drawn under it: a Polish verb's partner is in them already. */
+export const factsBesideParts = (shown: WordShown): LowFacts => (showsParts(shown) && shown.verbParts ? { ...shown.facts, after: null } : shown.facts);
+
 /** What the word is made of: its parts or endings, and for a finished Slavic verb the ongoing one. */
 export function PartsOfWord({ shown: { parts, verbParts, lang } }: { shown: WordShown }): JSX.Element {
   return (
     <>
       {parts && <WordPartsLine parts={parts} lang={lang} />}
-      {verbParts && <VerbPartsLine parts={verbParts} lang={lang} onOpen={openFromCard} />}
+      {verbParts && <VerbPartsLine parts={verbParts} lang={lang} inBook={openBookWords()?.has(verbParts.verb) === true} onOpen={openFromCard} />}
     </>
   );
 }

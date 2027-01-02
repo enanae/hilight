@@ -72,8 +72,15 @@ export async function laptopFinishedVerbOnItsVocabularyPage(ctx) {
   assert.equal(await lineIn(page, '#vocab-panel'), LINES['сховався']);
   await page.settled({ atLeast: 500 });
   await picture(page, 'laptop-page');
+  const openTab = () => page.evaluate(() => document.querySelector('#vocab-panel [role="tab"][aria-selected="true"]')?.textContent.trim());
+  const before = await openTab();
   await page.clickButton('Open ховати', { within: '#vocab-panel .verb-parts' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-word')?.textContent === 'ховати' || null, { message: 'the page of ховати' });
+  await page.settled({ atLeast: 400 });
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('#vocab-panel .verb-parts') || null, { message: 'the page of сховатися again' });
+  assert.ok(before);
+  assert.equal(await openTab(), before, 'Back comes to the tab that was open');
   await page.close();
 }
 

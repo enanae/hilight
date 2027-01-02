@@ -19,7 +19,7 @@ export function useVerbParts(language: string, word: string | null): VerbParts |
   return wanted && data ? verbParts(data, word) : null;
 }
 
-export function VerbPartsLine({ parts, lang, onOpen, class: extra }: { parts: VerbParts; lang: string; onOpen(word: string): void; class?: string }): JSX.Element {
+export function VerbPartsLine({ parts, lang, inBook, onOpen, class: extra }: { parts: VerbParts; lang: string; inBook: boolean; onOpen(word: string): void; class?: string }): JSX.Element {
   const piece = (text: string, says: string) => (
     <>
       <span class="book-lang" lang={lang}>
@@ -30,7 +30,7 @@ export function VerbPartsLine({ parts, lang, onOpen, class: extra }: { parts: Ve
   );
   const verb = (
     <>
-      <WordLink word={parts.verb} language={lang} onOpen={onOpen} />{' '}
+      <WordLink word={parts.verb} language={lang} inBook={inBook} onOpen={onOpen} />{' '}
       {parts.pronoun && (
         <span class="book-lang" lang={lang}>
           {parts.pronoun}

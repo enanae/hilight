@@ -56,7 +56,6 @@ const YOURSELF = {
   pl: '',
 };
 
-const RARE = new Set(['obsolete', 'archaic', 'dated', 'dialectal', 'colloquial', 'rare', 'nonstandard', 'regional', 'proscribed']);
 const PARTNER_TAGS = new Set(['suppletive', 'usually', 'especially']);
 const SMALL_WORDS = new Set('to the a an of or and in on by for with something someone somebody be get make oneself one up out off away'.split(' '));
 

@@ -56,6 +56,7 @@ describe('what a finished verb is made of', () => {
   it('can be said in plain text', () => {
     expect(verbPartsText(verbParts(ukrainian, 'сховатися')!)).toBe('с- + ховати + -ся');
     expect(verbPartsText(verbParts(ukrainian, 'взяти')!)).toBe('form of брати');
+    expect(verbPartsText(verbParts(polish, 'rozejrzeć')!)).toBe('form of rozglądać się');
   });
 
   it('has only verbs that are not their own partner', () => {
