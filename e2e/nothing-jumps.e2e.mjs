@@ -283,8 +283,8 @@ export async function phoneVocabularyComesInWithItsDefinitions(ctx) {
   await page.key('Escape');
   await page.settled({ atLeast: 600 });
   await page.openPlace('Vocabulary');
-  // The rows in sight, and those of them that say what their word means.
-  const look = `() => { const rows = [...document.querySelectorAll('#vocab-panel .vb-row')].filter((row) => row.getBoundingClientRect().top < innerHeight); return { rows: rows.length, defined: rows.filter((row) => row.querySelector('.vb-row-gloss').textContent).length }; }`;
+  // The rows in sight once the list is shown, and those of them that say what their word means.
+  const look = `() => { const rows = [...document.querySelectorAll('#vocab-panel:not(.not-ready) .vb-row')].filter((row) => row.getBoundingClientRect().top < innerHeight); return { rows: rows.length, defined: rows.filter((row) => row.querySelector('.vb-row-gloss').textContent).length }; }`;
   await page.waitFor(() => { const rows = [...document.querySelectorAll('#vocab-panel .vb-row-gloss')]; return rows.length > 0 && rows.every((gloss) => gloss.textContent); }, { message: 'every definition' });
   await page.reload();
   await page.waitFor(() => window.__e2e.words().length > 0);

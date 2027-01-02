@@ -65,10 +65,12 @@ it('a list that is moved to other rows as it opens waits for the definitions of 
   const answers: (() => void)[] = [];
   vi.mocked(readKeptDefinitions).mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
   const { rerender } = render(<List words={['ab']} />);
-  await act(async () => answers[0]!());
+  answers[0]!();
+  await passing(0);
   expect(screen.getByTestId('list').textContent).toBe('read');
   rerender(<List words={['zu']} />);
   expect(screen.getByTestId('list').textContent).toBe('waits');
-  await act(async () => answers[1]!());
+  answers[1]!();
+  await passing(0);
   expect(screen.getByTestId('list').textContent).toBe('read');
 });
