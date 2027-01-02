@@ -2,6 +2,9 @@
 
 /* --- The bar at the foot of the panel: a darker card that lies on it --- */
 .edit-panel-bar {
+  /* Settings that come up from under it, or go down behind it, are never over it. */
+  position: relative;
+  z-index: 1;
   flex: none;
   display: flex;
   align-items: center;
