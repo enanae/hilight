@@ -4,14 +4,13 @@
  * line with what is so now, and opens a page of its own.
  */
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
 import { deviceNoun } from '../../../device-kind';
 import { copySavedVersion, lastCopySaved } from '../../backup-tally';
 import { backupNotes, backupRemind } from '../../backup-settings';
 import { backupHolds, lastBackupLine, nothingToBackUp, sinceBackupLine, useNoteCount } from '../../backup-status';
 import type { SettingsPage } from '../../settings-book';
 import { sizeText } from '../../size-text';
-import { roomText, spaceUse, type SpaceUse } from '../../space';
+import { roomText, spaceUse } from '../../space';
 import { language, vocabularyVersion } from '../../state';
 import { totalWords, useWordsByLanguage } from '../../words-by-language';
 import { useLastChange } from '../copies/RecentChanges';
@@ -21,6 +20,7 @@ import { PlacedMessage } from '../PlacedMessage';
 import { backUp } from './BackupPages';
 import { looksUpOwnDictionary } from './DictionaryChoices';
 import { CardSection, FactRow, SmallAction } from './parts';
+import { useAnswer } from '../../use-answer';
 
 interface GoesTo {
   onGo(page: SettingsPage): void;
@@ -78,10 +78,7 @@ function BackupCard({ onGo }: GoesTo): JSX.Element {
 }
 
 function StorageRow({ onGo }: GoesTo): JSX.Element {
-  const [use, setUse] = useState<SpaceUse | null>(null);
-  useEffect(() => {
-    void spaceUse().then(setUse);
-  }, []);
+  const use = useAnswer({ about: [], ask: spaceUse });
   // The line keeps its room while the browser is asked, and where it does not say.
   const line = use ? `HiLight uses ${sizeText(use.usage)}. ${roomText(use)}` : `What HiLight keeps on this ${deviceNoun()}`;
   return <FactRow icon="storage" label="Storage" hint={line} onClick={() => onGo('storage')} />;

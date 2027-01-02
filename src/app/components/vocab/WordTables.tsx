@@ -9,7 +9,7 @@
  */
 import { readingDescriptionOf } from '../../../languages/reading/all';
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { useStartAgain } from '../../use-start-again';
 import type { AddressGroup, AddressWord } from '../../../languages/shape';
 import { familyWordsWith, spellingsOf } from '../../../vocab/address-words';
@@ -22,6 +22,7 @@ import { loadVietnameseWords, softerDoubleBase } from '../../../text/vietnamese-
 import { UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
 import { WordLink } from './WordLink';
+import { useAnswer } from '../../use-answer';
 
 /** How many nouns a counting word shows before "Show all": a screen's worth at 320 px. */
 const FIRST_NOUNS = 12;
@@ -58,23 +59,14 @@ export function WordTables(props: Shared & { word: string; definition: string | 
 }
 
 function useCountingWords(language: string): CountingWords | null {
-  const [lists, setLists] = useState<{ language: string; lists: CountingWords | null } | null>(null);
-  useEffect(() => {
-    if (!hasCountingWords(language)) return;
-    let live = true;
-    void loadCountingWords(language).then((found) => live && setLists({ language, lists: found }));
-    return () => void (live = false);
-  }, [language]);
-  return lists?.language === language ? lists.lists : null;
+  return useAnswer({ about: [language], ask: hasCountingWords(language) ? () => loadCountingWords(language) : null }) ?? null;
 }
 
 /** The word a doubled word doubles, and what the doubling adds: 看看 is 看; đo đỏ is đỏ. Null for any other word. */
 function useDoubled(language: string, word: string, definition: string | null): { base: string; meaning: string } | null {
   const saidTwice = readingDescriptionOf(language)?.wordPage?.saidTwice;
-  const [, setLoaded] = useState(0);
-  useEffect(() => {
-    if (saidTwice === 'softer') void loadVietnameseWords().then((fresh) => fresh && setLoaded((n) => n + 1));
-  }, [saidTwice]);
+  // Drawn anew once they are read.
+  useAnswer({ about: [saidTwice], ask: saidTwice === 'softer' ? loadVietnameseWords : null });
   if (saidTwice === 'a little') {
     const ending = doubledWord(word, definition ?? undefined);
     if (!ending) return null;
