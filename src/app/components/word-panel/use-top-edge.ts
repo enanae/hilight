@@ -31,6 +31,8 @@ export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): (
   /** The low panel's height when last seen, null while it is not one at rest, or is being arranged (own/moves-on-screen.ts). */
   const height = useRef<number | null>(null);
   const way = useRef(new OnItsWay());
+  /** The height of what is read on a panel of the reader's own, all of it. */
+  const textHeight = useRef(0);
 
   const rest = () => delete element.current?.dataset.edgeMoves;
   const stop = () => {
@@ -42,11 +44,17 @@ export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): (
     const el = element.current;
     const atRest = el !== null && lowShown && !isChangingPanel() && placement?.sheet && !placement.overKeyboard && !pose && !('settling' in el.dataset);
     const was = height.current;
+    const scrolling = el && scrollingPart(el);
+    const text = scrolling ? scrolling.firstElementChild!.getBoundingClientRect().height : 0;
+    // The part that scrolls has its height from the way it is on, and the panel with it, so that is given up where another
+    // word or a late text comes meanwhile: the panel goes on from there to the height it has now.
+    const goesElsewhere = way.current.isGoing && text !== textHeight.current;
+    textHeight.current = text;
+    if (goesElsewhere) scrolling?.getAnimations().forEach((one) => one.cancel());
     height.current = atRest ? el.getBoundingClientRect().height : null;
     if (height.current === null) return stop();
-    const scrolling = scrollingPart(el!);
     const read = [...el!.querySelectorAll(READ)];
-    if (was === null || Math.abs(height.current - was) < 0.5 || read.length === 0 || !canAnimate(el!)) return;
+    if (was === null || (Math.abs(height.current - was) < 0.5 && !goesElsewhere) || read.length === 0 || !canAnimate(el!)) return;
     // Its paper is a part of its own only while it moves (word-panel-low.css), so it is there before it is moved.
     el!.dataset.edgeMoves = '';
     way.current.go(

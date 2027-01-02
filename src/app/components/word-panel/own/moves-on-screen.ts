@@ -1,4 +1,7 @@
-/** How the reader's own word panel moves when something on it is put down, added or taken back: nothing jumps. */
+/**
+ * How the reader's own word panel moves when something on it is put down, added or taken back: nothing jumps. While it is
+ * read too, what is read ends at the levels all the way (`endAtTheLevels`, which use-top-edge.ts calls at Next word).
+ */
 import { beginChangingPanel } from '../../../own-word-panel';
 import { endGlide } from '../../../../glide';
 import { beginTogether, lowered } from '../../../on-its-way';

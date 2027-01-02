@@ -30,7 +30,8 @@ export class OnItsWay {
   /** `below`: how far below its new place it stood, in px (above it: less than 0). `draw` starts what is seen to
    *  move: everything is in its place then, so it is where to measure. */
   go(below: number, draw: (going: Spring) => Animation[], whenThere: () => void = () => {}): void {
-    const { value, speed } = this.going?.now() ?? { value: 0, speed: 0 };
+    // As far as it is drawn: a slow phone can begin to draw it long after it was asked to.
+    const { value, speed } = this.going?.after(Number(this.moves[0]!.currentTime ?? 0)) ?? { value: 0, speed: 0 };
     this.stop();
     this.going = new Spring(value + below, 0, speed);
     this.moves = draw(this.going);
@@ -39,6 +40,10 @@ export class OnItsWay {
       this.stop();
       whenThere();
     };
+  }
+
+  get isGoing(): boolean {
+    return this.going !== null;
   }
 
   /** At once in its place. */

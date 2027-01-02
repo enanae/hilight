@@ -384,6 +384,40 @@ export async function whatIsReadEndsAtTheLevelsAtNextAndPrevious(ctx) {
   assert.ok(withMore > 0, 'the panel went to another height with more to read');
 }
 
+/** On a slow phone the next word takes long to draw, and a text that came just after it made the panel jump to where it ought to have been (2 Jan 2027). */
+export async function theEdgeGoesOnFromWhereItIsDrawnOnASlowPhone(ctx) {
+  const [, ...levelsFirst] = PANEL.rows;
+  const page = await openOwn(ctx, { ...PANEL, rows: levelsFirst, shown: ['family'], more: { ...PANEL.more, shown: [] } }, { formTables: 'real', motion: true, height: 1000 });
+  await whenFull(page, ['family']);
+  // Until every text has come and the panel rests.
+  await wait(page, 1200);
+  const { jump, way, short } = await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const top = () => document.querySelector('.own-line').getBoundingClientRect().top;
+    const family = document.querySelector('.own-panel-info [data-panel-part="family"]');
+    const before = top();
+    family.style.paddingBottom = '90px';
+    // The panel has its new height, and nothing of its way there is drawn while the phone is busy.
+    await new Promise((resolve) => {
+      const watcher = new MutationObserver(() => resolve(watcher.disconnect()));
+      watcher.observe(window.__e2e.popup(), { attributeFilter: ['data-edge-moves'] });
+    });
+    const busyUntil = performance.now() + 80;
+    while (performance.now() < busyUntil);
+    family.style.paddingBottom = '100px';
+    await frame();
+    await frame();
+    const jump = before - top();
+    const height = () => window.__e2e.popup().offsetHeight;
+    const soon = height();
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    return { jump, way: before - top(), short: height() - soon };
+  });
+  assert.ok(way > 50, `the panel gets higher: ${way}`);
+  assert.equal(short, 0, 'it has its last height at once, also for a text that comes while it is on its way');
+  assert.ok(jump < way / 5, `it goes on from where it was drawn: a jump of ${jump} of ${way} px`);
+}
+
 /** One press with a finger, a slip of `by` px while it is down, and the time after it in which a second press belongs to it. */
 async function tap(page, { x, y }, by = 0) {
   await page.touch('touchStart', [{ x, y }]);
@@ -481,8 +515,8 @@ export async function onlyAPressOnTheTopItselfOpensMore(ctx) {
 }
 
 /** On a busy computer the family and the forms came after the press on More, and moved what it had opened (30 Dec 2026). */
-const whenFull = (page) =>
-  page.waitFor(() => ['family', 'forms'].every((id) => document.querySelector(`.own-panel-info [data-panel-part="${id}"]`)?.offsetHeight > 0), { message: 'the family and the forms on the panel' });
+const whenFull = (page, texts = ['family', 'forms']) =>
+  page.waitFor((ids) => ids.every((id) => document.querySelector(`.own-panel-info [data-panel-part="${id}"]`)?.offsetHeight > 0), { message: `${texts} on the panel` }, texts);
 const whenMoreIsOpen = (page) => page.waitFor(() => document.querySelector('.own-panel-more') !== null, { message: 'More open' });
 
 /** What is on its way is measured where it will stand. */
