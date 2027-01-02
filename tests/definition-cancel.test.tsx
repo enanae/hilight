@@ -18,6 +18,7 @@ vi.mock('../src/dictionary/lookup', () => ({
 
 const { defineWord, retryDefinition } = await import('../src/app/open-word');
 await import('../src/app/actions');
+const { tellFormTable } = await import('../src/forms/tables-in-use');
 const { definition, language } = await import('../src/app/state');
 const { WordSheet } = await import('../src/app/components/vocab/WordSheet');
 
@@ -60,6 +61,24 @@ describe('the popup lookup', () => {
     retryDefinition();
     expect(first?.aborted).toBe(true);
     expect(signals.get('hund')?.aborted).toBe(false);
+  });
+
+  it('is made again when the table of word forms arrives after a form was not found', () => {
+    defineWord(span('hunden'));
+    definition.value = { ...definition.value!, result: { ok: false, reason: 'not-found' } };
+    tellFormTable('de');
+    expect(definition.value.result).not.toBeNull();
+    tellFormTable('nb');
+    expect(definition.value.result).toBeNull();
+    expect(signals.get('hunden')?.aborted).toBe(false);
+  });
+
+  it('is not made again for a word whose definition is there', () => {
+    defineWord(span('hund'));
+    const found = { ok: true, entry: { word: 'hund' } } as LookupResult;
+    definition.value = { ...definition.value!, result: found };
+    tellFormTable('nb');
+    expect(definition.value.result).toBe(found);
   });
 });
 
