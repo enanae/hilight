@@ -2,7 +2,7 @@
   "branch": "claude/project-thread-sbrtps",
   "why": "Whether the start picture still gets darker for a moment in dark mode, and whether Continue reading slides the book up with its text on it (2 Jan 2027)",
   "runs": [
-    { "probe": "openings.js", "pack": "es-dark-nosw", "mac": "xcode-27" },
-    { "probe": "cards-move.js", "pack": "es-dark", "mac": "xcode-27" }
+    { "probe": "openings.js", "pack": "es-dark-nosw" },
+    { "probe": "cards-move.js", "pack": "es-dark" }
   ]
 }
