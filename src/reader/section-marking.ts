@@ -68,6 +68,8 @@ export interface SectionMarking {
   waits(word: Element): boolean;
   /** The word `step` goes to from `from` while paragraphs away from the screen are still to be split again: null when the way leads through one of them, or none is left. */
   beforeWaiting(from: Element, step: () => HTMLElement | null): HTMLElement | null;
+  /** The marking of the section's words, while it goes on in slices. */
+  job(): SlicedJob | null;
   /** The splitting again of the blocks away from the screen, while it runs. */
   behindJob(): SlicedJob | null;
   /** Put the blocks still to be split again on the page now; whether there were any. */
@@ -79,6 +81,8 @@ export interface SectionMarking {
 export function createSectionMarking(host: MarkingHost): SectionMarking {
   const { open } = host;
   const { vocabulary, chunks, slices } = host;
+  /** The words being wrapped in spans, a slice at a time. `open.marking` tells the other parts that it runs. */
+  let markJob: SlicedJob | null = null;
   /** What the marking job running now has left to mark (marking-left.ts). */
   let leftToMark: { job: SlicedJob; left: Marking } | null = null;
   /** The saved phrases being drawn again, block by block (rechunk). */
@@ -157,8 +161,8 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
   function stop(): void {
     behind.drop();
     splitAfterMarking = [];
-    open.markJob?.cancel();
-    open.markJob = null;
+    markJob?.cancel();
+    markJob = null;
     chunkJob?.cancel();
     chunkJob = null;
     open.spansByWord = new Map();
@@ -226,26 +230,26 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
     const { job, left } = markInSlices(rest, { afterScreen: runs.length - to, again, onePart: parts.length <= 1 }, mark, {
       ...slices,
       onProgress: (done) => {
-        if (open.markJob === job) open.markProgress.value = (to - from + done) / total;
+        if (markJob === job) open.markProgress.value = (to - from + done) / total;
       },
     });
-    open.markJob = job;
+    markJob = job;
     leftToMark = { job, left };
     void job.done.then(async (completed) => {
       // Counted once the whole section is laid out: the pages left are measured on it.
       await host.puttingBack();
-      if (open.markJob !== job) return;
-      open.markJob = null;
+      if (markJob !== job) return;
+      markJob = null;
       if (completed) host.marked();
     });
   }
 
   function finish(): boolean {
-    const job = open.markJob;
+    const job = markJob;
     if (!job) return false;
     const view = open.screen?.view;
     while (view?.putBack(Infinity));
-    open.markJob = null;
+    markJob = null;
     job.finish();
     return true;
   }
@@ -339,11 +343,12 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
       const to = behind.job() ? step() : null;
       return to && !behind.waitsBetween(from, to) ? to : null;
     },
+    job: () => markJob,
     behindJob: () => behind.job(),
     finishBehind,
     finish,
     finishChunks: () => chunkJob?.finish(),
     marksAtOnce,
-    left: () => (leftToMark?.job === open.markJob && open.markJob?.running ? leftToMark.left : null),
+    left: () => (leftToMark?.job === markJob && markJob?.running ? leftToMark.left : null),
   };
 }

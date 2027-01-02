@@ -10,7 +10,6 @@ import type { RowFrame } from './chapter-rows';
 import type { FarText } from './far-text';
 import type { Part } from './parts';
 import type { Arrival } from './place-host';
-import type { SlicedJob } from './slices';
 import type { VerticalPages } from './vertical-pages';
 
 /** The elements the text is read in: the section's view, the rows around it, and what scrolls them. */
@@ -41,19 +40,19 @@ export interface ShownIn {
 }
 
 export interface OpenSection {
-  /** The open book. Set by reader.ts. */
+  /** The open book. Set by reader.ts, which also puts every fact here back to none as the book is closed. */
   readonly book: Signal<Book | null>;
-  /** The number of the section shown. Set as a move ends (section-moves.ts). */
+  /** The number of the section shown. Set as a move ends (section-moves.ts), and to the first as a book is opened (reader.ts). */
   readonly sectionIndex: Signal<number>;
-  /** A section is being loaded. Set by section-moves.ts. */
+  /** A section is being loaded. Set by section-moves.ts, and by reader.ts as a book is opened. */
   readonly busy: Signal<boolean>;
-  /** The section's words are being marked. Set by marked-words.ts. */
+  /** The section's words are still being marked: until it ends, the page can hold others than `words`. Set by marked-words.ts. */
   readonly marking: Signal<boolean>;
   /** How much of the section's words are marked, 0 to 1. */
   readonly markProgress: Signal<number>;
   /** Goes up when the page changes size: what counts pages works them out again. */
   readonly pagesChanged: Signal<number>;
-  /** Characters of text in each section of the book, once measured (text-lengths.ts). */
+  /** Characters of text in each section of the book, once measured by text-lengths.ts. Set by reader.ts. */
   readonly sectionLengths: Signal<readonly number[] | null>;
   /** How far through the book the reader is, 0 to 1; null until the sections are measured. Set by book-progress.ts. */
   readonly progress: Signal<number | null>;
@@ -70,11 +69,9 @@ export interface OpenSection {
 
   /** The words found in the shown section once it is marked, a new object each time; none before (shown-part.ts sets it). */
   words: SectionWords;
-  /** The words still being wrapped in spans, a slice at a time: until it ends, the page can hold others than `words` (section-marking.ts sets it). */
-  markJob: SlicedJob | null;
   /** Every word span of the shown section marked so far, by its word: filled as they are made (section-marking.ts). */
   spansByWord: Map<string, HTMLElement[]>;
-  /** The word last tapped, or last open in the word panel: the arrows start there. Null once the words are drawn again. */
+  /** The word last tapped, or last open in the word panel: the arrows start there, if it is still on the page (word-steps.ts). */
   lastUsedWord: HTMLElement | null;
   /** The shown long section's paragraphs far from the screen, left out of the layout (long-layout.ts sets it). */
   farText: FarText | null;
@@ -133,7 +130,6 @@ export function createOpenSection({ book, vertical, rtl, marking }: ShownIn = {}
     },
     jumps,
     words: { spans: [], parts: [] },
-    markJob: null,
     spansByWord: new Map(),
     lastUsedWord: null,
     farText: null,

@@ -51,7 +51,7 @@ function createPlaceHolder(host: PlaceHost) {
         halfScreen: () => (open.vertical.value ? scroller.clientWidth : scroller.clientHeight) / 2,
         length: () => (open.vertical.value ? scroller.scrollWidth : scroller.scrollHeight),
         ms: HOLD_PLACE_MS,
-        settling: () => open.markJob !== null,
+        settling: () => open.marking.peek(),
         atRest,
         onReleased: () => {
           if (releasePlace === stop) releasePlace = null;
@@ -197,7 +197,7 @@ export function createPagePlace(host: PlaceHost) {
    * reader had scrolled to went down a line at a time meanwhile (25 Dec 2026).
    */
   function holdWhileMarking(): void {
-    if (open.markJob && !holder.holds()) holdPlace(undefined, 0, { atRest: true });
+    if (open.marking.peek() && !holder.holds()) holdPlace(undefined, 0, { atRest: true });
   }
 
   /** A scroll has come to rest: what it passed is laid out, and the text now on screen stays where it is. */

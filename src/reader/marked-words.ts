@@ -96,7 +96,7 @@ export function createMarkedWords({ open, index, place, part, painter, long, ...
 
   /** Resolves when the shown section is marked and painted. */
   async function whenMarked(): Promise<void> {
-    const running = () => open.markJob ?? marker.behindJob() ?? painter.job;
+    const running = () => marker.job() ?? marker.behindJob() ?? painter.job;
     for (let job = running(); job; job = running()) {
       await job.done;
       // A finished marking job is dropped once the held blocks are back (see markWords).

@@ -24,7 +24,7 @@ export function createBookProgress({ open, place, markedOffsets }: BookProgressH
 
   /** How far through the shown section the place is, by its text where that can be told (text-fraction.ts), else by the scroll. */
   function inSection(): number {
-    const byText = open.screen && !open.markJob && !open.busy.value && !place.atSectionStart() && !place.atSectionEnd();
+    const byText = open.screen && !open.marking.peek() && !open.busy.value && !place.atSectionStart() && !place.atSectionEnd();
     return (byText ? textFractionOf(open.screen!.scroller, markedOffsets, place.firstMarkedWord) : null) ?? place.scrollFraction();
   }
 

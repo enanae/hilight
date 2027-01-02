@@ -20,7 +20,7 @@ export function createSectionWordIndex(open: OpenSection) {
     const content = open.screen?.view.content;
     if (!content) return [];
     const { spans } = open.words;
-    const found = !open.markJob && spans.length > 0 && spans[0]!.isConnected && spans[spans.length - 1]!.isConnected;
+    const found = !open.marking.peek() && spans.length > 0 && spans[0]!.isConnected && spans[spans.length - 1]!.isConnected;
     return found ? spans : wordSpans(content);
   }
 

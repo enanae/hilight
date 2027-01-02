@@ -657,7 +657,7 @@ export function createReader(options: ReaderOptions): Reader {
     crossFrom: (from, dir, rule = 'not-known') => steps.cross(from, dir, rule),
 
     finishMarking(at) {
-      if (!at || open.markJob || marker.waits(at)) settle();
+      if (!at || marking.peek() || marker.waits(at)) settle();
     },
   };
   // Another configuration shows some words as another level: the counts follow.
