@@ -42,6 +42,9 @@ export function staysUnderTheNext(place: string): void {
   standingStill.add(place);
 }
 
+/** Whether a book just opened comes up, or is about to: the place it was opened from stands until the book covers it. Read from the page, as book-card.ts comes with the reading screen. */
+const bookComes = (): boolean => document.querySelector("[data-book-card='comes']") !== null;
+
 /**
  * Lets `element` be seen leaving `way` after the app has taken it away (a place that Preact removes on closing):
  * a copy of it, which nothing can press or read, stays where it was, scrolled as it was, and slides out, then goes.
@@ -49,7 +52,7 @@ export function staysUnderTheNext(place: string): void {
  * place's name for stopLeaving. Nothing happens with reduced motion, or when the element is not shown.
  */
 export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: string): void {
-  const stands = standingStill.delete(place);
+  const stands = standingStill.delete(place) || bookComes();
   if (!canAnimate(element) || !element.isConnected) return;
   const box = element.getBoundingClientRect();
   if (box.width === 0 || box.height === 0) return;

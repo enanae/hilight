@@ -313,6 +313,24 @@ export async function phoneNoFrameRoundTheRowComeBackTo(ctx) {
   assert.deepEqual([...new Set(seen)], [0], 'and no frame, in any picture');
 }
 
+/** A book opened from the list of books comes up over the list: both moved the book's page, whose text was in place before its bottom bar, with Home's buttons between them (2 Jan 2027). */
+export async function phoneBookComesUpOverTheListOfBooks(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await page.waitForBookKept();
+  await page.openDesk();
+  await page.clickButton('Home', { within: '#desk' });
+  await page.settled({ atLeast: 800 });
+  await page.clickButton('See all books');
+  await page.settled({ atLeast: 800 });
+  const look = `() => { const box = (part) => document.querySelector(part)?.getBoundingClientRect(); const text = box('.reader-area.open > .reader-content-area'); return { list: box('.home-books')?.top ?? null, gap: text ? Math.round(box('.reader-area > .footline').top - text.bottom) : 0, text: text?.top ?? innerHeight }; }`;
+  const { seen } = await frames(page, look, () => page.evaluate(() => document.querySelector('.home-books .start-recent-open').click()));
+  const rest = seen.at(-1);
+  assert.ok(seen.some(({ text, list }) => list !== null && text > rest.text + 50 && text < 800), 'the book is seen coming while the list is there');
+  assert.deepEqual([...new Set(seen.map(({ list }) => list))], [0, null], 'the list stands still, and goes once');
+  assert.ok(seen.every(({ text, list }) => list !== null || text === rest.text), 'when the book covers it');
+  assert.deepEqual([...new Set(seen.map(({ gap }) => gap))], [rest.gap], 'the text and the bar under it come as one page');
+}
+
 /** Practice started in Vocabulary comes up over it and goes back down off it: Vocabulary stands still under it (the iPhone's films of 30 Dec showed it slide, and the page under both). */
 export async function phoneVocabularyStandsStillUnderPractice(ctx) {
   const page = await openBook(ctx, PHONE);

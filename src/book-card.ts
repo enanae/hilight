@@ -4,8 +4,9 @@
  * while it moves; only the two lines of table at the top, "Hi" and the book's own, fade from one to the other.
  */
 import { canAnimate, motionEase, motionMs } from './motion';
+import { CARD_RESTS } from './page-card';
 
-/** On the app while the book's card moves: the start page is drawn under it (motion.css). */
+/** On the app while the book's card moves, "comes" or "goes": the start page is drawn under it (motion.css). */
 const MOVING = 'data-book-card';
 
 interface Move {
@@ -40,7 +41,7 @@ function slide(on: boolean, done: () => void): boolean {
   if (!found) return false;
   move?.end();
   const { app, screen, card, bookHead, startHead } = found;
-  app.setAttribute(MOVING, '');
+  app.setAttribute(MOVING, on ? 'comes' : 'goes');
   screen.classList.add('card-moving');
   const timing: KeyframeAnimationOptions = {
     duration: motionMs(on ? '--dur-panel' : '--dur-leave'),
@@ -61,6 +62,7 @@ function slide(on: boolean, done: () => void): boolean {
       app.removeAttribute(MOVING);
       screen.classList.remove('card-moving');
       mine.running.forEach((running) => running.cancel());
+      screen.dispatchEvent(new Event(CARD_RESTS, { bubbles: true }));
     },
   };
   move = mine;
@@ -73,9 +75,11 @@ export function bookWaits(): void {
   if (slide(true, () => {})) move?.running.forEach((running) => running.pause());
 }
 
-/** The book being opened slides up over the start page. */
+/** The book being opened slides up over the start page, and over the place it was opened from, whose title fades as the book's own comes. */
 export function bookArrives(): void {
   move?.running.forEach((running) => running.play());
+  const timing: KeyframeAnimationOptions = { duration: motionMs('--dur-fast'), fill: 'forwards' };
+  document.querySelectorAll('.leaving > .frame-head').forEach((head) => head.firstElementChild?.animate([{ opacity: 1 }, { opacity: 0 }], timing));
 }
 
 /** Draws the book's card back off the start page, then closes the book with `close`: at once with reduced motion. True while it slides. */

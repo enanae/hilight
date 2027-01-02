@@ -243,6 +243,10 @@
 .app[data-book-card] .reader-area {
   z-index: 1;
 }
+/* The place a book was opened from (the list of books) stands until the book's card covers it (leaving.ts). */
+.app[data-book-card='comes'] .modal.frame-modal.leaving {
+  z-index: 0;
+}
 
 /* --- 6b. What arrives after the page is shown (how much of the book is known, counted in the background) fades in
    where it appears, as a message does, rather than popping in --- */
