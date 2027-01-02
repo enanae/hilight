@@ -166,7 +166,10 @@ describe('why there is no translation (PD3)', () => {
     expect(shortLine({ kind: 'offline' }, 'Spanish')).toBe('You are offline');
     expect(shortLine({ kind: 'offline' }, 'Spanish', true)).toBe('Added when you are online');
     expect(shortLine({ kind: 'none' }, 'Norwegian')).toBe('No translator for Norwegian');
-    expect(nothingFoundLine('Norwegian')).toBe('This is not in the dictionary, and there is no translator for Norwegian in this browser.');
+    expect(shortLine({ kind: 'not-translated' }, 'Chinese')).toBe('No definition found');
+    expect(noTranslationLine({ kind: 'not-translated' }, 'Chinese', true)).toBe('There is no definition yet, because this phrase could not be translated on this device.');
+    expect(nothingFoundLine({ kind: 'not-translated' }, 'Chinese')).toBe('This is not in the dictionary, and this phrase could not be translated on this device.');
+    expect(nothingFoundLine({ kind: 'none' }, 'Norwegian')).toBe('This is not in the dictionary, and there is no translator for Norwegian in this browser.');
   });
 });
 
@@ -214,6 +217,15 @@ describe('saved phrases fill themselves in (PD5)', () => {
     route.translationSupport.mockImplementation(async () => 'ready');
     expect(await fillIn('es')).toBe(1);
     expect(store.get('es', 'la sal del mar')?.translation).toBe('[la sal del mar]');
+  });
+
+  it('forgets a kept translation that is still in the language of the book, and keeps the others', async () => {
+    const { fillIn, store } = await freshFill();
+    await store.put({ ...row('沾 了'), language: 'zh', translation: '澾' });
+    await store.put({ ...row('吃 了'), language: 'zh', translation: 'Ate', formTranslation: { form: '吃', text: '喫' } });
+    await fillIn('zh');
+    expect(store.list('zh').map(({ translation }) => translation).sort()).toEqual(['Ate', null]);
+    expect(store.list('zh').some((kept) => kept.formTranslation)).toBe(false);
   });
 });
 

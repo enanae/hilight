@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/phrases/forms', () => ({
-  entryForms: (word: string) => [word],
+  entryForms: (_language: string, word: string) => [word],
   forms: { candidates: (_language: string, word: string) => (word === 'schwester' ? ['Schwester'] : word === 'fue' ? ['ser', 'ir'] : []) },
 }));
 vi.mock('../src/vocab/vocabulary', () => ({ vocabulary: { levelWord: (_language: string, word: string) => word } }));

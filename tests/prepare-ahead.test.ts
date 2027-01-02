@@ -73,7 +73,7 @@ describe('what the app prepares before the reader needs it', () => {
   it('goes on after a step that fails, and beside one that takes too long', async () => {
     const noted = vi.spyOn(console, 'warn').mockImplementation(() => {});
     prepareAhead('word panel', () => Promise.reject(new Error('no connection')));
-    prepareAhead('noun articles', step('a slow download', 10 * STEP_WAIT_MS));
+    prepareAhead('what the word panel shows', step('a slow download', 10 * STEP_WAIT_MS));
     prepareAhead('places', step('places'));
     await pass(STEP_WAIT_MS - 1000);
     expect(done).toEqual(['a slow download']);

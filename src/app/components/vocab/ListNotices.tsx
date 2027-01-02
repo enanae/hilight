@@ -38,8 +38,6 @@ interface Props {
   /** Words saved that are in sentences with what is searched. */
   bySentence: number;
   frequentFromHere: boolean;
-  /** The book being read through, said; empty when done. */
-  reading: string;
   /** Choose every row shown at once (VT8's review), when that can be offered. */
   onMoveAll: (() => void) | null;
   onShowAllMarked(): void;
@@ -69,7 +67,7 @@ function LevelButton({ count, inBook, everyBook, onEveryBook, onShowAllLevels }:
 }
 
 export function ListNotices(props: Props): JSX.Element {
-  const { config, lang, ignored, what, shown, markedSaid, notesOnly, level, levelCount, phrasesFound, search, bySentence, frequentFromHere, reading } = props;
+  const { config, lang, ignored, what, shown, markedSaid, notesOnly, level, levelCount, phrasesFound, search, bySentence, frequentFromHere } = props;
   const words = what === 'words';
   const levelName = (id: Level) => config.find((l) => l.id === id)?.name ?? '';
   if (ignored !== null) {
@@ -152,7 +150,6 @@ export function ListNotices(props: Props): JSX.Element {
         </p>
       )}
       {words && !search && frequentFromHere && <p class="vt-info">Words you don’t know yet, from this chapter on, most frequent first</p>}
-      {reading && <p class="vt-info vocab-scan-status">{reading}</p>}
     </>
   );
 }

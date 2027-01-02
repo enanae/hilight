@@ -1,7 +1,7 @@
 /** Where the reader is on the page of the shown section, read and never changed (page-place.ts). */
 import { scrollAxis } from './axis';
 import type { PlaceHost } from './place-host';
-import { firstWordOnScreen, isOnScreen } from './screen-words';
+import { firstWordOnScreen, isCutAtTop, isOnScreen } from './screen-words';
 
 /** The line height of the text around `node` (its box's height when none is set). */
 export function lineHeightAt(node: Node | null, box: DOMRect, vertical: boolean): number {
@@ -35,10 +35,11 @@ export function createPlaceNow(host: PlaceHost) {
     return mounted !== null && axis().range(mounted.scroller) - axis().offset(mounted.scroller) < 1;
   }
 
-  /** Whether any part of the span is inside the scroller's box. */
+  /** Whether the reader sees the word: some of it is inside the scroller's box, and its line is not one that is hidden because the top edge cuts it. */
   function onScreen(span: HTMLElement): boolean {
     const mounted = host.shown();
-    return mounted !== null && isOnScreen(mounted.scroller, span);
+    if (!mounted || !isOnScreen(mounted.scroller, span)) return false;
+    return host.vertical() || !isCutAtTop(span.getBoundingClientRect(), mounted.scroller.getBoundingClientRect().top);
   }
 
   /**

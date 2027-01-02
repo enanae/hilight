@@ -5,7 +5,7 @@
  * there again after a reload, as the shelf and the start page name it.
  */
 import assert from 'node:assert/strict';
-import { LAPTOP, READER_CHAPTER, openFullReader, settle } from './lib/full-reader.mjs';
+import { LAPTOP, PHONE, READER_CHAPTER, openFullReader, settle } from './lib/full-reader.mjs';
 
 export const knownDefects = {};
 export const timeouts = { openInBookKeepsTheSavedPlace: 180_000 };
@@ -61,6 +61,8 @@ export async function openInBookKeepsTheSavedPlace(ctx) {
   // the saved place has not moved.
   await page.clickButton('Close', { within: '#footline' });
   await settle(page, 600);
+  // The lines rewrap as Vocabulary closes. The page went back to where the reader was before it opened (Ane, 30 Dec 2026).
+  assert.ok((await shownInBook(page)).inView, 'the word is still in view once Vocabulary is closed');
   assert.ok(await page.evaluate(() => window.__e2e.button('Back to my place', document, true) !== null), 'Back to my place is offered after the look');
   // The place is saved a second after scrolling stops, and when the page is hidden.
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
@@ -69,4 +71,53 @@ export async function openInBookKeepsTheSavedPlace(ctx) {
   await page.waitForBook({ timeout: 30_000 });
   await page.waitFor((title) => document.querySelector('#footline')?.textContent.includes(title) || null, { timeout: 15_000, message: `the book opens again at ${READER_CHAPTER}` }, READER_CHAPTER);
   await page.close();
+}
+
+/** The sentence of the book that Open in book marked its word in, and whether the word is in view. */
+const shownInBook = (page) =>
+  page.evaluate(() => {
+    const found = window.__e2e.root()?.querySelector('.hl-found');
+    return { paragraph: found?.closest('p')?.textContent ?? '', inView: found ? window.__e2e.inView(found) : false };
+  });
+
+/**
+ * From a name on the page, to its sentences, and back into the book at one of them (Ane, 30 Dec 2026: "trying to go to
+ * book for hagrid but it takes me back to where i was reading"). The name is in hundreds of sentences.
+ */
+export async function phoneOpenInBookGoesToTheSentenceChosenInALongList(ctx) {
+  const page = await openFullReader(ctx, PHONE);
+  const name = await page.evaluate(() => {
+    const word = window.__e2e.words().find((span) => span.dataset.word === 'marta' && window.__e2e.inView(span));
+    const box = word.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2, paragraph: word.closest('p').textContent };
+  });
+  await page.click(name.x, name.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'the low word panel' });
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Context', { within: '#vocab-panel .vt-tabs' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-sentence-row.open .vt-read-there'), { timeout: 20_000, message: 'the sentences, one of them open' });
+  await settle(page, 600);
+
+  const first = await page.evaluate(() => document.querySelector('#vocab-panel .vt-sentence-row.open .vt-sentence').textContent);
+  assert.ok(!name.paragraph.includes(first), `the sentence open at first is not the one being read: ${first}`);
+
+  // Another sentence on screen is tapped: it opens where it is.
+  const tapped = await page.evaluate(() => {
+    const row = [...document.querySelectorAll('#vocab-panel .vt-sentence-row:not(.open)')].filter((other) => window.__e2e.inView(other.querySelector('.vt-sentence'))).at(-1);
+    const box = row.querySelector('.vt-sentence').getBoundingClientRect();
+    return { index: row.dataset.index, sentence: row.querySelector('.vt-sentence').textContent, x: box.x + 40, y: box.y + 12, top: box.top };
+  });
+  await page.click(tapped.x, tapped.y);
+  await settle(page, 400);
+  const row = `#vocab-panel .vt-sentence-row[data-index="${tapped.index}"]`;
+  const top = await page.evaluate((selector) => document.querySelector(`${selector} .vt-sentence`)?.getBoundingClientRect().top ?? null, row);
+  assert.equal(top, tapped.top, 'the sentence tapped stays under the finger');
+
+  await page.evaluate((selector) => document.querySelector(`${selector} .vt-read-there`).scrollIntoView({ block: 'center' }), row);
+  await page.clickButton('Open in book', { within: row });
+  await page.waitFor(() => window.__e2e.root()?.querySelector('.hl-found'), { timeout: 15_000, message: 'the word marked in the book' });
+  await settle(page, 1500);
+  const shown = await shownInBook(page);
+  assert.ok(shown.paragraph.includes(tapped.sentence), `the book is at "${tapped.sentence}", not at "${shown.paragraph.slice(0, 80)}"`);
+  assert.ok(shown.inView, 'the word is in view');
 }

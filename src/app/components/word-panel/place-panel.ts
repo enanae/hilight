@@ -3,6 +3,7 @@
  * card was, on a phone's keyboard, as the low sheet, as a taller sheet, or as a card at the word.
  */
 import { cardBetweenColumns, columnGapsOnScreen } from '../../../reader/vertical-pages';
+import { glideThrough, topAtRest } from '../../../glide';
 import { reader } from '../../book-reader';
 import { sentenceRect } from '../../pressed-word';
 import { wordTab } from '../../panel-state';
@@ -12,7 +13,6 @@ import { asSheet, CARD_LEAST_WIDTH, cardCap, cardSide, contentHeight, END_DOT_RO
 import { type Box, visibleArea } from '../../visible-area';
 import { scrollRoom } from './kept-card';
 import { wordsOf, type OpenPanel, type PanelSurface } from './open-panel';
-import { scrollForPanel } from './panel-scroll';
 import { focusedElement } from './use-popup-focus';
 
 /** The panel's parts and the room around it, measured once for a placement. */
@@ -89,9 +89,9 @@ function keptPlace({ memory, liveScroller }: OpenPanel, { word, needed, room, ar
   const lacks = needed - (box.bottom - box.top) - Math.max(0, keptCardGrowth(box, needed, word, room, area));
   const scroller = liveScroller();
   if (!pageStays && lacks >= 1 && box.top >= word.bottom && scroller) {
-    const shift = Math.floor(Math.min(lacks, word.top - (room.top + GAP + END_DOT_ROOM_PX), scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
+    const shift = Math.floor(Math.min(lacks, word.top - (room.top + GAP + END_DOT_ROOM_PX), scroller.scrollHeight - scroller.clientHeight - topAtRest(scroller)));
     if (shift >= 1) {
-      scrollForPanel(memory, scroller, shift);
+      glideThrough(scroller, () => scroller.scrollBy({ top: shift, behavior: 'auto' }));
       shown = new DOMRect(word.left, word.top - shift, word.right - word.left, word.bottom - word.top);
     }
   }
@@ -134,10 +134,9 @@ function lowSheetPlace(panel: OpenPanel, { room, area, word }: Measured): SheetP
 
 /** The Fix step's sheet, taller than the low one, also under the finger. */
 function sheetPlace(panel: OpenPanel, measured: Measured): SheetPlacement {
-  const { pose, sheetHeight, memory } = panel;
+  const { pose, sheetHeight } = panel;
   const { surface, inner, word, room, area, fixed, least } = measured;
-  // While the reader scrolls the word up, the sheet keeps its full height.
-  const placed = placeSheet(room, area, memory.ownScroll.current ? null : word, surface.vertical);
+  const placed = placeSheet(room, area, word, surface.vertical);
   // The most the sheet may take: the room between the bars, or in vertical text the room below the word, which a
   // column cannot be scrolled clear of (VR2: nothing covers the word).
   const ceiling = surface.vertical ? placed.maxHeight : room.bottom - room.top - GAP;

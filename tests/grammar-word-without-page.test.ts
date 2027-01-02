@@ -46,7 +46,7 @@ describe('a grammar word the dictionary has no page for', () => {
       setFormTable('es', parseFormTable('#hilight-forms 1 lemma-edits\ntener 3ía\n'));
       const result = await lookupWord('es', 'tenía');
       expect(result.ok && result.entry).toMatchObject({ word: 'tenía', lemma: 'tener', definitions: [{ text: 'had', of: 'tener' }] });
-      expect(result.ok && entryForm('tenía', result.entry)).toBe('tener');
+      expect(result.ok && entryForm('es', 'tenía', result.entry)).toBe('tener');
     });
 
     it('is a word of its own when the table in use does not know it ("sucedió-o-no", whether it happened or not)', async () => {

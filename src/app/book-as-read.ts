@@ -81,7 +81,7 @@ export function skippedPages(start: FoundStart, charsPerPage: number): string {
 /** The slip's lines for a pasted text: why it is not in the language being learned, or why its words cannot be looked up. */
 function pastedSlip({ language, source }: AsRead): { message: string; detail: string } {
   const name = languageName(language);
-  if (source !== 'unlike') return { message: `Opened the text in ${name}, because it looks like ${name}.`, detail: '' };
+  if (source !== 'unlike') return { message: `The text was opened in ${name}, because it looks like ${name}.`, detail: '' };
   return { message: `This text does not look like ${name}, so you cannot look up the words in it.`, detail: `To choose the language of the text, ${pointsWithMouse() ? 'click' : 'tap'} Change.` };
 }
 

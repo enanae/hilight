@@ -269,11 +269,16 @@
 .diary-over-time {
   margin-bottom: var(--gap-sections);
 }
+.diary-look-ups,
 .diary-over-time-lede,
 .diary-over-time-sum {
   margin: var(--gap-rows) 0;
   font: 400 var(--text-base) / 1.45 var(--font-book);
   color: var(--text);
+}
+/* A group of its own, apart from the chapters under it. */
+.diary-look-ups {
+  margin-bottom: var(--gap-groups);
 }
 .diary-chapters {
   display: grid;
@@ -319,11 +324,13 @@
   margin-bottom: var(--gap-sections);
 }
 .diary-earlier-row {
+  --diary-earlier-line-h: calc(1.5 * 1.0625rem);
   display: flex;
   align-items: center;
   gap: var(--gap-groups);
   width: 100%;
-  min-height: 10rem;
+  /* Two lines of the page and three under them, the most there is on a phone: the days under it do not move. */
+  min-height: calc(2 * var(--diary-earlier-line-h) + var(--gap-parts) + 3lh + 2 * var(--space-4));
   padding: var(--space-4) 0;
   border: 0;
   border-bottom: 1px solid var(--border);
@@ -350,10 +357,11 @@ button.diary-earlier-row {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font: 400 1.0625rem / 1.5 var(--font-book);
+  font: 400 1.0625rem / var(--diary-earlier-line-h) var(--font-book);
 }
 .diary-earlier-why {
   display: block;
+  margin-top: var(--gap-parts);
   font-size: var(--text-base);
   color: var(--text-muted);
 }
@@ -377,13 +385,12 @@ button.diary-earlier-row {
   background: var(--selected);
 }
 .diary-again-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--gap-buttons);
 }
 .diary-again-buttons .btn {
-  min-width: 0;
-  white-space: normal;
+  flex: 1 1 auto;
 }
 .diary-again-said {
   min-height: 3lh;
@@ -391,13 +398,11 @@ button.diary-earlier-row {
   font-size: var(--text-base);
 }
 .diary-again-definition {
-  background: var(--paper);
   display: flex;
   align-items: center;
   gap: var(--gap-groups);
   min-height: 64px;
   padding: var(--space-3) var(--space-6);
-  border-top: 1px solid var(--border);
   font-size: var(--text-base);
 }
 .diary-again-definition b {

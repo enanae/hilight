@@ -45,8 +45,8 @@
 
 /* Boxes, rows, tabs and pills: the same tint as the buttons (buttons.css), over whatever fill they have. */
 :is(
-    .desk-place, .word-panel-say, .size-step, .vb-step-btn, .ink-pill,
-    .place-tab, .vb-row-btn, .toc-link, .level-card-open, .footline-page, .panel-nav-arrow,
+    .desk-place, .word-panel-say, .size-step, .ink-pill,
+    .place-tab-icon, .place-tabs-sideways > .place-tab, .vb-row-btn, .toc-link, .level-card-open, .footline-page, .panel-nav-arrow,
     .panel-nav-close, .level-add, .level-band-row > button, .hl-end-button:not(.hl-end-primary),
     button.settings-row, .settings-play, .action-menu-button, .panel-button
   ):is(:active, .under-finger, [aria-busy='true']):not(:disabled) {
@@ -103,7 +103,10 @@ textarea,
    rule that sets overscroll-behavior itself, is how tests/native-touch-css.test.ts finds every scroller covered. */
 .last-time,
 .ink-menu,
+.home-covers,
 .practice-card,
+.practice-card > .practice-sentence,
+.practice-card > .practice-answer-room,
 .practice-end,
 .shelf,
 .shelf-row,

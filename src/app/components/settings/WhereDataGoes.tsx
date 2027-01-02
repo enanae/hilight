@@ -70,7 +70,7 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
         HiLight is downloaded from here, like any website
       </Service>
       <Service direction="out" name="Google Translate">
-        only if you {pressWord().toLowerCase()} a Google Translate button: HiLight then opens the sentence or phrase on Google’s website
+        only if you {pressWord().toLowerCase()} a Google Translate button: the sentence or phrase is then opened on Google’s website
       </Service>
       <Service direction="out" name="Online voices">
         only if you {pressWord().toLowerCase()} Listen and this {noun} has no voice for the language: the word then goes to the company that runs the online voice

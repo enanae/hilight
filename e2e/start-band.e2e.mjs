@@ -37,9 +37,40 @@ async function returningReader(ctx, size) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await page.moreBooks();
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current'), { message: 'the start page with Continue reading' });
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home-go'), { message: 'the start page with Continue reading' });
   await page.settled({ quietMs: 300 });
   return page;
+}
+
+/** On a laptop the line over the band goes from side to side: as wide as the buttons, its round ends hung in the page. */
+export async function laptopLineOverTheBandGoesFromSideToSide(ctx) {
+  const page = await returningReader(ctx, LAPTOP);
+  const { short, corner } = await page.evaluate(() => {
+    const band = document.querySelector('.start-band');
+    const line = getComputedStyle(band, '::before');
+    return { short: innerWidth - parseFloat(line.width), corner: line.borderTopLeftRadius };
+  });
+  assert.deepEqual({ short, corner }, { short: 0, corner: '0px' });
+}
+
+/** Lines between Home's rows, and what is said under a row, begin where the rows' words do (style guide, Rows). */
+export async function phoneHomeLinesBeginAtTheWords(ctx) {
+  const page = await returningReader(ctx, PHONE);
+  await page.clickButton('Back up now');
+  await page.waitFor(() => document.querySelector('.home-backups-message'), { message: 'what is said about the backup' });
+  const starts = await page.evaluate(() => {
+    const from = (el) => Math.round(el.getBoundingClientRect().left);
+    const rows = [...document.querySelectorAll('.home .start-group-card > :not(:first-child), .start-another-row')];
+    const said = document.querySelector('.home-backups-message');
+    return {
+      words: [...document.querySelectorAll('.home .start-row-label, .start-another-row .start-row-label')].map(from),
+      lines: rows.map((row) => from(row) + parseFloat(getComputedStyle(row, '::before').left)),
+      said: from(said) + parseFloat(getComputedStyle(said).paddingLeft),
+    };
+  });
+  const [first] = starts.words;
+  assert.ok(starts.lines.length >= 3, JSON.stringify(starts));
+  assert.deepEqual([...starts.words, ...starts.lines, starts.said].filter((x) => x !== first), [], JSON.stringify(starts));
 }
 
 async function assertBandMeetsTheFoot(page, who) {

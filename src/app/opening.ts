@@ -29,6 +29,8 @@ export interface Opening {
   file?: { name: string; from: OpeningFrom; size: number };
   /** Its language pack splits the book before it is shown (split-first.ts): the last step names the pack. */
   pack?: true;
+  /** When its wait began, where that is not now (performance.now()): 0 for the book open at launch, or the answer to a question. */
+  since?: number;
 }
 
 /** Move an opening on to `step`, keeping what is known of it. */
@@ -87,6 +89,6 @@ export function expectShelfBook({ name, title }: { name: string; title?: string 
 /** Show the reading screen with the last book's title at once, before the stored book is read (see restoreLastBook). True when a book is expected. */
 export function expectLastBook(): boolean {
   const title = lastTitle();
-  if (title !== null) opening.value = { title, step: 'unpack', first: true, file: { name: title, from: 'device', size: 0 } };
+  if (title !== null) opening.value = { title, step: 'unpack', first: true, since: 0, file: { name: title, from: 'device', size: 0 } };
   return title !== null;
 }

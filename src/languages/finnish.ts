@@ -18,8 +18,8 @@ export const FINNISH = describe({
       letters: 'Aa',
     },
     // Finnish again on two more novels after the compound and word-ending fix (Pakkala, Lassila: 87 / 5), averaged with the Linnankoski round.
-    definitionScore: { fit: 88, misleading: 3, measured: '2026-12-16' },
-    phraseScore: { right: 85, misleading: 10, missed: 7, grammar: true, measured: '2026-12-15' },
+    definitionScore: { fit: 94, misleading: 2, measured: '2026-12-29' },
+    phraseScore: { right: 100, misleading: 0, missed: 4.3, grammar: true, measured: '2026-12-29' },
   },
   writing: {
     commonWords: 'ja on ei se että oli hän mutta kun niin myös ole mitä joka tämä kuin olen sen nyt vain',

@@ -11,6 +11,8 @@ export const MOST_LANGUAGES_READING = {
     manyShortWords: 'no',
   },
   wordPage: {
+    nameEndings: 'not checked',
+    smallWordsAfterHyphen: 'not checked',
     besideTheWord: 'not checked',
     comparison: 'not checked',
     saidTwice: 'not checked',
@@ -19,6 +21,7 @@ export const MOST_LANGUAGES_READING = {
     historyThroughCharacters: 'no',
     familyWordsForYou: 'not checked',
     wholeSentenceInPanel: 'no',
+    particlesJoinTheWordBefore: 'no',
   },
   practice: {
     chooseForm: 'yes',

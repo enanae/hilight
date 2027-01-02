@@ -29,3 +29,11 @@ describe('a card opened only to show the first-click tip', () => {
     expect(lastLooked.value).toBeNull();
   });
 });
+
+describe('a card opened only to arrange the word panel', () => {
+  it('is not the word Vocabulary opens on, whatever is pressed on it', () => {
+    definition.value = { word: 'ventana', anchor, openedBy: 'arrange', result: null };
+    cardUsed();
+    expect(lastLooked.value).toBeNull();
+  });
+});

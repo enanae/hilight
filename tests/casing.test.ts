@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { bothCasings, lookupCasing, opensSentence, opensSentenceAt, ordinaryOrName } from '../src/dictionary/casing';
+import { bothCasings, lookupCasing, opensSentence, opensSentenceAt, ordinaryOrName, printedAsNoun } from '../src/dictionary/casing';
 import { forgetCompounds } from '../src/dictionary/compound-parts';
 import { lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
@@ -76,6 +76,17 @@ beforeEach(() => {
   forgetRemembered();
 });
 
+describe('printedAsNoun', () => {
+  it('takes a German word for a noun only by a capital that does not only open a sentence', () => {
+    expect(printedAsNoun('de', 'Hand', false)).toBe(true);
+    expect(printedAsNoun('de', 'du', false)).toBe(false);
+    expect(printedAsNoun('de', 'Du', true)).toBe(false);
+  });
+  it('says nothing about languages whose nouns have no capital', () => {
+    expect(printedAsNoun('es', 'casa', true)).toBe(true);
+  });
+});
+
 describe('which entries a German word printed with a capital may be', () => {
   it('is the noun inside a sentence, both words at its start, and the word itself in lower case or in other languages', () => {
     expect(lookupCasing('de', 'mutter', 'Mutter', false)).toEqual({ casing: 'capital', capital: 'Mutter' });
@@ -116,7 +127,7 @@ describe('looking up a German word printed with a capital', () => {
   });
 
   it('finds a name inside a sentence under its capital, and the word in lower case when the capital has no entry in the language', async () => {
-    expect(meanings(await lookupWord('fr', 'claire', { printed: 'Claire', opening: false }))).toEqual(['a female given name']);
+    expect(meanings(await lookupWord('fr', 'claire', { printed: 'Claire', opening: false }))).toEqual(['Claire (a first name)', 'a female given name']);
     expect(meanings(await lookupWord('fr', 'claire', { printed: 'Claire', opening: true }))).toEqual(['clear']);
     expect(meanings(await lookupWord('nb', 'mamma', { printed: 'Mamma', opening: false }))).toEqual(['mum']);
   });

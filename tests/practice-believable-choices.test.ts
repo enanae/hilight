@@ -2,13 +2,16 @@
  * Practice's wrong choices are of the answer's own kind and shape, so that only the meaning tells them apart (Ane,
  * 28 Dec 2026: "good options", for words, phrases and grammar, in every language).
  */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { partnerEntry, withPrintedSense, wordOfEntry } from '../src/app/sentence-help';
 import { loadWordPairs } from '../src/forms/word-pairs';
+import { loadExpressions } from '../src/phrases/expressions';
 import { shortMeaning, threeChoices } from '../src/practice/choices';
 import { listedPhraseOptions } from '../src/practice/listed-phrases';
 import { entryClass, namesNoWord, ofClass, ownClass, PATTERN_CLASS, PHRASE_CLASS } from '../src/practice/word-class';
 import type { Definition, DictionaryEntry } from '../src/types';
+
+const { readdirSync, readFileSync } = await vi.importActual<{ readdirSync(path: string): string[]; readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
 
 const entryOf = (word: string, ...definitions: Definition[]): DictionaryEntry => ({ word, phonetic: '', definitions });
 const sense = (partOfSpeech: string, text: string, more: Partial<Definition> = {}): Definition => ({ partOfSpeech, text, ...more });
@@ -87,6 +90,18 @@ describe('a grammar pattern and an idiom', () => {
     const listed = await listedPhraseOptions('es', 60, (items) => [...items]);
     for (const kind of [PATTERN_CLASS, PHRASE_CLASS]) expect(listed.filter((option) => option.wordClass === kind).length).toBe(60);
     expect(listed.filter((option) => /^[~^]/u.test(option.text) || option.text.length > 40)).toEqual([]);
+  });
+
+  it('are phrases of everyday sentences, each still in the language’s list with a definition of its own', async () => {
+    const languages = readdirSync('src/practice/everyday-phrases').map((file) => file.slice(0, 2));
+    expect(languages.length).toBe(20);
+    for (const language of languages) {
+      const names = readFileSync(`src/practice/everyday-phrases/${language}.txt`, 'utf8').split('\n').filter(Boolean);
+      const expressions = await loadExpressions(language);
+      expect([language, names.filter((name) => !expressions.has(name) || /^[~^]/u.test(expressions.get(name)!))]).toEqual([language, []]);
+      const offered = await listedPhraseOptions(language, 200, (items) => [...items]);
+      expect(offered.filter((option) => option.wordClass === PHRASE_CLASS).length, language).toBeGreaterThanOrEqual(40);
+    }
   });
 });
 

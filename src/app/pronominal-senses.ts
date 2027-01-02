@@ -69,7 +69,7 @@ export async function pronominalFor(around: WordInSentence | null, language: str
 
 /**
  * The entry with the pronominal verb's senses first among its dictionary form's: they are senses of that verb, whose
- * level the word keeps (the panel's word wears the level of the word whose sense it shows). Where only the translation
+ * level the word keeps (a level pressed in the panel goes to the word whose sense it shows). Where only the translation
  * can tell (se, which may be passive: "se vende"; "me contaba", he told me), only when it fits one of them; "me acuerdo",
  * "te vas" put them first in any case.
  */

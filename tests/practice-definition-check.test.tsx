@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 import { act, cleanup, fireEvent, render } from '@testing-library/preact';
+import { seen } from './helpers/seen-on-card';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WordCard } from '../src/app/components/practice/StepCard';
 import { DefinitionsSheet, reportUrl } from '../src/app/components/practice/DefinitionsSheet';
@@ -49,7 +50,7 @@ function card(step: Step, onPickDefinition = vi.fn()) {
 }
 
 const sheet = () => document.querySelector<HTMLElement>('.practice-definitions-sheet');
-const button = () => document.querySelector<HTMLButtonElement>('.practice-check-button');
+const button = () => seen('.practice-check-button') as HTMLButtonElement | null;
 
 describe('checking a definition while practising (PD1 to PD7)', () => {
   it('opens every definition from a button beside the Produce question, without naming the word', async () => {

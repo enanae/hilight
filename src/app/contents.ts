@@ -240,10 +240,10 @@ export function sectionsReadToTheEnd({ toc, sectionCount }: Pick<Book, 'toc' | '
   return new Set(inRead.filter((section) => !unread.has(section)));
 }
 
-/** The share of the book's text that is one page: reading on by this much counts as reading on for a page. */
-export function onePage(lengths: readonly number[] | null): number {
+/** The share of the book's text that is one page, of a printed book or as long as given: reading on by this much counts as reading on for a page. */
+export function onePage(lengths: readonly number[] | null, charsPerPage = CHARS_PER_PAGE): number {
   const total = lengths?.reduce((sum, n) => sum + n, 0) ?? 0;
-  return total > 0 ? Math.min(1, CHARS_PER_PAGE / total) : 1;
+  return total > 0 ? Math.min(1, charsPerPage / total) : 1;
 }
 
 /**

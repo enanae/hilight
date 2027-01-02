@@ -47,10 +47,8 @@ export interface LevelMerge {
   word: string;
   /** The level it has now: the one the reader set last, else the one further along. */
   level: Level;
-  /** The other level, which an undo gives the word: the other one set last, else the one furthest back. */
-  earlier: Level;
-  /** When `earlier` was set, when known: an undo puts that date back too. */
-  earlierChanged?: number;
+  /** The word and each of its forms with the level of its own it had before (0: none) and that level's date, when known: an undo puts them back. */
+  before: (WordLevel & { changed?: number })[];
   /** The printed forms whose levels moved to it. */
   forms: string[];
   /** How the level kept was chosen: the reader set it last ('set'), or none was set and it is further along. */
@@ -219,9 +217,9 @@ export interface DictionaryEntry {
    */
   seeAlso?: string;
   /**
-   * Set when any of the entry came from the dictionary downloaded for offline use (offline-dictionary.ts), not from
-   * Wiktionary: kept like any entry, for the word's meaning offline, and looked up again once Wiktionary may be
-   * reachable (lookup.ts, current).
+   * Set when any of the entry came from the downloaded dictionary (offline-dictionary.ts), with or without a connection,
+   * and not from Wiktionary: kept and shown like any entry, and renewed from Wiktionary after a look at the word
+   * (lookup.ts, renewLater).
    */
   offline?: true;
 }

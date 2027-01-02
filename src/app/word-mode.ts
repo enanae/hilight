@@ -17,6 +17,7 @@
  * Known by mistake can be put right where it happened (launch plan E10). After
  * a step to another line both go on from the word reached (Ane, 25 Dec 2026).
  */
+import { beginChangingPanel } from './own-word-panel';
 import { shownLevels } from './level-order';
 import { computed, effect, signal } from '@preact/signals';
 import { keptSetting, onOrOff } from '../kept-setting';
@@ -47,6 +48,7 @@ import { placeOf, spanAt } from './word-place';
 import { leaveWordFillTrail } from '../phrases/outline';
 import { PHONE_MAX_WIDTH } from '../screen-size';
 import { canAnimate, motionMs } from '../motion';
+import { glideThrough, rectAtRest } from '../glide';
 import { forgetNextWords, lookUpNextWords } from './next-words-ahead';
 import { createStepPace } from './step-pace';
 import { widthAtMost } from './window-width';
@@ -182,28 +184,33 @@ export function startWordMode(): boolean {
   const found = reader.firstStop(stepRule.value);
   if (!found) return false;
   tipDone('word-by-word');
-  open(found.span, found.onScreen, 'reader');
+  open(found.span, 'reader', found.onScreen);
   return true;
 }
 
-/** Open a word so that its panel can be seen while it is changed: the one last open, or the first on the screen. False when the section has none. */
-export function openWordToChangePanel(): boolean {
+/** Open the word last open, or the first from the screen on, so that its panel can be seen while it is changed. */
+export function openPanelToChange(): void {
   const found = reader.firstStop('every');
-  if (!found) return false;
-  defineWord(found.span);
-  return true;
+  if (!found) return showNotice('There are no words to select here.', 'Go to a page with text, then choose Word panel in the menu again.');
+  bringIntoView(found.span, found.onScreen);
+  defineWord(found.span, 'arrange');
+  beginChangingPanel();
 }
 
 /**
  * Open a stop: a marked phrase whole, a word by its definition. At once when it is in view, or on a phone (the sheet
- * scrolls it into view); else scrolled to first. `onScreen`: whether any part of it shows. That is enough for the word
- * the reader starts from; a step also scrolls to a word that the screen's edge cuts (Ane, 27 Dec 2026: Next word went
+ * scrolls it into view); else scrolled to first. `onScreen`: whether any part of the word the reader starts from shows.
+ * That is enough for that word; a step also scrolls to a word that the screen's edge cuts (Ane, 27 Dec 2026: Next word went
  * to a line behind the footline, and the page stayed).
  */
-function open(span: HTMLElement, onScreen: boolean, openedBy: OpenedBy): void {
-  const sheetScrolls = widthAtMost(SHEET_UP_TO_WIDTH) && reader.vertical?.value !== true;
-  if (!sheetScrolls && !(onScreen && (openedBy === 'reader' || isWhollyOnScreen(span)))) scrollTo(span);
+function open(span: HTMLElement, openedBy: OpenedBy, onScreen = false): void {
+  bringIntoView(span, onScreen);
   openStop(span, openedBy);
+}
+
+function bringIntoView(span: HTMLElement, onScreen: boolean): void {
+  const sheetScrolls = widthAtMost(SHEET_UP_TO_WIDTH) && reader.vertical?.value !== true;
+  if (!sheetScrolls && !onScreen && !isWhollyOnScreen(span)) scrollTo(span);
 }
 
 function openStop(span: HTMLElement, openedBy: OpenedBy): void {
@@ -252,13 +259,13 @@ export function stepWord(dir: 1 | -1): void {
   if (dir === -1 && goBackToWordJustLeft()) return;
   step(dir, (from) => {
     const found = wordAfterCard(from, dir);
-    if (found && dir === 1) rememberStep(from, found.span);
+    if (found && dir === 1) rememberStep(from, found);
     return found;
   });
 }
 
 /** The word a step along the text reaches from `from`, past the other words of a guessed name with the same card. */
-function wordAfterCard(from: HTMLElement, dir: 1 | -1): ReturnType<typeof reader.wordBeside> {
+function wordAfterCard(from: HTMLElement, dir: 1 | -1): HTMLElement | null {
   const popup = definition.value;
   const guessed = popup?.context !== undefined && definitionFound(popup.result ?? null) === false && !ignoredInFocus();
   return reader.wordBeside(guessed ? pastSameNameCards(from, dir, language.value) : from, dir, stepRule.value);
@@ -319,7 +326,7 @@ export function wordAStepReaches(dir: 1 | -1): string | null {
   if (!from) return null;
   const last = trail.at(-1);
   const justLeft = dir === -1 && last && wordsInFocus().includes(last.to) && last.from.isConnected ? last.from : null;
-  const span = justLeft ?? wordAfterCard(from, dir)?.span ?? null;
+  const span = justLeft ?? wordAfterCard(from, dir);
   return span ? wordText(span) : null;
 }
 
@@ -335,21 +342,14 @@ function goBackToWordJustLeft(): boolean {
   const word = takeWordJustLeft();
   if (!word) return false;
   clearWordModeNote();
-  open(word, isOnScreen(word), 'step');
+  open(word, 'step');
   return true;
 }
 
-/** Whether a word is inside its scroller's visible area. */
-function isOnScreen(span: HTMLElement): boolean {
-  const box = scrollerOf(span)?.getBoundingClientRect();
-  const rect = span.getBoundingClientRect();
-  return !box || (rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right);
-}
-
-/** Whether no part of a word is cut by the edges of its scroller's visible area, give or take a pixel of rounding. */
+/** Whether no part of a word is cut by the edges of its scroller's visible area once the page rests, give or take a pixel of rounding. */
 function isWhollyOnScreen(span: HTMLElement): boolean {
   const box = scrollerOf(span)?.getBoundingClientRect();
-  const rect = span.getBoundingClientRect();
+  const rect = rectAtRest(span);
   return !box || (rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1 && rect.left >= box.left - 1 && rect.right <= box.right + 1);
 }
 
@@ -362,13 +362,13 @@ export function stepLine(dir: 1 | -1): void {
   step(dir, (from) => {
     const column = lineStep?.reached === from && lineStep.column.isConnected ? lineStep.column : from;
     const found = reader.wordOnLine(from, dir, stepRule.value, column);
-    if (found) lineStep = { reached: firstPiece(found.span), column };
+    if (found) lineStep = { reached: firstPiece(found), column };
     return found;
   });
 }
 
 /** Go on from the stop in focus to the one `find` reaches from it, or to the chapter's start or end when there is none. */
-function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null, openedBy: OpenedBy = 'step'): void {
+function step(dir: 1 | -1, find: (from: HTMLElement) => HTMLElement | null, openedBy: OpenedBy = 'step'): void {
   const from = stepFrom(dir);
   if (!from) return;
   if (crossing && dir === -1) {
@@ -380,7 +380,7 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
   const found = find(from);
   if (found) {
     tipDone('word-by-word');
-    open(found.span, found.onScreen, openedBy);
+    open(found, openedBy);
     return;
   }
   // A step down from the last line, or up from the first, with words still after or before it on that line goes nowhere.
@@ -414,7 +414,7 @@ async function crossBack(from: HTMLElement): Promise<void> {
     return;
   }
   if (reader.sectionIndex.value !== section || found.label) showNotice(found.label ? `Moved to “${found.label}”.` : 'Moved to the previous chapter.');
-  open(found.span, isOnScreen(found.span), 'step');
+  open(found.span, 'step');
 }
 
 /**
@@ -456,7 +456,7 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
   if (!word || !isVocabularySpan(word)) return;
   lastLevel = level;
   // No message follows (Ane, 9 Dec): the word's mark shows the level, and the page's live region says it (level-source.ts).
-  void setLevelBy(source, word, () => reader.setLevel(word, level));
+  void setLevelBy(source, word, level, () => reader.setLevel(word, level));
   if (move) stepAfterMark(word, level);
 }
 
@@ -512,8 +512,8 @@ function stepAfterMark(marked: HTMLElement, level: Level): void {
   const passOver = (span: HTMLElement) => level === KNOWN && rule !== 'every' && span.dataset.word === marked.dataset.word && !placeInChunk(span);
   step(1, (from) => {
     let found = reader.wordBeside(from, 1, rule);
-    while (found && passOver(found.span)) found = reader.wordBeside(found.span, 1, rule);
-    if (found) rememberStep(from, found.span);
+    while (found && passOver(found)) found = reader.wordBeside(found, 1, rule);
+    if (found) rememberStep(from, found);
     return found;
   }, 'move-on');
 }
@@ -608,7 +608,7 @@ export function takeSentence(): void {
 }
 
 /**
- * A word out of view: the page scrolls to it at once, before it opens in place of the one shown, which stays open
+ * A word out of view: the page glides to it (glide.ts) as it opens in place of the one shown, which stays open
  * (story R9: the panel never closes and reopens). Its line comes to the middle of the screen, with the text before and
  * after it in view: scrolled by the least, it stood on the last line, and every new line moved the page again. Columns
  * of vertical text move by the least that shows the word.
@@ -616,5 +616,7 @@ export function takeSentence(): void {
 function scrollTo(span: HTMLElement): void {
   // A word in a far paragraph of a long chapter has no box until its paragraph is back (far-text.ts).
   bringBackFar(span);
-  span.scrollIntoView?.({ block: reader.vertical?.value === true ? 'nearest' : 'center', inline: 'nearest', behavior: 'auto' });
+  const toWord = () => span.scrollIntoView?.({ block: reader.vertical?.value === true ? 'nearest' : 'center', inline: 'nearest', behavior: 'auto' });
+  const scroller = scrollerOf(span);
+  if (scroller) glideThrough(scroller, toWord);
 }

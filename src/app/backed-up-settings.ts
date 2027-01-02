@@ -9,7 +9,7 @@ import { BOTTOM_BAR_KEY, isBottomBarShows } from './bottom-bar';
 import { FETCH_AHEAD_KEY, isFetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
 import { cleanNotForMe, mergeNotForMe, NOT_FOR_ME_KEY } from '../vocab/not-for-me';
-import { LEVELS_KEY, MARK_UNKNOWN_KEY, validLevels, type LevelConfig } from '../levels/config';
+import { LEVELS_KEY, MARK_UNKNOWN_KEY, migrateUnderlineSwitch, validLevels, withUnknownMark, type LevelConfig } from '../levels/config';
 import type { Corrections } from '../text/corrections';
 import { READ_AS_KEY, cleanReadings, mergeReadings } from '../phrases/forms';
 import { mergeCorrections, parseAllCorrections } from './corrections';
@@ -31,7 +31,7 @@ import { GESTURE_SCHEME_KEY, OFFERED_SCHEMES } from './gesture-scheme';
 import type { GestureScheme } from '../reader/gestures';
 import { isStoredLevelNames, LEVEL_NAMES_KEY } from './level-names';
 import { WORD_PANEL_KEY } from './own-word-panel';
-import { mergeArrangements, readArrangements, type StoredArrangements } from '../word-panel/arrangement';
+import { mergePanels, readPanels, writePanels, type StoredPanels } from '../word-panel/stored-panels';
 import { READ_PAST_KEY } from './read-past';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
@@ -63,18 +63,21 @@ import {
 } from './state';
 import { isObject, isText, isLanguage } from './backup-format';
 
-/** A panel that can be used, or nothing: a backup from another version may hold parts this one does not have. */
+/** Panels that can be used, or nothing: a backup from another version may hold parts this one does not have. */
 function cleanWordPanel(value: unknown): unknown {
-  const clean = readArrangements(value);
-  return clean.all || clean.only ? clean : undefined;
+  const clean = readPanels(value);
+  return Object.keys(clean).length > 0 ? clean : undefined;
 }
 
-const withRestoredPanels = (restored: unknown): string => JSON.stringify(mergeArrangements(readArrangements(readJson(WORD_PANEL_KEY)), restored as StoredArrangements));
+const withRestoredPanels = (restored: unknown): string => writePanels(mergePanels(readPanels(readJson(WORD_PANEL_KEY)), restored as StoredPanels));
 
 interface Setting {
   /** Its name in the file. */
   name: string;
-  /** What the reader calls it, in a restore's notice (as in Settings); absent: not named there (the app's own bookkeeping). */
+  /**
+   * What the reader calls it, in a restore's notice (as in Settings); absent: not named there (the app's own
+   * bookkeeping), and restored also when the reader keeps the settings here (withoutSettings).
+   */
   said?: string;
   /** The localStorage key. */
   key: string;
@@ -256,7 +259,7 @@ export const SETTINGS: Setting[] = [
   { name: 'markedWithoutPack', key: MARKED_WITHOUT_PACK_KEY, format: 'json', record: true, clean: cleanMarkedWithoutPack, merge: () => {} },
   // Words of both Japanese packs may be among the reader's: those words stay as marked with either pack.
   { name: 'bothJapanesePacks', key: BOTH_JAPANESE_PACKS_KEY, format: 'text', record: true, clean: cleanBothPacks, apply: () => void bothPacksFromBackup.value++ },
-  { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
+  { name: 'analysers', said: 'language packs', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
   {
     // A restored address would send every lookup in that language to the server of whoever made the file.
     name: 'dictionaries',
@@ -295,8 +298,8 @@ export const SETTINGS: Setting[] = [
   { name: 'lineSpacing', said: 'line spacing', key: 'hilight-line-spacing', format: 'text', clean: (v) => (isLineSpacing(v) ? v : undefined) },
   { name: 'justify', said: 'justify text', key: 'hilight-justify', format: 'text', clean: (v) => (isJustify(v) ? v : undefined) },
   {
-    // Still kept in a backup (and written by this version) so that an older version restores the same look; the
-    // Unknown level's style says it now, so a restored value is applied to the configuration after the loop below.
+    // Still kept in a backup (and written by this version) so that an older version restores the same look. The
+    // Unknown level's style says it now: a file's value is read as levels (withLevelsSaid).
     name: 'markUnknown',
     key: MARK_UNKNOWN_KEY,
     format: 'text',
@@ -309,7 +312,7 @@ export const SETTINGS: Setting[] = [
     key: LEVELS_KEY,
     format: 'json',
     clean: (v) => validLevels(v) ?? undefined,
-    // As the file has them: read back from storage, an old switch here ("No mark") would change them (restoreUnknownMark).
+    // As the file has them: read back from storage, an old switch here ("No mark") would change them.
     apply: (v) => {
       levels.value = v as LevelConfig;
     },
@@ -336,7 +339,7 @@ export const SETTINGS: Setting[] = [
     format: 'json',
     clean: cleanWordPanel,
     merge: (v) => writeStored(WORD_PANEL_KEY, withRestoredPanels(v)),
-    wouldChange: (v) => withRestoredPanels(v) !== JSON.stringify(readArrangements(readJson(WORD_PANEL_KEY))),
+    wouldChange: (v) => withRestoredPanels(v) !== writePanels(readPanels(readJson(WORD_PANEL_KEY))),
   },
   {
     name: 'practiceStartSteps',
@@ -464,7 +467,29 @@ function settingsFrom(raw: Record<string, string>): Record<string, unknown> {
 
 /** A backup's settings by name: those of a file saved by the safe start screen under `storage`, then its own. */
 export function givenSettings(data: Record<string, unknown>): Record<string, unknown> {
-  return { ...settingsFrom(rawStorage(data.storage)), ...(isObject(data.settings) ? data.settings : {}) };
+  return withLevelsSaid({ ...settingsFrom(rawStorage(data.storage)), ...(isObject(data.settings) ? data.settings : {}) });
+}
+
+/**
+ * The old switch for Unknown words (markUnknown), said as levels. A backup from before the Unknown level could be "No
+ * mark" holds the switch ('off') and a configuration that still underlines unknown words (or none): after restoring,
+ * unknown words must look as they did. A backup from this version agrees with itself and is left as it is; one with the
+ * switch on and no configuration of its own marks unknown words again on a device where they had no mark.
+ */
+function withLevelsSaid({ markUnknown, ...given }: Record<string, unknown>): Record<string, unknown> {
+  const own = validLevels(given.levels);
+  const here = own ?? levels.peek();
+  const said = markUnknown === 'on' && !own ? withUnknownMark(here, true) : migrateUnderlineSwitch(here, markUnknown === 'off' ? 'off' : null);
+  return said === here ? given : { ...given, levels: said };
+}
+
+/** Whether it is a setting the reader knows from Settings, and not a record of their reading and words. */
+export const isReadersSetting = (setting: Setting): setting is Setting & { said: string } => setting.said !== undefined && !setting.record && !setting.backupOnly;
+
+/** What a backup gives without its settings: the records are left. */
+export function withoutSettings(given: Record<string, unknown>): Record<string, unknown> {
+  const left = new Set(SETTINGS.filter(isReadersSetting).map(({ name }) => name));
+  return Object.fromEntries(Object.entries(given).filter(([name]) => !left.has(name)));
 }
 
 export function readSetting({ key, format, read }: Setting): unknown {

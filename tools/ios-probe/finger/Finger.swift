@@ -94,6 +94,9 @@ final class Finger: XCTestCase {
       // (28 Dec 2026).
       answer = addToHomeScreen()
       if answer.ok { answer = openIcon("HiLight") }
+    case "open-icon":
+      // The app was closed by the server: iOS then shows the page of the Home Screen that its icon is on.
+      answer = openIcon("HiLight")
     case "look":
       answer.found = names()
     case "keyboard":

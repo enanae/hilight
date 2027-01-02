@@ -123,7 +123,9 @@ export async function phoneArabicTour(ctx) {
     await page.key('Escape');
     await page.settled({ atLeast: 400 });
   }
-  await page.escapeOut().catch(() => {});
+  await page.clickButton('Close vocabulary');
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed' });
+  await page.settled({ atLeast: 400 });
 
   // Practice
   await page.openPlace('Practice');
@@ -133,7 +135,7 @@ export async function phoneArabicTour(ctx) {
   const start = await page.evaluate(() => { const b = [...document.querySelectorAll('.practice-content button')].find((x) => /Start|Begin|Practise/.test(x.textContent)); return b ? window.__e2e.rect(b) : null; });
   if (start) { await page.click(start.x, start.y); await page.settled({ atLeast: 800 }); await shot(page, 'p09-practice-card'); }
   log('practice sentences', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.practice-sentence, .practice-word')].map((p) => ({ t: p.textContent.slice(0, 80), dir: getComputedStyle(p).direction, align: getComputedStyle(p).textAlign })))));
-  await page.escapeOut().catch(() => {});
+  await page.escapeOut();
   await page.settled({ atLeast: 400 });
 
   // Sort
@@ -160,7 +162,7 @@ export async function phoneArabicTour(ctx) {
     log('sort swipe right on', word, '->', await page.evaluate(() => document.querySelector('.sort-undo')?.title ?? null));
     await shot(page, 'p12-sort-after');
   }
-  await page.escapeOut().catch(() => {});
+  await page.escapeOut();
   await page.settled({ atLeast: 400 });
 
   // Settings, swipe between tabs
@@ -171,7 +173,7 @@ export async function phoneArabicTour(ctx) {
   await fingerDrag(page, { x: sp.x + 100, y: sp.y }, -200, 0);
   await page.settled({ atLeast: 500 });
   log('settings after swipe left', await page.evaluate(() => document.querySelector('.book-page')?.dataset.page));
-  await page.escapeOut().catch(() => {});
+  await page.escapeOut();
 
   // Chapter end: scroll to the end of the chapter
   await page.evaluate(() => { const s = window.__e2e.scroller(); s.scrollTop = s.scrollHeight; });

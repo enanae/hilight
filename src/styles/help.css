@@ -2,8 +2,7 @@
 .help-content {
   max-width: 37.5rem;
 }
-/* On a computer Help opens as a page, the window's size, not a box over a darkened page (rule B7, CS12); its text keeps
-   the 37.5rem column, in the middle. */
+/* On a computer Help opens as a page, the window's size, not a box over a darkened page (rule B7, CS12). */
 @media (min-width: 600.02px) {
   .modal.help-content {
     width: 100%;
@@ -16,8 +15,8 @@
   .modal.help-content::backdrop {
     background: transparent;
   }
-  .help-content :is(.modal-header, .modal-body) {
-    padding-inline: max(var(--space-8), calc((100% - 37.5rem) / 2));
+  .help-content .modal-body {
+    padding-inline: var(--space-6);
   }
 }
 

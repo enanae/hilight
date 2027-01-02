@@ -17,6 +17,12 @@ export interface Screen {
   busy: boolean;
 }
 
+/** How far a line may reach over the top edge and still count as whole: a place put at the top is often a fraction of a px off. */
+const CUT_PX = 1;
+
+/** Whether the top edge cuts the line, or hides all of it. The page then hides what is left of it (pale-lines.ts). */
+export const isCutAtTop = ({ top }: Pick<DOMRect, 'top'>, edge: number): boolean => top < edge - CUT_PX;
+
 /** Whether any part of the span is inside the scroller's box. */
 export function isOnScreen(scroller: HTMLElement, span: HTMLElement): boolean {
   return insideBox(scroller.getBoundingClientRect(), span);
@@ -45,13 +51,11 @@ export function firstWordOnScreen(screen: Screen, spans: HTMLElement[]): HTMLEle
   const box = screen.scroller.getBoundingClientRect();
   // Nothing is laid out (a hidden page): every word counts as on screen, as in isOnScreen.
   if (box.width === 0 && box.height === 0) return spans[0] ?? null;
-  // A word more than half hidden at the top counts as before the screen. A word's box reaches below its letters
-  // (the room for its mark), so the line above a place put at the top can show a sliver of its box: counted as on
-  // screen, each save and restore of the place moved it up a line (Safari, walk-through of 3 Dec).
+  // A word that the top edge cuts counts as before the screen: the reader does not see it.
   const before = (span: HTMLElement) => {
     // A word far away may be left out of the layout (far-text.ts): it lies where its stand-in block does.
     const rect = boxOf(span);
-    return screen.vertical ? rect.left + rect.width / 2 >= box.right : rect.top + rect.height / 2 <= box.top;
+    return screen.vertical ? rect.left + rect.width / 2 >= box.right : isCutAtTop(rect, box.top);
   };
   const low = wordNearTheTop(screen, spans, box, before) ?? searchFirstNotBefore(spans, before);
   for (let i = low; i < Math.min(spans.length, low + FIRST_WORD_STEPS); i++) {
@@ -106,7 +110,12 @@ function wordNearTheTop(screen: Screen, spans: HTMLElement[], box: DOMRect, befo
     if (steps >= FIRST_WORD_STEPS) return null;
     index--;
   }
-  return before(spans[index]!) ? null : index;
+  // On from a line that the top edge cuts, which the hit test finds first.
+  for (let steps = 0; index < spans.length && before(spans[index]!); steps++) {
+    if (steps >= FIRST_WORD_STEPS) return null;
+    index++;
+  }
+  return index < spans.length ? index : null;
 }
 
 /** The runs on screen and a screen's worth either side, as a range [from, to): marked before the section is drawn. */

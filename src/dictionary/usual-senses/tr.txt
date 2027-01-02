@@ -1255,3 +1255,5 @@ silah	Noun	weapon, gun
 şüphelenmek	Verb	to suspect; to doubt
 görünüş	Noun	appearance, look (görünüşe göre: apparently)
 zevk	Noun	pleasure, enjoyment; taste
+rulo	Noun	roll (bir rulo kağıt: a roll of paper)
+icra	Noun	carrying out, performing; collection of a debt by law

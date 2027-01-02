@@ -174,6 +174,115 @@ describe('a session left halfway', () => {
   });
 });
 
+describe('Previous, and then leaving without another answer', () => {
+  const recordOf = (one: string) => records('es')[one];
+
+  /** Every card answered, then Previous on the end page. */
+  async function finishAndGoBack(words: readonly string[]): Promise<void> {
+    await save(words);
+    await openPractice();
+    await start();
+    for (const _ of words) await knowIt();
+    expect(document.querySelector('.practice-end')).toBeTruthy();
+    await press(/^Back to /);
+  }
+
+  it('keeps the last answer when the reader goes on to the start of Practice', async () => {
+    await finishAndGoBack(['casa']);
+    await press('Practice');
+    expect(recordOf('casa')).toMatchObject({ box: 1, answers: 'r' });
+    expect(pausedRun('es', NOW)).toBeNull();
+  });
+
+  it('keeps the last answer when the reader closes Practice', async () => {
+    await finishAndGoBack(['casa']);
+    cleanup();
+    expect(recordOf('casa')).toMatchObject({ box: 1, answers: 'r' });
+    expect(pausedRun('es', NOW)).toBeNull();
+  });
+
+  it('keeps the level an answer moved the word to', async () => {
+    levels.value = THREE_LEVELS;
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 2, due: NOW, step: 2, level: 1 });
+    await openPractice((one) => `La ${one} es grande.`);
+    await start();
+    await knowIt();
+    const moved = vocabulary.level('es', 'casa');
+    const record = recordOf('casa');
+    expect(moved).not.toBe(1);
+    await press(/^Back to /);
+    expect(vocabulary.level('es', 'casa')).toBe(1);
+    await press('Practice');
+    expect(vocabulary.level('es', 'casa')).toBe(moved);
+    expect(recordOf('casa')).toEqual(record);
+  });
+
+  it('goes on after both answers when the reader went back two cards', async () => {
+    await save(['casa', 'perro', 'gato']);
+    await openPractice();
+    await start();
+    await knowIt();
+    await knowIt();
+    const third = word();
+    const kept = { ...records('es') };
+    await press('Previous card');
+    await press('Previous card');
+    await press('Practice');
+    expect(records('es')).toEqual(kept);
+    await goOn();
+    expect(word()).toBe(third);
+    expect(answered()).toBe(2);
+  });
+
+  it('goes on card by card with the answers given when the reader went back two cards', async () => {
+    await save(['casa', 'perro', 'gato']);
+    await openPractice();
+    await start();
+    await knowIt();
+    await knowIt();
+    const third = word();
+    const kept = { ...records('es') };
+    await press('Previous card');
+    const second = word();
+    await press('Previous card');
+    await press(/^(Next|Knew it)/);
+    expect(word()).toBe(second);
+    await press(/^(Next|Knew it)/);
+    expect(word()).toBe(third);
+    expect(answered()).toBe(2);
+    expect(records('es')).toEqual(kept);
+  });
+
+  it('keeps a level the reader chose on the card gone back to', async () => {
+    levels.value = THREE_LEVELS;
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 2, due: NOW, step: 2, level: 1 });
+    await openPractice((one) => `La ${one} es grande.`);
+    await start();
+    await knowIt();
+    await press(/^Back to /);
+    await act(async () => void (await vocabulary.set('es', [{ word: 'casa', level: 2 }])));
+    await press('Practice');
+    expect(vocabulary.level('es', 'casa')).toBe(2);
+  });
+
+  it('counts only the new answer when the reader answers the card again', async () => {
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 3, due: NOW, step: 3, level: 1 });
+    await openPractice((one) => `La ${one} es grande.`);
+    await start();
+    await act(() => void fireEvent.click(showAnswer()!));
+    await press(/^Knew it/);
+    await press(/^Back to /);
+    await press(/^Did not know/);
+    const missed = recordOf('casa');
+    expect(missed!.box).toBeLessThan(3);
+    await press('Practice');
+    expect(recordOf('casa')).toEqual(missed);
+  });
+});
+
 describe('a definition picked on a card', () => {
   it('is kept for the next card of the word while this one shows its answers, so they do not change under the reader', async () => {
     vi.mocked(lookupWord).mockImplementation(async (_lang, one) => ({ ok: true, entry: { word: one, phonetic: '', definitions: [noun(`${one}-meaning`), noun(`${one}-other`)] } }));
@@ -299,7 +408,7 @@ describe('a warm-up started from Practice', () => {
     };
   }
 
-  it('is chosen first when the pages ahead have enough words, ends with Continue reading, and Practise more goes back to the start', async () => {
+  it('is chosen first when the pages ahead have enough words, ends with Continue reading, and ‹ Practice goes back to the start', async () => {
     await save(['rabo', 'regalo', 'bigote']);
     ahead.current = await nextChapter(book('El rabo, el regalo y el bigote.'), 'es', 0);
     await openPractice();
@@ -308,7 +417,8 @@ describe('a warm-up started from Practice', () => {
     for (let i = 0; i < 3; i++) await knowIt();
     expect(screen.getByText('Done for today')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Continue reading' })).toBeTruthy();
-    await press('Practise more');
+    expect(screen.queryByRole('button', { name: 'Practise more' })).toBeNull();
+    await press('Practice');
     // Practice's start again: nothing is left to choose from, but the reader can still choose words.
     expect(screen.getByRole('button', { name: 'Choose words to practise' })).toBeTruthy();
   });
@@ -354,8 +464,9 @@ describe('once nothing is left for today', () => {
     await knowIt();
     expect(calendar()).toBeTruthy();
     expect(screen.getByText('Done for today')).toBeTruthy();
-    // The only ways on are the book and Close.
-    expect(screen.queryByRole('button', { name: /^Practi[cs]e/ })).toBeNull();
+    // No more words to practise: the ways on are the book, Close and ‹ Practice, which stays where it was on the cards.
+    expect(screen.queryByRole('button', { name: /^Practi[cs]e \d/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Practice' }).className).toContain('frame-back');
     await press('Continue reading');
     expect(modal.value).toBeNull();
   });
@@ -391,7 +502,8 @@ describe('once nothing is left for today', () => {
     for (let i = 0; i < 5; i++) await knowIt();
     expect(calendar()).toBeTruthy();
     await press('Practise 2 more');
-    expect(document.querySelectorAll('.practice-dot')).toHaveLength(2);
+    // The session is shown once it is known what its first card asks.
+    await waitFor(() => expect(document.querySelectorAll('.practice-dot')).toHaveLength(2));
   });
 
   it('keeps the tick back while words still wait: the end counts the words of the day, and shows which come next', async () => {

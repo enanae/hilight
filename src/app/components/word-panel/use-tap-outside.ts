@@ -1,5 +1,6 @@
 import type { RefObject } from 'preact';
 import { useEffect } from 'preact/hooks';
+import { isGliding } from '../../../glide';
 import { endHandleAt } from '../../../phrases/end-handles';
 import { notePressClosedPanel } from '../../press-closed-panel';
 import { TAP_SLOP } from '../../../reader/long-press';
@@ -10,9 +11,7 @@ export interface TapOutside {
   /** The book's scroller under the word, if any. */
   scroller: () => HTMLElement | null;
   close: () => void;
-  /** A scroll the panel made itself (see reveal), which is not the reader's. */
-  ownScroll: (event: Event) => boolean;
-  /** Once a frame while the page scrolls under the open panel. */
+  /** Once a frame while the reader scrolls the page under the open panel, not while the app does: the panel is placed for the end of that. */
   onPageScroll: () => void;
 }
 
@@ -22,7 +21,7 @@ export interface TapOutside {
  * or a drag of a word's end closes it only if it lifts where it came down. The handlers are the ones given when
  * the panel opened. The tap that closes it does not turn the page as well (press-closed-panel.ts).
  */
-export function useTapOutside(open: boolean, { element, scroller, close, ownScroll, onPageScroll }: TapOutside): void {
+export function useTapOutside(open: boolean, { element, scroller, close, onPageScroll }: TapOutside): void {
   useEffect(() => {
     if (!open) return;
     const inside = (event: Event) => element.current !== null && event.composedPath().includes(element.current);
@@ -41,8 +40,8 @@ export function useTapOutside(open: boolean, { element, scroller, close, ownScro
       // A message's own button or × is about the message: Download in the offer of a voice closed the card with the
       // Listen that had asked for it (27 Dec 2026).
       if (target instanceof Element && target.closest('.toast-area')) return;
-      // The choices for the panel are for the panel that is open.
-      if (target instanceof Element && target.closest('.change-panel')) return;
+      // While the panel is edited, what lies over the page belongs to it.
+      if (target instanceof Element && target.closest('.edit-panel-over')) return;
       // A press beside an end of the word's fill may be a drag of that end (end-handles.ts). Nothing is drawn there
       // since 7 Dec, so a press lifted where it came down is a tap beside the word, which closes the panel as any tap does.
       if (endHandleAt(event.clientX, event.clientY, event.pointerType)) {
@@ -67,7 +66,7 @@ export function useTapOutside(open: boolean, { element, scroller, close, ownScro
     const onPointerCancel = () => void (pendingTap = null);
     let frame = 0;
     const onScroll = (event: Event) => {
-      if (ownScroll(event) || inside(event)) return;
+      if (isGliding(event.target) || inside(event)) return;
       // A finger that scrolls the page is no tap.
       pendingTap = null;
       frame ||= requestAnimationFrame(() => {

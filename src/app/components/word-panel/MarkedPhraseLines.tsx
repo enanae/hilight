@@ -39,7 +39,7 @@ export function MarkedText({ pieces, level, lang, strong = false, pinyin = true 
 }
 
 /** The phrase as printed, with Listen after its last word and never alone on a line. */
-export function PhraseLine({ id, pieces, level, lang, children }: { id: string; pieces: readonly SentencePiece[]; level: Level | null; lang: string; children: ComponentChildren }) {
+export function PhraseLine({ id, pieces, level, lang, children }: { id: string; pieces: readonly SentencePiece[]; level: Level | null; lang: string; children?: ComponentChildren }) {
   return (
     <div class="marked-phrase-line">
       <span id={id} class="book-lang" lang={lang} dir="auto">
@@ -56,7 +56,7 @@ export function PhraseLine({ id, pieces, level, lang, children }: { id: string; 
 const MOST_WITH_DEFINITIONS = 4;
 
 /** Word by word: each word a button that opens the word's own panel, in the place of the phrase's line. */
-export function WordButtons({ id, name, words, lang, least }: { id: string; /** The phrase, as in WordsWithDefinitions. */ name: string; words: readonly PhraseWord[]; lang: string; /** The height of the line they stand in for, in pixels. */ least: number }) {
+export function WordButtons({ id, name, words, lang, least = 0 }: { id?: string; /** The phrase, as in WordsWithDefinitions. */ name: string; words: readonly PhraseWord[]; lang: string; /** The height of the line they stand in for, in pixels. */ least?: number }) {
   const plain = words.length > MOST_WITH_DEFINITIONS;
   return (
     <div id={id} class={plain ? 'marked-phrase-words marked-phrase-words-plain' : 'marked-phrase-words'} style={{ minHeight: `${least}px` }} role="group" aria-label={`${name}, word by word`}>
@@ -99,7 +99,7 @@ function UnderWord({ definition }: { definition: string | null }) {
  * A phrase with no definition of its own (Ane, 26 Dec 2026): its words in one unbroken highlight, each with its short
  * definition under it, so that the reader can put the phrase together.
  */
-export function WordsWithDefinitions({ id, name, parts, level, lang, children }: { id: string; /** The phrase, which names the panel to a screen reader without the definitions between its words. */ name: string; parts: readonly PhrasePart[]; level: Level | null; lang: string; children: ComponentChildren }) {
+export function WordsWithDefinitions({ id, name, parts, level, lang, children }: { id: string; /** The phrase, which names the panel to a screen reader without the definitions between its words. */ name: string; parts: readonly PhrasePart[]; level: Level | null; lang: string; children?: ComponentChildren }) {
   const line = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => markLineEnds(line.current));
   return (

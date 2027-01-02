@@ -1,14 +1,16 @@
 import type { DictionaryEntry, LookupResult } from '../types';
 import { hasMeanings } from './meanings';
-import { cachedEntry, isOwnDictionary, memoryKey, remembers, sourceOf } from './definition-memory';
+import { printSource } from './cached-lookup';
+import { cachedEntry, isOwnDictionary, memoryKey, rememberNoEntry, remembers, sourceOf } from './definition-memory';
 import { changeForeground } from './lookup-events';
 import { englishOwner } from './fallback-forms';
 import { presentAfter, vowelledPrint, vowelSource } from './arabic-vowels';
 import { bothCasings, casingSource, lookupCasing, ordinaryOrName } from './casing';
 import { createSharing } from './shared-lookups';
-import { limiter } from '../limiter';
-import { MAX_CONCURRENT, counted } from './limit';
+import { type Limit, limiter } from '../limiter';
+import { MAX_CONCURRENT, counted, fromWiktionaryOnly } from './limit';
 import { lemmaOf } from './wiktionary';
+import { askLater } from './asked-later';
 import { deviceSaysOffline, isOnline } from './network';
 import { fetchWiktionary } from './wiktionary-lookup';
 import { glossEntry, hasWordGlosses } from './word-glosses';
@@ -17,11 +19,14 @@ import { loadLayers, loadLayersOfEntry, partsWithUsualSenses, withLayers } from 
 import { printedNames } from './printed-names';
 import { type Lookup, entryOf } from './entry-of-form';
 import { PART_CONCURRENT, compoundParts, isWholeName } from './compound-parts';
-import { deleteOldSourcesLater, refreshLater, completed, keep, current } from './kept-definitions';
+import { deleteOldSourcesLater, refreshLater, renewLater, completed, keep } from './kept-definitions';
 import { startLemmaEarly, addLemmaDefinitions } from './lemma-definitions';
 import { follow } from './form-lookup';
 import { type FirstForm, isMissing, findEntry } from './ways-to-find';
 import { capitalisesNouns } from '../languages/writing';
+
+/** A look-up that renews a kept entry from Wiktionary, when nobody waits for it. */
+const RENEWAL = { fresh: true, renew: true, background: true, signal: undefined, onRequest: undefined } as const;
 
 /** What a cancelled lookup returns: an aborted request counts as offline (see fetchJson). */
 const CANCELLED: LookupResult = { ok: false, reason: 'offline' };
@@ -43,7 +48,8 @@ const CANCELLED: LookupResult = { ok: false, reason: 'offline' };
  * request; a cancelled lookup returns offline and caches and remembers
  * nothing it had not finished. `background`: a lookup ahead of need
  * (fetch-ahead.ts), not counted in foregroundLookups. `onRequest` is called
- * for each request the lookup sends. `printed`: the word as the page prints
+ * for each request the lookup sends. `renew`: only Wiktionary answers, not
+ * the downloaded dictionary. `printed`: the word as the page prints
  * it, and `opening`: whether it starts a sentence there; a German word printed
  * with a capital is asked for capitalised first inside a sentence, and both
  * ways at a sentence's start or when `opening` is not given (see casing.ts).
@@ -51,12 +57,18 @@ const CANCELLED: LookupResult = { ok: false, reason: 'offline' };
 export async function lookupWord(
   language: string,
   word: string,
-  options: { fresh?: boolean; signal?: AbortSignal; background?: boolean; onRequest?: () => void; printed?: string; opening?: boolean; before?: string } = {},
+  options: { fresh?: boolean; renew?: boolean; signal?: AbortSignal | undefined; background?: boolean; onRequest?: (() => void) | undefined; printed?: string; opening?: boolean; before?: string } = {},
 ): Promise<LookupResult> {
   const counts = options.background !== true;
   if (counts) changeForeground(1);
   try {
     const [result] = await Promise.all([find(language, word, options), loadLayers(language, word)]);
+    const shown = result.ok ? [result.entry] : (result.parts ?? []);
+    // Not for a look-up made ahead: the reader may never come to the word, and what Wiktionary is asked ahead has a
+    // limit of its own (fetch-ahead.ts).
+    if (counts && isOnline() && shown.some((entry) => entry.offline)) {
+      renewLater([language, word, options.printed, options.opening].join('\n'), () => lookupWord(language, word, { ...options, ...RENEWAL }));
+    }
     if (result.ok) {
       await loadLayersOfEntry(language, word, result.entry);
       return { ...result, entry: withLayers(language, word, result.entry, isOwnDictionary(sourceOf(language).source)) };
@@ -65,7 +77,9 @@ export async function lookupWord(
     // particle, said "No definition found"; Wiktionary has no Turkish section on its page).
     const own = result.reason === 'not-found' ? ownEntryWithoutPage(language, word) : null;
     if (own) return { ok: true, entry: own };
-    return result.parts ? { ...result, parts: partsWithUsualSenses(language, result.parts) } : result;
+    if (result.parts) return { ...result, parts: partsWithUsualSenses(language, result.parts) };
+    if (result.reason === 'not-found') rememberNoEntry(memoryKey(printSource(language, word, options), language, word));
+    return result;
   } finally {
     if (counts) changeForeground(-1);
     deleteOldSourcesLater();
@@ -75,7 +89,7 @@ export async function lookupWord(
 async function find(
   language: string,
   word: string,
-  options: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; printed?: string | undefined; opening?: boolean | undefined; before?: string | undefined },
+  options: { fresh?: boolean; renew?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; printed?: string | undefined; opening?: boolean | undefined; before?: string | undefined },
 ): Promise<LookupResult> {
   const vowelled = vowelledPrint(language, options.printed);
   if (vowelled) return findAs(language, word, null, { ...options, vowelled, present: presentAfter(language, options.before) });
@@ -88,9 +102,9 @@ async function find(
   const source = casingSource(sourceOf(language).source, 'either');
   const key = memoryKey(source, language, word);
   if (!fresh) {
-    const hit = current(remembers(key) ?? (await cachedEntry(language, word, source)));
+    const hit = remembers(key) ?? (await cachedEntry(language, word, source));
     if (hit) {
-      refreshLater(hit, key, () => lookupWord(language, word, { ...options, signal: undefined, onRequest: undefined, fresh: true, background: true }));
+      refreshLater(hit, key, () => lookupWord(language, word, { ...options, ...RENEWAL }));
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
     }
   }
@@ -116,6 +130,7 @@ async function capitalised(language: string, capital: string, options: FindOptio
 
 type FindOptions = {
   fresh?: boolean;
+  renew?: boolean;
   signal?: AbortSignal | undefined;
   onRequest?: (() => void) | undefined;
   exact?: boolean;
@@ -157,27 +172,28 @@ async function findAsAlone(
   language: string,
   word: string,
   first: FirstForm | null,
-  { fresh = false, signal, onRequest, exact = false, vowelled = null, names = [], present = false }: FindOptions,
+  { fresh = false, renew = false, signal, onRequest, exact = false, vowelled = null, names = [], present = false }: FindOptions,
 ): Promise<LookupResult> {
   const { source: plainSource, template } = sourceOf(language);
   const source = vowelSource(casingSource(plainSource, first?.source ?? null), vowelled, present);
   const key = memoryKey(source, language, word);
 
   if (!fresh) {
-    const hit = current(remembers(key) ?? (await cachedEntry(language, word, source)));
+    const hit = remembers(key) ?? (await cachedEntry(language, word, source));
     if (hit) {
-      refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled, names, present }));
+      refreshLater(hit, key, () => findAs(language, word, first, { ...RENEWAL, exact, vowelled, names, present }));
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
     }
   }
 
-  const limit = counted(limiter(MAX_CONCURRENT), onRequest);
+  const answering = (limit: Limit) => (renew ? fromWiktionaryOnly(limit) : limit);
+  const limit = answering(counted(limiter(MAX_CONCURRENT), onRequest));
   // A vowelled print goes by its page's lines first; after أَنْ or لَمْ its dictionary form is asked for at once too,
   // for when the page lists only the past written the same (أَقْرَأَ "he made someone read": قَرَأَ "to read").
   const early = exact || (vowelled && !present) ? new Map() : startLemmaEarly(language, word, limit, signal, present);
   const result = await findEntry({ language, word, first, vowelled, present, names, exact, template }, { limit, signal, early });
   if (isMissing(result, signal) && !exact && !(printedAsName(first) && isWholeName(language, word))) {
-    const parts = await compoundParts(word, { language, template, source: plainSource, limit: limiter(PART_CONCURRENT), fresh }, signal);
+    const parts = await compoundParts(word, { language, template, source: plainSource, limit: answering(limiter(PART_CONCURRENT)), fresh }, signal);
     if (signal?.aborted) return CANCELLED;
     if (parts === undefined) return { ok: false, reason: 'timeout' };
     return parts ? { ok: false, reason: 'not-found', parts } : result;
@@ -218,13 +234,13 @@ export async function fetchLemmas(
   options: { signal?: AbortSignal } = {},
 ): Promise<Map<string, string | null>> {
   const lemmas = new Map<string, string | null>();
-  const limit = limiter(MAX_CONCURRENT);
+  const limit = fromWiktionaryOnly(limiter(MAX_CONCURRENT));
   await forEachLimited(
     words,
     MAX_CONCURRENT,
     async (word) => {
       const answer = await fetchWiktionary(language, word, { signal: options.signal, limit });
-      // The downloaded dictionary's answer is not stored as Wiktionary's: the word is asked for again later.
+      // A starter book's own answer given offline is not stored as Wiktionary's: the word is asked for again later.
       if (answer.kind !== 'failed' && answer.offline) return;
       if (answer.kind === 'found') lemmas.set(word, answer.word === word ? lemmaOf(answer.sections, word, language) : word);
       else if (answer.kind === 'missing') lemmas.set(word, null);
@@ -255,12 +271,16 @@ export async function lookupExact(language: string, forms: readonly string[], op
   let failed = false;
   try {
     for (const form of [...new Set(forms)]) {
-      const known = current(remembers(memoryKey(source, language, form)) ?? null);
+      const known = remembers(memoryKey(source, language, form));
       const entry = known ?? (await entryOf(form, lookup, controller.signal));
       if (controller.signal.aborted) return CANCELLED;
       // Only Wiktionary's answer says the device is online: not the downloaded dictionary's (DictionaryEntry.offline),
-      // nor a word it lacks, which it answers only while Wiktionary is known to be out of reach (isOnline).
+      // nor a word it lacks, which is its answer only while Wiktionary is known to be out of reach (isOnline).
       if (entry === null ? isOnline() : entry !== undefined && !entry.offline) dictionaryAnswered = Date.now();
+      if (entry?.offline && isOnline()) {
+        const renewal: Lookup = { ...lookup, limit: fromWiktionaryOnly(limiter(2)), fresh: true };
+        askLater(`exact\n${language}\n${form}`, async () => (await entryOf(form, renewal, new AbortController().signal)) !== undefined);
+      }
       if (entry) return { ok: true, entry };
       if (entry === undefined) failed = true;
     }

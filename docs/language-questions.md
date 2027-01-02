@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 100 questions about a language, in 144 places in 83 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 102 questions about a language, in 147 places in 85 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. A question mark means that nobody has looked, and an empty cell means no. Where the answer is not in the descriptions in `src/languages/`, an empty cell can also mean that nobody has looked.
 
@@ -46,7 +46,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 - Which words are always a name when they have a capital (John)? Answered in `words.surelyNames`. Also asked in no other place
 - Which marks are left out when two spellings are compared? Answered in `writing.savedSpelling`. Also asked in no other place
 - Which other rules does its spelling have when words are saved and compared? Answered in `writing.savedSpelling`. Also asked in no other place
-- Are some words often printed in another spelling than the dictionary’s? Answered in `dictionaryForm.otherSpellings`. Also asked in `dictionary/hindi-nukta.ts#files`, `dictionary/hindi-nukta.ts#nuktaSpelling`, `dictionary/hindi-spelling.ts`, `forms/arabic-hamza.ts`, `text/analysers/chinese-variants.ts`, `phrases/japanese-spellings.ts`
+- Are some words often printed in another spelling than the dictionary’s? Answered in `dictionaryForm.otherSpellings`. Also asked in `dictionary/hindi-nukta.ts#files`, `dictionary/hindi-nukta.ts#usualHindiSpelling`, `dictionary/spellings-to-try.ts#withCyrillicLetters`, `dictionary/hindi-spelling.ts`, `forms/arabic-hamza.ts`, `text/analysers/chinese-variants.ts`, `phrases/japanese-spellings.ts`
 - Can it be written in two sets of characters? Answered in `writing.twoSetsOfCharacters`. Also asked in `reader/book-fonts.ts#bookFontReady`, `app/chinese-from-book.ts#followFirstChineseBook`
 - Are its characters shown with their reading? Answered in `writing.readingAboveCharacters`. Also asked in `app/components/HanReading.tsx#HAN_RUN`, `dictionary/wiktionary-history.ts#readingAfter`
 - Does a sentence need its own rule for where it ends? Answered in `words.sentenceEndsWithSpace`. Also asked in `text/tokenizer.ts#THAI_SENTENCE_GAP`, `import/plain-text.ts#CJK_SENTENCE_END`, `reader/story-start.ts#hasSentence`, `reader/story-start.ts#lowercaseWords`
@@ -108,7 +108,8 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Which endings does a participle take, as an adjective does? | words | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? | ● |
 | Do the forms of a participle that agree with a noun belong to its verb? | own steps | ? | ? | ● | ? | ● | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? |
 | Which older spellings should be read as today’s? | words | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? |
-| How do names change their ending? | words | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
+| How do names change their ending? | words | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? | ? |
+| Which small words are written after a hyphen on any word (послухай-но)? | words | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
 | Which pronouns are written onto the end of a verb (dámelo)? | words | ? | ● | ? | ? | ● | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
 | Is a printed word shown with the pieces written onto it? | own steps |  | ● |  |  | ● | ● | ● | ● | ● | ● |  |  |  |  |  | ● | ● |  |  |  |  |  | ● |
 | Are long words made by joining two (Haustür)? | words | ? | ? | ? | ● | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ● | ● | ● |
@@ -127,7 +128,8 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 - Which endings does a participle take, as an adjective does? Answered in `dictionaryForm.declinedParticiples`. Also asked in no other place
 - Do the forms of a participle that agree with a noun belong to its verb? Answered in `dictionaryForm.agreeingParticiples`. Also asked in no other place
 - Which older spellings should be read as today’s? Answered in `dictionaryForm.olderSpellings`. Also asked in no other place
-- How do names change their ending? Answered in `dictionaryForm.nameEndings`. Also asked in no other place
+- How do names change their ending? Answered in `wordPage.nameEndings`. Also asked in no other place
+- Which small words are written after a hyphen on any word (послухай-но)? Answered in `wordPage.smallWordsAfterHyphen`. Also asked in no other place
 - Which pronouns are written onto the end of a verb (dámelo)? Answered in `dictionaryForm.joinedPronouns`. Also asked in no other place
 - Is a printed word shown with the pieces written onto it? Not in the descriptions: The answer is a program for each language, and one function chooses it. Asked in `app/components/word-panel/joined-row.ts#joinedSplit`, `text/portuguese-pronouns.ts#pronounsAfterVerb`, `text/analysers/korean-endings.ts`, `text/analysers/japanese-endings.ts`, `text/analysers/chinese-endings.ts`
 - Are long words made by joining two (Haustür)? Answered in `dictionaryForm.joinedWords`. Also asked in no other place
@@ -181,6 +183,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Question | Answer is | en | es | fr | de | it | pt | ko | ja | zh | ar | ru | uk | hi | th | vi | tr | id | pl | nl | sv | nb | da | fi |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Which set phrases does it have? | words | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| Which set phrases do everyday sentences use most, to offer as wrong answers in Practice? | words | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which grammar patterns are explained? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | How do its verbs work (endings, pronouns, helping verbs)? | words | ? | ● | ● | ● | ● | ● | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ● | ● | ● | ● | ● | ? |
 | Can a set phrase be found when its first word changes form? | setting |  | ● | ● | ● | ● | ● | ? | ? | ? | ? | ● |  |  | ? | ? | ● | ? | ● | ● | ● | ● | ● | ● |
@@ -192,6 +195,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 <details><summary>Where the code asks, and which field of the descriptions has the answer</summary>
 
 - Which set phrases does it have? Not in the descriptions: Its words stand in a file per language, and having the file is the answer. Asked in `phrases/expressions.ts#files`; data: `src/phrases/expressions` Korean’s stand among its grammar patterns (patterns-ko-phrases.txt), and many Chinese ones in the language pack.
+- Which set phrases do everyday sentences use most, to offer as wrong answers in Practice? Not in the descriptions: Its phrases stand in a file per language, and having the file is the answer. Asked in `practice/listed-phrases.ts#everyday`; data: `src/practice/everyday-phrases`
 - Which grammar patterns are explained? Not in the descriptions: Its words stand in a file per language, and having the file is the answer. Asked in `phrases/grammar-patterns.ts#files`, `phrases/grammar-patterns.ts#intoName`; data: `src/phrases/patterns`
 - How do its verbs work (endings, pronouns, helping verbs)? Answered in `phrases.verbs`. Also asked in no other place
 - Can a set phrase be found when its first word changes form? Answered in `phrases.expressionMatching`. Also asked in no other place
@@ -273,7 +277,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Does Project Gutenberg have too few books in it? | setting |  |  |  |  |  |  | ● |  |  | ● |  | ● | ● | ● | ● | ● | ● |  |  |  |  |  |  |
 | Which sentence and words show how it looks in Settings? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | How many definitions fit, and how many mislead? | measured | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
-| How well are set phrases and grammar marked? | measured | ? | ● | ● | ● | ● | ● | ● | ● | ● | ? | ● | ? | ? | ? | ● | ? | ? | ? | ? | ● | ● | ● | ● |
+| How well are set phrases and grammar marked? | measured | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 
 <details><summary>Where the code asks, and which field of the descriptions has the answer</summary>
 

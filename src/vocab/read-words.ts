@@ -28,7 +28,7 @@ export interface WordReader {
 }
 
 export function createWordReader({ forms, memory, unsaved, consolidate, notify }: Needs): WordReader {
-  const { loaded, unread, hows, datesOf, take, apply, formsShowing } = memory;
+  const { loaded, unread, hows, datesOf, take, apply, formsShowing, keepApart } = memory;
   /** Reads in flight, by language. */
   const reading = new Map<string, Promise<Map<string, Level>>>();
 
@@ -112,6 +112,7 @@ export function createWordReader({ forms, memory, unsaved, consolidate, notify }
     }
     if (entries.length === 0) return;
     apply(words, entries);
+    keepApart(language, entries);
     const changedWords = new Set(entries.map((e) => e.word));
     const shown = formsShowing(language, changedWords, changedWords);
     notify({ language, entries, elsewhere: true, ...(shown.length > 0 && { forms: shown }) });

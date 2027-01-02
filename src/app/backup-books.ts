@@ -74,6 +74,7 @@ export function cleanBackupBooks(value: unknown, isLanguage: (code: unknown) => 
     // from the count of the book's files (55% read on the start page, 47% in the book).
     if (isShare(b.progress)) book.progress = b.progress;
     if (isShare(b.story)) book.story = b.story;
+    if (isText(b.pageText)) book.pageText = b.pageText;
     if (b.pasted === true) book.pasted = true;
     return [book];
   });

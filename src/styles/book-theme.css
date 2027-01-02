@@ -417,13 +417,13 @@
   background: var(--control);
   color: var(--text);
 }
-/* Pages after the book's end (a free book's "About this book"): the way to them stands on the end's darker tone, which
+/* Pages after the book's end (a free book's "About this book"): the way to them stands on the end's tone, which
    otherwise stopped above it and left a strip of the page (26 Dec 2026). */
 .hl-chapter-end-row:has(.hl-book-end) ~ .hl-banner-row-end {
   /* Over the foot of the band's shadow. */
   position: relative;
   z-index: 1;
-  background: var(--desk-deep);
+  background: var(--desk);
 }
 /* A button that does not apply, or is not known yet, keeps its room: the text stays where it is when the other appears. */
 .hl-banner[hidden] {
@@ -1014,7 +1014,7 @@
    desk, a clear gap apart: the groups show by their surface, not by reading (design guidelines 12, common region). */
 .hl-chapter-end:not(.hl-book-end) .hl-end-open > :is(.hl-this-sitting, .hl-end-card, .hl-sitting-line) {
   margin-bottom: var(--gap-groups);
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--paper);
 }
@@ -1048,8 +1048,6 @@
    orange "Seen before" all but vanished in light (R21 inspect-7). */
 .hl-end-list {
   margin: 0 0 var(--gap-rows);
-  padding: 0 var(--space-4);
-  border-radius: var(--radius);
   background: var(--paper, var(--bg));
 }
 .hl-end-list > .hl-end-rows {
@@ -1164,11 +1162,11 @@
   margin: 0 calc(-1 * var(--book-pad));
   padding: var(--space-4) var(--book-pad) 0;
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
-  background: var(--desk-deep);
+  background: var(--desk);
 }
 .hl-book-end-card {
   margin: 0 0 var(--gap-rows);
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--paper);
 }
@@ -1259,10 +1257,10 @@
 .hl-book-end .hl-first-page-again {
   margin: 0 0 var(--gap-groups);
 }
-/* The buttons in a band at the foot of the screen, on the darker tone; the end scrolls under it and is cut at its
+/* The buttons in a band at the foot of the screen, on the desk tone; the end scrolls under it and is cut at its
    hairline, as under every pinned band (pinned-band.css). */
 .hl-book-end .hl-end-band {
-  --band-bg: var(--desk-deep);
+  --band-bg: var(--desk);
   margin: var(--gap-parts) calc(-1 * var(--book-pad)) 0;
   padding: var(--space-4) var(--book-pad) var(--space-5);
 }

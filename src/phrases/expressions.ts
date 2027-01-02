@@ -19,7 +19,7 @@ import { wordTypesNow } from '../dictionary/word-types';
 import { wordLists } from '../text/word-lists';
 import { watchedWordLists } from '../text/watched-word-lists';
 import { formTable, modernForm } from '../forms/registry';
-import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
+import { elidedAtEnd, elidedParts, tokenize, wordKey, type Token } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
 import { isClauseEndParticle, separableParts } from '../text/particle-verbs';
 import { readingDescriptionOf } from '../languages/reading/all';
@@ -554,7 +554,7 @@ function hyphenPieces(word: string): string[] {
 }
 
 /** An expression as a reader sees it: "*" for any words as "…", and none for the object after it ("be om *": be om). */
-function shown(text: string): string {
+export function shown(text: string): string {
   return text.replace(/ [*#]$/u, '').replaceAll(' * ', ' … ');
 }
 
@@ -563,14 +563,19 @@ function shown(text: string): string {
  * as one of its own words, or null: of several, the one with the most own words, then the one that starts first. A
  * joined word counts as its two words, and the expression may take either of them ("a través del": the "de" of del).
  */
-export function expressionAt(
+export function expressionAt(...asked: Parameters<typeof expressionWithOwnWords>): ExpressionAt | null {
+  return expressionWithOwnWords(...asked)?.expression ?? null;
+}
+
+/** As expressionAt, with the indexes of the printed words that are the expression's own ("kam keiner ums Leben": not keiner). */
+function expressionWithOwnWords(
   words: readonly string[],
   index: number,
   language: string,
   expressions: ReadonlyMap<string, string>,
   formsOf: (word: string) => string | readonly string[] = (word) => forms.candidates(language, word),
   spellingOf: (word: string) => string = (word) => modernForm(language, word),
-): ExpressionAt | null {
+): { expression: ExpressionAt; ownWords: ReadonlySet<number> } | null {
   if (expressions.size === 0 || index < 0 || index >= words.length) return null;
   const { anyFormOfFirstWord: anyForm = false, anyFormOfLastVerb } = matching(language);
   const parts: Part[] = [];
@@ -585,7 +590,7 @@ export function expressionAt(
     });
   });
   const byFirst = indexed(expressions, language);
-  let best: (ExpressionAt & { own: number }) | null = null;
+  let best: { expression: ExpressionAt; ownWords: ReadonlySet<number>; own: number } | null = null;
   let longestNotAlone = 0;
   for (let start = 0; start < parts.length && parts[start]!.from <= index; start++) {
     const part = parts[start]!;
@@ -694,19 +699,20 @@ export function expressionAt(
       const machine = written.startsWith(MACHINE);
       const definition = machine ? written.slice(MACHINE.length) : written;
       best = {
-        text: shown(asWritten),
-        definition: found.negated ? `(not) ${definition}` : definition,
-        first,
-        last,
-        printed: words.slice(first, last + 1).join(' ').replaceAll(' -', '-'),
-        ...(machine ? { machine: true as const } : {}),
+        expression: {
+          text: shown(asWritten),
+          definition: found.negated ? `(not) ${definition}` : definition,
+          first,
+          last,
+          printed: words.slice(first, last + 1).join(' ').replaceAll(' -', '-'),
+          ...(machine ? { machine: true as const } : {}),
+        },
+        ownWords: new Set(found.own.map((at) => parts[at]!.from)),
         own,
       };
     }
   }
-  if (!best || best.own < longestNotAlone) return null;
-  const { own: _, ...expression } = best;
-  return expression;
+  return best && best.own >= longestNotAlone ? best : null;
 }
 
 /**
@@ -962,13 +968,14 @@ function reflexivePronounBefore(parts: readonly Part[], verbAt: number, language
   const lists = grammarLists(language);
   for (let at = verbAt - 1; at >= 0 && at >= verbAt - 1 - MAX_BEFORE_VERB; at--) {
     const { word, forms: read } = parts[at]!;
+    const next = parts[at + 1]!.word;
     const helps = helping.some((verb) => read.includes(verb));
     // The pronoun before the verb, or joined to its helping verb ("haberse dado cuenta").
     const pronoun = Object.hasOwn(pronouns, word) ? pronouns[word] : undefined;
-    // "se", "me" before lo, la, ne only ("se ne andò"): alone, Italian "se" is "if".
-    if (pronoun && (!pronoun.pairedOnly || between.includes(parts[at + 1]?.word ?? ''))) {
+    // "se", "me" before lo, la, ne only ("se ne andò"): alone, Italian "se" is "if", as is French "s'" before "il".
+    if (pronoun && (!pronoun.pairedOnly || between.includes(next)) && !pronoun.notBefore?.has(next)) {
       const alone = pronoun.doubled && parts[at - 1]?.word !== word;
-      return !alone && agrees(word, parts[at + 1]!.word, language) ? at : null;
+      return !alone && agrees(word, next, language) ? at : null;
     }
     if (helps && reflexiveVerb(word, language) !== null) return at;
     if (helps) continue;
@@ -983,27 +990,59 @@ function standsAlone(words: readonly string[], first: number, last: number, lang
   return first === 0 || (first === 1 && grammarLists(language).has('conjunctions', words[0]!.toLocaleLowerCase(language)));
 }
 
-/** The expression the word `word` is read inside in `sentence` (a Practice card's), or null. */
-export function expressionInSentence(sentence: string, word: string, language: string, matches: (key: string) => boolean): ExpressionAt | null {
-  const expressions = knownExpressions(language);
-  if (!expressions || expressions.size === 0) return null;
-  // The sentence's words, cut into clauses at anything but a space between them.
-  const tokens = tokenize(sentence, language);
-  const clauses: { printed: string; hit: boolean }[][] = [[]];
+/** A word of a clause: as expressions are written, with the elided word before it ("s'est"), and where that stands in the sentence. */
+interface ClauseWord {
+  token: Token;
+  printed: string;
+  start: number;
+  end: number;
+}
+
+/** The sentence's words, cut into clauses at anything but a space between them. */
+function clausesOf(sentence: string, language: string): ClauseWord[][] {
+  const clauses: ClauseWord[][] = [[]];
   let gap = '';
-  for (const token of tokens) {
+  let end = 0;
+  for (const token of tokenize(sentence, language)) {
+    end += token.text.length;
     if (!token.isWord) {
       gap += token.text;
       continue;
     }
     if (!inOneClause(gap, language)) clauses.push([]);
-    clauses.at(-1)!.push({ printed: withElided(gap, token.text, language), hit: matches(wordKey(token, language)) || token.text === word });
+    const printed = withElided(gap, token.text, language);
+    clauses.at(-1)!.push({ token, printed, start: end - printed.length, end });
     gap = '';
   }
-  for (const clause of clauses) {
-    const index = clause.findIndex((w) => w.hit);
-    if (index < 0) continue;
-    return expressionAt(clause.map((w) => w.printed), index, language, expressions);
+  return clauses;
+}
+
+/** The expression the word `word` is read inside in `sentence` (a Practice card's), or null. */
+export function expressionInSentence(sentence: string, word: string, language: string, matches: (key: string) => boolean): ExpressionAt | null {
+  const expressions = knownExpressions(language);
+  if (!expressions || expressions.size === 0) return null;
+  for (const clause of clausesOf(sentence, language)) {
+    const index = clause.findIndex(({ token }) => matches(wordKey(token, language)) || token.text === word);
+    if (index >= 0) return expressionAt(clause.map(({ printed }) => printed), index, language, expressions);
   }
   return null;
+}
+
+/**
+ * Where the own words of the expression that takes the sentence from `start` to `end` stand, those side by side as one
+ * place: "kam" and "ums Leben" of "kam keiner ums Leben". Null when no expression takes exactly that part.
+ */
+export function ownWordPlaces(sentence: string, start: number, end: number, language: string): { start: number; end: number }[] | null {
+  const clause = clausesOf(sentence, language).find((words) => words.some((word) => word.start === start));
+  const expressions = knownExpressions(language);
+  if (!clause || !expressions) return null;
+  const index = clause.findIndex((word) => word.start === start);
+  const found = expressionWithOwnWords(clause.map(({ printed }) => printed), index, language, expressions);
+  if (found?.expression.first !== index || clause[found.expression.last]!.end !== end) return null;
+  const places: { start: number; end: number }[] = [];
+  for (const at of [...found.ownWords].sort((a, b) => a - b)) {
+    if (found.ownWords.has(at - 1)) places.at(-1)!.end = clause[at]!.end;
+    else places.push({ start: clause[at]!.start, end: clause[at]!.end });
+  }
+  return places;
 }

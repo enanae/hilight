@@ -7,13 +7,13 @@ Read books (EPUB, PDF, Kindle, text and subtitle files) in the language you are 
 [Features](https://enanae.github.io/hilight/features/) · [Compare with LingQ, Readlang and Vocab Tracker](https://enanae.github.io/hilight/compare/) · [Help](https://enanae.github.io/hilight/help/) · [Privacy](https://enanae.github.io/hilight/privacy/)
 
 <p>
-  <img src="docs/readme/marking.gif" width="300" alt="Tapping words on a phone: a word's definition opens, it is marked Learning and turns highlighted, the next words are marked Known." />
+  <img src="docs/readme/marking.gif" width="300" alt="Tapping words on a phone: a word's definition opens, it is marked Learning and turns highlighted, and the next words are marked Known or Learning." />
   <img src="docs/readme/dark.png" width="300" alt="The same page in the dark scheme: new words underlined, a learning word highlighted, known words plain." />
 </p>
 
 <p>
   <img src="docs/readme/start.png" width="200" alt="The start page: pick the language you are learning and open a free starter book." />
-  <img src="docs/readme/sort.png" width="200" alt="Sort words: one word at a time in a sentence from the book, Know it or Not sure." />
+  <img src="docs/readme/sort.png" width="200" alt="Sort words: one word at a time in a sentence from the book, with a level to choose: Unknown, Learning or Known." />
   <img src="docs/readme/practice.png" width="200" alt="A Practice card: the word in its sentence, three definitions to pick from, and a dot for each card of the round." />
 </p>
 
@@ -157,7 +157,7 @@ Credits and licences:
 
 - Piper voices (VITS, one voice per language), run with ONNX Runtime Web; espeak-ng (in `@diffusionstudio/piper-wasm`) turns the text into phonemes. About 0.2 to 0.5 s for a word or sentence on a laptop, about 250 MB of memory while it speaks.
 - The Ukrainian voice comes with a list of the stressed vowel in about 129,000 common words (`scripts/voice-stress/uk.txt`, made from Wiktionary by `tools/build-voice-stress.py`): without the list, espeak-ng puts the stress in the right place in only 61 of every 100 of the 3,000 commonest words. `src/voice/stress.ts` moves the stress before the voice speaks.
-- Supertonic 3 for Arabic, Hindi, Italian, Japanese and Korean, which have no Piper voice with an open licence, and for Finnish, Polish, Portuguese, Russian, Spanish, Swedish and Ukrainian, where the Piper voices read single words badly (on an iPhone or iPad, which has no room for Supertonic, all of these but Finnish still use Piper: `onIPhone` in `voices.json`). It takes about 2 s a word on a laptop, at its normal quality (8 steps; fewer steps sound clearly worse), so the sound of the opened word and of the next words is made ahead for a reader who listened in the last five minutes, and a word the reader asks for goes in front of them (`src/voice/speech-turns.ts`), and about 450 MB of memory.
+- Supertonic 3 for Arabic, Hindi, Italian, Japanese and Korean, which have no Piper voice with an open licence, and for Finnish, Polish, Portuguese, Russian, Spanish, Swedish and Ukrainian, where the Piper voices read single words badly (on an iPhone or iPad, which has no room for Supertonic, these seven still use Piper: `onIPhone` in `voices.json`). It takes about 2 s a word on a laptop, at its normal quality (8 steps; fewer steps sound clearly worse), so the sound of the opened word and of the next words is made ahead for a reader who listened in the last five minutes, and a word the reader asks for goes in front of them (`src/voice/speech-turns.ts`), and about 450 MB of memory.
 - Chinese and Thai have no voice yet: no open-licence voice was found.
 
 The voice runs in a worker that ends after 30 s unused. It, a language pack's worker (Korean, Japanese) and the on-device translation engine take turns and never run at the same time (`src/big-workers.ts`), since together they would pass what an iPhone allows a page. The translation engine ends a minute after its last translation.

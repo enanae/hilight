@@ -6,6 +6,7 @@
  * ARABIC_FAMILY_SHOTS=<folder> keeps a screenshot of each tree, for the check against the design drawing.
  */
 import assert from 'node:assert/strict';
+import { showFamilyGroup } from './lib/word-family.mjs';
 
 export const knownDefects = {};
 
@@ -47,7 +48,6 @@ const familyTab = (page) =>
           return !rest || getComputedStyle(b).color !== getComputedStyle(rest).color;
         }),
       })),
-      note: family.querySelector('.vb-tpanel')?.textContent ?? '',
       // The tree's circles stay inside the panel: none is cut off at either side.
       inside: (() => {
         const box = family.getBoundingClientRect();
@@ -74,7 +74,6 @@ function checkTree(tab) {
     assert.ok(relative.sameWeight, `${relative.text}: dark by colour only, so that its letters join`);
     assert.ok(relative.darker, `${relative.text}: the root's letters a different colour from the rest`);
   }
-  assert.match(tab.note, /The dark letters in each word are the root ك ت ب\./u);
   assert.ok(tab.inside, 'every circle inside the panel');
 }
 
@@ -91,6 +90,7 @@ export async function aPhoneShowsTheRootOverTheTree(ctx) {
   await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'a Family tab for Arabic' });
   await page.clickButton('Family');
   await page.waitFor(() => document.querySelector('.vb-root-letters') != null, { message: 'the root over the tree' });
+  await showFamilyGroup(page, 'Not in this book');
   await wait(page, 400);
   checkTree(await familyTab(page));
   await shot(page, 'phone-family');
@@ -127,6 +127,7 @@ export async function aLaptopShowsTheRootInTheVocabularyColumn(ctx) {
   await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary' });
   await page.clickButton('Family');
   await page.waitFor(() => document.querySelector('.vb-root-letters') !== null, { message: 'the root over the tree' });
+  await showFamilyGroup(page, 'Not in this book');
   await wait(page, 400);
   checkTree(await familyTab(page));
   await shot(page, 'laptop-family');

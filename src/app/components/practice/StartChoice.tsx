@@ -16,18 +16,16 @@
 import { Icon } from '../Icon';
 import { PickOne } from '../PickOne';
 import type { ComponentChildren, JSX } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { pickSize, sessionSize, sizePickedAt, sizeAfterTimeAway, sizeCells, type PracticeSize } from '../../../practice/settings';
+import { firstChoice } from '../../focus';
 import { formatCount, startLabel } from '../../format';
 import { ReasonLine } from '../ReasonLine';
 import { PracticeSentence } from '../settings/PracticePage';
 import { holdUnderFinger } from '../../keep-under-finger';
+import { CHOOSE_WORDS } from '../../place-names';
+import { FrameSlot } from '../frame/FrameSlot';
 import { useEnterStarts } from './use-enter-starts';
-
-/** The button to the page where the reader says which words, in which order and how many (TP6), and that page's name. */
-export const CHOOSE_WORDS = 'Choose words to practise';
-/** The same button on the page that already has that name, once today is done. */
-const CHOOSE_LEVEL_OR_LIST = 'Choose a level or a list';
 
 export type Source = 'ahead' | 'any' | 'missed' | 'phrases' | `session:${string}` | `list:${string}`;
 
@@ -36,6 +34,20 @@ export interface OwnRow {
   value: Source;
   label: ComponentChildren;
   detail?: ComponentChildren;
+}
+
+/** That button: "Choose words" before Close on a phone, else on the page with its whole name. */
+export function ChooseWords({ onPress }: { onPress(): void }): JSX.Element {
+  const button = (words: string) => (
+    <button type="button" class="btn btn-secondary practice-make" aria-label={CHOOSE_WORDS} onClick={onPress}>
+      {words}
+    </button>
+  );
+  return (
+    <FrameSlot name="last-start" inPlace={button(CHOOSE_WORDS)}>
+      {button('Choose words')}
+    </FrameSlot>
+  );
 }
 
 interface Props {
@@ -92,6 +104,12 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
   const size = source === 'any' ? sizeAfterTimeAway(sessionSize.value, oldestDue) : sessionSize.value;
   const hasRows = ahead !== null || dueRow || phrasesRow || missed !== null || own.length > 0;
   useEnterStarts(available > 0, onStart);
+  const chosen = any && dueRow ? 'any' : source;
+  // The warm-up is read a moment after Practice opens and is then the choice: the ring goes with it, since Enter starts it.
+  useLayoutEffect(() => {
+    const row = document.activeElement?.closest('.practice-sources');
+    if (row) firstChoice(row)?.focus({ preventScroll: true });
+  }, [chosen]);
   return (
     <>
       {paused && (
@@ -107,7 +125,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
         label="What to practise"
         column
         class="practice-sources"
-        value={any && dueRow ? 'any' : source}
+        value={chosen}
         onChange={onSource}
         options={[
           ...(ahead
@@ -156,9 +174,10 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
       />}
       {(onMake || onRemove) && (
         <div class="practice-own-actions">
-          {onMake && (
+          {onMake && !afterDone && <ChooseWords onPress={onMake} />}
+          {onMake && afterDone && (
             <button type="button" class="btn-secondary practice-make" onClick={onMake}>
-              {afterDone ? CHOOSE_LEVEL_OR_LIST : CHOOSE_WORDS}
+              Choose a level or a list
             </button>
           )}
           {onRemove && (

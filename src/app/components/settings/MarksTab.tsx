@@ -123,7 +123,7 @@ export function MarksTab(): JSX.Element {
               <>
                 {/* Named for what these levels are (F-020): "Other levels" did not say they are left out of practice. */}
                 <p class="try-label level-off-label">
-                  Left out of practice
+                  Left out of Practice
                 </p>
                 <ol class="level-cards" aria-label="Left out of practice">
                   {rowsOf(aside.map(cardOf))}
@@ -236,9 +236,7 @@ function LevelCard({ level, index, count, sample, editing, justAdded, removing, 
             aria-label={`Move ${level.name}: drag, or press the up and down arrow keys`}
             onPointerDown={drag.onPointerDown}
             onKeyDown={drag.onKeyDown}
-          >
-            ⋮⋮
-          </button>
+          />
         ) : (
           <span class="level-handle level-handle-fixed" aria-hidden="true" />
         )}

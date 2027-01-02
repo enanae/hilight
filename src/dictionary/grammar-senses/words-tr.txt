@@ -586,3 +586,4 @@ biridir	Pronoun	is one of
 hepiniz	Pronoun	all of you
 dair	Postposition	about, concerning
 yerine	Postposition	instead of; to the place
+ziyade	Adverb	rather, more (bundan ziyade: rather than this)

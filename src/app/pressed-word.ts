@@ -1,8 +1,10 @@
 /** The word whose definition is open: its mark on the page, and where it is on screen. */
 import { blockOf } from '../text/blocks';
 import { effect, untracked } from '@preact/signals';
+import { rectAtRest } from '../glide';
 import { phraseRect } from './phrase-selection';
 import { clearWordFill, drawWordFill } from '../phrases/outline';
+import { joinedParticles } from './joined-particles';
 import { sentenceAround } from './sentence';
 import { definition, language, panel } from './state';
 
@@ -20,6 +22,11 @@ export function markPressed(next: typeof pressed): void {
   pressed = next;
   for (const piece of next?.pieces ?? []) piece.classList.add(PRESSED_CLASS);
   showPressedFill();
+}
+
+/** The last span inside the pressed word's fill: its last particle, or its own last piece. */
+export function endOfFill(): HTMLElement | undefined {
+  return joinedParticles(pressed?.span ?? null, language.peek()).at(-1)?.span ?? pressed?.pieces.at(-1);
 }
 
 /**
@@ -41,7 +48,7 @@ function showPressedFill(): void {
   const draw = () => {
     fillFrame = 0;
     const first = pressed?.pieces[0];
-    const last = pressed?.pieces.at(-1);
+    const last = endOfFill();
     if (first?.isConnected && last?.isConnected) drawWordFill(first, last);
     else clearWordFill();
   };
@@ -65,9 +72,9 @@ export function pressedWordSpan(): HTMLElement | null {
   return pressed?.span.isConnected ? pressed.span : null;
 }
 
-/** Where the word of the open popup is on screen now, or null when it is not on the page any more. */
+/** Where the word of the open popup is on screen, once the page rests, or null when it is not on the page any more. */
 export function pressedWordRect(): DOMRect | null {
-  return pressed?.span.isConnected ? pressed.span.getBoundingClientRect() : null;
+  return pressed?.span.isConnected ? rectAtRest(pressed.span) : null;
 }
 
 /** The words of the fixed expression or grammar pattern the open popup's word is read inside, while its panel shows it. */
@@ -103,7 +110,7 @@ export function sentenceRect(words: readonly HTMLElement[]): { left: number; top
   let box: { left: number; top: number; right: number; bottom: number } | null = null;
   for (const piece of sentenceOf.spans) {
     if (!piece.isConnected) continue;
-    const r = piece.getBoundingClientRect();
+    const r = rectAtRest(piece);
     if (r.width === 0 && r.height === 0) continue;
     box = box ? { left: Math.min(box.left, r.left), top: Math.min(box.top, r.top), right: Math.max(box.right, r.right), bottom: Math.max(box.bottom, r.bottom) } : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
   }

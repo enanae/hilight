@@ -33,12 +33,17 @@ export const timeouts = { phoneEveryPlaceComesInWholeAndWhereItRests: 180_000, l
 /** Until nothing moves: the motion of a place has ended (Page.settled). */
 const settle = (page, ms = 300) => page.settled({ atLeast: ms });
 
+/** The code of the places a test opens: one opened before it is there shows a frame that stands still, by design (Modal.tsx). */
+const codeOfPlacesIsHere = () =>
+  ['PracticeView', 'VocabPanel', 'SettingsBook'].every((part) => performance.getEntriesByType('resource').some(({ name, responseEnd }) => name.includes(`/${part}-`) && responseEnd > 0));
+
 /** A book whose first page says what was assumed about it, with Change for its details sheet (opening.e2e.mjs). */
 async function openBook(ctx, size, book = ctx.books.messy) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(book);
+  await page.waitFor(codeOfPlacesIsHere, { timeout: 20_000, message: 'the code of the places' });
   await settle(page, 600);
   return page;
 }
@@ -286,7 +291,7 @@ async function homeAndBack(ctx, size) {
   };
   const ways = [
     ['going Home', async () => (await page.openDesk(), await settle(page), await page.clickButton('Home', { within: '#desk' }))],
-    ['opening the book', () => page.clickButton('Continue reading', { partial: true })],
+    ['opening the book', () => page.clickButton('Continue reading')],
   ];
   for (const [way, act] of ways) {
     const frames = await everyFrame(page, frame, act, 900);
@@ -329,7 +334,7 @@ export async function phoneATapOnTheSlidingBookOpensNoWord(ctx) {
       return move;
     };
   });
-  await page.clickButton('Continue reading', { partial: true });
+  await page.clickButton('Continue reading');
   /** The middle of the first word of the sliding card that is on screen, or null. */
   const wordNow = () => {
     if (!document.querySelector('[data-book-card]')) return null;
@@ -400,6 +405,27 @@ export async function phoneHelpClosedWhileComingInGoesBackFromWhereItIs(ctx) {
 
 export async function laptopHelpClosedWhileComingInGoesBackFromWhereItIs(ctx) {
   await helpInterrupted(ctx, LAPTOP, 0);
+}
+
+/** Vocabulary stays in the page once closed, so no copy of it leaves: its own card turns round (29 Dec: it was gone in one frame). */
+export async function phoneVocabularyClosedWhileComingInGoesBackFromWhereItIs(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  await page.evaluate(() => document.querySelector('.epub-scroller').focus({ preventScroll: true }));
+  const cardTop = () => {
+    const panel = document.querySelector('#vocab-panel.card-moving');
+    return panel ? { open: panel.classList.contains('open'), top: Math.round(panel.getBoundingClientRect().top) } : null;
+  };
+  const frames = await everyFrame(page, cardTop, async () => {
+    await page.key('v');
+    await page.waitFor(() => document.querySelector('#vocab-panel.open')?.getAnimations().some((move) => move.currentTime > 60), { interval: 10 });
+    await page.key('Escape');
+  });
+  await settle(page);
+  const lastOpen = frames.filter((f) => f?.open).at(-1);
+  const leaving = frames.filter((f) => f && !f.open);
+  assert.ok(lastOpen && leaving.length > 0, `Vocabulary closed while it came in goes back out, not at once: ${JSON.stringify(frames)}`);
+  assert.ok(leaving[0].top <= lastOpen.top + 30, `it goes back out from where it had got to (${lastOpen.top}): ${leaving[0].top}`);
+  await page.close();
 }
 
 /** On a laptop the book moves aside, and back, in the same frames as Settings comes in and goes, with its curve. */
@@ -574,9 +600,15 @@ export async function phoneSortUndoFadesTheWordInWhereItWas(ctx) {
   await page.clickButton('Sort 5 words');
   await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
   await settle(page);
-  const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
-  await page.clickButton('Know it');
-  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, first);
+  const answerOne = async () => {
+    const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+    await page.clickButton('Known', { within: '.sort-band, .sort-beside' });
+    await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, word);
+    return word;
+  };
+  // Two words: from the second word on, the word answered before stands above the card.
+  await answerOne();
+  const first = await answerOne();
   const box = () => {
     const r = document.querySelector('.sort-card:not(.under)').getBoundingClientRect();
     return [Math.round(r.left), Math.round(r.top)];

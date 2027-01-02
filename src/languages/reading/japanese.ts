@@ -13,6 +13,7 @@ export const JAPANESE = describeReading({
     historyThroughCharacters: 'as printed',
     measureWords: 'not checked',
     wholeSentenceInPanel: 'yes',
+    particlesJoinTheWordBefore: 'yes',
     prefixesAndEndings: 'not checked',
   },
   practice: {

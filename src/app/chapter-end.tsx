@@ -283,7 +283,9 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
 
 /**
  * How much of the book the reader knows, in colours and in numbers (Ane, 27 Dec 2026). Its room is kept while the book
- * is counted, and what is under it stays still when the shares take a line more than that. The bar is filled from the left in every book, as the English
+ * is counted, as if it had words at every level: with room for Known alone, the shares took a line more a second later, and
+ * the top of what the reader had just opened went under the book's name (30 Dec 2026). What is under it stays still when
+ * the room was not right. The bar is filled from the left in every book, as the English
  * under it is read, so that each share stands under its own piece. A reader who has marked no word yet does not get it:
  * "0% Known, 100% Unknown" says nothing, and it moved "Go on to …" off a laptop's screen at the first chapter end.
  */
@@ -292,7 +294,7 @@ function WordsInBook(): JSX.Element | null {
   const coverage = openBookCoverage();
   const card = useKeptStillBelow(coverage !== null);
   if (coverage?.total === 0 || !hasMarkedWords(language.value)) return null;
-  const parts = coverage ? levelParts(coverage) : [];
+  const parts = levelParts(coverage ?? { total: 100, shares: levels.value.map(({ id }) => ({ level: id, words: 10 })) });
   return (
     <div ref={card} class="hl-end-card hl-words-in-book" role="group" aria-label="Words in this book" style={coverage ? undefined : { visibility: 'hidden' }}>
       <p class="hl-end-head">Words in this book</p>
@@ -625,14 +627,14 @@ function useSeen(seen: () => void, shown = true): { current: HTMLDivElement | nu
  * later chapter ends, which show ThisSittingLine. `practise`: whether its words can be practised from here.
  */
 function ThisSitting({ section, practise = true }: { section: number; practise?: boolean }): JSX.Element | null {
-  // Once drawn with its words, the card stays while the chapter end is shown: after "Undo all of these" it says what
-  // was done where Undo was, and focus stays there (a card gone with the focused button left focus on <body>).
-  const drawn = useRef<Sitting | null>(null);
-  const sitting = sittingNow() ?? drawn.current;
+  // After its own "Undo all of these" the card stays while the chapter end is shown, without its words: it says what was
+  // done where Undo was, and focus stays there (a card gone with the focused button left focus on <body>). Undone from
+  // anywhere else, as with "Undo 50 words" under Mark them Known, it goes with the marks.
+  const undoneHere = useRef<Sitting | null>(null);
+  const sitting = sittingNow() ?? undoneHere.current;
   const marked = sitting !== null && markedAnything(sitting);
-  if (sitting && marked) drawn.current = { ...sitting, words: [] };
   /** Drawn with words or phrases in this reading session (a new one with none yet has no card). */
-  const stays = sitting !== null && drawn.current?.id === sitting.id;
+  const stays = marked || (sitting !== null && undoneHere.current?.id === sitting.id);
   const seen = useSeen(() => {
     if (sitting && !shownInFull.has(sitting.id)) shownInFull.set(sitting.id, section);
   }, marked);
@@ -693,7 +695,7 @@ function ThisSitting({ section, practise = true }: { section: number; practise?:
         {keptHere()}
       </p>
       <div class="hl-diary-buttons">
-        <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} />
+        <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} onUndo={(undone) => void (undoneHere.current = undone ? { ...sitting, words: [], bulk: [] } : null)} />
       </div>
     </div>
   );
@@ -1266,6 +1268,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; 
   const practisesBook = learning.length > 0 && items.length >= MIN_WARM_UP;
   const from = entry?.start?.known ?? null;
   const area = useEndInView();
+  const share = useKeptStillBelow(now !== null);
   return (
     <section class={arrived ? 'hl-chapter-end hl-book-end hl-arrived' : 'hl-chapter-end hl-book-end'} aria-label={`The end of ${titleOf(book)}`}>
       <p class="hl-end-fin">The End</p>
@@ -1276,7 +1279,10 @@ function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; 
       {/* Below the title, a darker end with two light cards on it (story GE1, Ane's A and B): how much of the book's
           text is Known now and when the reader began, as a bar, then its first lines then and today. */}
       <div ref={area} class="hl-book-end-area">
-        {now && <BookKnownBar start={from} now={now.known} since={entry?.firstOpenedAt ?? null} />}
+        {/* Its room is kept while the book is counted: the buttons under it jumped down as it came (30 Dec 2026). */}
+        <div ref={share} style={now ? undefined : { visibility: 'hidden' }}>
+          <BookKnownBar start={from} now={now?.known ?? 0} since={entry?.firstOpenedAt ?? null} />
+        </div>
         <FirstPageThenToday book={book} since={entry?.firstOpenedAt ?? null} />
         <EndSteps
           place={markRestKey(sectionIndex)}

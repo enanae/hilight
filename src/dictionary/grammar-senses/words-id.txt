@@ -201,3 +201,4 @@ pasti	Adverb	certainly, must
 padamu	Preposition	to you, on you
 laki-laki	Noun	man, boy; male
 dirinya	Pronoun	himself, herself, itself
+milenial	Noun	millennial, a person born between about 1981 and 1996

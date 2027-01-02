@@ -146,3 +146,4 @@ särskilt	Adverb	particularly, especially
 vitt	Adjective	white; wide
 själva	Pronoun	themselves, ourselves, yourselves; itself
 ibland	Adverb	sometimes
+yoga	Noun	yoga

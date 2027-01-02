@@ -210,7 +210,7 @@ export async function aWordsPageSidewaysHasTwoWholeColumns(ctx) {
     assert.equal(Math.round(left.bottom), size.height, `${at}: the page runs to the foot of the screen`);
     assert.deepEqual([close.left, close.right, close.bottom].map(Math.round), [controls.left, controls.right, controls.bottom].map(Math.round), `${at}: Close ends the column of controls`);
     await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-last').scrollTo({ top: 1e6 }));
-    assert.deepEqual(await covered(page, '#vocab-panel', '.vt-word-levels button, .vt-word-back, .frame-last button'), [], `${at}: the levels, the way back and Close can be pressed`);
+    assert.deepEqual(await covered(page, '#vocab-panel', '.vt-word-levels button, .frame-last button'), [], `${at}: the levels, the way back and Close can be pressed`);
     await page.close();
   }
 }

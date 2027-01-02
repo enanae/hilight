@@ -223,7 +223,7 @@ describe('The Fix tab', () => {
     language.value = 'en';
     lookupWord.mockResolvedValueOnce({ ok: true, entry: { word: 'hope', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'a wish' }] } });
     const [hope, said] = page('<p><span class="hl-word" data-word="hope">Hope</span> <span class="hl-word" data-word="said">said</span></p>');
-    vi.spyOn(reader, 'wordBeside').mockReturnValue({ span: said!, onScreen: true });
+    vi.spyOn(reader, 'wordBeside').mockReturnValue(said!);
     render(<DefinitionPopup />);
     act(() => defineWord(hope!));
     const dialog = await screen.findByRole('dialog');
@@ -275,7 +275,7 @@ describe('Word corrections in Settings', () => {
   it('says so when the language has no corrections', () => {
     language.value = 'zh';
     render(<FixPage />);
-    expect(screen.getByText('No corrections in this language yet. You can add them from a word’s Fix tab.')).toBeTruthy();
+    expect(screen.getByText('No corrections in this language yet. You can add them with the Fix button on a word.')).toBeTruthy();
   });
 
   it("lists the current language's corrections in plain words, and Undo takes one back", () => {

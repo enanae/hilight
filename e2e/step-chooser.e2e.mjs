@@ -76,9 +76,9 @@ export async function phoneStepChooserShowsWhatEachStepAsks(ctx) {
       assert.equal(seen.button, 'Show the definition', 'Remembering the definition: its card\'s button');
     }
   }
-  // Not practised: no card.
-  const out = await cell('Not practised');
+  // Not in Practice: no card.
+  const out = await cell('Not in Practice');
   await page.click(out.x, out.y);
-  await page.waitFor(() => document.querySelector('.step-sample') === null, { message: 'no card for Not practised' });
+  await page.waitFor(() => document.querySelector('.step-sample') === null, { message: 'no card for Not in Practice' });
   await page.close();
 }

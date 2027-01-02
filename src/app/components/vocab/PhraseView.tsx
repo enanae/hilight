@@ -4,7 +4,7 @@
  * its definition (or why it has none, with Get it) and "Your level for this phrase"; the reader's note is at the top
  * of Context. Two file tabs
  * join it to the paper page: Context (every place the phrase is in the open book, the phrase marked) and Words
- * (each of its words wearing its own mark; a tap opens the word). The last row is Back to list.
+ * (each of its words wearing its own mark; a tap opens the word). Under it stands the level row.
  */
 import { titleNow } from '../../book-titles';
 import { useStartAgain } from '../../use-start-again';
@@ -18,6 +18,7 @@ import { offerUndo } from '../../popup-undo';
 import type { Book, Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { LevelMark } from '../LevelMark';
+import type { FrameBack } from '../frame/FrameParts';
 import { PhraseDefinitionLine } from './PhraseDefinitionLine';
 import { shownRow } from '../../../phrases/dictionary-form';
 import { LevelRow, SheetFrame } from './SheetFrame';
@@ -33,6 +34,7 @@ import { isSavedPattern } from '../../../phrases/chunks';
 import { ContextSentence } from './ContextSentence';
 import type { Place } from './open-in-book';
 import type { TabName } from '../PlaceTabs';
+import { WaitWords } from '../WaitWords';
 
 type PhraseTab = 'context' | 'similar' | 'words';
 
@@ -50,12 +52,11 @@ export function PhraseView(props: {
   onOpenWord(word: string): void;
   /** Null for a phrase not saved yet: nothing to forget. */
   onForget: (() => void) | null;
-  onBack(): void;
   /** The book whose sentences Context lists: the open one, or the one read from the shelf. */
   book: Book | null;
   chapterOf: ChapterNamer | null;
-  /** The last row's label: Back to the book when the phrase was opened from the book (Ane, 10 Dec). */
-  backLabel?: string;
+  /** The step back drawn on the page, where the frame has no last row for it. */
+  back: FrameBack | null;
   /** Opens the book at a place of the phrase, as Open in book does for a word's sentence. */
   onReadThere(place: Place): void;
 }): JSX.Element {
@@ -73,8 +74,7 @@ export function PhraseView(props: {
       onTab={(next) => setTab(next)}
       tabsLabel="About this phrase"
       noun="phrase"
-      backLabel={props.backLabel ?? 'Back to Vocabulary'}
-      onBack={props.onBack}
+      back={props.back}
     >
       {tab === 'context' ? (
         <>
@@ -152,7 +152,7 @@ function PhraseNoteTop({ row }: { row: SavedPhrase }): JSX.Element {
 function PhraseContext({ row, book, chapterOf, onReadThere }: { row: SavedPhrase; book: Book | null; chapterOf: ChapterNamer | null; onReadThere(place: Place): void }): JSX.Element {
   const places = usePhrasePlaces(book, row.language, row);
   const { open, inView, toggle } = useOpenSentences(`${row.id}\u0000${places?.length ?? -1}`, places ?? NO_PLACES, book);
-  if (book && places === null) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
+  if (book && places === null) return <p class="vt-word-empty"><WaitWords>Finding the sentences in this book…</WaitWords></p>;
   if (places && places.length > 0) {
     return (
       <div class="vt-context">
@@ -200,7 +200,7 @@ function PatternForms({ row, book, onReadThere }: { row: SavedPhrase; book: Book
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   useStartAgain(() => setOpen(new Set()), [row.id]);
   if (!book) return <p class="vt-word-empty">Open a book to see other forms of this phrase in it.</p>;
-  if (places === null) return <p class="vt-word-empty">Looking through the book…</p>;
+  if (places === null) return <p class="vt-word-empty"><WaitWords>Looking through the book…</WaitWords></p>;
   if (places.length === 0) return <p class="vt-word-empty">No form of this phrase appears in this book.</p>;
   const groups = patternFormGroups(places, row.language);
   const toggle = (index: number) => setOpen((now) => (now.has(index) ? new Set([...now].filter((i) => i !== index)) : new Set([...now, index])));

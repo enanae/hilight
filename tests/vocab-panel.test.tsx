@@ -26,7 +26,7 @@ vi.mock('../src/dictionary/lookup', () => ({
 vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
-    reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, revealWord: vi.fn() },
+    reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, screenSpan: () => null, placeInSection: () => 0, revealWord: vi.fn() },
   };
 });
 vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn() }));
@@ -89,9 +89,9 @@ function orders(): { labels: string[]; chosen: string | undefined } {
   return { labels: buttons.map((b) => b.textContent ?? ''), chosen: buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent ?? undefined };
 }
 
-/** Wait for the book's scan, which the share line "54% of this book's text you marked Known" shows. */
+/** Wait until the book is read through: "Listing the words in the book…" is gone. How much of it is Known is not said here (Ane, 30 Dec). */
 async function scanned(): Promise<void> {
-  await waitFor(() => expect(document.querySelector('.vt-share')).toBeTruthy());
+  await waitFor(() => expect(document.querySelector('.vb-empty')?.textContent ?? '').not.toContain('Listing the words'));
 }
 
 function listedWords(): string[] {
@@ -135,9 +135,8 @@ describe('VocabPanel with saved words', () => {
     panel.value = 'vocab';
     await waitFor(() => expect(listedWords().sort()).toEqual(['casa', 'perro']));
     expect(document.getElementById('vocab-panel')?.classList.contains('open')).toBe(true);
-    // Words or Phrases in the title row (VT1); without a book no share of the book and no Most frequent (VT12).
+    // Words or Phrases in the title row (VT1); without a book no Most frequent (VT12).
     expect([...screen.getByRole('group', { name: 'Show' }).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Words', 'Phrases']);
-    expect(document.querySelector('.vt-share')).toBeNull();
     expect(orders()).toEqual({ labels: ['Recent', 'A to Z'], chosen: 'Recent' });
     // Without a book the search looks through the saved words.
     expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search 2 Spanish words');
@@ -209,7 +208,7 @@ describe('VocabPanel with saved words', () => {
     fireEvent.click(await screen.findByText('el perro viejo', { selector: '.vb-row-word' }));
     const sheet = await screen.findByRole('dialog', { name: 'el perro viejo' });
     expect(within(sheet).getByText('the old dog')).toBeTruthy();
-    expect(within(sheet).getByRole('button', { name: 'Back to Vocabulary' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to Vocabulary' })).toBeTruthy();
     // One sheet: the book's own phrase panel is not opened on top.
     expect(document.querySelectorAll('.vt-word')).toHaveLength(1);
     fireEvent.click(within(sheet).getByRole('button', { name: 'Known' }));

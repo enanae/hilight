@@ -1,28 +1,23 @@
 /**
  * How much of a book's text the reader has marked Known, drawn (story GT3): a big "54%" with "of this book's text you
  * marked Known" beside it, a bar of Known over the Unknown tint, a thin ink notch where it was before with its label
- * under it ("40% when you began", "48% before this round"), and a key: "● Known" and an underlined "Aa" for "not
- * marked yet". Vocabulary shows it, and so does the end of a Sort round (Ane, 8 Dec).
+ * under it ("48% before this round"), and a key: "● Known" and an underlined "Aa" for "not
+ * marked yet". The end of a Sort round shows it (Ane, 8 Dec).
  */
-import type { ComponentChildren, JSX } from 'preact';
+import type { JSX } from 'preact';
 import { KNOWN, UNKNOWN } from '../../../types';
 import { shareText } from '../../../percent';
 import { levels } from '../../state';
 import { levelName } from '../LevelMark';
-import { ChapterStrip } from '../ChapterStrip';
-import type { Strip } from '../../chapter-strip';
 
 interface Props {
   /** The share known now, 0 to 1. */
   known: number;
-  /** The share known before, and what "before" is ("when you began"); none when unknown. */
+  /** The share known before, and what "before" is ("before this round"); none when unknown. */
   before: { share: number; when: string } | null;
-  /** The open book's chapters, the whole strip under the lens (R21 B); none outside a book. */
-  strip?: Strip | null;
-  children?: ComponentChildren;
 }
 
-export function KnownTextShare({ known, before, strip = null, children }: Props): JSX.Element {
+export function KnownTextShare({ known, before }: Props): JSX.Element {
   const config = levels.value;
   return (
     <div class="vt-share">
@@ -34,7 +29,6 @@ export function KnownTextShare({ known, before, strip = null, children }: Props)
           you marked {levelName(config, KNOWN)}
         </span>
       </p>
-      {strip && <ChapterStrip strip={strip} />}
       <div class="vt-share-track">
         <div class="vt-share-bar" aria-hidden="true">
           <i data-level={KNOWN} style={{ width: `${known * 100}%` }} />
@@ -59,7 +53,6 @@ export function KnownTextShare({ known, before, strip = null, children }: Props)
           </span>
         ))}
       </p>
-      {children}
     </div>
   );
 }

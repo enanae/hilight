@@ -26,17 +26,14 @@ const LONG_FUNCTIONS: Readonly<Record<string, number>> = {
   'src/epub/epub.ts openEpub': 223,
   'src/app/components/use-sheet-drag.ts useSheetDrag': 222,
   'src/reader/section-marking.ts createSectionMarking': 221,
-  'src/app/components/PhraseTranslation.tsx PhraseTranslation': 218,
+  'src/app/components/PhraseTranslation.tsx PhraseTranslation': 204,
   'src/reader/gestures.ts listenForWordGestures': 215,
   'src/notes/store.ts createNoteStore': 213,
   'src/downloads/file-store.ts createFileStore': 210,
   'src/app/components/PhraseSheet.tsx PhraseSheet': 186,
   'src/app/components/practice/SessionEnd.tsx SessionEnd': 166,
-  'src/app/components/word-panel/LowLine.tsx PhraseLowLine': 174,
-  'src/app/components/practice/StepCard.tsx WordCard': 153,
   'src/phrases/store.ts createPhraseStore': 168,
   'src/dictionary/fetch-ahead.ts createFetchAhead': 159,
-  'src/app/components/sort/SortView.tsx SortScreens': 165,
   'src/app/components/TocPanel.tsx TocPanel': 154,
 };
 

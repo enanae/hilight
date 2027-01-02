@@ -53,7 +53,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   // The desk has seven places, the Diary third, and opens the diary book on its list.
   await page.openDesk();
   const places = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent));
-  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
+  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Word panel', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
   await shot(page, 'diary-desk');
   await page.clickButton('Reading log', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.diary-entry'), { message: 'the diary list' });
@@ -114,28 +114,21 @@ export async function phoneUndoSetsTheSittingsMarksBackAfterAsking(ctx) {
 export async function phoneLastTimeAfterALongGap(ctx) {
   const page = await openSpanish(ctx);
   await page.waitFor(async () => (await window.__e2e.diary()).length > 0, { message: 'a sitting under way' });
-  // A sitting with this book that ended three weeks ago.
-  await page.evaluate(async () => {
-    const kept = await window.__e2e.diary();
-    const book = kept[0]?.book;
-    const end = Date.now() - 21 * 86_400_000;
-    const old = { id: 'old', language: 'es', book, title: kept[0]?.title ?? '', start: end - 900_000, end, startSection: 1, endSection: 1, endChapter: 'chapter I', lastLine: 'Consta, sin embargo, que floreció en aquella época un rey Buby I.', words: [{ word: 'rey', looked: true }] };
-    // The diary is in IndexedDB (R22): it is emptied there, and the old sitting put where an older version kept it,
-    // which the next start moves in.
-    await new Promise((resolve) => {
-      const open = indexedDB.open('hilight-diary');
-      open.onsuccess = () => {
-        const tx = open.result.transaction('sittings', 'readwrite');
-        tx.objectStore('sittings').clear();
-        tx.oncomplete = () => {
-          open.result.close();
-          resolve();
-        };
-      };
-    });
-    localStorage.setItem('hilight-diary', JSON.stringify([old]));
-  });
-  await page.settled({ atLeast: 200 });
+  // The only sitting kept is one with this book that ended three weeks ago. It is put there as the page starts again: the
+  // page that is left notes a last sign of reading as it goes, which made a sitting of today (merge line, 30 Dec 2026).
+  const { book, title } = (await page.evaluate(() => window.__e2e.diary()))[0];
+  const end = Date.now() - 21 * 86_400_000;
+  const old = { id: 'old', language: 'es', book, title, start: end - 900_000, end, startSection: 1, endSection: 1, endChapter: 'chapter I', lastLine: 'Consta, sin embargo, que floreció en aquella época un rey Buby I.', words: [{ word: 'rey', looked: true }] };
+  const keepOnly = (sitting) => {
+    const open = indexedDB.open('hilight-diary');
+    open.onsuccess = () => {
+      const tx = open.result.transaction('sittings', 'readwrite');
+      tx.objectStore('sittings').clear();
+      tx.objectStore('sittings').put(sitting);
+      tx.oncomplete = () => open.result.close();
+    };
+  };
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${keepOnly})(${JSON.stringify(old)})` });
   await page.reload();
   await page.waitFor(() => !window.__e2e.busy() && document.querySelector('.last-time'), { message: 'Last time', timeout: 15_000 });
   const text = await page.evaluate(() => document.querySelector('.last-time').textContent);
@@ -288,5 +281,7 @@ export async function phoneSittingNotesWordsPassedAndMarkTheRest(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-undo'), { message: 'Undo in the card' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-undo').click());
   await page.waitFor(async () => ((await window.__e2e.diary()).at(-1)?.bulk?.length ?? 0) === 0, { message: 'the note taken back with Undo' });
+  // The list of what was marked goes with the marks: it stayed, as if they still stood (walkthrough of 29 Dec 2026).
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting') === null, { message: 'What you marked gone with the marks' });
   await page.close();
 }

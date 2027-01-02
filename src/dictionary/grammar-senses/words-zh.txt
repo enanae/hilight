@@ -1964,3 +1964,4 @@
 组织	Verb	to organise
 理	Verb	to take notice of
 理	Noun	reason
+一則	Classifier	one, used to count news items and messages; on the one hand

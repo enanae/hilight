@@ -1,7 +1,7 @@
 /**
  * Open in Vocabulary from the phone's low word panel (Ane, 10 Dec: "glitchy"; recorded frame by frame): the word's
- * page comes up as the page, never the list first, and the word panel goes at once under it rather than sinking
- * away while Vocabulary rises. Back on that page goes back to the book.
+ * page comes up as the page, never the list first, and the word panel stands still until that page lies over it,
+ * rather than sink away while Vocabulary rises. Back on that page goes back to the book.
  */
 import assert from 'node:assert/strict';
 import { LAPTOP, openFullReader, PHONE, settle } from './lib/full-reader.mjs';
@@ -29,7 +29,8 @@ export async function phoneOpenInVocabularyShowsTheWordsPageFromTheFirstFrame(ct
         page: vocab?.querySelector('.vt-word-head') != null,
         // On a slow phone Vocabulary's frame is there first, with grey lines, until its code has come.
         waiting: vocab?.querySelector('.panel-waiting-body') != null,
-        sinking: document.querySelector('.hl-popup.leaving') !== null,
+        panelTop: document.querySelector('.hl-popup')?.getBoundingClientRect().top ?? null,
+        rising: document.querySelector('#vocab-panel.card-moving') !== null,
       });
       if (window.__frames.length < 60) requestAnimationFrame(look);
     };
@@ -41,9 +42,12 @@ export async function phoneOpenInVocabularyShowsTheWordsPageFromTheFirstFrame(ct
   const shown = frames.filter((f) => f.vocab);
   assert.ok(shown.some((f) => f.page), 'Vocabulary opened on the word page');
   assert.equal(shown.filter((f) => !f.page && !f.waiting).length, 0, `every frame of Vocabulary shows the word page, not the list first: ${shown.map((f) => (f.page ? 'page' : f.waiting ? 'waiting' : 'list')).join(' ')}`);
-  assert.equal(frames.filter((f) => f.sinking).length, 0, 'the word panel does not sink away under Vocabulary');
-  const back = await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-back')?.getAttribute('aria-label') ?? null);
-  assert.equal(back, 'Back to La casa de los relojes');
+  const untilItRests = frames.slice(0, frames.findLastIndex((f) => f.rising) + 1);
+  assert.ok(untilItRests.length > 0, 'the page of the word was seen coming up');
+  assert.deepEqual([...new Set(untilItRests.map((f) => f.panelTop))], [frames[0].panelTop], 'the word panel stands still under Vocabulary, and the foot of the page is never bare');
+  assert.equal(frames.at(-1).panelTop, null, 'the word panel is gone once the page lies over it');
+  const last = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .frame-last button')].map((button) => button.getAttribute('aria-label') ?? button.textContent));
+  assert.deepEqual(last, ['Close vocabulary'], 'Close stands there alone, and leads back to the book');
 }
 
 /**

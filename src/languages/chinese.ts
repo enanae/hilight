@@ -10,8 +10,8 @@ export const CHINESE = describe({
       words: ['狐狸', '狗'],
       letters: '字',
     },
-    definitionScore: { fit: 90, misleading: 6, measured: '2026-12-15' },
-    phraseScore: { right: 96, misleading: 4, missed: 10, grammar: true, measured: '2026-12-17' },
+    definitionScore: { fit: 93, misleading: 5, measured: '2026-12-29' },
+    phraseScore: { right: 90, misleading: 7.5, missed: 3.3, grammar: true, measured: '2026-12-29' },
   },
   writing: {
     bookFont: { family: 'Noto Serif SC', sample: '中' },

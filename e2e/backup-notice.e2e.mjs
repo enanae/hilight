@@ -16,7 +16,13 @@ export async function backupSaysWhatItSaved(ctx) {
   await openCopies(page);
   await page.clickButton('Back up now', { within: '.copies-place' });
   // Said under the buttons (round A, MA4), not as a toast.
-  const notice = await page.waitFor(() => document.querySelector('.copies-place .data-row-message')?.textContent, { message: 'the backup notice' });
+  const notice = await page.waitFor(
+    () => {
+      const said = document.querySelector('.copies-place .data-row-message')?.textContent;
+      return said !== 'Making the backup file…' && said;
+    },
+    { message: 'the backup notice' },
+  );
   // Where it went first (R16 D3).
   assert.match(notice, /^(If you see Download, tap it\. The file goes to the Files app, in Downloads|The file goes to Downloads|The file goes to your Downloads folder, unless you are asked where to save it)\. HiLight words, .+, \d{1,2} \w{3} \d{4}, \d{2}\.\d{2}\.json holds 2 words, 0 phrases, 0 notes and 1 book \(\d+ KB\)\.$/);
   await shot(page, 'phone-03-backup-notice');

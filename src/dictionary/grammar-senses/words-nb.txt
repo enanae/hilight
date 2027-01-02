@@ -168,7 +168,8 @@ espen	Proper noun	Espen (a first name)
 gulere	Proper noun	Gulere (a surname)
 asara	Proper noun	Asara (a surname)
 tessa	Proper noun	Tessa (a first name)
-tom	Proper noun	Tom (a first name); also: empty
+tom	Proper noun	Tom (a first name)
+tom	Adjective	empty
 fjerne	Verb	to remove; also: distant (i det fjerne: in the distance)
 kaster	Verb	throws, throw; casts, cast
 stod	Verb	stood
@@ -179,3 +180,11 @@ inni	Preposition	in, inside
 upopularitet	Noun	unpopularity
 høres	Verb	sounds (det høres bra ut: it sounds good); is heard
 tim	Proper noun	Tim (a first name)
+kl	Adverb	o'clock (kl. 8: at 8 o'clock)
+antrukket	Adjective	dressed (pent antrukket: well dressed)
+bukket	Verb	bowed (han bukket dypt: he bowed deeply)
+hen	Adverb	over, away (hvor gikk du hen: where did you go); they, used for a person instead of he or she
+øh	Interjection	er, um
+lov	Noun	law; permission (få lov til: to be allowed to)
+minner	Noun	memories; reminds (det minner om: it reminds you of)
+avlegge	Verb	to pay (avlegge et besøk: to pay a visit); to take (avlegge en eksamen: to take an exam)

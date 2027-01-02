@@ -9,6 +9,7 @@ escrita	Adjective	written
 abierta	Adjective	open
 compuesta	Adjective	composed, made up
 crea	Verb	to create
+llamado	Adjective	called, named
 llamados	Adjective	called, named
 medios	Noun	means; media
 poderes	Noun	powers
@@ -84,7 +85,8 @@ cocina	Noun	kitchen, cooking; also: he, she or it cooks
 anda	Verb	he, she or it walks; also: come on!, go on!
 hijos	Noun	children, sons and daughters; sons
 zuum	Interjection	whoosh, the sound of something moving fast
-siria	Proper noun	Syria (a country in Western Asia); also: Syrian
+siria	Proper noun	Syria (a country in Western Asia)
+siria	Adjective	Syrian
 patricia	Proper noun	Patricia (a first name)
 refugiados	Noun	refugees
 refugiado	Noun	refugee
@@ -198,3 +200,9 @@ lamento	Verb	I am sorry, I regret (lo lamento: I am sorry)
 lamento	Noun	lament, wail
 varias	Determiner	several, various
 varios	Determiner	several, various
+vuelto	Verb	returned, come back; change (el vuelto: the change, money given back)
+hubiera	Verb	I, he, she or it had, would have (si hubiera sabido: if I had known)
+hubieran	Verb	they had, would have (si hubieran sabido: if they had known)
+hubiese	Verb	I, he, she or it had, would have (si hubiese sabido: if I had known)
+mañanera	Adjective	morning (la rutina mañanera: the morning routine)
+mañanero	Adjective	morning (el café mañanero: the morning coffee)

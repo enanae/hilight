@@ -6,19 +6,18 @@
   --panel-gutter: 16px;
   --top-row: 40px;
   padding: var(--top-row) 0 0;
-  background: var(--surface);
+  background: var(--panel-head);
 }
 /* A card beside the word has no handle: its top row is as tall as its Undo, so that it fits as much above the word. */
 .hl-popup.word-panel:not(.hl-popup-sheet) {
   --top-row: 36px;
 }
-/* On its Fix tab, a card's empty top row shrinks to a 12 px margin: above a word in a chapter's first lines the tools then show
-   whole. The card's height is held, so a message coming takes the room from the body and the tabs, levels and ‹ Close ›
-   stay under the pointer. */
-.hl-popup.word-panel.word-panel-fixing:not(.hl-popup-sheet):has(> .word-panel-state-empty) {
-  --top-row: 12px;
+/* A step of Fix says nothing in its top row: the word stands 16 px under the panel's edge, as in the low panel, and
+   above a word in a chapter's first lines a card's tools then show whole. */
+.hl-popup.word-panel.word-panel-fix-step:has(> .word-panel-state-empty) {
+  --top-row: var(--space-6);
 }
-/* The same on a short screen (a phone held sideways, 375 px high): the empty row gives the definition its third line
+/* Less on a short screen (a phone held sideways, 375 px high): the empty row gives the definition its third line
    (R17). A chapter's edge coming back takes its room from the body; the levels and ‹ Close › below stay put. */
 @media (max-height: 500px) {
   .hl-popup.word-panel:not(.hl-popup-sheet):has(> .word-panel-state-empty) {
@@ -239,20 +238,18 @@
   padding: 8px var(--panel-gutter) 12px;
 }
 /* The tray (layer look A, guidelines GB3, Ane 8 Dec): the word and its definitions stay on the panel's own tone; the
-   tabs, the level row and ‹ Close › sit on a paper layer with a rounded top, like a tray under the content, with no
-   lines. On a phone's sheet the tray runs down under the home bar. */
+   tabs, the level row and ‹ Close › sit on a layer of its own tone (--panel-foot) with a rounded top and the thin soft
+   line, like a tray under the content. On a phone's sheet the tray runs down under the home bar. */
 .word-panel > .word-panel-controls {
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
-  background: var(--layer-tray);
+  background: var(--panel-foot);
+  box-shadow: var(--line-up);
 }
 .hl-popup-sheet.word-panel > .word-panel-controls {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .hl-popup.word-panel:not(.hl-popup-sheet) > .word-panel-controls {
   border-radius: 20px 20px var(--radius-lg) var(--radius-lg);
-}
-.word-panel > .hl-popup-body-more + .word-panel-controls {
-  box-shadow: none;
 }
 /* A name or a grammar word has no level: its row keeps its room, empty. */
 .word-panel-levels-none {

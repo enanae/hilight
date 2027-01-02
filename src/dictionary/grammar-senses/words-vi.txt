@@ -452,3 +452,5 @@ học sinh	Noun	pupil, student
 dù	Conjunction	even if, although
 dù	Noun	umbrella
 duy nhất	Adjective	only, single
+quân	Noun	troops, army; a playing card or a piece in a game
+khớp	Verb	to match, to fit; joint (khớp gối: knee joint)

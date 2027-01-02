@@ -47,8 +47,8 @@ describe('every scroller keeps its own bounce', () => {
 
 describe("the phone's grey flash on a press", () => {
   it('is taken away once, for the whole app, and by no control for itself', () => {
-    // A word in the book has the book's own colour for it (book-words.css).
+    // Not on a word of the book either: Safari and Chrome draw the flash over the word panel that comes up on it.
     const setting = readdirSync(STYLES).filter((file) => file.endsWith('.css') && rulesOf(file).some(({ body }) => /tap-highlight-color/.test(body)));
-    expect(setting.sort()).toEqual(['book-words.css', 'native-touch.css']);
+    expect(setting.sort()).toEqual(['native-touch.css']);
   });
 });

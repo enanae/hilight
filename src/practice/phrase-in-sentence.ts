@@ -7,6 +7,7 @@
  * once, its second place beside the gap; and a phrase split by a line break or another case was not found at all,
  * so Produce showed the sentence whole, answer and all.
  */
+import { ownWordPlaces } from '../phrases/expressions';
 
 /** Scripts written without spaces between words: there, a phrase's letters next to other letters are no sign of another word. */
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
@@ -41,4 +42,12 @@ export function phrasePlacesIn(sentence: string, phrase: string): PhrasePlace[] 
   }
   rest += sentence.slice(at);
   return LETTER.test(rest) ? places : [];
+}
+
+/**
+ * The places to blank while the phrase is the answer: an expression's own words only, so that a word standing between
+ * them is still there to read: "Zum Glück ___ keiner ___." for "kam keiner ums Leben".
+ */
+export function phraseGapsIn(sentence: string, phrase: string, language: string): PhrasePlace[] {
+  return phrasePlacesIn(sentence, phrase).flatMap((place) => ownWordPlaces(sentence, place.start, place.end, language) ?? [place]);
 }

@@ -33,15 +33,10 @@ html, body {
      name and lifted the word's sheet off the bottom while a finger dragged on the sheet (Ane, 4 Dec). */
   overscroll-behavior: none;
   font-family: var(--font-ui);
-  background: var(--bg);
+  /* The desk, on every page: it shows only behind the status bar (--top-blur), over a top that is the desk too. */
+  background: var(--desk);
   color: var(--text);
   line-height: 1.5;
-}
-/* Under the reading screen's desk-toned top (theme.ts sets data-top): the band behind the status bar is the desk too.
-   Background is not inherited: setting it here restyles nothing inside the book (drag-lag rules). */
-html[data-top='desk'],
-html[data-top='desk'] > body {
-  background: var(--desk);
 }
 
 /* The page reaches under a phone's notch and home indicator (viewport-fit=cover); in landscape the sides are kept clear. */
@@ -52,33 +47,38 @@ html[data-top='desk'] > body {
 :root {
   --top-blur: 0px;
 }
-/* The blur stays away altogether while the top edge of the page is a fixed box in one plain colour, as wide as the
-   screen and at least about 11 px high: iOS then takes the bar's colour from it (seen on iOS 27.2, light and dark,
-   tools/ios-probe/home-screen-top.js). Apple does not describe this, so text still keeps below --top-blur. */
-.blur-stopper {
-  display: none;
+/* === The colour of the browser's bars, on every page ===
+   Safari 26 and later gives its bars, and the clock's strip over an app opened from the Home Screen, the background colour of what is
+   fixed at the middle of the screen's top and foot. For a page that covers the whole screen it keeps the colour from before, whatever that was: a
+   button that slid past the foot turned the bar black for all of a Practice round (30 Dec 2026). A strip as wide as the screen and more
+   than 10 px high is read anew each time (LocalFrameView.cpp in WebKit, fixedContainerEdges; Apple does not describe it).
+   So every page has the desk, the colour of its top and foot, in two such strips: over the page (index.html) and in the
+   last row of each place (FrameParts.tsx), since Vocabulary and every dialog lie over the page's own. Not matched: the darker page behind
+   a card of Sort and behind a definition in Practice, where the bar keeps the desk. They paint nothing: the background fills their content, which has no height.
+   In an app on the Home Screen, a colour at the top also keeps the blur away (seen on iOS 27.2,
+   tools/ios-probe/home-screen-top.js); text still keeps below --top-blur. */
+.bar-colour {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: calc(var(--z-modal) - 1); /* over the page and its bars; the word panel is over it, with a colour of its own */
+  box-sizing: border-box;
+  height: 12px;
+  padding-top: 12px;
+  background: var(--desk) content-box;
+  pointer-events: none;
+}
+.bar-colour-top {
+  inset: 0 0 auto;
 }
 @media (display-mode: standalone) {
   @supports (-webkit-touch-callout: none) {
     :root {
       --top-blur: 24px;
     }
-    .blur-stopper {
-      position: fixed;
-      inset: 0 0 auto;
-      z-index: 1; /* under the reading screen's house */
-      display: block;
-      height: 12px;
-      background: var(--bg);
-      pointer-events: none;
-    }
-    html[data-top='desk'] .blur-stopper {
-      background: var(--desk);
-    }
   }
 }
 /* Where the app starts. With a book open that is the very top: only the house stands there, a drawing with no text, and
-   .blur-stopper keeps it sharp (Ane, 28 Dec: "we can move the header a bit higher up on the home screen app now that
+   .bar-colour-top keeps it sharp (Ane, 28 Dec: "we can move the header a bit higher up on the home screen app now that
    it doesn't contain text"). What opens over the book keeps its own text below the blur: panel-frame.css, vocab-layout.css. */
 :root {
   --app-top: var(--top-blur);
@@ -144,12 +144,10 @@ input[type='range'] {
 
 /* === Bars ===
    The header, the reader's toolbar, the focus bar, the reference pane's
-   toolbar and the bottom bar: the page's own colour, a 1 px line on the side
+   toolbar and the bottom bar: the colour of the page they lie on, a 1 px line on the side
    that faces the text, no shadow. */
-.app-header,
 .ref-toolbar {
   background: var(--bg);
-  box-shadow: none;
 }
 
 .app-header,

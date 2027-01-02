@@ -3,7 +3,6 @@
    so that the pictures follow the screen. */
 .page-picture,
 .page-picture-edge {
-  --hl-head-h: 1.75rem;
   --hl-foot-h: 2.5rem;
   /* The bars' stacking stays inside the picture. */
   isolation: isolate;
@@ -46,8 +45,9 @@
   display: block;
 }
 /* The bar on the screen leaves room under its buttons for the iPhone's home indicator. A picture has none under it: with
-   that room the name was pushed up over the text (Ane, 27 Dec 2026). */
-.page-picture-edge :is(.footline-contents, .footline-menu) {
+   that room the name was pushed up over the text (Ane, 27 Dec 2026), and "67% known" over the bar's edge (30 Dec). */
+.page-picture-edge :is(.footline-book, .footline-menu),
+:is(.page-picture, .page-picture-edge) .footline-levels {
   padding-bottom: 0;
 }
 /* A choice's picture is narrower than any screen: what it says wraps onto a second line rather than lose its end ("1
@@ -56,7 +56,7 @@
   height: auto;
   min-height: 2.5rem;
 }
-.page-picture .footline-contents {
+.page-picture .footline-book {
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
 }
 .page-picture .footline-menu {

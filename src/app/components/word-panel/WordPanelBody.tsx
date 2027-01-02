@@ -1,5 +1,6 @@
-import { opensSentence } from '../../../dictionary/casing';
+import { opensSentence, printedAsNoun } from '../../../dictionary/casing';
 import { isBookName } from '../../../text/book-names';
+import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
 import { KNOWN } from '../../../types';
@@ -32,10 +33,10 @@ import { usePronominalLookup } from '../../pronominal-senses';
 import { openPhrase } from '../../phrase-selection';
 import { openChunk } from '../../open-word';
 import { savedPhraseAround } from '../../marked-phrase';
-import { ownArrangement } from '../../own-word-panel';
-import { LowLine, type LowName } from './LowLine';
+import type { LowName, WordShown } from './LowLine';
 import { useHeadFacts } from './use-head-facts';
-import { lowRow, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-parts';
+import { joinedParticles } from '../../joined-particles';
+import { lowRow, withParticles, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-parts';
 import { joinedRow, joinedSplit } from './joined-row';
 import { useFormRow } from './use-form-row';
 import { useRememberedDefinition } from './use-remembered-definition';
@@ -51,11 +52,13 @@ export function WordPanelBody(props: {
   result: LookupResult | null;
   onResize(): void;
   /** Just before the sentence's translation opens (see LowActions). */
-  onHold?: () => void;
-  /** The low line: whether its definition is covered, and what its buttons do. Not given in the Fix step. */
-  low?: { covered: boolean; onShow(): void; onFix(): void };
+  onHold?: (hasNewFoot?: boolean) => void;
+  /** The low view: whether its definition is covered, what its buttons do, and how it is drawn. Null in the Fix step. */
+  low: { covered: boolean; onShow(): void; onFix(): void; draw(shown: WordShown): JSX.Element } | null;
+  /** The Fix step, around what is opened in it. */
+  drawFix(opened: JSX.Element): JSX.Element;
 }) {
-  const { popup, result, onResize, onHold, low } = props;
+  const { popup, result, onResize, onHold, low, drawFix } = props;
   const lang = language.value;
   const entry = entryOf(result);
   const span = pressedWordSpan();
@@ -71,9 +74,9 @@ export function WordPanelBody(props: {
   // words are often such forms.
   const expression = useExpressionForSentence(expressionHere(span, lang), around?.sentence ?? null, lang);
   const { senses, here, chosen: senseChosen } = panelSenses(popup, result, around, expression);
-  // The word in focus wears the level of the word whose meaning the panel shows here (context-word.ts): its dictionary
-  // form's, or its own when the meaning is its own ("una mata", a shrub, not a form of matar). An expression's meaning
-  // leaves it its usual word's: an expression's level is a phrase's, kept when it is saved as one.
+  // A level pressed here goes to the word whose definition the panel shows (context-word.ts): its dictionary form, or
+  // the word itself when the definition is its own ("una mata", a shrub, not a form of matar). Under an expression's
+  // definition it goes to its usual word: an expression's level is a phrase's, kept when it is saved as one.
   const shown = senses[here] ?? null;
   const inExpression = shown?.expression === true && expression !== null;
   const vocabularyNow = vocabularyVersion.value;
@@ -96,9 +99,8 @@ export function WordPanelBody(props: {
     if (!inExpression || !low) return;
     drawGuessOutline(expression.firstSpan, expression.lastSpan);
     return clearGuessOutline;
-  }, [inExpression, expression?.firstSpan, expression?.lastSpan, low !== undefined]);
-  // Before the panel is painted: in an effect, the level row showed the spelling's own level for a frame or two after
-  // Next word, then the word's it follows here (Ane's recording, 13 Dec 2026: "redonda" flashed New, then Learning).
+  }, [inExpression, expression?.firstSpan, expression?.lastSpan, low !== null]);
+  // Before the panel is painted, so that the first level the reader can press there goes to the right word.
   useLayoutEffect(() => {
     void vocabularyNow;
     followHere(lang, span, chosen);
@@ -107,6 +109,7 @@ export function WordPanelBody(props: {
   // Inside an expression the line still says what the word itself means.
   const own = inExpression ? ownSenseHere(popup, result, around) : { sense: shown, chosen: senseChosen };
   const picked = isPicked(lang, popup.word, own.sense?.text);
+  const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   // Whatever kept the dictionary from giving a definition, the sentence translation stands in where there is one.
   // So does it where every definition is one hardly used now and the translation's word for it fits none (través
   // outside "a través de": "(uncommon) bend, turn").
@@ -115,9 +118,8 @@ export function WordPanelBody(props: {
   // with no translation to choose, its usual senses show side by side instead of one as if it were certain
   // (preposition-senses.ts).
   const preposition = !inExpression && !picked && entry !== null && isPreposition(lang, popup.word, senses);
-  const fitsNone = !inExpression && !picked && entry !== null && (preposition ? saysPreposition(wordFromSentence(translations), targetLanguage(lang)) : onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])])) && translationFitsNoSense(senses, translations);
+  const fitsNone = !inExpression && !picked && entry !== null && (preposition ? saysPreposition(wordFromSentence(translations, printed), targetLanguage(lang)) : onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])])) && translationFitsNoSense(senses, translations);
   const range = preposition && !senseChosen ? prepositionRange(senses) : null;
-  const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   // The translation keeps the word as printed and none of its senses fits there: a name, which the line offers as one
   // in place of a dictionary sense that cannot be meant (round 9: Baba is not "drool"). The senses stay on the Meanings tab.
   // Only where the dictionary answered with the word in lower case (a capitalised page such as Marco's says more), and
@@ -131,7 +133,7 @@ export function WordPanelBody(props: {
   const keptAlone = lowerPage && inside && !inExpression && !picked && translationKeepsName(printed, senses, translations);
   const keptName = keptAlone || (keptWhole && looksLikeName(lang, popup, printed));
   // Never for a name: the translation's words around a name are not its definition ("Thuli has short", round 9).
-  const machine = result !== null && (senses.length === 0 || fitsNone || keptWhole) && !keptName && !looksLikeName(lang, popup, printed) ? (keptWhole ? printed : wordFromSentence(translations)) : null;
+  const machine = result !== null && (senses.length === 0 || fitsNone || keptWhole) && !keptName && !looksLikeName(lang, popup, printed) ? (keptWhole ? printed : wordFromSentence(translations, printed)) : null;
   // A picked one too: the dictionary may not have it (頭 as a counter is HiLight's own), and Vocabulary then has it from here.
   const remembers = own.sense !== null && !keptName && machine === null && range === null;
   useRememberedDefinition(lang, popup.word, around?.sentence ?? null, remembers ? { text: own.sense!.text, settled: own.chosen, reading: unusualReading(popup) } : null);
@@ -141,7 +143,9 @@ export function WordPanelBody(props: {
   const lowSense = low ? (senses[here] ?? null) : null;
   const lowBase = low ? lowFacts(popup, result, lowSense).base : undefined;
   // Until the dictionary answers, the word as shown stands in, so that the tables on the device can give its article at once.
-  const lowGuess = low && !result?.ok ? (lowBase ?? popup.lookup ?? popup.word) : null;
+  // A capital that may only open the sentence is no sign of a noun, but only while the word is looked up: a noun without a definition has its article.
+  const mayOnlyOpen = result === null && opensSentence(popup.context?.before ?? '');
+  const lowGuess = low && !result?.ok && printedAsNoun(lang, printed, mayOnlyOpen) ? (lowBase ?? popup.lookup ?? popup.word) : null;
   // A word shown as a name takes no article (17 Dec 2026: "la Ximena"), whatever class the dictionary gives its page.
   const ignored = ignoredInFocus();
   const shownAsName = (ignored !== null && ignoredAsName(ignored)) || keptName || popup.properNoun === true;
@@ -155,7 +159,8 @@ export function WordPanelBody(props: {
   const split = low && !inExpression ? joinedSplit(lang, printed, entry?.word ?? null, lowBase ?? entry?.word ?? null, lowSense?.partOfSpeech ?? null, popup.context?.after) : null;
   const formRow = useFormRow(lang, low && !inExpression ? (split?.core ?? printed) : null, low && !inExpression ? (lowBase ?? null) : null, entry, popup.context, lowSense);
   // A Japanese verb whose end is a pattern's names the pattern in that row: 変えなければ, "must", not 〜ない + 〜ば.
-  const parts = split ? joinedRow(split, formRow) : (lowRow(wordParts, span, inExpression ? null : patternEndHere(span, lang), lowSense?.partOfSpeech || null) ?? formRow);
+  const ownRow = split ? joinedRow(split, formRow) : (lowRow(wordParts, span, inExpression ? null : patternEndHere(span, lang), lowSense?.partOfSpeech || null) ?? formRow);
+  const parts = low && !inExpression ? withParticles(ownRow, joinedParticles(span, lang).map(({ part }) => part)) : ownRow;
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   const headword = lowBase ?? entry?.word ?? popup.word;
@@ -166,32 +171,29 @@ export function WordPanelBody(props: {
     const sense = marked && inExpression ? own.sense : keptName ? null : range !== null ? { text: range, partOfSpeech: senses[here]?.partOfSpeech ?? '' } : (senses[here] ?? null);
     // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).
     const facts = lowFacts(popup, result, sense);
-    return (
-      <LowLine
-        word={popup.joined ?? printed}
-        lang={lang}
-        facts={{ ...facts, ...head, hanja: shownHanja(popup.hanja, head.hanja ?? fileHanja) }}
-        result={result}
-        sense={machine ? null : sense}
-        ownSense={inExpression ? own.sense : null}
-        marked={marked && span && { ...marked, onOpen: () => void openChunk(span, { fromItsCard: true }) }}
-        machine={machine}
-        expression={inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => showWholePhrase(expression) } : null}
-        covered={low.covered}
-        onShow={low.onShow}
-        onVocabulary={openCardInVocabulary}
-        name={name}
-        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } }}
-        parts={parts}
-        own={ownArrangement(lang)}
-        senses={senses}
-        asksHanja={hanjaToAsk ? { word: headword, hanja: hanjaToAsk } : null}
-      />
-    );
+    return low.draw({
+      word: popup.joined ?? printed,
+      lang,
+      facts: { ...facts, ...head, hanja: shownHanja(popup.hanja, head.hanja ?? fileHanja) },
+      result,
+      sense: machine ? null : sense,
+      ownSense: inExpression ? own.sense : null,
+      marked: marked && span && { ...marked, onOpen: () => void openChunk(span, { fromItsCard: true }) },
+      machine,
+      expression: inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => showWholePhrase(expression) } : null,
+      covered: low.covered,
+      onShow: low.onShow,
+      onVocabulary: openCardInVocabulary,
+      name,
+      actions: { say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } },
+      parts,
+      senses,
+      asksHanja: hanjaToAsk ? { word: headword, hanja: hanjaToAsk } : null,
+    });
   }
   switch (wordTab.value) {
     case 'meanings':
-      return (
+      return drawFix(
         <MeaningsView
           word={popup.word}
           entry={entry}
@@ -207,10 +209,10 @@ export function WordPanelBody(props: {
             ) : undefined
           }
           after={definitionsFromFix.value ? <LookUpAnother lemma={entry?.lemma ?? popup.word} /> : undefined}
-        />
+        />,
       );
     default:
-      return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} />;
+      return drawFix(<FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} />);
   }
 }
 

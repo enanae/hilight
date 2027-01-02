@@ -149,16 +149,6 @@ export function bookStart(words: ReadonlyMap<string, number>, lang: string, sinc
 }
 
 /**
- * What the reader knew of the open book when they first opened it, with that day (null for a book kept before the day
- * was), for "40% on 4 October"; null when the start was not kept.
- */
-export function openBookBegan(): { start: BookStart; at: number | null } | null {
-  const id = shelfIdOf(reader.book.value);
-  const entry = shelf.value.find((b) => b.id === id);
-  return entry?.start ? { start: entry.start, at: entry.firstOpenedAt ?? null } : null;
-}
-
-/**
  * At a book's first opening, once its words are read, what the reader knew of it is kept, for the end of the book. A
  * book that was on the shelf before this was kept has no start.
  */

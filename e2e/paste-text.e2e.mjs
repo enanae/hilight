@@ -58,12 +58,12 @@ export async function aPastedTextOpensLikeABook(ctx) {
     assert.deepEqual([shown.place, shown.titlePage], [false, false], `${name}: the place is gone and no title page asks for another press`);
 
     await page.moreBooks();
-    const titles = () => page.evaluate(() => [...document.querySelectorAll('.start-recent-list .start-book-title')].map((t) => t.textContent));
-    await page.waitFor(() => document.querySelectorAll('.start-recent-list .start-book').length === 2, { message: `${name}: both on Home` });
+    const titles = () => page.evaluate(() => [...document.querySelectorAll('.home .start-book-title')].map((t) => t.textContent));
+    await page.waitFor(() => document.querySelectorAll('.home .start-book-title').length === 2, { message: `${name}: both on Home` });
     assert.equal((await titles())[0], TITLE);
     await page.reload();
-    await page.waitFor(() => document.querySelectorAll('.start-recent-list .start-book').length === 2, { message: `${name}: both on Home after a reload` });
-    await page.clickButton('Continue reading', { within: '.start-current' });
+    await page.waitFor(() => document.querySelectorAll('.home .start-book-title').length === 2, { message: `${name}: both on Home after a reload` });
+    await page.clickButton('Continue reading', { within: '.home-band' });
     await page.waitForBook();
     assert.ok(await page.evaluate(() => window.__e2e.root().textContent.includes('Hola Marta')), `${name}: opened again from Home`);
     await page.close?.();
@@ -90,7 +90,7 @@ export async function aShortTextInEnglishIsOpenedInEnglish(ctx) {
     const sides = (el) => [el.getBoundingClientRect().left, el.getBoundingClientRect().right].map(Math.round);
     return shown ? { said: shown.querySelector('.hl-assumed-message').textContent, line: sides(row), text: sides(window.__e2e.root().querySelector('#hilight-book p')) } : null;
   }, { message: 'the line that names the language' });
-  assert.equal(said, 'Opened the text in English, because it looks like English.');
+  assert.equal(said, 'The text was opened in English, because it looks like English.');
   assert.deepEqual(line, text, 'the line is as wide as the text');
   await page.close();
 }
@@ -109,10 +109,10 @@ export async function pastedTextsNeverTakeThePlaceOfABook(ctx) {
   }
   await page.moreBooks();
   const titles = await page.waitFor(() => {
-    const shown = [...document.querySelectorAll('.start-recent-list .start-book-title')].map((t) => t.textContent);
-    return shown[0] === 'Cuatro.' ? shown : null;
-  }, { message: 'the last text first on Home' });
-  assert.deepEqual(titles, ['Cuatro.', 'Tres.', 'Dos.', 'El reloj de la montaña'], 'three texts, and the book');
+    const shown = [...document.querySelectorAll('.home .start-book-title')].map((t) => t.textContent);
+    return shown[1] === 'Cuatro.' ? shown : null;
+  }, { message: 'the last text among the covers' });
+  assert.deepEqual(titles, ['El reloj de la montaña', 'Cuatro.', 'Tres.', 'Dos.'], 'the book to go on with, and three texts read to their end');
 }
 
 export async function aTextIsNotLostWhenThePlaceIsClosed(ctx) {

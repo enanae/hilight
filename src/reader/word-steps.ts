@@ -7,7 +7,7 @@ import { wordOnAdjacentLine, type StopRule } from './word-stops';
 
 type WordIndex = ReturnType<typeof createSectionWordIndex>;
 
-/** The word a step lands on, and whether it is on screen. */
+/** The word the steps start from, and whether any part of it is on screen. */
 interface Stop {
   span: HTMLElement;
   onScreen: boolean;
@@ -39,8 +39,6 @@ export function createWordSteps(options: Options) {
   /** The word last tapped, or last open in the word panel (startAt): where the word-by-word mode starts. */
   let lastUsed: HTMLElement | null = null;
 
-  const stop = (span: HTMLElement | null): Stop | null => (span ? { span, onScreen: onScreen(span) } : null);
-
   return {
     startAt(span: HTMLElement): void {
       lastUsed = span;
@@ -55,20 +53,21 @@ export function createWordSteps(options: Options) {
       // The mode walks every word of the part: the marking is finished first.
       settle();
       const used = lastUsed?.isConnected && onScreen(lastUsed) ? stopFromWord(lastUsed, rule) : null;
-      return stop(used && onScreen(used) ? used : stopFromWord(options.firstVisibleWord(words()), rule));
+      const span = used && onScreen(used) ? used : stopFromWord(options.firstVisibleWord(words()), rule);
+      return span && { span, onScreen: onScreen(span) };
     },
 
-    beside(from: HTMLElement, dir: 1 | -1, rule: StopRule): Stop | null {
+    beside(from: HTMLElement, dir: 1 | -1, rule: StopRule): HTMLElement | null {
       const early = options.besideWhileMarking(from, dir, rule);
-      if (early !== undefined) return stop(early);
+      if (early !== undefined) return early;
       settle();
-      return stop(stopBeside(from, dir, rule));
+      return stopBeside(from, dir, rule);
     },
 
-    onLine(from: HTMLElement, dir: 1 | -1, rule: StopRule, column: HTMLElement): Stop | null {
+    onLine(from: HTMLElement, dir: 1 | -1, rule: StopRule, column: HTMLElement): HTMLElement | null {
       settle();
       const around = stopAround(from);
-      return stop(around && wordOnAdjacentLine(words(), around, dir, options.vertical(), rule, column));
+      return around && wordOnAdjacentLine(words(), around, dir, options.vertical(), rule, column);
     },
 
     async cross(from: HTMLElement, dir: 1 | -1, rule: StopRule): Promise<{ span: HTMLElement; label: string | null } | null> {

@@ -11,7 +11,7 @@ const READ_BEFORE = 'الخريطة القديمة';
 const READ_LAST = 'El reloj de la montaña';
 const DAYS_LATER_MS = 5 * 24 * 60 * 60 * 1000;
 
-const startPage = (page) => page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current') !== null, { message: 'the start page with Continue reading' });
+const startPage = (page) => page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home-go') !== null, { message: 'the start page with Continue reading' });
 
 async function readSome(page) {
   await page.evaluate(() => {
@@ -40,8 +40,8 @@ const bookOpen = (page) => page.evaluate(() => document.querySelector('#book-tit
 async function continueOpens(page, title, when) {
   await startPage(page);
   // The book Continue reading opens is the first of Recent books just above it.
-  await page.waitFor((t) => document.querySelector('.start-recent-list .start-book-title')?.textContent.trim() === t, { message: `${title} first in Recent books ${when}` }, title);
-  await page.clickButton('Continue reading', { within: '.start-current' });
+  await page.waitFor((t) => document.querySelector('.home .start-book-title')?.textContent.trim() === t, { message: `${title} first in Recent books ${when}` }, title);
+  await page.clickButton('Continue reading', { within: '.home-band' });
   await page.waitForBook();
   assert.equal(await bookOpen(page), title, `Continue reading ${when}`);
 }
@@ -135,7 +135,7 @@ export async function afterAnotherBookWasReadInAnotherTab(ctx) {
   await other.waitForBook();
   await other.moreBooks();
   await startPage(other);
-  await other.clickButton(READ_BEFORE, { within: '.start-recent-list', partial: true });
+  await other.clickButton(READ_BEFORE, { within: '.home', partial: true });
   await other.waitForBook();
   await other.moreBooks();
   await startPage(other);
@@ -168,7 +168,7 @@ export async function afterHomeBeforeTheBookIsKept(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.moreBooks();
   await startPage(page);
-  await page.waitFor((t) => document.querySelector('.start-recent-list .start-book-title')?.textContent.trim() === t, { message: 'the book kept after all' }, READ_LAST);
+  await page.waitFor((t) => document.querySelector('.home .start-book-title')?.textContent.trim() === t, { message: 'the book kept after all' }, READ_LAST);
   await page.reload();
   await page.settled({ atLeast: 500 });
   assert.equal(await page.evaluate(() => window.__e2e.words().length), 0, 'a book closed before it was kept is not opened again by a reload');
@@ -183,10 +183,10 @@ export async function afterPickingTheOtherLanguage(ctx) {
   await readSome(page);
   await page.moreBooks();
   await startPage(page);
-  await page.waitFor(() => document.querySelector('#upload-area [aria-label^="Language you are learning: Spanish"]') !== null, { message: 'the page about Spanish' });
-  await page.choose('Language you are learning', 'ar', { within: '#upload-area' });
+  await page.waitFor(() => document.querySelector('.app-header [aria-label^="Language you are learning: Spanish"]') !== null, { message: 'the page about Spanish' });
+  await page.choose('Language you are learning', 'ar', { within: '.app-header' });
   await page.settled();
-  await page.clickButton('Continue reading', { within: '.start-current' });
+  await page.clickButton('Continue reading', { within: '.home-band' });
   await page.waitForBook();
   assert.equal(await bookOpen(page), READ_BEFORE, 'the last book in the language picked');
   await page.close();
@@ -232,10 +232,10 @@ export async function afterTheBookIsFinished(ctx) {
   const isFinished = () => Object.values(JSON.parse(localStorage.getItem('hilight-book-reading') ?? '{}')).some((book) => book.finished);
   await page.waitFor(isFinished, { message: 'the book kept as finished', ...COUNTED_AS_READ });
   await page.moreBooks();
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-band')?.textContent.trim() === 'Open a book', { message: 'Open a book as the main button' });
-  const recent = await page.evaluate(() => [...document.querySelectorAll('.start-recent-list .start-book-title')].map((title) => title.textContent.trim()));
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home-go')?.textContent.trim() === 'Open a book', { message: 'Open a book as the main button' });
+  const recent = await page.evaluate(() => [...document.querySelectorAll('.home .start-book-title')].map((title) => title.textContent.trim()));
   assert.deepEqual(recent, [READ_LAST, READ_BEFORE], 'both books still in Recent books');
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.start-recent-list .upload-browse').length), 0, 'Open a book is offered once');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.home-covers .upload-browse').length), 0, 'Open a book is offered once');
   await page.close();
 }
 

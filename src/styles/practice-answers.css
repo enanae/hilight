@@ -34,7 +34,7 @@
   margin-inline-start: var(--gap-parts);
 }
 /* With the answer, the tense or grid it came from, a step under the word's parts. */
-.practice-answer .practice-form-card {
+.practice-answer-room .practice-form-card {
   margin-top: var(--gap-rows);
   font-size: var(--text-base);
 }
@@ -80,7 +80,7 @@
    was cut off there). The band and the Close row are one darker card lying on the page (pinned-band.css; Ane, 15 Dec:
    the card lies on the page, not the page on the bar). What scrolls
    on the page is cut cleanly at its edge. */
-.practice-content.frame-page:not(.frame-low) :is(.practice-actions, .sort-band:not(:where(.sort-lap *))) {
+.practice-content.frame-page:not(.frame-low) :is(.practice-actions, .sort-band) {
   --band-bg: var(--desk);
   /* Sort's band too: on an iPad held upright it reached 16 px below the page, and Ignore was cut in half (24 Dec).
      The band ends where the page's body ends, with no padding under it to reach into: on an iPhone the band stopped

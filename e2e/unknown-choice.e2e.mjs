@@ -114,6 +114,11 @@ export async function phoneUnknownSavesAPhraseToo(ctx) {
   await page.clickButton('Forget this phrase', { within: '.hl-popup' });
   await page.waitFor(() => /The phrase is no longer saved/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase forgotten' });
   assert.deepEqual(await savedPhrases(page), []);
+  // Undone, the line says so: it read "T…: The phrase is no longer saved." (walkthrough of 29 Dec 2026).
+  await page.clickButton('Undo', { within: '.hl-popup .panel-message-line', partial: true });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line .message-line-text')?.textContent === 'Taken back: The phrase is no longer saved.', { message: 'the line says that the change was taken back' });
+  assert.equal(await page.evaluate(() => document.querySelector('.panel-message-line .message-line-word')), null, '"Taken back" is not shown as a word of the book');
+  assert.deepEqual(await savedPhrases(page), ['Marta vivía en'], 'saved again');
   await page.close();
 }
 

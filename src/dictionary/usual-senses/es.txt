@@ -891,3 +891,4 @@ levantar	Verb	to raise, to lift; to get up (levantarse: to get up)
 oración	Noun	prayer; sentence
 robar	Verb	to steal, to rob
 multitud	Noun	crowd; a lot
+despedir	Verb	to say goodbye to; to dismiss from a job

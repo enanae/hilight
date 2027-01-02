@@ -24,6 +24,10 @@ const endState = (page) =>
     moveAll: document.querySelector('.practice-move-all')?.textContent ?? null,
   }));
 
+/** Where the foot of the button is that the reader presses to go on: Next, Show the definition, or the end's main one. */
+const footOfMainButton = (page) =>
+  page.evaluate(() => Math.round([...document.querySelectorAll('.practice-content .practice-actions > .btn-primary')].at(-1).getBoundingClientRect().bottom));
+
 export async function phonePractiseMoreWhileWordsAreDue(ctx) {
   const page = await openFullReader(ctx, PHONE);
   // Move all is offered with "Let Practice move words between levels" off; on (the default), Practice moves them itself.
@@ -34,8 +38,11 @@ export async function phonePractiseMoreWhileWordsAreDue(ctx) {
   await openPlace(page, 'Practice', '.practice-content[open]');
   await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
+  await page.waitFor(() => document.querySelector('.practice-content .practice-actions > .btn-primary'), { message: 'a card' });
+  const onTheCards = await footOfMainButton(page);
   await answerToTheEnd(page);
   await settle(page, 600);
+  assert.equal(await footOfMainButton(page), onTheCards, 'the main button at the end stands where Next was');
   const first = await endState(page);
   await shot(page, 'practice-end-more');
   // The page scrolls, and the phone's scroll bar runs in its margin, over nothing (Ane, 10 Dec: "75% → 80%" under it).

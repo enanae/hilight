@@ -269,7 +269,12 @@ export function translationsFrom({ whole, to, word, without, inClause }: Transla
   return { ...read, emptyMark: true };
 }
 
-/** The word read off its sentence's translation, for a word the dictionary has no entry for; null when it cannot be. */
-export function wordFromSentence(translations: SentenceTranslations | null): string | null {
-  return ownWords(translations);
+/**
+ * The word read off its sentence's translation, for a word the dictionary has no entry for; null when it cannot be.
+ * A word the translation keeps as it is `printed` is a name, and the words beside it are not its definition: Vocabulary
+ * gave Hagrid in "Hagrid se retrasa" the definition "Hagrid late" (Ane, 30 Dec 2026).
+ */
+export function wordFromSentence(translations: SentenceTranslations | null, printed: string | undefined): string | null {
+  const words = ownWords(translations);
+  return words?.split(' ').find((word) => word.toLowerCase() === printed?.toLowerCase()) ?? words;
 }

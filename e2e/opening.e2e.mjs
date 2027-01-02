@@ -210,6 +210,31 @@ export async function phoneWordListQuestionOverAnotherBookNamesTheBookBeingOpene
   assert.equal(frame.place, '', "the bottom bar shows no place or pages left of the book under it");
 }
 
+/** Ane, 29 Dec 2026: the question stood as a white strip on the French page, whose lines were cut off at both its sides. */
+export async function laptopWordListQuestionCoversTheBookUnderIt(ctx) {
+  const page = await ctx.newPage({ width: 1440, height: 900, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 500 });
+  const bookWords = await page.evaluate(() => window.__e2e.words().length);
+  assert.ok(bookWords > 20, `a book is open (${bookWords} words)`);
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.japanese]);
+  await page.waitFor(() => document.querySelector('.word-list-question'), { timeout: 10_000, message: 'the word list question' });
+  await page.settled({ atLeast: 400 });
+  const seen = await page.evaluate(() => {
+    const reading = document.querySelector('.epub-viewer').getBoundingClientRect();
+    const question = document.querySelector('.word-list-question').getBoundingClientRect();
+    return { covers: ['left', 'top', 'right', 'bottom'].map((side) => Math.round(question[side] - reading[side])), waiting: document.querySelector('.footline-wait')?.textContent ?? null };
+  });
+  assert.deepEqual(seen.covers, [0, 0, 0, 0], 'the question covers the whole page, so that the other book is out of sight');
+  assert.equal(seen.waiting, null, 'nothing says that HiLight is working while it waits for an answer');
+
+  // The book asked about is the one opened now: the book before it does not come back while the language pack is fetched.
+  await page.holdRequests('/sudachi/');
+  await page.clickButton('Download and start reading', { within: '.word-list-question' });
+  await page.waitFor(() => document.querySelector('.hl-loading-overlay.first .hl-opening-steps'), { message: 'the loading page once answered' });
+}
+
 /** The failure screen as the reader sees it (story O4). */
 const failureScreen = () => {
   const root = document.querySelector('.open-failure');

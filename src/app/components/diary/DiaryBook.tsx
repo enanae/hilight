@@ -5,7 +5,7 @@
  * last lines, and the words looked up or marked in it, each wearing its level
  * and answering as in the book (PanelWord). Search finds the sittings a word
  * was met in. Above the days stand one of the reader's hardest pages to read
- * again (EarlierPageRow) and, for the open book, its chapters compared (ChapterBars).
+ * again (EarlierPageRow) and, for the open book, how the look-ups change (OverTime).
  *
  * A sitting's own page gives the two lines in full, what the sitting did to
  * each word ("looked up", "marked Known"), and Undo the marks from this
@@ -14,7 +14,7 @@
 import { bookText } from '../../../text/script';
 import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { dayName, isSameDay } from '../../../days';
 import { clockTime, LISTED_WORDS, placeOf, sittingMarks, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
 import { shownForm } from '../../../vocab/shown-forms';
@@ -36,11 +36,13 @@ import { Icon } from '../Icon';
 import { EmptyPage } from '../EmptyPage';
 import { PickOne } from '../PickOne';
 import { UndoMarks } from './UndoMarks';
-import { ChapterBars } from './ChapterBars';
+import { OverTime } from './OverTime';
 import { EarlierPageAgain, PressedWordDefinition } from './EarlierPageAgain';
 import { EarlierPageRow } from './EarlierPageRow';
 import { readingAgain } from '../../earlier-page';
 import { descriptionOf } from '../../../languages/all';
+import { FrameSlot } from '../frame/FrameSlot';
+import { useOutOfSight } from '../use-out-of-sight';
 import { SearchField } from '../SearchField';
 import { PLACE_NAMES } from '../../place-names';
 
@@ -60,10 +62,16 @@ export function DiaryBook(): JSX.Element {
     diarySitting.value = null;
     readingAgain.value = null;
   };
+  // The search stands before Close, just over a phone's keyboard while it is typed in: the place ends there.
+  const body = useRef<HTMLDivElement>(null);
+  const [frame] = useState(() => ({ get current() { return body.current?.closest<HTMLElement>('.frame') ?? null; } }));
+  const outOfSight = useOutOfSight(frame, '.diary-search', true);
   return (
     <Modal
       title={PLACE_NAMES.diary}
-      class="help-content diary-content"
+      class={`help-content diary-content${outOfSight ? ' above-keyboard' : ''}`}
+      style={outOfSight ?? undefined}
+      bodyRef={body}
       place="diary"
       onClose={() => (modal.value = null)}
       footer={open ? <SittingNav sitting={open} /> : again && <PressedWordDefinition language={again.page.sitting.language} />}
@@ -95,7 +103,9 @@ function DiaryList({ scope, setScope }: { scope: Scope; setScope: (scope: Scope)
   return (
     <div class="diary">
       <PanelTapHint />
-      <SearchField class="diary-search" label="Find a word in your reading log" placeholder="Find a word" lang={lang} search={query} onSearch={setQuery} />
+      <FrameSlot name="last-start">
+        <SearchField class="diary-search" label="Find a word in your reading log" placeholder="Find a word" lang={lang} search={query} onSearch={setQuery} />
+      </FrameSlot>
       {hits ? (
         <SearchHits hits={hits} query={query} />
       ) : (
@@ -114,7 +124,7 @@ function DiaryList({ scope, setScope }: { scope: Scope; setScope: (scope: Scope)
             />
           )}
           <EarlierPageRow key={ofBook} sittings={list} />
-          {ofBook !== null && <ChapterBars sittings={list} language={lang} book={ofBook} />}
+          {ofBook !== null && <OverTime sittings={list} language={lang} book={ofBook} />}
           {list.length === 0 ? <NothingYet hasBook={!!book} /> : <Days sittings={list} showBook={scope === 'all'} />}
           {all.length > 0 && <ClearDiary />}
         </>

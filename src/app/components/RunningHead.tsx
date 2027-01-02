@@ -20,6 +20,7 @@ import { closeBook, openShelfBook } from '../open-book';
 import { reader } from '../book-reader';
 import { shelfOpen } from '../light-surfaces';
 import { frameTitle, opening } from '../opening';
+import { coveredSinceLaunch } from '../cover';
 import { copyNote, shelf, shelfFinished, shelfRead, shelfIdOf, shelfOfLanguages, shelfReadShare } from '../shelf';
 import { bookKey, language, languageName } from '../state';
 import type { ShelfBook } from '../../vocab/db';
@@ -77,10 +78,10 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   return (
     <div ref={root} class={open ? 'running-head shelf-open' : 'running-head'}>
       {/* The head keeps its place, so that nothing below it moves, but shows nothing until the shelf has been read (the
-          house would grow under the reader's eyes), nor with no book and none opening. */}
+          house would grow under the reader's eyes) and the book open at launch is there, nor with no book and none opening. */}
       <button
         ref={button}
-        style={shelfRead.value && hues.length > 0 ? undefined : { visibility: 'hidden' }}
+        style={shelfRead.value && hues.length > 0 && !coveredSinceLaunch.value ? undefined : { visibility: 'hidden' }}
         type="button"
         id="btn-shelf"
         class="running-head-title"

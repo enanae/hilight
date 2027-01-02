@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { seen, seenText } from './helpers/seen-on-card';
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
@@ -137,8 +138,9 @@ async function start(): Promise<void> {
   // Practice opens before its words are read, and Start comes with them.
   const button = await screen.findByRole('button', { name: /^(Start|Warm up) with/ });
   await act(() => void fireEvent.click(button));
-  // Every word of the session is looked up when it starts.
+  // Every word of the session is looked up when it starts, and its first card is shown once it is known what it asks.
   await lookupsSettle();
+  await waitFor(() => expect(document.querySelector('.practice-dots')).not.toBeNull());
 }
 
 const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practice-choice')].map((b) => b.textContent!.replace(/^\d\s*/, ''));
@@ -147,7 +149,7 @@ const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practic
 async function answer(knew: boolean): Promise<void> {
   const word = currentWord()!;
   // A phrase's definitions to choose from can still be read when its card is shown.
-  await waitFor(() => expect(document.querySelector('.practice-actions')?.textContent).not.toContain('Looking up'));
+  await waitFor(() => expect(document.querySelector('.practice-choices-waiting')).toBeNull());
   if (document.querySelector('.practice-choice')) {
     // A word's meaning here is its name and "-meaning"; the phrase with a definition says its own.
     const isRight = (c: string) => c === `${word}-meaning` || c === 'showed no signs';
@@ -432,7 +434,7 @@ describe('practice: three steps', () => {
     expect(currentWord()).toBe('casa');
     expect(document.querySelector('.practice-mark')?.textContent).toBe('casa');
     expect(new Set(choices())).toEqual(new Set(['casa-meaning', 'perro-meaning', 'gato-meaning']));
-    expect((screen.getByRole('button', { name: /^Next/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: /^Next/ })).toBeNull();
     await act(() => void fireEvent.keyDown(document.body, { key: String(choices().indexOf('casa-meaning') + 1) }));
     expect(document.querySelector('.practice-choice.right')?.textContent).toContain('casa-meaning');
     expect(answerShown).toHaveBeenCalledTimes(1);
@@ -470,7 +472,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     expect(currentWord()).toBe('casa');
-    expect(screen.queryByText('casa-meaning')).toBeNull();
+    expect(seen('.practice-def-main')).toBeNull();
     // Before the answer shows, the band holds only the button that shows it: no grading yet (GP4).
     expect(screen.getByRole('button', { name: 'Show the definition' }).classList.contains('btn-primary')).toBe(true);
     expect(screen.queryByRole('button', { name: /^Knew it/ })).toBeNull();
@@ -1018,7 +1020,7 @@ describe('practice: levels set the starting step (P8)', () => {
     render(<SettingsBook />);
     const seen = await screen.findByRole('group', { name: 'Seen words start with' });
     expect(within(seen).getByRole('button', { name: 'Picking the word' }).getAttribute('aria-pressed')).toBe('true');
-    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Not practised' })));
+    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Not in Practice' })));
     expect(chosenStartSteps.value).toEqual({ '3': 'off' });
     expect(localStorage.getItem('hilight-practice-start-steps')).toBe('{"3":"off"}');
     // Produce is stored under the code it had before Choose came (2), Choose under 3.
@@ -1078,12 +1080,13 @@ describe('phrases in practice (P9)', () => {
     ...(note ? { note } : {}),
   });
 
+  // New phrases come the newest first: "no mostraba señales", then "de vez".
   beforeEach(async () => {
-    await phraseStore.put(phrase(['no', 'mostraba', 'señales'], 'showed no signs', '2026-11-01T00:00:00Z'));
-    await phraseStore.put(phrase(['de', 'vez'], null, '2026-11-02T00:00:00Z', 'de vez en cuando'));
+    await phraseStore.put(phrase(['no', 'mostraba', 'señales'], 'showed no signs', '2026-11-02T00:00:00Z'));
+    await phraseStore.put(phrase(['de', 'vez'], null, '2026-11-01T00:00:00Z', 'de vez en cuando'));
   });
 
-  const cardText = () => document.querySelector('.practice-card')?.textContent ?? '';
+  const cardText = () => seenText('.practice-card');
 
   it('come in turn with the words, labelled Phrase; answers go to their own records', async () => {
     await save(['casa', 'perro', 'gato']);

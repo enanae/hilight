@@ -9,17 +9,14 @@
  * phone the other word types were screens away).
  */
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { useStartAgain } from '../../use-start-again';
-import { loadNotes, notes } from '../../../notes/notes';
-import { notesVersion } from '../../../notes/store';
 import type { DictionaryEntry, LookupResult } from '../../../types';
-import { offerUndo } from '../../popup-undo';
 import { cardHolding, placeWords, tablesFor } from '../word-panel/FormCard';
 import { DefinitionText, NamingText } from '../BookPieces';
 import { DictionaryCredit } from '../DictionaryCredit';
-import { NoteBox } from '../word-panel/NoteTab';
 import { formLines } from '../word-panel/senses';
+import { WordNote } from '../word-panel/WordNote';
 import type { ChosenSense, DefineGroup } from './define-groups';
 import { useParadigms } from './use-paradigms';
 
@@ -38,7 +35,7 @@ export function DefineTab(props: {
   useStartAgain(() => setOpened(new Set()), [word]);
   return (
     <div class="vt-define">
-      <WordNoteTop key={word} word={word} language={language} />
+      <WordNote key={word} word={word} language={language} />
       {/* With no definitions, the line under the word says why and offers Try again; saying it here too read as two messages. */}
       {groups.length > 0 && (
         groups.map((group) => {
@@ -115,41 +112,5 @@ function FormOfLine({ word, other, entry, language }: { word: string; other: str
       {/* The other word inside the English, in the book's face ("the yo form of bajar"). */}
       <NamingText text={/^(the|an?) /i.test(said) ? ` is ${said}` : /^\p{Ll}/u.test(said) ? ` is the ${said}` : `: ${said}`} words={[other]} lang={language} />
     </p>
-  );
-}
-
-/**
- * The word's note, at the top of Define (the Note tab moved here, so that the word page keeps five tabs): the note
- * itself once there is one, else "Add a note", which opens the field. Saved as the Note tab saved it.
- */
-function WordNoteTop({ word, language }: { word: string; language: string }): JSX.Element {
-  notesVersion.value;
-  useEffect(() => {
-    void loadNotes(language);
-  }, [language]);
-  const stored = notes.get(language, word) ?? '';
-  const [open, setOpen] = useState(false);
-  if (!open && !stored.trim()) {
-    return (
-      <button type="button" class="btn btn-secondary btn-small vt-define-add-note" onClick={() => setOpen(true)}>
-        Add a note
-      </button>
-    );
-  }
-  return (
-    <div class="vt-define-note">
-      <NoteBox
-        stored={stored}
-        printed={word}
-        line="Saved with the word as you type."
-        autoFocus={open && !stored.trim()}
-        save={(text, before) =>
-          void notes.set(language, word, text).then(() => {
-            notesVersion.value++;
-            if (before.trim() && !text.trim()) offerUndo('Note removed', () => notes.set(language, word, before).then(() => notesVersion.value++));
-          })
-        }
-      />
-    </div>
   );
 }

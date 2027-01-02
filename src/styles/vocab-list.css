@@ -93,19 +93,9 @@
 
 /* The panel's scrollbars: thin, in the colour of its lines, so that a mouse user's scrollbar does not read as a grey bar
    beside the words. */
-.vocab-scroll,
-.vb-tpanel {
+.vocab-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border-control) transparent;
-}
-
-/* Information, not a link: muted, and wrapping under the checkbox when the row is too narrow, never cut short. */
-.vocab-scan-status {
-  min-width: 0;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  margin-inline-start: auto;
 }
 
 .vocab-list {
@@ -269,8 +259,10 @@
     var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
     var(--mark-tint-image, none) 0 0 / 100% 100% no-repeat;
   border-radius: var(--mark-ends);
-  padding: 0 var(--space-1);
-  margin: 0 calc(-1 * var(--gap-parts));
+  /* The highlight reaches a little past the word, and the margin gives just that back: the word stays where it would
+     stand without a highlight, clear of the words beside it. */
+  padding: 0 var(--mark-room);
+  margin: 0 calc(-1 * var(--mark-room));
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -291,67 +283,11 @@
 .vb-met {
   font-weight: 600;
 }
-.vb-link {
-  min-height: var(--target-min);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--link);
-  font: inherit;
-  font-size: var(--text-base);
-  text-decoration: none;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-/* Plain ink text (blue is the focus ring only, open points P5); the line comes with the pointer or the keyboard's focus. */
-.vb-link:hover,
-.vb-link:focus-visible {
-  text-decoration: underline;
-}
-.vb-step-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--target-min);
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  cursor: pointer;
-}
 .vb-hint {
   margin: var(--gap-rows) 0 0;
   font-size: var(--text-base);
   color: var(--text-muted);
 }
-/* The family tree's key (story GT6): a dark dot for a word met, a pale ring for one new to you, in ink. */
-.vb-circle-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-parts) var(--gap-groups);
-  margin: var(--gap-rows) 0 0;
-  font-size: var(--text-base);
-  color: var(--text);
-}
-.vb-circle-key > span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gap-rows);
-}
-.vb-key-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--text);
-}
-.vb-key-ring {
-  box-sizing: border-box;
-  border: 1.75px solid var(--text);
-  background: none;
-  opacity: 0.45;
-}
-
 /* --- The entry --- */
 .vb-entry-meaning {
   margin: var(--gap-parts) 0 var(--gap-groups);

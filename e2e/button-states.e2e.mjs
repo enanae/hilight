@@ -56,22 +56,13 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   assert.equal(await page.evaluate(() => /inset/.test(getComputedStyle(document.querySelector('.practice-prev')).boxShadow)), true, 'a greyed-out button keeps a faint outline');
 
   if (kind === 'recognise') {
-    assert.equal(await page.evaluate(() => document.querySelector('.reason-line').textContent), 'Pick a definition first', 'the reason line says why Next waits');
-    assert.equal((await page.evaluate(looks, '.practice-next')).dimmed, true, 'Next is greyed out until a pick');
-    // Greyed out, Previous and Next keep a faint outline that shows their places (Ane, 10 Dec), and the reason line is
-    // drawn over the band's fade, not dimmed by it.
-    assert.deepEqual(await page.evaluate(() => ['.practice-prev', '.practice-next'].map((s) => /inset/.test(getComputedStyle(document.querySelector(s)).boxShadow))), [true, true], 'greyed-out buttons keep a faint outline');
-    assert.equal(await page.evaluate(() => {
-      const line = document.querySelector('.reason-line');
-      const r = line.getBoundingClientRect();
-      return line.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-    }), true, 'nothing lies over the reason line');
-    const before = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-next')));
+    // Before a pick the reader can say "I don’t know" (Ane, 29 Dec): an ordinary button, where Next will be.
+    assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), [], 'no main button before a pick');
+    const before = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-not-known')));
     await tap(page, '.practice-choice');
     await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the right definition shown' });
     const after = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-next')));
-    assert.ok(Math.abs(before.y - after.y) <= 1 && Math.abs(before.x - after.x) <= 1, 'Next stays put when its reason goes');
-    assert.equal(await page.evaluate(() => document.querySelector('.reason-line').textContent), '', 'no reason once Next can be pressed');
+    assert.ok(Math.abs(before.y - after.y) <= 1 && Math.abs(before.x - after.x) <= 1, 'Next comes where "I don’t know" was');
     assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Next Enter'], 'one main button on the card');
   }
 
@@ -101,10 +92,10 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   }
   await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
 
-  // The end: Continue reading is the main button, Previous an ordinary one at the band's start.
+  // The end: Continue reading is the main button, with no Previous beside it.
   // Continue reading took the focus after a tap, with no ring.
   assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Continue reading'], 'Continue reading is the one main button at the end');
-  assert.equal((await page.evaluate(looks, '.practice-prev')).primary, false, 'Previous is not a main button at the end');
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-prev')), null, 'no Previous beside Continue reading');
   assert.equal(await page.evaluate(() => document.querySelector('.undo-button, .message-line')), null, 'no Undo or message line after the answers');
   const ring = () => {
     const el = document.activeElement;

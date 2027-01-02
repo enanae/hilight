@@ -19,9 +19,11 @@ import { loadUsualForms, tableInUse, withUsualFirst } from '../forms/usual';
 import { participlesUnderVerbsAt, tableReadAsAt, usualListAt, usualListNumber, wordPairsAt } from '../forms/usual-lists';
 import { loadWordPairs, NO_PAIRS, wordPairsRead } from '../forms/word-pairs';
 import { forms } from '../phrases/forms';
+import { slicePauses } from '../reader/slices';
 import { readStored, writeStored } from '../storage';
 import { spellingKeyOf } from '../text/word-key';
 import type { Level } from '../types';
+import { bookWordsOf } from '../vocab/db';
 import { storeSpellings } from '../vocab/level-forms';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
 import { allEncounters } from './encounters';
@@ -127,12 +129,26 @@ export async function keepShownLevels(language: string): Promise<number> {
     noteDone(language);
     return kept;
   }
-  const saved = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
+  const saved = levelsSaved(language);
   const unlisted = await spellingsToCheck(language);
   if (!unlisted) return 0;
   const kept = entry === undefined ? keepFromEarlierRule(language, saved) : await keepFromEarlierList(language, table, { list: listOf(entry), saved, unlisted });
   noteDone(language);
   return kept;
+}
+
+const levelsSaved = (language: string): Map<string, Level> => new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
+
+/** The words of the reader's books that `wanted` picks, looked through with pauses: a shelf can hold tens of thousands. */
+async function formsInBooks(language: string, wanted: (word: string) => boolean): Promise<string[]> {
+  const pause = slicePauses();
+  const found: string[] = [];
+  for (const words of (await bookWordsOf(language)).values())
+    for (const word of words.keys()) {
+      if (wanted(word)) found.push(word);
+      await pause();
+    }
+  return found;
 }
 
 /** Words that showed the level furthest along of the words they could be a form of. */
@@ -152,7 +168,8 @@ function keepFromEarlierRule(language: string, saved: ReadonlyMap<string, Level>
  * Words that followed another word with an earlier list of usual words. A spelling the reader has not met by itself is
  * kept too where the word it followed was marked with many others at once: the marks name that word, not the spelling.
  * So is a form of a word that has since been paired with another (forms/word-pairs.ts), and `unlisted` are the spellings
- * that no table names as forms of such a word (forms/checked-at-update.ts).
+ * that no table names as forms of such a word (forms/checked-at-update.ts). No list can hold every word a language makes
+ * (Turkish "uyandırıldığı", that one was woken), so the words of the reader's books are gone through too.
  */
 async function keepFromEarlierList(language: string, table: FormTable, { list, saved, unlisted }: { list: number; saved: ReadonlyMap<string, Level>; unlisted: readonly string[] }): Promise<number> {
   const today = await loadUsualForms(language);
@@ -173,10 +190,13 @@ async function keepFromEarlierList(language: string, table: FormTable, { list, s
     .flatMap((word) => storeSpellings(language, word))
     .flatMap((word) => tables.flatMap((either) => either.formsOf(word)))
     .map((form) => spellingKeyOf(form, language));
-  for (const word of new Set([...met, ...today.keys(), ...earlier.keys(), ...formsOfMarked, ...unlisted])) {
-    if (saved.has(word) || forms.readingOf(language, word) !== undefined) continue;
+  const inBooks = await formsInBooks(language, (word) => named.has(followed(word)));
+  // Read after the last pause: a word marked meanwhile has the level it was given.
+  const levels = levelsSaved(language);
+  for (const word of new Set([...met, ...today.keys(), ...earlier.keys(), ...formsOfMarked, ...unlisted, ...inBooks])) {
+    if (levels.has(word) || forms.readingOf(language, word) !== undefined) continue;
     const before = followed(word);
-    const level = saved.get(before);
+    const level = levels.get(before);
     if (level === undefined || level === vocabulary.level(language, word)) continue;
     if (!met.has(word) && !named.has(before)) continue;
     forms.readAs(language, word, before);

@@ -180,7 +180,8 @@ pres	Verb	press!, push! (said to one person)
 ker	Proper noun	Ker (a surname)
 gulere	Proper noun	Gulere (a surname)
 toms	Proper noun	Tom's (Tom is a first name)
-tom	Proper noun	Tom (a first name); also: empty
+tom	Proper noun	Tom (a first name)
+tom	Adjective	empty
 lav	Adjective	low; also: make!, do! (said to one person)
 høj	Adjective	high, tall; loud; also: a hill
 ret	Noun	right; court (of law); dish (of food); also: quite, rather
@@ -203,3 +204,7 @@ ondt	Noun	pain (det gør ondt: it hurts); evil
 flydende	Adjective	fluent; liquid, floating
 herren	Noun	the gentleman, the man
 herren	Proper noun	the Lord (God)
+kl	Adverb	o'clock (kl. 8: at 8 o'clock)
+mikroovnen	Noun	the microwave oven
+jeans	Noun	jeans
+kollision	Noun	collision, crash

@@ -73,7 +73,7 @@
     border-inline-start: 1px solid var(--border-control);
   }
 
-  /* A word opened: its tabs, the level row and Back to the list stand in a column at the end of the line, as Practice's
+  /* A word opened: its tabs and the level row stand in a column at the end of the line, as Practice's
      answers do (practice-band.css), so the word's page has the screen's whole height. Under it they took more than half of
      375 px and left two lines of the page (design check, 17 Dec). The column's controls sit at its foot, in thumb reach. */
   .vocab-panel .vt-word {
