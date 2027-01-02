@@ -537,7 +537,6 @@
 }
 /* Held in the left hand (LP7): ‹ at the right end, away from the left thumb; Next word stays in the middle. */
 .hl-popup-sheet .hl-popup-moves.panel-nav-words.panel-nav-left-hand:not(.panel-nav-vertical) {
-  grid-template-columns: var(--ignore-width) minmax(0, 1fr) var(--back-width);
   grid-template-areas:
     'ignore next prev'
     'close close close';
