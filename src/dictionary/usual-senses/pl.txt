@@ -16,7 +16,6 @@ brązowy	brown
 budowa	construction
 chłop	peasant
 ciekawy	interesting
-ciepło	heat
 cieszyć	enjoy
 ciężko	hard
 czuć	feel
@@ -39,7 +38,6 @@ formacja	formation
 frekwencja	turnout
 garść	handful
 giełda	stock
-golf	turtleneck
 gospodarz	host
 granat	grenade
 grono	bunch
@@ -90,7 +88,6 @@ niewiele	few
 niewątpliwie	undoubtedly
 niezbyt	not
 niezupełnie	not
-obchodzić	celebrate
 obejmować	include
 oczywiście	course
 odbiór	reception
@@ -113,7 +110,6 @@ pilot	remote
 pióro	pen
 pobierać	download
 pobrać	download
-pochodzić	derived
 podawać	serve
 poddać	subject
 podejście	approach
@@ -159,13 +155,11 @@ przełom	breakthrough
 przeżywać	survive
 przeżyć	survive
 przybliżyć	closer
-przyjaciółka	Noun	friend (a woman)
 przystąpić	join
 pudło	box
 północ	Noun	north; midnight
 płótno	canvas
 racja	point
-rada	council
 real	reality
 relaks	relaxation
 reżyserka	film
@@ -284,7 +278,6 @@ zastanawiać	wonder
 zastanowić	wonder
 zatrzymywać	detain
 załamanie	breakdown
-założyć	found
 zbliżenie	close-up
 zbyt	too
 zdawać	seem
@@ -387,3 +380,53 @@ zdążyć	Verb	to have time to, to manage to
 dojrzały	Adjective	ripe; mature
 oglądać	Verb	to look at, to watch
 daleko	Adverb	far, far away
+zrobić	Verb	to do; to make
+robić	Verb	to do; to make
+dom	Noun	house, home
+raz	Noun	time (dwa razy: twice); once
+jakiś	Determiner	some, any, a certain
+codziennie	Adverb	every day, daily
+padać	Verb	to fall; to rain (pada: it is raining), to snow
+prawdopodobnie	Adverb	probably
+tyle	Adverb	so much, so many; as much
+sądzić	Verb	to think, to believe; to judge
+przyszły	Adjective	next, future
+prowadzić	Verb	to lead; to drive (a car); to run (a business)
+wystarczająco	Adverb	enough, sufficiently
+wolno	Adverb	slowly; it is allowed (nie wolno: it is not allowed)
+rada	Noun	advice; council
+obchodzić	Verb	to concern (nie obchodzi mnie to: I don't care); to celebrate
+prawdopodobny	Adjective	likely, probable
+chodzić	Verb	to go, to walk (chodzi o: it is about)
+ciasto	Noun	cake; dough
+mnóstwo	Noun	a lot, lots, plenty
+poprosić	Verb	to ask (poproszę kawę: a coffee, please)
+przyjęcie	Noun	party, reception
+uwielbiać	Verb	to love, to like very much
+znacznie	Adverb	much, considerably
+miło	Adverb	nice, nicely, pleasantly
+pochodzić	Verb	to come from, to be from
+nosić	Verb	to wear; to carry
+znieść	Verb	to stand, to bear; to bring down
+zakupy	Noun	shopping (iść na zakupy: to go shopping)
+golf	Noun	golf; turtleneck jumper
+niemożliwy	Adjective	impossible
+naprawić	Verb	to repair, to fix
+palić	Verb	to smoke; to burn
+palenie	Noun	smoking; burning
+zdjęcie	Noun	photo, picture
+historia	Noun	story; history
+środek	Noun	middle, centre; means (w środku: inside)
+złapać	Verb	to catch, to grab
+rozsądny	Adjective	reasonable, sensible
+poznać	Verb	to meet, to get to know; to recognise
+założyć	Verb	to put on (clothes); to start, to found; to assume
+zakładać	Verb	to assume; to put on (clothes); to start
+dosyć	Adverb	quite; enough (mam dosyć: I've had enough)
+udawać	Verb	to pretend
+pasować	Verb	to fit, to suit, to match
+spokój	Noun	peace, calm (daj mi spokój: leave me alone)
+ciepło	Adverb	warm, warmly
+przeszkadzać	Verb	to disturb, to bother
+mocno	Adverb	hard, strongly; tightly
+bawić	Verb	to entertain (bawić się: to play, to have fun)

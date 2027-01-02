@@ -1,10 +1,11 @@
 /**
  * The word page scrolls as one page: no box inside it scrolls on its own, or cuts its content off (Ane, 10 Dec, on
  * pasaría's Family tab: "seems stupid to have a scrollable pane inside a scrollable pane"). Walks every tab of pasar's
- * page on a phone, with the family's "N more" words open and a relative looked at, and lists any box inside the page
+ * page on a phone, with a word of the family looked at, and lists any box inside the page
  * whose content is taller or wider than the box. With E2E_SHOTS=<dir>, it leaves pictures in dark mode.
  */
 import assert from 'node:assert/strict';
+import { pressWordOfFamily, showFamilyGroup, wordsInCircles } from './lib/word-family.mjs';
 
 export const knownDefects = {};
 
@@ -47,27 +48,14 @@ export async function phoneWordPageHasNoScrollBoxInsideIt(ctx) {
     await page.settled({ atLeast: 800 });
     found[tab] = await page.evaluate(boxesInside);
   }
-  // Family, with the words beyond the tree open: they flow in the page, and a long list shows "Show N more".
+  // Family, with a word on the card over the parts: the card fits its text.
   await page.clickButton('Family', { within: '#vocab-panel .vt-tabs' });
-  await page.waitFor(() => document.querySelector('#vocab-panel .vb-node-more') || null, { message: 'the "N more" circle' });
-  await page.evaluate(() => document.querySelector('#vocab-panel .vb-node-more').click());
-  await page.waitFor(() => document.querySelector('#vocab-panel .vb-chips') || null, { message: 'the words beyond the tree' });
-  await page.settled({ atLeast: 300 });
-  found['Family, more'] = await page.evaluate(boxesInside);
-  await page.evaluate(() => document.querySelector('#vocab-panel .vb-chips').scrollIntoView({ block: 'center' }));
-  await page.settled({ atLeast: 200 });
-  await shot(page, 'pasar-family-more');
-  const more = await page.evaluate(() => document.querySelector('#vocab-panel .vb-show-chips')?.textContent ?? null);
-  if (more) {
-    await page.evaluate(() => document.querySelector('#vocab-panel .vb-show-chips').click());
-    await page.settled({ atLeast: 300 });
-    found['Family, all'] = await page.evaluate(boxesInside);
-    await shot(page, 'pasar-family-all');
-  }
-  // A relative looked at in the box under the tree.
-  await page.evaluate(() => document.querySelector('#vocab-panel .vb-chips .vb-chip').click());
+  await showFamilyGroup(page, 'Not in this book');
+  const [word] = await wordsInCircles(page);
+  assert.ok(await pressWordOfFamily(page, word), `${word} in the circles`);
   await page.settled({ atLeast: 600 });
-  found['Family, a relative'] = await page.evaluate(boxesInside);
+  found['Family, a word pressed'] = await page.evaluate(boxesInside);
+  await shot(page, 'pasar-family-word');
   const left = Object.entries(found).filter(([, boxes]) => boxes.length > 0);
   assert.deepEqual(left, [], 'no box inside the page hides content behind its own scroll');
 }

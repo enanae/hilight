@@ -1,7 +1,7 @@
 /**
- * Practice's row of dots (R21 C, the pick): always one line, the cards answered closing into a run, the card shown now
- * opening into its step's circle and name (no count, and no name repeated under the word), so the card under the row
- * never moves as cards are answered. The well-used reader's longest session, on a small phone.
+ * Practice's row of dots: always one line, with a plain dot for each card and, at the end of the line, what to do on the
+ * card shown now (Ane, 28 Dec 2026; no count), so that the card under the row never moves as cards are answered. The
+ * well-used reader's longest session, on a small phone.
  *
  * E2E_SHOTS=<dir> also writes screenshots of the row there.
  */
@@ -10,7 +10,7 @@ import { openFullReader, openPlace, settle } from './lib/full-reader.mjs';
 
 export const knownDefects = {};
 
-const STEPS = ['Recognise', 'Remember', 'Choose', 'Produce'];
+const TASK = /^(Pick|Remember) the (definition|word|phrase)$/;
 
 async function startSession(ctx, size) {
   const page = await openFullReader(ctx, size);
@@ -29,8 +29,10 @@ async function startSession(ctx, size) {
   return { page, most };
 }
 
-const rowNow = (page) =>
-  page.evaluate(() => {
+/** The row as it is once the card says what to do: it does so when its word has been looked up. */
+async function rowNow(page) {
+  await page.waitFor(() => document.querySelector('.practice-end-title') || document.querySelector('.practice-task')?.textContent !== '', { timeout: 15_000, message: 'what to do on the card' });
+  return page.evaluate(() => {
     const row = document.querySelector('.practice-dots');
     const box = row.getBoundingClientRect();
     const dots = [...row.querySelectorAll('.practice-dot')];
@@ -38,7 +40,9 @@ const rowNow = (page) =>
       const r = d.getBoundingClientRect();
       return r.top + r.height / 2;
     });
-    const now = row.querySelector('.practice-now');
+    const task = document.querySelector('.practice-dots-area .practice-task');
+    const words = document.createRange();
+    words.selectNodeContents(task);
     const card = document.querySelector('.practice-card').getBoundingClientRect();
     const last = dots.at(-1)?.getBoundingClientRect();
     return {
@@ -49,13 +53,16 @@ const rowNow = (page) =>
       oneLine: tops.every((t) => Math.abs(t - (box.top + box.height / 2)) < 2),
       // Every card in the row: when even the smallest dots cannot hold them, the cards to come become one bar inside it.
       lastInside: last ? last.right <= box.right + 1 : true,
-      name: now?.querySelector('.practice-step')?.textContent ?? null,
-      nameInsideNow: now ? now.contains(now.querySelector('.practice-dot.now')) : false,
-      namesOnCard: document.querySelectorAll('.practice-card .practice-step').length,
+      now: row.querySelectorAll('.practice-dot.now').length,
+      task: task.textContent,
+      taskLines: words.getClientRects().length,
+      taskBesideDots: words.getBoundingClientRect().left >= box.right,
+      taskInside: words.getBoundingClientRect().right <= innerWidth,
       digits: /\d/.test(row.textContent),
       cardTop: Math.round(card.top),
     };
   });
+}
 
 async function answer(page) {
   if (await page.evaluate(() => document.querySelectorAll('.practice-choice').length > 0)) {
@@ -80,9 +87,10 @@ export async function phonePracticeRowStaysOneLine(ctx) {
     assert.ok(row.oneLine, `card ${i}: the dots stand on one line`);
     assert.ok(row.rowHeight <= 28, `card ${i}: the row is one line high (${row.rowHeight} px)`);
     assert.ok(row.lastInside, `card ${i}: the last card's dot is in the row, or the row fades out where the cards to come go on`);
-    assert.ok(STEPS.includes(row.name), `card ${i}: the dot shown now names its step (${row.name})`);
-    assert.ok(row.nameInsideNow, `card ${i}: the name is beside the dot shown now`);
-    assert.equal(row.namesOnCard, 0, `card ${i}: the card does not repeat the step under the word`);
+    assert.equal(row.now, 1, `card ${i}: one dot is the card shown now`);
+    assert.match(row.task, TASK, `card ${i}: the line says what to do`);
+    assert.equal(row.taskLines, 1, `card ${i}: "${row.task}" stands on one line`);
+    assert.ok(row.taskBesideDots && row.taskInside, `card ${i}: "${row.task}" stands beside the dots, inside the screen`);
     assert.equal(row.digits, false, `card ${i}: no count`);
     assert.equal(row.cardTop, first.cardTop, `card ${i}: the card under the row has not moved`);
     await answer(page);

@@ -1,23 +1,30 @@
 // English got a table of word forms after readers had marked words in it (28 Dec 2026). The table tells at once that "is"
 // and "are" are both "be", and changes no level that was given before it.
+import { readFileSync } from 'node:fs';
 import { IDBFactory } from 'fake-indexeddb';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { beforeFirstTable } from '../src/app/first-table';
+import { beforeFirstTable, tableCameLater } from '../src/app/first-table';
 import { keepShownLevels } from '../src/app/keep-shown-levels';
 import { setFormTable } from '../src/forms/registry';
+import { withUsualFirst } from '../src/forms/usual';
+import { loadWordPairs } from '../src/forms/word-pairs';
 import { parseFormTable } from '../src/forms/table';
 import { forms } from '../src/phrases/forms';
 import { closeDatabases, getWords, putLemmas, putWords } from '../src/vocab/db';
 import { vocabulary } from '../src/vocab/vocabulary';
 import type { Level } from '../src/types';
 
-const TABLE = parseFormTable(
-  ['#hilight-forms 1 lemma-edits', 'be 0are|0 0is|0 2|0', 'go 0went|0 2es|0 2|0', 'hidden 6|0', 'hide 3den|1 4|0', 'mother 6|0 6s|0'].join('\n') + '\n',
+const TABLE = withUsualFirst(
+  parseFormTable(
+    ['#hilight-forms 1 lemma-edits', 'be 0are|0 0is|0 2|0', 'go 0went|0 2es|0 2|0', 'hidden 6|0', 'hide 3den|1 4|0', 'mother 6|0 6s|0'].join('\n') + '\n',
+  ),
+  new Map([['hidden', 'hidden']]),
 );
 
 /** The table as the app puts it to use the first time a book in English is opened with it. */
 async function openWithTable(): Promise<void> {
   await beforeFirstTable('en', TABLE);
+  await loadWordPairs('en');
   setFormTable('en', TABLE);
   await keepShownLevels('en');
 }
@@ -61,5 +68,15 @@ describe('the first table of a language that readers had marked words in', () =>
   it("reads a word with 's as the word itself, but not one that is short for two words", async () => {
     await vocabulary.set('en', [{ word: 'mother', level: 1 }]);
     expect(shown("mother's", 'mother’s', "that's")).toEqual([1, 1, 0]);
+  });
+});
+
+describe('the list of tables that version 2.5.0 reads', () => {
+  // It asks for the newest list at every start until it is updated, and joined the levels of "is" and "are" itself.
+  it('names every table but those that came later', () => {
+    const languages = (name: string) => JSON.parse(readFileSync(`public/forms/${name}`, 'utf8') as string).languages as Record<string, unknown>;
+    const today = Object.entries(languages('tables.json'));
+    expect(today.map(([code]) => code).filter(tableCameLater)).toEqual(['en']);
+    expect(languages('index.json')).toEqual(Object.fromEntries(today.filter(([code]) => !tableCameLater(code))));
   });
 });

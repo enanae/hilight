@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
-// Where a level starts in practice (R21 C): circles in joined cells, each named; the sentence ends with the chosen
-// step; and a few words around the sample word for the small card.
+// Where a level starts in practice (R21 C): a written list for each level;
+// and a few words around the sample word for the small card.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PracticeStart, sampleLevel } from '../src/app/components/settings/PracticeStart';
@@ -15,20 +15,19 @@ afterEach(() => {
 });
 
 describe('the step chooser', () => {
-  it('draws each step as its circle, each with its name under it (F-035), and ends the sentence with the chosen step', async () => {
+  it('writes out what a level\'s words can start with, and marks the one chosen', async () => {
     const learning = levels.value.find((level) => level.name === 'Learning')!;
     render(<PracticeStart level={learning} />);
-    const group = screen.getByRole('group', { name: 'In practice, Learning words start at' });
-    const cells = within(group).getAllByRole('button');
-    expect(cells.map((cell) => cell.textContent)).toEqual(['Recognise', 'Remember', 'Choose', 'Produce', 'Left out']);
-    expect(cells.every((cell) => cell.querySelector('svg') && cell.querySelector('.level-practice-step-name'))).toBe(true);
-    const sentence = () => document.querySelector('.level-practice .book-switch-label')!.textContent;
-    expect(sentence()).toBe('In practice, Learning words start at Recognise');
-    await act(() => void fireEvent.click(within(group).getByRole('button', { name: 'Choose' })));
-    expect(sentence()).toBe('In practice, Learning words start at Choose');
+    const cells = within(screen.getByRole('group', { name: 'Learning words start with' })).getAllByRole('button');
+    expect(cells.map((cell) => cell.textContent)).toEqual(['Picking the definition', 'Remembering the definition', 'Picking the word', 'Remembering the word', 'Not in Practice']);
+    const chosen = () => cells.filter((cell) => cell.getAttribute('aria-pressed') === 'true').map((cell) => cell.textContent);
+    expect(chosen()).toEqual(['Picking the definition']);
+    await act(() => void fireEvent.click(cells[2]!));
+    expect(chosen()).toEqual(['Picking the word']);
     expect(sampleLevel.value).toBe(learning.id);
-    await act(() => void fireEvent.click(within(group).getByRole('button', { name: 'Left out' })));
-    expect(sentence()).toBe('In practice, Learning words are left out');
+    await act(() => void fireEvent.click(cells[4]!));
+    expect(chosen()).toEqual(['Not in Practice']);
+    expect(screen.getByText(/^Learning words are also left out/)).toBeTruthy();
   });
 });
 

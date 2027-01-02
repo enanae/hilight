@@ -1,6 +1,6 @@
 /**
- * Where a level starts in practice (R21 C, the pick): the steps are circles in joined cells, and a small card with one
- * of the reader's own words shows what the chosen step asks. Three words of the Spanish book saved, on a phone, in
+ * Where a level starts in practice (Ane, 28 Dec 2026): the steps are a written list, and a small card with one of the
+ * reader's own words shows what the chosen step asks. Three words of the Spanish book saved, on a phone, in
  * Settings > Practice.
  *
  * E2E_SHOTS=<dir> also writes screenshots there.
@@ -46,7 +46,7 @@ export async function phoneStepChooserShowsWhatEachStepAsks(ctx) {
       return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
     }, name);
 
-  for (const [name, step] of [['Choose', '2'], ['Recognise', '0'], ['Produce', '3'], ['Remember', '1']]) {
+  for (const [name, step] of [['Picking the word', '2'], ['Picking the definition', '0'], ['Remembering the word', '3'], ['Remembering the definition', '1']]) {
     const at = await cell(name);
     await page.click(at.x, at.y);
     await page.waitFor((s) => document.querySelector('.step-sample')?.dataset.step === s, { message: `the card for ${name}` }, step);
@@ -55,30 +55,30 @@ export async function phoneStepChooserShowsWhatEachStepAsks(ctx) {
     if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/step-chooser-${name}.png`);
     assert.equal(seen.hidden, 'true', 'a picture: the cell carries the name for a screen reader');
     assert.deepEqual(await cell(name), at, `${name}: the pressed cell stays under the finger`);
-    const sentence = await page.evaluate(() => document.querySelector('.level-practice .book-switch-label').textContent);
-    assert.ok(sentence.endsWith(`start at ${name}`), `the sentence ends with the chosen step: ${sentence}`);
-    if (name === 'Choose') {
-      assert.ok(seen.gap, 'Choose: a gap');
-      assert.equal(seen.choices.length, 3, `Choose: three words (${seen.choices})`);
-      assert.equal(seen.right, 1, 'Choose: the right word filled');
-    } else if (name === 'Recognise') {
-      assert.ok(seen.word, 'Recognise: the word, in its level');
+    const chosen = await page.evaluate(() => document.querySelector('.level-practice [aria-pressed="true"]').textContent);
+    assert.equal(chosen, name);
+    if (name === 'Picking the word') {
+      assert.ok(seen.gap, 'Picking the word: a gap');
+      assert.equal(seen.choices.length, 3, `Picking the word: three words (${seen.choices})`);
+      assert.equal(seen.right, 1, 'Picking the word: the right word filled');
+    } else if (name === 'Picking the definition') {
+      assert.ok(seen.word, 'Picking the definition: the word, in its level');
       // Up to three meanings: two of the three words have one in the test's dictionary.
-      assert.ok(seen.choices.length >= 2, `Recognise: meanings to pick from (${seen.choices})`);
-      assert.equal(seen.right, 1, 'Recognise: the right meaning filled');
-    } else if (name === 'Produce') {
-      assert.ok(seen.gap, 'Produce: a gap');
-      assert.equal(seen.choices.length, 0, 'Produce: nothing to pick');
-      assert.equal(seen.button, 'Show the word', 'Produce: its card\'s button');
+      assert.ok(seen.choices.length >= 2, `Picking the definition: meanings to pick from (${seen.choices})`);
+      assert.equal(seen.right, 1, 'Picking the definition: the right meaning filled');
+    } else if (name === 'Remembering the word') {
+      assert.ok(seen.gap, 'Remembering the word: a gap');
+      assert.equal(seen.choices.length, 0, 'Remembering the word: nothing to pick');
+      assert.equal(seen.button, 'Show the word', 'Remembering the word: its card\'s button');
     } else {
-      assert.ok(seen.word, 'Remember: the word');
-      assert.equal(seen.choices.length, 0, 'Remember: nothing to pick');
-      assert.equal(seen.button, 'Show the definition', 'Remember: its card\'s button');
+      assert.ok(seen.word, 'Remembering the definition: the word');
+      assert.equal(seen.choices.length, 0, 'Remembering the definition: nothing to pick');
+      assert.equal(seen.button, 'Show the definition', 'Remembering the definition: its card\'s button');
     }
   }
-  // Left out: no card.
-  const out = await cell('Left out');
+  // Not in Practice: no card.
+  const out = await cell('Not in Practice');
   await page.click(out.x, out.y);
-  await page.waitFor(() => document.querySelector('.step-sample') === null, { message: 'no card for Left out' });
+  await page.waitFor(() => document.querySelector('.step-sample') === null, { message: 'no card for Not in Practice' });
   await page.close();
 }

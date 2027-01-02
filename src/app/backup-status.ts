@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { deviceNoun } from '../device-kind';
 import { storedNotes } from '../notes/store';
-import { changesSinceBackup, lastCopySaved } from './backup-reminder';
+import { changesSinceBackup, countsText, lastCopySaved, savedChanges } from './backup-tally';
 import { backupNotes } from './backup-settings';
 import { dayName, isSameDay } from '../days';
 import { formatCount } from './format';
@@ -15,17 +15,21 @@ export function lastBackupLine(now = Date.now()): string {
   return `Your last backup was on ${dayName(saved, now)}.`;
 }
 
+/** Whether there is nothing a first backup could hold: no words (`words`, null while counted), phrases or notes. */
+export const nothingToBackUp = (words: number | null): boolean => lastCopySaved() === undefined && words === 0 && changesSinceBackup() === 0;
+
 /** What is only on this device; `words` is how many words the reader has, needed only before the first backup (null while counted). */
 export function sinceBackupLine(words: number | null): string | null {
   const here = `this ${deviceNoun()}`;
   if (lastCopySaved() === undefined) {
     if (words === null) return null;
-    if (words === 0) return 'You have no words to back up yet.';
+    if (nothingToBackUp(words)) return 'You have no words to back up yet.';
+    if (words === 0) return `Your ${countsText(savedChanges())} ${changesSinceBackup() === 1 ? 'is' : 'are'} saved only on ${here}.`;
     return `Your ${formatCount(words)} ${words === 1 ? 'word is' : 'words are'} saved only on ${here}.`;
   }
   const changed = changesSinceBackup();
   if (changed === 0) return `Keep the backup file somewhere else too, in case you lose ${here}.`;
-  return changed === 1 ? `You have changed 1 word since then. That change is only on ${here}.` : `You have changed ${formatCount(changed)} words since then. Those changes are only on ${here}.`;
+  return `You have changed ${countsText(savedChanges())} since then. ${changed === 1 ? 'That change is' : 'Those changes are'} only on ${here}.`;
 }
 
 /** How many notes the reader has written, or null while they are counted. */

@@ -12,6 +12,7 @@
  */
 import { isMadeFrom, isMadeFromVerb } from '../../../dictionary/arabic-word-class';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
+import { meaningParts } from '../../../dictionary/explanation';
 import { isLetterName } from '../../../dictionary/letter-names';
 import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
 import { definitionsOfKey, isUnderFormOf } from '../../definition-owner';
@@ -196,7 +197,7 @@ type LevelWord = (word: string) => string | undefined;
 
 /**
  * The meanings of a compound the dictionary has no entry for, from its parts' entries (krigsakademiet: krig,
- * akademi): first the parts side by side, each with its first meaning, then each part's meanings. `levelWord` is given
+ * akademi): first the parts side by side, each with its first meaning (without an explanation in brackets), then each part's meanings. `levelWord` is given
  * where the parts are words printed whole (Ukrainian жовто-синього): each may be a form of another word, whose meaning
  * is then shown, as when it stands alone. Not for a part found inside a word: on 120 lines of news in Danish,
  * Norwegian and Swedish that changed five words, three for the worse (betjent "to serve"; 27 Dec 2026).
@@ -205,50 +206,9 @@ export function partSenses(parts: readonly DictionaryEntry[], levelWord: LevelWo
   if (parts.length === 0) return [];
   const each = parts.map((part) => ({ word: part.word, senses: sensesOfPart(part, levelWord) }));
   return [
-    { text: each.map(({ word, senses }) => `${word} ${senses[0]?.text ?? ''}`.trim()).join(' + '), partOfSpeech: '' },
+    { text: each.map(({ word, senses }) => `${word} ${meaningParts(senses[0]?.text ?? '').gloss}`.trim()).join(' + '), partOfSpeech: '' },
     ...each.flatMap(({ word, senses }) => senses.slice(0, PART_SENSES).map((sense) => ({ text: `${word}: ${sense.text}`, partOfSpeech: sense.partOfSpeech }))),
   ];
-}
-
-/**
- * The words a bracket that is part of a meaning is made of: where to (here, away, in), with whom or what (something,
- * a person), and the small words between ("of the"). A bracket of other words explains the meaning ("father
- * (parent)", "rooster (male chicken)") and is left out of a short line.
- */
-const MEANING_WORDS = new Set([
-  'here', 'there', 'away', 'back', 'up', 'down', 'in', 'out', 'off', 'on', 'over', 'to', 'at', 'of', 'from', 'into', 'onto', 'with',
-  'for', 'by', 'as', 'about', 'around', 'along', 'through', 'upon', 'together', 'apart', 'again', 'much', 'more', 'not',
-  'something', 'someone', 'somebody', 'somewhere', 'oneself', "one's", 'sth', 'sb', 'a', 'an', 'the', 'person', 'thing',
-]);
-
-/**
- * Whether a bracket is part of the meaning rather than an explanation of it: "(here)", "(a person)", "(of the)". Korean
- * 날아오다 is "to fly (here) (towards a destination)": without "(here)" it read "to fly", which is 날다 (Ane, 15 Dec 2026).
- */
-export function isMeaningBracket(bracket: string): boolean {
-  const words = bracket.replace(/^\(|\)$/gu, '').trim().split(/\s+/u);
-  return words.length <= 3 && words.every((word) => MEANING_WORDS.has(word));
-}
-
-/**
- * A meaning split for Here's large type: the gloss itself, and the explanation in brackets after it, which Here
- * shows smaller ("time (the indefinite continued progress of existence…)": "time", "the indefinite…"). A short
- * bracket that is part of the meaning stays in the gloss ("to fly (here)").
- */
-export function meaningParts(text: string): { gloss: string; explanation: string } {
-  if (!text.endsWith(')')) return { gloss: text, explanation: '' };
-  // The bracket the text ends with, from its own opening bracket.
-  let depth = 0;
-  let open = -1;
-  for (let i = text.length - 1; i >= 0; i--) {
-    if (text[i] === ')') depth++;
-    else if (text[i] === '(' && --depth === 0) {
-      open = i;
-      break;
-    }
-  }
-  if (open <= 0 || text[open - 1] !== ' ' || isMeaningBracket(text.slice(open))) return { gloss: text, explanation: '' };
-  return { gloss: text.slice(0, open - 1).trimEnd(), explanation: text.slice(open + 1, -1) };
 }
 
 /**
@@ -319,24 +279,30 @@ interface WordOnPage {
 }
 
 /**
- * The dictionary word whose meaning the panel shows, which the word in focus takes its level from (context-word.ts);
- * null where the entry does not say. It is another than the usual word only where the definitions tell the two apart, so
- * that a marked word does not turn Unknown because it is selected (Ane, 28 Dec 2026):
+ * The dictionary word whose definition the panel shows, which a level pressed there goes to (context-word.ts); null where
+ * the entry does not say. It is another than the usual word only where the definitions tell the two apart, so that the
+ * level does not go to a word the reader sees as the same (Ane, 28 Dec 2026):
  *
  * - a definition that both words have says nothing: Ukrainian птаха is a form of птах "bird", and a noun of its own, "bird";
  * - nor does one that the dictionary gives under the line that names the usual word: Finnish puhuminen is "verbal noun of
  *   puhua", then "talking";
  * - nor does one of an entry with none of the usual word's: the panel had no other to show. Polish śpiewać "to sing"
- *   shows the level of zaśpiewać, which its page does not name.
+ *   shows the level of zaśpiewać, which its page does not name;
+ * - nor does HiLight's own definition of a word that the dictionary only calls a form: Ukrainian свої is "own", as свій
+ *   is, and no word beside it (Ane, 30 Dec 2026).
  */
 export function wordOfMeaning(entry: DictionaryEntry | null, { language, word, lookedUp, usual, marked }: WordOnPage, shown: Sense | null): string | null {
   if (entry && shown) {
     const ofUsual = definitionsOfKey(language, entry, usual);
     const tellsNothing = ofUsual.includes(shown.text) || isUnderFormOf(language, entry, shown.text, usual);
-    if (tellsNothing || (marked && ofUsual.length === 0)) return usual;
+    if (tellsNothing || isOwnSenseOfAForm(entry, shown) || (marked && ofUsual.length === 0)) return usual;
   }
   return shownLemma(entry, lookedUp, shown) ?? (isOwnMeaning(entry, shown) ? word : null);
 }
+
+/** Whether the definition is HiLight's own, of a spelling that the dictionary gives no definition as a word of its own. */
+const isOwnSenseOfAForm = (entry: DictionaryEntry, shown: Sense): boolean =>
+  shown.ownSense === true && shown.of === undefined && !entry.definitions.some((d) => !d.formOf && !d.ownSense);
 
 /** The entry of a lookup that found one. */
 export const entryOf = (result: LookupResult | null): DictionaryEntry | null => (result?.ok ? result.entry : null);

@@ -17,12 +17,13 @@ const LINES = {
 
 const lineIn = (page, place) => page.evaluate((selector) => document.querySelector(`${selector} .verb-parts`)?.innerText.replace(/\s+/g, ' ').trim() ?? null, place);
 
-async function openBookIn(ctx, language, book, size) {
+async function openBookIn(ctx, language, book, size, panel = null) {
   const page = await ctx.newPage({ ...size, formTables: 'real' });
   // The definitions come from the downloaded dictionary, as for a reader without internet.
   page.answerOutside((request) => (new URL(request.url).hostname === 'en.wiktionary.org' ? UNREACHABLE : null));
   await page.goto(ctx.appUrl);
   await storeDictionary(page, language);
+  await page.evaluate((stored) => stored && localStorage.setItem('hilight-word-panel', stored), panel && JSON.stringify({ all: { now: panel } }));
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(book, { timeout: 30_000 });
@@ -83,4 +84,32 @@ export async function phonePolishFinishedVerbStandsWithItsPronoun(ctx) {
   assert.doesNotMatch(await page.evaluate(() => document.querySelector('.word-panel-low-row').innerText), /imperfective/, 'the ongoing verb is told once');
   await picture(page, 'panel-rozejrzała');
   await page.close();
+}
+
+/** As on the ready-made panels: under the word on Standard, and behind "More about this word" on Small (Ane, 28 Dec 2026). */
+export async function phoneFinishedVerbOnTheReadersOwnPanel(ctx) {
+  const as = (look, ...ids) => ids.map((id) => ({ id, look }));
+  const rows = [as('name', 'levels'), [...as('icon', 'previous', 'next'), ...as('name', 'more', 'close')]];
+  const standard = { letters: 1, line: as('line', 'word', 'definition', 'wordParts'), shown: [], rows, more: { line: [], shown: ['forms'], rows: [] } };
+  const small = { ...standard, line: as('line', 'word', 'definition'), more: { line: [], shown: ['wordParts'], rows: [] } };
+  const phone = { width: 393, height: 852, mobile: true };
+
+  const first = await openBookIn(ctx, 'uk', ctx.books.ukrainianFinished, phone, standard);
+  await openCard(first, 'випила');
+  assert.equal(await lineIn(first, '.hl-popup'), LINES.випила);
+  await picture(first, 'own-standard');
+  await first.close();
+
+  const second = await openBookIn(ctx, 'uk', ctx.books.ukrainianFinished, phone, small);
+  const rect = await second.wordRect('випила', 0, { scroll: true });
+  await second.longPress(rect.x, rect.y);
+  await second.waitFor(() => window.__e2e.popup()?.textContent.includes('More about this word') || null, { message: 'the small panel' });
+  await second.settled({ atLeast: 500 });
+  assert.equal(await lineIn(second, '.hl-popup'), null);
+  await second.clickButton('More about this word', { within: '.hl-popup' });
+  await second.waitFor(() => document.querySelector('.hl-popup .verb-parts') || null, { message: 'the line under More' });
+  assert.equal(await lineIn(second, '.hl-popup'), LINES.випила);
+  await second.settled({ atLeast: 500 });
+  await picture(second, 'own-small-more');
+  await second.close();
 }

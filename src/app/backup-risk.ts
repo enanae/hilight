@@ -1,7 +1,7 @@
 /**
  * What can happen to words that are in no backup (Ane, 15 Dec: "the words being on the computer sounds very safe, but
- * i'm in safari and the words will be gone in a week"). The start page's Backups card says it in one short sentence
- * (cardSentence); the Backups page says where the words are and explains the rest (whereWordsAre, aboutBackups). Only
+ * i'm in safari and the words will be gone in a week"). Home's Backups row says it in one short sentence
+ * (homeSentence); the Backups page says where the words are and explains the rest (whereWordsAre, aboutBackups). Only
  * where the words will really be deleted is that said as a warning, with what the reader can do about it.
  *
  * - Safari, on a Mac or in an iPhone or iPad tab, deletes a site's stored data after seven days of use without a
@@ -14,7 +14,8 @@ import { signal } from '@preact/signals';
 import { deviceHere, deviceKindOf, type DeviceKind } from '../device-kind';
 import { currentPlace, type HomeScreenPlace } from '../home-screen';
 import { daysAgoText } from './days-ago';
-import { formatCount } from './format';
+import { changesSinceBackup, countsText, type SavedCounts } from './backup-tally';
+import { backupNotes } from './backup-settings';
 
 /** Whether the browser promised to keep this site's data: undefined until it answered (persist.ts). */
 export const dataKeptByBrowser = signal<boolean | undefined>(undefined);
@@ -53,14 +54,14 @@ export function deletesAfterSevenDays({ userAgent, place, device, standalone }: 
 }
 
 /** With this many saved words and no backup there is much to lose: the seven days are said in red. */
-export const MUCH_TO_LOSE = 100;
+const MUCH_TO_LOSE = 100;
 
 /**
  * The seven days, for the browsers that count them (deletesAfterSevenDays): first what to do, then why. "Open HiLight
  * at least once a week, or Safari will delete them" gave new readers a fright, though the backup was named in the next
  * line, and told a reader about to travel nothing that they could do.
  */
-export const BEFORE_A_LONG_BREAK = 'Make a backup before you stay away from HiLight for more than a week.';
+export const BEFORE_A_LONG_BREAK = 'Make a backup before you go more than a week without opening HiLight.';
 
 /** Why: said under BEFORE_A_LONG_BREAK. */
 export function whyBeforeALongBreak(clues: RiskClues): string {
@@ -91,27 +92,26 @@ export function aboutBackups(clues: RiskClues, everyWordInBackup: boolean): stri
   return deletesAfterSevenDays(clues) ? whyBeforeALongBreak(clues) : whyBackUp(clues);
 }
 
+/** Whether many words are in no backup, in a browser that deletes them after seven days without a visit: Home then warns. */
+export const muchToLose = (clues: RiskClues): boolean => changesSinceBackup() >= MUCH_TO_LOSE && deletesAfterSevenDays(clues);
+
 /**
- * What stands on the start page's Backups card. `saved`: when the last backup was made, undefined with none; `changed`:
- * how many words have changed since.
+ * What stands on Home's Backups row. `atRisk`: so much has changed that losing it matters, where the browser deletes it
+ * after seven days; `saved`: when the last backup was made, undefined with none; `changed`: what has changed since.
  */
-export function cardSentence(clues: RiskClues, saved: number | undefined, changed: number): string {
-  const none = saved === undefined;
-  if ((none || changed > 0) && deletesAfterSevenDays(clues)) {
-    const beforeABreak = 'before you stay away from HiLight for more than a week';
-    if (none) return `Make a backup ${beforeABreak}, so that you don’t lose your words.`;
-    return `${wordsChanged(changed)} since your last backup. Make a new one ${beforeABreak}.`;
-  }
-  if (none) return `With a backup, you can get your words back if ${deviceHere(clues.device)} is lost or breaks.`;
-  return `Your last backup was ${daysAgoText(saved)}. ${sinceLastBackup(changed)}`;
+export function homeSentence(atRisk: boolean, saved: number | undefined, changed: SavedCounts): string {
+  const beforeABreak = 'before you go more than a week without opening HiLight';
+  if (saved === undefined) return atRisk ? `Make a backup ${beforeABreak}, so that you don’t lose your words.` : 'You have no backup yet.';
+  return atRisk ? `${haveChanged(changed)} since your last backup. Make a new one ${beforeABreak}.` : `Your last backup was ${daysAgoText(saved)}.`;
 }
 
-/** "Since then, 46 words have changed.", or that they are all in the last backup. */
-export function sinceLastBackup(changed: number): string {
-  return changed === 0 ? 'All your words are in it.' : `Since then, ${wordsChanged(changed)}.`;
+/** "Since then, 46 words and 1 phrase have changed.", or that everything counted is in the last backup. */
+export function sinceLastBackup(changed: SavedCounts): string {
+  if (countsText(changed) !== '') return `Since then, ${haveChanged(changed)}.`;
+  return backupNotes.value ? 'All your words, phrases and notes are in it.' : 'All your words and phrases are in it.';
 }
 
-const wordsChanged = (changed: number): string => `${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed`;
+const haveChanged = (changed: SavedCounts): string => `${countsText(changed)} ${changed.words + changed.phrases + changed.notes === 1 ? 'has' : 'have'} changed`;
 
 /** This page's clues. */
 export function riskClues(): RiskClues {

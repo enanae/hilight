@@ -8,14 +8,14 @@ import { PhraseSheet } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { PanelHead, PanelMessage, PanelTopRow } from './word-panel/PanelHead';
 import { PanelControls } from './word-panel/PanelControls';
-import { ChangePanel, useChangingEndsWith } from './word-panel/own/ChangePanel';
-import { LowControls } from './word-panel/own/LowControls';
+import { LowPanel } from './word-panel/LowPanel';
+import type { LevelOfWord } from './word-panel/own/word-subject';
 import { useSlowLookup } from './word-panel/use-slow-lookup';
 import { usePopupFocus } from './word-panel/use-popup-focus';
 import { useFetchAhead } from './word-panel/use-fetch-ahead';
 import { fixStep, recall, showRecalled, wordTab } from '../panel-state';
 import { closePopup, phraseRect, shownPhrase } from '../phrase-selection';
-import { definitionWaits } from '../own-word-panel';
+import { definitionWaits, isChangingPanel } from '../own-word-panel';
 import { useBackCloses } from '../back-closes';
 import { loadedParadigms, paradigmLanguage } from '../../forms/paradigms';
 import { sheetOverSlip } from '../offers';
@@ -32,6 +32,7 @@ import { Heading, headClass, headPhonetic } from './word-panel/PanelHeading';
 import { holdCard } from './word-panel/kept-card';
 import { usePanelMemory, type OpenPanel } from './word-panel/open-panel';
 import { usePanelPlace } from './word-panel/use-panel-place';
+import { useTopEdge } from './word-panel/use-top-edge';
 import { usePlaceForContent } from './word-panel/use-place-for-content';
 import { useSheetSpring } from './word-panel/use-sheet-spring';
 
@@ -107,6 +108,7 @@ export function DefinitionPopup() {
   };
   const placed = usePanelPlace(panel, { focusInside, setPlacement, close });
   const { settleSheet, keepWordClear } = useSheetSpring(panel, { reveal: placed.reveal, keepClear: placed.keepClear, setPose, close });
+  const followTopEdge = useTopEdge(panel);
   const { onPointerDown, onClickCapture } = useSheetDrag({ ...panel, ...memory, popup: popup !== null, drawnPose, setPose, settleSheet, reveal: placed.reveal });
 
   // On a phone or tablet, the back gesture closes the panel, as in an installed app (back-closes.ts).
@@ -138,11 +140,10 @@ export function DefinitionPopup() {
       : { label: 'Fix', name: 'Back to the Fix list', onBack: () => (wordTab.value = 'fix') };
   // From the definitions Fix opened, the back gesture goes back to the Fix list first.
   useBackCloses(fixing && wordTab.value !== 'fix', () => (wordTab.value = 'fix'));
-  usePlaceForContent(panel, placed, { waiting: result === null, keepWordClear, keepFoot });
+  usePlaceForContent(panel, placed, { waiting: result === null, keepWordClear, keepFoot, followTopEdge });
 
   useOfflineNotice();
   useFetchAhead();
-  useChangingEndsWith(surface !== null);
 
   if (!surface) return null;
   const style = placedStyle(surface.anchor, placement, sheetHeight, pose);
@@ -152,7 +153,7 @@ export function DefinitionPopup() {
     <>
       <div
         ref={element}
-        class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', fixing && !lowView && 'word-panel-fix-step', placement?.cramped && 'hl-popup-cramped', placed.messageBelow && 'word-panel-message-below', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', lowView && !placement?.sheet && 'word-panel-low-card', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', 'word-panel'].filter(Boolean).join(' ')}
+        class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', fixing && !lowView && 'word-panel-fix-step', placement?.cramped && 'hl-popup-cramped', placed.messageBelow && 'word-panel-message-below', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', lowView && !placement?.sheet && 'word-panel-low-card', pose && 'hl-popup-dragged', isChangingPanel() && 'word-panel-edited', 'word-panel'].filter(Boolean).join(' ')}
         role="dialog"
         tabIndex={-1}
         aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}
@@ -168,64 +169,60 @@ export function DefinitionPopup() {
         <PanelTopRow edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />
         {!popup ? (
           // Low, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel), in a sheet or a card.
-          <PhraseSheet phrase={phrase!} onResize={placed.settle} onHold={() => holdCard(panel)} bodyRef={body} />
-        ) : lowView ? (
-          // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
-          // page, which holds everything else (Ane, 10 Dec).
-          <PopupLayout
-            head={null}
-            corner={null}
-            bodyRef={body}
-            controls={
-              <>
-                <LowControls word={popup.word} say={popup.printed ?? popup.context?.printed.trim() ?? popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} onHold={() => holdCard(panel)} />
-                {placement?.sheet && <ChangePanel language={language.value} />}
-              </>
-            }
-          >
-            <WordPanelBody
-              popup={popup}
-              result={result}
-              onResize={placed.settle}
-              onHold={() => holdCard(panel)}
-              low={{
-                covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionWaits(language.value) && tappedFor !== popup.anchor),
-                onShow: () => {
-                  setTappedFor(popup.anchor);
-                  if (recall.value?.anchor === popup.anchor) showRecalled();
-                },
-                // Fix picked: the effect on fixPicked opens the Fix step.
-                onFix: () => (wordTab.value = 'fix'),
-              }}
-            />
-          </PopupLayout>
+          <PhraseSheet phrase={phrase!} onResize={placed.settle} onHold={(hasNewFoot) => holdCard(panel, hasNewFoot)} bodyRef={body} width={placement?.width ?? window.innerWidth} />
         ) : (
-          // The Fix step: the word, the Fix list (or the definitions or the note it opened), "‹ Back" and Close.
-          <PopupLayout
-            head={
-              <PanelHead
-                heading={<Heading popup={popup} phonetic={headPhonetic(popup, result)} />}
-                say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
-                lang={language.value}
-                wordClass={headClass(popup, result)}
-              />
+          // One body for both views, so that the word on the page keeps what the panel has found out about it when Fix
+          // opens and closes (context-word.ts): a level given after a pick in Fix went to another word (29 Dec 2026).
+          <WordPanelBody
+            popup={popup}
+            result={result}
+            onResize={placed.settle}
+            onHold={(hasNewFoot) => holdCard(panel, hasNewFoot)}
+            // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
+            // page, which holds everything else (Ane, 10 Dec).
+            low={
+              lowView
+                ? {
+                    covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionWaits(language.value) && tappedFor !== popup.anchor),
+                    onShow: () => {
+                      setTappedFor(popup.anchor);
+                      if (recall.value?.anchor === popup.anchor) showRecalled();
+                    },
+                    // Fix picked: the effect on fixPicked opens the Fix step.
+                    onFix: () => (wordTab.value = 'fix'),
+                    draw: (shown) => <LowPanel here={{ shown, level: levelOf(popup.word) }} width={placement?.width ?? window.innerWidth} bodyRef={body} />,
+                  }
+                : null
             }
-            corner={null}
-            bodyRef={body}
-            controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} step={panelStep} />}
-          >
-            <WordPanelBody popup={popup} result={result} onResize={placed.settle} />
-          </PopupLayout>
+            // The Fix step: the word, the Fix list (or the definitions or the note it opened), "‹ Back" and Close.
+            drawFix={(opened) => (
+              <PopupLayout
+                head={
+                  <PanelHead
+                    heading={<Heading popup={popup} phonetic={headPhonetic(popup, result)} />}
+                    say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
+                    lang={language.value}
+                    wordClass={headClass(popup, result)}
+                  />
+                }
+                corner={null}
+                bodyRef={body}
+                controls={<PanelControls {...levelOf(popup.word)} step={panelStep} />}
+              >
+                {opened}
+              </PopupLayout>
+            )}
+          />
         )}
         {/* The sheet's own live region, there while the sheet is: the state line, and for a word when its lookup has
             finished (empty while it runs, so that opening says nothing extra); for a phrase, its translation's progress. */}
         <LiveRegion text={popup ? wordSaid(result, slow) : phraseSaid(phrase!)} />
       </div>
-      {/* Beside a card on a computer: under it they would push it over the word. */}
-      {popup && !placement?.sheet && <ChangePanel language={language.value} card />}
     </>
   );
 }
+
+const levelOf = (word: string): LevelOfWord => ({ word, marks: wordMarks(word), noLevel: whyNoLevel(word), onStopIgnoring: ignoredHere(word) ? toggleName : null });
 
 /** Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport. */
 function placedStyle(anchor: DOMRect, placement: SheetPlacement | null, sheetHeight: SheetHeight, pose: SheetPose | null): Record<string, string | number> {

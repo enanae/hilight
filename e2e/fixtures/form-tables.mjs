@@ -1,7 +1,7 @@
 /**
  * A small table of word forms for the browser tests, in the encoding of
  * public/forms/ (see src/forms/table.ts), written into the test build as
- * e2e-forms/ with its own index.json. A page made with `formTables: 'small'`
+ * e2e-forms/ with its own tables.json. A page made with `formTables: 'small'`
  * gets it in place of public/forms/ (see lib/network.mjs); the default,
  * 'none', answers public/forms/ with 404, so the other tests run as without
  * tables; 'real' lets the real tables through.
@@ -59,5 +59,5 @@ export function writeFormTables(dir) {
       },
     },
   };
-  writeFileSync(join(dir, 'index.json'), JSON.stringify(manifest, null, 2));
+  writeFileSync(join(dir, 'tables.json'), JSON.stringify(manifest, null, 2));
 }

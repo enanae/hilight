@@ -39,6 +39,8 @@ export const MAX_WORDS = 300;
 export const MAX_PASSED = 400;
 export const MAX_PHRASES = 100;
 export const MAX_BULK = 20;
+/** A stored sitting with more chapters than this was not written by HiLight. */
+const MAX_CHAPTERS = 500;
 /** The words one bulk note keeps: a bulk mark of more is kept as several notes (withBulk). */
 export const BULK_NOTE_WORDS = 400;
 /** How many of a sitting's words a list names before "and N more" (History, the chapter end, Last time). */
@@ -67,6 +69,19 @@ export interface BulkMark {
   chapter?: string;
   level: Level;
   words: string[];
+}
+
+/** A chapter by its name in the contents and the section it begins in: two parts of a book can each have a chapter I. */
+export interface ChapterPlace {
+  chapter: string;
+  section: number;
+}
+
+/** What was read of one chapter in a sitting, counted as the sitting's own `read`, `lookUps` and `walked`. */
+export interface ChapterCount extends ChapterPlace {
+  read: number;
+  lookUps: number;
+  walked: number;
 }
 
 export interface Sitting {
@@ -106,6 +121,8 @@ export interface Sitting {
   lookUps?: number;
   /** Words the panel went on to by itself in the sitting (Next, Previous, or after a mark), each word once. */
   walked?: number;
+  /** The three counts for each chapter read. Kept from 28 Dec 2026 on (chaptersOf). */
+  chapters?: ChapterCount[];
 }
 
 // ─── Pure rules ──────────────────────────────────────────────────────
@@ -215,6 +232,8 @@ export function withPassed(sitting: Sitting, words: readonly string[]): Sitting 
 
 /** The sitting with a phrase noted as made in it, or, with `made` false, as forgotten again. */
 export function withPhrase(sitting: Sitting, id: string, made = true): Sitting {
+  // One changed later keeps its place in the order.
+  if (made && sitting.phrases?.includes(id)) return sitting;
   const phrases = (sitting.phrases ?? []).filter((p) => p !== id);
   if (made && phrases.length < MAX_PHRASES) phrases.push(id);
   return { ...sitting, phrases };
@@ -245,18 +264,43 @@ export function withoutBulk(sitting: Sitting, words: readonly string[]): Sitting
   return at === undefined ? sitting : { ...sitting, bulk: bulk.filter((mark) => mark.at !== at) };
 }
 
+export const chapterKey = ({ chapter, section }: ChapterPlace): string => `${section}\n${chapter}`;
+
+/** The chapters with `count` added to one of them. */
+function withCount(chapters: readonly ChapterCount[], place: ChapterPlace, count: 'read' | 'lookUps' | 'walked', more: number): ChapterCount[] {
+  const key = chapterKey(place);
+  const before = chapters.find((one) => chapterKey(one) === key) ?? { ...place, read: 0, lookUps: 0, walked: 0 };
+  return [...chapters.filter((one) => one !== before && chapterKey(one) !== key), { ...before, [count]: before[count] + more }];
+}
+
+/** The sitting with `more` added to one of its counts, and to that of the chapter it happened in when that is known. */
+function counting(sitting: Sitting, count: 'read' | 'lookUps' | 'walked', more: number, place: ChapterPlace | null): Sitting {
+  const next = { ...sitting, [count]: (sitting[count] ?? 0) + more };
+  // Not in a sitting begun before its chapters were counted: half a chapter's count would be wrong.
+  return place && sitting.chapters ? { ...next, chapters: withCount(sitting.chapters, place, count, more) } : next;
+}
+
 /** The sitting with `count` more running words read. */
-export function withRead(sitting: Sitting, count: number): Sitting {
-  return count > 0 ? { ...sitting, read: (sitting.read ?? 0) + count } : sitting;
+export function withRead(sitting: Sitting, count: number, place: ChapterPlace | null = null): Sitting {
+  return count > 0 ? counting(sitting, 'read', count, place) : sitting;
 }
 
 /**
  * The sitting with one more word opened by the reader (`by: 'reader'`) or reached by the panel going on by itself
  * (`by: 'panel'`). A sitting begun before these were kept is left as it is: half a sitting's count would be wrong.
  */
-export function withOpened(sitting: Sitting, by: 'reader' | 'panel'): Sitting {
-  if (by === 'reader') return sitting.lookUps === undefined ? sitting : { ...sitting, lookUps: sitting.lookUps + 1 };
-  return sitting.walked === undefined ? sitting : { ...sitting, walked: sitting.walked + 1 };
+export function withOpened(sitting: Sitting, by: 'reader' | 'panel', place: ChapterPlace | null = null): Sitting {
+  const count = by === 'reader' ? 'lookUps' : 'walked';
+  return sitting[count] === undefined ? sitting : counting(sitting, count, 1, place);
+}
+
+/** What a sitting read of each chapter. One kept before its chapters were counted tells it only when it stayed in one. */
+export function chaptersOf(sitting: Sitting): ChapterCount[] {
+  const { chapters, startChapter, endChapter, startSection, endSection, read, lookUps, walked } = sitting;
+  if (chapters) return chapters;
+  const stayed = startChapter !== undefined && startChapter === endChapter && startSection === endSection;
+  if (!stayed || read === undefined || lookUps === undefined || walked === undefined) return [];
+  return [{ chapter: startChapter, section: startSection, read, lookUps, walked }];
 }
 
 /** Whether a sitting is worth keeping: it has words, or it lasted a minute. */
@@ -349,12 +393,23 @@ export function cleanSitting(value: unknown): Sitting | undefined {
   if (phrases.length > 0) sitting.phrases = phrases;
   const bulk = cleanList(s.bulk, cleanBulk, MAX_BULK);
   if (bulk.length > 0) sitting.bulk = bulk;
-  for (const key of ['read', 'lookUps', 'walked'] as const) if (Number.isInteger(s[key]) && (s[key] as number) >= 0) sitting[key] = s[key] as number;
+  for (const key of ['read', 'lookUps', 'walked'] as const) if (isCount(s[key])) sitting[key] = s[key];
+  if (Array.isArray(s.chapters)) sitting.chapters = cleanList(s.chapters, cleanChapter, MAX_CHAPTERS);
   return sitting;
 }
 
 function cleanList<T>(value: unknown, clean: (item: unknown) => T | undefined, max: number): T[] {
   return Array.isArray(value) ? value.map(clean).filter((x): x is T => x !== undefined).slice(0, max) : [];
+}
+
+const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
+
+function cleanChapter(value: unknown): ChapterCount | undefined {
+  const c = value as Record<string, unknown> | null;
+  if (typeof c !== 'object' || c === null || typeof c.chapter !== 'string' || c.chapter === '') return undefined;
+  const { section, read, lookUps, walked } = c;
+  if (!isCount(section) || !isCount(read) || !isCount(lookUps) || !isCount(walked)) return undefined;
+  return { chapter: c.chapter.slice(0, MAX_LINE_CHARS), section, read, lookUps, walked };
 }
 
 function cleanPassed(value: unknown): PassedWord | undefined {

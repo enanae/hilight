@@ -25,7 +25,7 @@ kun	Conjunction	as, since, because
 ovat	Verb	are
 joka	Pronoun	who, which, that
 joka	Determiner	every (joka päivä: every day)
-ole	Verb	be (ei ole: is not)
+ole	Verb	be (ei ole: is not); am, are, is (en ole: I am not)
 jos	Conjunction	if
 sekä	Conjunction	and, as well as
 voi	Verb	can, may
@@ -141,7 +141,7 @@ puolesta	Postposition	for, on behalf of
 josta	Pronoun	from which, about which
 meillä	Pronoun	we have, with us
 meille	Pronoun	to us, for us
-mukana	Adverb	along, with, included
+mukana	Adverb	with, along; included
 piti	Verb	had to
 piti	Verb	liked
 varten	Postposition	for

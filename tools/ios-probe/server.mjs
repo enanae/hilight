@@ -15,12 +15,14 @@
  *
  * On GitHub: .github/workflows/iphone-probe.yml (started by hand) runs this in a hosted Mac's iPhone simulator.
  */
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { loadavg, tmpdir } from 'node:os';
 import { basename, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
 import { writeBooks } from '../../e2e/fixtures/books.mjs';
 import { writeFullBook } from '../../e2e/fixtures/full-book.mjs';
@@ -29,6 +31,7 @@ import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
 import { pageAnswer, wiktionaryAnswer } from '../../e2e/lib/network.mjs';
 import { storeSomethingToRename, TEXT_FIELDS } from '../../e2e/lib/text-fields.mjs';
 import { handIn } from './finger/order.mjs';
+import { openingsIn } from './openings.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -50,6 +53,15 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const SCRIPTS = ['helpers.js', 'finger/page.js', 'finger/walk.js', 'text-fields.js', 'probe.js'];
 /** The hand in the simulator (finger/Finger.swift), for the probes that act through it. */
 const theHand = handIn(join(out, 'finger'));
+/** Openings from the Home Screen, held step by step (openings.js). */
+const openings = openingsIn(out, {
+  hand: theHand,
+  serve: (version) => (dist = VERSIONS[version]),
+  report: (report) => {
+    console.log(`REPORT ${JSON.stringify(report)}`);
+    appendFileSync(join(out, 'report.jsonl'), `${JSON.stringify(report)}\n`);
+  },
+});
 const wiktionary = JSON.parse(readFileSync(new URL('../../e2e/fixtures/wiktionary.json', import.meta.url), 'utf8'));
 // --probe file-types.js walks another script (tools/ios-probe/<name>); probe.js by default.
 const probe = readFileSync(new URL(`./${basename(value('--probe', 'probe.js'))}`, import.meta.url), 'utf8');
@@ -190,6 +202,28 @@ const simctl = (...command) =>
   });
 
 /**
+ * Now and then Safari waits for ever for a file of the page, and a walk (finger/walk.js) never starts: the whole run was
+ * then lost (28 Dec 2026). Safari is started again while no first report has come. The hand waits ten minutes for its
+ * first order (Finger.swift), so this is tried twice, within that time.
+ */
+const NO_REPORT_MS = 4 * 60 * 1000;
+let addressOpened = null;
+let startsAgainLeft = 2;
+function startAgainWithoutReport() {
+  if (startsAgainLeft === 0 || existsSync(join(out, 'report.jsonl'))) return;
+  startsAgainLeft--;
+  console.log(`NO REPORT after ${NO_REPORT_MS / 60000} minutes: Safari is started again`);
+  setTimeout(startAgainWithoutReport, NO_REPORT_MS).unref();
+  void simctl('terminate', 'booted', 'com.apple.mobilesafari').then(() => simctl('openurl', 'booted', addressOpened));
+}
+/** The time counts from the first page opened; only walks report within it, whatever they do. */
+function noteOpened(address) {
+  if (addressOpened !== null || !probe.includes('window.walk') || process.platform !== 'darwin') return;
+  addressOpened = address;
+  setTimeout(startAgainWithoutReport, NO_REPORT_MS).unref();
+}
+
+/**
  * Closes Safari and opens it again on the page it had, as a reader does; if no page comes in 40 s, opens the address.
  * Another app is opened first: a reader leaves Safari before closing it, so the page is told that it is hidden.
  */
@@ -205,6 +239,25 @@ async function closeAndReopenSafari(address) {
     console.log('REOPEN: no page after 40 s');
     void simctl('openurl', 'booted', address);
   }, 40_000);
+}
+
+const FILM = join(out, 'film.mov');
+let camera = null;
+/** Answers once the simulator says that it films ("Recording started"): on a busy Mac that takes ten seconds. */
+function startFilm() {
+  camera = spawn('xcrun', ['simctl', 'io', 'booted', 'recordVideo', '--codec=h264', '--force', FILM]);
+  return new Promise((filming, failed) => {
+    camera.once('error', failed);
+    camera.once('exit', (code) => failed(new Error(`the camera stopped (${code})`)));
+    camera.stderr.on('data', (said) => /started/i.test(said) && filming());
+  });
+}
+/** Ends the film and writes each picture of it that differs from the one before, named by its time. */
+async function picturesOfFilm(name) {
+  const ended = once(camera, 'exit');
+  camera.kill('SIGINT');
+  await ended;
+  await promisify(execFile)('swift', [fileURLToPath(new URL('./film-pictures.swift', import.meta.url)), FILM, join(out, name)]);
 }
 
 function body(request) {
@@ -334,6 +387,16 @@ async function answer(request, response) {
     dist = folder;
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify({ build: buildOf(folder) }));
   }
+  if (url.pathname === '/probe/appearance') {
+    await openings.appearance(url.searchParams.get('look'));
+    return response.writeHead(204).end();
+  }
+  if (url.pathname === '/probe/openings') {
+    response.writeHead(204).end();
+    const updated = [1, 2, 3].map((n) => ({ name: `updated-${n}`, version: 'now' }));
+    void openings.walk(existsSync(VERSIONS.before) ? [{ name: 'installed', version: 'before' }, ...updated] : [{ name: 'installed', version: 'now' }]);
+    return;
+  }
   if (url.pathname === '/probe/close-safari') {
     response.writeHead(204).end();
     void closeAndReopenSafari(url.searchParams.get('address') ?? `http://localhost:${port}/hilight/`);
@@ -402,7 +465,15 @@ async function answer(request, response) {
     }
     return response.writeHead(204).end();
   }
+  // A film of the simulator's screen: ?start, answered once it films, then ?name=, answered once its pictures are in the folder (film-pictures.swift).
+  if (url.pathname === '/probe/film') {
+    const done = url.searchParams.has('start') ? startFilm() : picturesOfFilm((url.searchParams.get('name') ?? 'film').replace(/[^\w-]/g, ''));
+    await done.catch((error) => console.log(`FILM FAILED: ${error.message}`));
+    return response.writeHead(204).end();
+  }
+  if (url.pathname === '/hilight/') noteOpened(`http://localhost:${request.socket.localPort}${request.url}`);
   if (!url.pathname.startsWith('/hilight/')) return response.writeHead(302, { location: '/hilight/' }).end();
+  await openings.letThrough(url.pathname);
   const site = request.socket.localPort === besidePort ? VERSIONS.now : dist;
   let path = normalize(join(site, decodeURIComponent(url.pathname.slice('/hilight/'.length))));
   if (!path.startsWith(site)) return response.writeHead(403).end();

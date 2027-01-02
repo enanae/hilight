@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Writes public/forms/index.json, the list of the tables of word forms the app
- * fetches (src/forms/download.ts): per language, its files in load order with
+ * Writes public/forms/tables.json, the list of the tables of word forms the app
+ * fetches (src/forms/download.ts), and index.json, the same for the versions up to 2.5 (see AFTER_2_5): per language, its files in load order with
  * size, hash, counts, source and licence lines (from public/forms/NOTICE.txt).
  *
  *   node tools/forms-index.mjs
@@ -92,6 +92,12 @@ const LANGUAGES = {
   ],
 };
 
+/**
+ * Languages that got a table after version 2.5.0 (src/app/first-table.ts). That version would use one as soon as it is
+ * listed, and join levels that the new version keeps apart, so index.json, which it reads, leaves them out.
+ */
+const AFTER_2_5 = ['en'];
+
 const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
 
 /** Counts as the app reads the file (src/forms/table.ts): distinct forms with a dictionary form, form–dictionary-form pairs, lines. */
@@ -131,7 +137,9 @@ const manifest = {
   notice: 'NOTICE.txt',
   languages: Object.fromEntries(Object.entries(LANGUAGES).map(([code, files]) => [code, { files: files.map(([path, source]) => file(path, source)) }])),
 };
-writeFileSync(join(DIR, 'index.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+const write = (name, list) => writeFileSync(join(DIR, name), `${JSON.stringify(list, null, 2)}\n`);
+write('tables.json', manifest);
+write('index.json', { ...manifest, languages: Object.fromEntries(Object.entries(manifest.languages).filter(([code]) => !AFTER_2_5.includes(code))) });
 for (const [code, { files }] of Object.entries(manifest.languages)) {
   for (const f of files) console.log(`${code} ${f.path}: ${f.bytes} bytes, ${f.forms} forms, ${f.pairs} pairs, ${f.lemmas} lines`);
 }

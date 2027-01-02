@@ -83,7 +83,8 @@ régime	Noun	diet; bunch (of bananas); regime
 balance	Noun	scales, balance
 balance	Verb	he, she or it swings, balances; throws away
 petit	Adjective	small, little
-manche	Noun	handle; sleeve
+manche	Noun	sleeve; handle (le manche)
+manche	Proper noun	the English Channel (la Manche)
 agrandit	Verb	he, she or it makes bigger, made bigger
 grandit	Verb	he, she or it grows, grew
 monnaie	Noun	change (coins); currency
@@ -164,3 +165,27 @@ fila	Verb	he, she or it spun (a thread); slipped away
 signe	Noun	sign; also: he or she signs
 toussa	Verb	he, she or it coughed
 ensemble	Adverb	together; also: a set, a group
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+animatrice	Noun	host, presenter; group leader (woman)
+championne	Noun	champion (woman)
+conseillère	Noun	adviser, councillor (woman)
+joueuse	Noun	player (woman)
+meilleur	Adjective	better; best
+meilleur	Noun	best
+présentatrice	Noun	presenter (woman)
+présidente	Noun	president, chairwoman
+voisine	Noun	neighbour (woman)
+prie	Verb	to beg (je vous prie: please); to pray
+voudrais	Verb	would like (je voudrais: I would like)
+voudrait	Verb	would like (il voudrait: he would like)
+produit	Noun	product
+produit	Verb	to produce; (se produire) to happen
+ci	Adverb	here (ce livre-ci: this book)
+devoirs	Noun	homework; duties
+contente	Adjective	happy, glad, pleased
+habitué	Adjective	used to something, accustomed
+habitué	Noun	a regular (at a café or shop)
+envers	Noun	back, wrong side
+vieil	Adjective	old (un vieil homme: an old man)
+démarche	Noun	step, procedure (faire les démarches: to do the paperwork); way of walking
+galles	Noun	Wales (le pays de Galles: Wales)

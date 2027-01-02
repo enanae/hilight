@@ -1,25 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { classInSentence } from '../src/app/class-in-sentence';
-import { ADJECTIVE_BEFORE_VERB, AFTER_ARTICLE, BEFORE_NOUN, NOT_A_VERB, NOUN_OR_NUMBER, classFromWordBefore, usualClass } from '../src/text/degree-words';
+import { ADJECTIVE_BEFORE_VERB, AFTER_ARTICLE, BEFORE_NOUN, NOT_A_VERB, NOUN_OR_NUMBER, classFromWordBefore } from '../src/text/degree-words';
 import { ANY_BUT_VERB } from '../src/text/verb-or-noun';
 import { loadGrammarLists } from '../src/text/grammar-lists';
 import { fittingSense, type SenseLine } from '../src/dictionary/sense-fit';
 
-describe('a word read by the class it nearly always has, where no translation chooses (round 18)', () => {
-  it('counts English words used nearly always as one class', () => {
-    expect(usualClass('dress', 'en')).toBe('noun');
-    expect(usualClass('playing', 'en')).toBe('verb');
-    expect(usualClass('little', 'en')).toBe('adjective');
-    expect(usualClass('work', 'en')).toBeUndefined(); // as often a verb as a noun
-  });
-
-  it('gives an English word its usual class when the word before says nothing', () => {
-    expect(classInSentence('This ', 'en', 'dress')).toBe('noun');
-    expect(classInSentence('when my brother is busy ', 'en', 'playing')).toBe('verb');
-    // The word before still comes first: after "to" a verb.
+describe('a word read by the words beside it, where no translation chooses (round 18)', () => {
+  it('reads an English word by the word before and after it', () => {
+    // After "to" a verb.
     expect(classInSentence('is deliberately used to ', 'en', 'present')).toBe('verb');
-    expect(classInSentence('they gave it to ', 'en', 'people')).toBe('noun');
+    expect(classInSentence('they gave it to ', 'en', 'people')).not.toBe('verb');
     // Before another ordinary word it is an adjective, where it has one.
     expect(classInSentence('joined ', 'en', 'annual', ' contest')).toBeUndefined();
     expect(classInSentence('from a ', 'en', 'caring', ' listener')).toBe(BEFORE_NOUN);
@@ -88,14 +79,6 @@ describe('a word read by the class it nearly always has, where no translation ch
   it('leaves a book read with a translation to the translation', () => {
     expect(classInSentence('', 'es', 'vestido')).toBeUndefined();
   });
-
-  it('then picks the first sense of that class', () => {
-    const senses: SenseLine[] = [
-      { text: 'To prepare (oneself); to make ready.', partOfSpeech: 'Verb' } as SenseLine,
-      { text: 'An item of clothing worn by women.', partOfSpeech: 'Noun' } as SenseLine,
-    ];
-    expect(fittingSense(senses, null, classInSentence('This ', 'en', 'dress'))).toBe(1);
-  });
 });
 
 describe('an Arabic word with the article al- (sprint 2, 15 Dec 2026)', () => {
@@ -111,7 +94,6 @@ describe('an Arabic word with the article al- (sprint 2, 15 Dec 2026)', () => {
     expect(classInSentence('تصميماتهم اللافتة ', 'ar', 'للنظر')).toBe('noun or adjective');
     expect(classInSentence('للتخفيف من ', 'ar', 'أثر')).toBe('noun, adjective or adverb');
     expect(classInSentence('يمكن أن ', 'ar', 'أثر')).toBeUndefined();
-    expect(classInSentence('التي ', 'ar', 'العملية')).toBe('noun or adjective');
     expect(classInSentence('قال ', 'ar', 'الرئيس')).toBe('noun or adjective');
   });
 

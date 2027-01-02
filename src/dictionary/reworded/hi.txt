@@ -9,3 +9,9 @@
 मेल	mail, email	mail, email; match, harmony
 कभी	ever	ever, at any time (कभी-कभी: sometimes)
 कभी	sometimes	ever, at any time (कभी-कभी: sometimes)
+कोई	some, any	some, any, a
+कुछ	something, anything	something, some, anything
+कुछ	some, a few	some, a few; something
+ऐसा	such, like this	such, like this, like that
+बात	thing, matter	thing, matter; talk (बात करना: to talk)
+बात	talk	thing, matter; talk (बात करना: to talk)

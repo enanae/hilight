@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript tool, without types
+import { choicesIn, report } from '../tools/code-measures/choices.mjs';
+// @ts-expect-error: a plain JavaScript tool, without types
 import { functionLengths } from '../tools/code-measures/code.mjs';
 // @ts-expect-error: a plain JavaScript tool, without types
 import { rowOf, withRow } from '../tools/code-measures/measure.mjs';
@@ -14,6 +16,22 @@ describe('the length of functions', () => {
   it('is counted in lines, by the name they are known by, with functions inside others', () => {
     const source = 'export function outer() {\n  const inner = () => {\n    return 1;\n  };\n  return inner;\n}\nconst short = () => 2;\n';
     expect(functionLengths(source)).toEqual([{ name: 'outer', lines: 6 }, { name: 'inner', lines: 3 }, { name: 'short', lines: 1 }]);
+  });
+});
+
+describe('the choices in the code', () => {
+  it('are the places where it can go two ways', () => {
+    expect(choicesIn('a.ts', 'const plain = (a: number) => a + 1;')).toBe(0);
+    expect(choicesIn('a.ts', 'if (a && b) c(); else d(e ?? f);')).toBe(3);
+    expect(choicesIn('a.ts', 'for (const a of b) try { a(); } catch { c ? d : e; }')).toBe(3);
+    expect(choicesIn('a.ts', 'switch (a) { case 1: b(); case 2: c(); default: d(); }')).toBe(2);
+    expect(choicesIn('a.tsx', 'const Row = () => <p>{open && <b />}</p>;')).toBe(1);
+  });
+
+  it('are compared file by file, the largest change first, without the files where the number stays', () => {
+    const files = [{ file: 'src/a.ts', before: 4, after: 5 }, { file: 'src/same.ts', before: 7, after: 7 }, { file: 'src/gone.ts', before: 12, after: 0 }];
+    expect(report(files)).toEqual(['  -12  src/gone.ts (12 to 0)', '   +1  src/a.ts (4 to 5)', "Choices in the app's code, compared with dev: -11"]);
+    expect(report([])).toEqual(["Choices in the app's code, compared with dev: 0"]);
   });
 });
 

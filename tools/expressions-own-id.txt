@@ -34,7 +34,6 @@ di samping	beside, next to; besides
 di antara	between, among
 di tengah	in the middle of
 di sekitar	around
-di sebelah	beside, next to
 di seberang	across from, on the other side of
 di tepi	at the edge of
 ke atas	up, upwards
@@ -188,7 +187,7 @@ murah hati	generous
 patah hati	heartbroken
 sakit hati	hurt, offended
 buah hati	darling, beloved child
-isi hati	inmost feelings
+isi hati	what is in your heart, your deepest feelings
 dalam hati	to yourself, silently
 keras kepala	stubborn
 besar kepala	conceited
@@ -304,7 +303,7 @@ sampai jumpa	see you later, goodbye
 kalah suara	to lose a vote
 # Everyday phrases added 27 Dec 2026, each found at least twice in real text. A second reader defined every one from
 # real sentences alone; a phrase the two readings disagreed on is left out.
-ada yang	there are some who; is there anyone who
+ada yang	there is somebody who, there is something that (tidak ada yang: nobody, nothing)
 air laut	sea water
 air terjun	waterfall
 akan tetapi	but, however
@@ -352,7 +351,7 @@ dalam bentuk	in the form of
 dalam hal ini	in this case
 dalam hidup	in life
 dalam jangka panjang	in the long term
-dalam keadaan	in a state of
+dalam keadaan	in a certain state (dalam keadaan baik: in good condition)
 dalam perjalanan	on the way
 dalam rangka	as part of; for the purpose of
 dalam waktu dekat	soon
@@ -594,3 +593,281 @@ yakin bahwa	to be sure that
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 kali lipat	times as much, times as many (dua kali lipat: twice as much)
 dalam hal	when it comes to, in terms of; in the case of
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+a contrario	on the contrary
+a tempo	back at the usual speed (in music)
+ab initio	from the beginning
+ad hominem	against the person instead of what they say
+adu lengan	arm wrestling; a contest of strength
+agen pengelat	chelating agent (a chemical that binds metals)
+angkat meja	to clear the table
+ante bellum	before the war
+berjalan di atas rel	to keep to the rules, to do things the right way
+berkekuatan hukum tetap	final and binding (of a decision in court)
+besar pasak daripada tiang	spending more than you earn
+biarkan saja	leave it, never mind
+buang tulang	to take the bones out
+bunga mengambang	floating interest rate
+bunga tetap	fixed interest rate
+casus belli	an event that leads to war
+causa prima	first cause
+cegah dan tangkal	to ban from leaving or entering a country
+ceteris paribus	all other things being equal
+cinta mati	to be deeply in love
+civitas academica	the staff and students of a university
+con amore	with love (in music)
+con dolore	sadly (in music)
+cukup jelas	clear enough, needing no explanation
+da camera	for a small group of players (in music)
+da capo	from the beginning, from the top
+da capo al fine	again from the beginning, up to the word fine (in music)
+dari sana	from there, from over there
+dari situ	from there
+de facto	in fact, though not by law
+de jure	by law
+di sebelah	next to, beside; on the side (di sebelah kiri: on the left)
+dies natalis	anniversary (of a university)
+empat mata	in private, between two people
+en bloc	as a whole, all together
+en face	seen from the front (of a portrait)
+en profil	seen from the side (of a portrait)
+en route	on the way
+hampa udara	vacuum; with no air in it
+hantam kromo	to treat everything the same, without thinking
+hasil guna	effectiveness
+idem ditto	the same as before
+in absentia	while not present
+in de mode	in fashion
+in situ	in the original place
+istirahat di tempat	at ease (a command)
+jalan di tempat	to march on the spot; to make no progress
+kandang dan tandang	home and away
+kekuatan lunak	soft power (influence without force)
+kurang ajar	rude, impertinent
+kurang piknik	in need of a break
+laissez passer	a travel document
+lencang kanan	a command to line up with the person on your right
+membeli kucing dalam karung	to buy something without looking at it first
+menahan diri	to hold yourself back, to refrain
+mereka ulang	to act out again, to reconstruct
+mezzo piano	fairly soft (in music)
+musuh dalam selimut	a secret enemy among your own people
+olahan gula	sweets, confectionery
+padat karya	labour-intensive
+pahlawan kesiangan	a person who helps too late, or takes credit for nothing
+pembelaan terpaksa	self-defence
+peringatan dini	early warning
+salah kaprah	wrong, but done by so many that it seems right
+salah paham	to misunderstand; misunderstanding
+sekolah negeri	state school
+sekolah swasta	private school
+senggol bacok	quick to become violent
+sepemakan sirih	a short while
+setor muka	to show your face, to put in an appearance
+sotto voce	in a low voice
+sumpah serapah	curses, swearing
+tahun cahaya	light year
+tanggal merah	public holiday
+tatap muka	face to face, in person
+tembak di tempat	to shoot on sight
+tempo dulu	the old days
+terima pesanan	orders taken here
+terus terang	frankly, honestly
+tidak dapat diterima	unacceptable
+tidak tahu malu	shameless
+timah panas	bullets
+tolak mentah-mentah	to reject outright
+yang tau tau aja	if you know, you know
+akan segera	will soon, is about to
+air bah	flood
+air liur	saliva
+air payau	brackish water
+air putih	drinking water
+air tanah	groundwater
+alam semesta	universe
+alat tulis	stationery, pens and pencils
+anak buah kapal	crew of a ship
+anak buah	a person who works under someone, subordinate
+anak panah	arrow
+anak perusahaan	subsidiary (company)
+anak sungai	tributary
+anak tangga	step, stair
+angkat besi	weightlifting
+angkatan bersenjata	armed forces
+angkatan darat	army
+angkatan laut	navy
+angkatan udara	air force
+apa boleh buat	it cannot be helped
+apa yang	what
+arus listrik	electric current
+badan hukum	legal body, legal entity
+badan usaha	company, business
+bahan bakar	fuel
+bahan baku	raw material
+bahan kimia	chemical
+bahasa asing	foreign language
+balas dendam	revenge; to take revenge
+bandar udara	airport
+bangun tidur	to wake up
+banting tulang	to work very hard
+barat daya	south-west
+barat laut	north-west
+basis data	database
+batu bara	coal
+bawah tanah	underground
+bendera setengah tiang	flag at half mast
+bintang tamu	guest star
+bola basket	basketball
+bola voli	volleyball
+buah dada	breast
+buah pikiran	idea, thought
+bulan sabit	crescent moon
+buta huruf	unable to read or write
+buta warna	colour-blind
+campur tangan	to interfere; interference
+cendera mata	souvenir
+cinta monyet	puppy love
+cuci otak	to brainwash
+cuci mata	to look around for pleasure, to window-shop
+darah daging	flesh and blood
+daur ulang	recycling; to recycle
+delapan belas	eighteen
+delapan puluh	eighty
+di bawah tanah	underground
+diri sendiri	yourself, himself, herself; self
+dua belas	twelve
+dua puluh	twenty
+empat belas	fourteen
+empat puluh	forty
+enam belas	sixteen
+enam puluh	sixty
+gelap gulita	pitch dark
+gempa bumi	earthquake
+gencatan senjata	ceasefire
+gigit jari	to be left with nothing, to be disappointed
+gulung tikar	to go bankrupt, to close down
+guru besar	professor
+hari ulang tahun	birthday, anniversary
+ibu jari	thumb
+ibu rumah tangga	housewife
+ikat pinggang	belt
+ilmu pengetahuan	science, knowledge
+jalan tol	toll road
+jam tangan	wristwatch
+jarak jauh	long-distance, remote
+jenis kelamin	sex, gender
+kabar burung	rumour
+kacang tanah	peanut
+kaki lima	pavement (pedagang kaki lima: street seller)
+kamar kecil	toilet
+kapal induk	aircraft carrier
+kapal selam	submarine
+kapal terbang	aeroplane
+kartu nama	business card
+kartu pos	postcard
+kayu manis	cinnamon
+kembang api	fireworks
+kembang gula	sweets
+kembang kol	cauliflower
+kerja bakti	voluntary work done together
+kode pos	postcode
+kue kering	biscuit
+lagu kebangsaan	national anthem
+lampu merah	traffic lights, red light
+landasan pacu	runway
+lapangan terbang	airfield, airport
+latar belakang	background
+lepas landas	to take off (of an aeroplane)
+lepas tangan	to refuse responsibility
+lima belas	fifteen
+lima puluh	fifty
+lintah darat	loan shark
+main mata	to flirt with your eyes
+markas besar	headquarters
+masa bodoh	not caring; who cares
+maskapai penerbangan	airline
+mata kaki	ankle bone
+mata kuliah	course, subject (at university)
+mata pelajaran	school subject
+mata pencaharian	livelihood
+mata uang	currency
+mati lampu	power cut
+meja hijau	court of law
+meninggal dunia	to die, to pass away
+minuman keras	alcoholic drink, spirits
+musim dingin	winter
+musim gugur	autumn
+musim panas	summer
+musim semi	spring (season)
+naik daun	to be getting popular
+naik haji	to go on the pilgrimage to Mecca
+nama samaran	pseudonym, false name
+nenek moyang	ancestors
+panjang lebar	at length, in detail
+papan tulis	blackboard, whiteboard
+pasar gelap	black market
+pemadam kebakaran	fire brigade; firefighter
+pembawa acara	presenter, host
+pemilihan umum	general election
+pemungutan suara	vote, voting
+pencakar langit	skyscraper
+perang dingin	cold war
+perang dunia	world war
+perang saudara	civil war
+perangkat keras	hardware
+perangkat lunak	software
+perguruan tinggi	university, college
+permen karet	chewing gum
+pertama kali	first, for the first time
+pesawat tempur	fighter plane
+putra mahkota	crown prince
+putih telur	egg white
+rendah diri	having a low opinion of yourself
+ruang lingkup	scope
+rumah susun	block of flats
+rumah sakit jiwa	psychiatric hospital
+sapu tangan	handkerchief
+sebagai berikut	as follows
+sekolah dasar	primary school
+sekolah menengah	secondary school
+sekolah menengah atas	upper secondary school
+sekolah menengah pertama	lower secondary school
+sembilan belas	nineteen
+sembilan puluh	ninety
+seni rupa	visual arts, fine art
+sepak bola	football
+serba salah	in a position where nothing you do is right
+siapa yang	who
+situs web	website
+suku kata	syllable
+surat keputusan	official decision, decree
+taman kanak-kanak	nursery school, kindergarten
+tanah air	homeland
+tanah liat	clay
+tata bahasa	grammar
+tata cara	procedure, way of doing something
+tata krama	manners, etiquette
+tata surya	solar system
+tenaga kerja	workers, workforce
+tepat waktu	on time
+terumbu karang	coral reef
+tiga belas	thirteen
+tiga puluh	thirty
+timur laut	north-east
+tingkah laku	behaviour
+tujuh belas	seventeen
+tujuh puluh	seventy
+tulang belakang	spine
+tulang punggung	backbone
+turun tangan	to step in, to take action
+uang muka	deposit, down payment
+uang saku	pocket money
+uang tunai	cash
+umpan balik	feedback
+unjuk rasa	demonstration, protest; to demonstrate
+wakil presiden	vice president
+wali kota	mayor
+mengangkat bahu	to shrug your shoulders
+kedua belah pihak	both sides, both parties
+penyedot debu	vacuum cleaner
+pengisap debu	vacuum cleaner

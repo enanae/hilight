@@ -24,6 +24,8 @@ const route = vi.hoisted(() => ({
   translationLink: () => 'https://translate.example/',
   targetLanguage: () => 'en',
   knownTranslation: () => null,
+  TranslationDownloadError: class extends Error {},
+  stopTranslationDownload: async () => {},
 }));
 vi.mock('../src/translate/translator', () => route);
 
@@ -66,7 +68,7 @@ function book(...paragraphs: string[]): HTMLElement[] {
   root = document.createElement('div');
   root.innerHTML = paragraphs.map((p) => `<p>${p}</p>`).join('');
   document.body.append(root);
-  highlightWords(root, 'es', () => 0);
+  highlightWords(root, language.value!, () => 0);
   return [...root.querySelectorAll<HTMLElement>('.hl-word')];
 }
 
@@ -166,6 +168,29 @@ describe('the phrase sheet', () => {
     route.translationSupport.mockImplementation(async () => 'none');
     open(0, 1, 'El gato duerme.');
     await screen.findByText('Google Translate');
+  });
+
+  it('says that no definition was found where the translator answers in the language of the book (沾了: 澾, Ane, 29 Dec 2026)', async () => {
+    language.value = 'zh';
+    route.translationSupport.mockImplementation(async () => 'ready');
+    route.translate.mockImplementationOnce(async () => '澾');
+    open(0, 1, '也跟着沾了光。');
+    await screen.findByText('No definition found');
+    expect(screen.getByText('Google Translate')).toBeTruthy();
+    expect(screen.queryByText('澾')).toBeNull();
+  });
+
+  it('says so too when the translation has just been downloaded, and keeps the other ways to a definition', async () => {
+    language.value = 'zh';
+    route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    route.translate.mockImplementation(async () => '澾');
+    onTestFinished(() => void route.translate.mockImplementation(async (text: string) => `[${text}]`));
+    open(0, 1, '也跟着沾了光。');
+    fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
+    await screen.findByText('No definition found');
+    expect(screen.getByText('Google Translate')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
   });
 
   it('says so to a screen reader when the phrase was cut at 12 words or at the end of the paragraph', async () => {
@@ -431,7 +456,7 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
   it('says a download is needed, with Download and Add a definition, and downloads nothing until asked', async () => {
     route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
     open(0, 1, 'El gato duerme mucho.');
-    await screen.findByLabelText('There is no definition yet, because offline translation for Spanish needs a download (42 MB).');
+    await screen.findByLabelText('There is no definition yet. To get one, download offline translation for Spanish (42 MB).');
     expect(screen.getByRole('button', { name: 'Download' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
     expect(route.translate).not.toHaveBeenCalled();

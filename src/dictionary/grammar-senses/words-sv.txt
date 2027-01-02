@@ -139,3 +139,11 @@ asara	Proper noun	Asara (a surname)
 tessa	Proper noun	Tessa (a first name)
 violet	Proper noun	Violet (a first name)
 ont	Noun	pain (ha ont: to be in pain); evil
+stöder	Verb	supports, support (jag stöder: I support)
+röd	Adjective	red
+riktigt	Adverb	really, very; properly
+särskilt	Adverb	particularly, especially
+vitt	Adjective	white; wide
+själva	Pronoun	themselves, ourselves, yourselves; itself
+ibland	Adverb	sometimes
+yoga	Noun	yoga

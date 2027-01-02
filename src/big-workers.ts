@@ -76,7 +76,7 @@ if (typeof document !== 'undefined') {
 /** Whether another worker waits for the turn: the holder ends as soon as it has answered. */
 export const someoneWaits = (): boolean => waiting.length > 0;
 
-/** Who holds the turn, for tests. */
+/** Who holds the turn, or null when no big worker runs. */
 export const turnHolder = (): BigWorker | null => holder;
 
 /**

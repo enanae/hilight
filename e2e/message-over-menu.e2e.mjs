@@ -65,8 +65,8 @@ async function clearOfMenuAndText(ctx, size, { room }) {
 export async function phoneTheMenuAndTextAreClearOfTheMessage(ctx) {
   await clearOfMenuAndText(ctx, { motion: true }, { room: true });
 }
-export async function smallPhoneTheMessageWaitsWhileTheMenuIsOpen(ctx) {
-  await clearOfMenuAndText(ctx, { width: 375, height: 560, mobile: true }, { room: false });
+export async function lowWindowTheMessageWaitsWhileTheMenuIsOpen(ctx) {
+  await clearOfMenuAndText(ctx, { width: 375, height: 400, mobile: true }, { room: false });
 }
 export async function laptopTheMenuAndTextAreClearOfTheMessage(ctx) {
   await clearOfMenuAndText(ctx, { width: 1280, height: 800, mobile: false }, { room: true });

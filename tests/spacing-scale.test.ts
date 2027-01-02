@@ -51,7 +51,7 @@ const ON_PURPOSE: Record<string, number> = {
   'fix-tab.css': 1,
   'level-bar.css': 1,
   'footline.css': 1,
-  'help.css': 2,
+  'help.css': 1,
   'level-band.css': 1,
   'level-ring.css': 1,
   'message-line.css': 2,
@@ -60,7 +60,7 @@ const ON_PURPOSE: Record<string, number> = {
   'settings-book.css': 6,
   'settings-rows.css': 1,
   'settings-words-and-data.css': 2,
-  'start-screen.css': 11,
+  'start-screen.css': 9,
   'text-fields.css': 1,
   'vertical-text.css': 1,
 };

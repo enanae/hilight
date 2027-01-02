@@ -14,7 +14,7 @@ vi.mock('../src/translate/translator', async (original) => ({
 }));
 vi.mock('../src/phrases/fill-in', () => ({ fillInAfterDownload: async () => 0 }));
 
-const { wordLookedUp } = await import('../src/app/translation-invite');
+const { downloadAccepted, downloadDeclined, downloadUnasked, wordLookedUp } = await import('../src/app/translation-invite');
 const { answer, putAway, waitingRequests } = await import('../src/app/requests');
 const { placedMessage, retryInPlace } = await import('../src/app/state');
 const { TranslationDownloadError } = await import('../src/translate/files');
@@ -56,6 +56,28 @@ describe('the offer of the translation for better definitions', () => {
     support.value = 'ready';
     await wordLookedUp('nb');
     expect(shown()).toBeNull();
+  });
+
+  it('is taken back, and not made again, once the reader downloads the translation under a sentence', async () => {
+    await wordLookedUp('nb');
+    downloadAccepted('nb');
+    expect(shown()).toBeNull();
+    await wordLookedUp('nb');
+    expect(shown()).toBeNull();
+  });
+
+  it('is offered again by a card that translates unasked when a download the reader accepted never came, but not after a no', async () => {
+    const nextVisit = async () => {
+      vi.resetModules();
+      return (await import('../src/app/translation-invite')).downloadUnasked;
+    };
+    downloadAccepted('nb');
+    downloadDeclined('es');
+    expect(downloadUnasked('nb')).toBe('start');
+    const asked = await nextVisit();
+    expect([asked('nb'), asked('es')]).toEqual(['offer', 'leave out']);
+    localStorage.setItem('hilight-translation-invite', '["da"]');
+    expect(asked('da'), 'kept as a list until 29 Dec 2026').toBe('leave out');
   });
 
   it('Not now: it never asks again for that language, but does for another', async () => {

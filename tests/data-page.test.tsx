@@ -1,7 +1,8 @@
 /** Settings' Data tab and the pages one step in from Backup: what they say about the reader's own words, notes and backups. */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { backupMade, BACKUP_REMINDER_KEY } from '../src/app/backup-reminder';
+import { backupMade } from '../src/app/backup-reminder';
+import { BACKUP_REMINDER_KEY } from '../src/app/backup-tally';
 import { backupNotes } from '../src/app/backup-settings';
 import { SettingsBook } from '../src/app/components/settings/SettingsBook';
 import { requestSettingsPlace, type SettingsPage } from '../src/app/settings-book';

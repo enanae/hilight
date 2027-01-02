@@ -51,7 +51,7 @@
   const button = (name, within) => e2e().button(name, within ?? document);
   const popup = () => document.querySelector('.hl-popup');
   const panelWord = () => popup()?.querySelector('.word-panel-low-word')?.textContent ?? null;
-  const gloss = () => popup()?.querySelector('.word-panel-low-gloss:not(.hl-wait-words)') != null;
+  const gloss = () => popup()?.querySelector('.word-panel-low-gloss:not(:has(.hl-wait-words))') != null;
   const pressedWord = () => e2e().root()?.querySelector('.hl-pressed') ?? null;
   const navButton = (dir) => [...document.querySelectorAll(dir === 1 ? '.panel-nav-next' : '.panel-nav-prev')].find((b) => b.getBoundingClientRect().width > 0);
 

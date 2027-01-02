@@ -11,7 +11,7 @@ import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
-export const timeouts = { phonePracticeCardsStayStillWhenAnswered: 240_000, laptopPracticeCardsStayStillWhenAnswered: 240_000 };
+export const timeouts = { phonePracticeCardsStayStillWhenAnswered: 240_000, smallPhonePracticeCardsStayStillWhenAnswered: 240_000, laptopPracticeCardsStayStillWhenAnswered: 240_000 };
 
 const CARDS = 14;
 const PARTS = [
@@ -21,7 +21,6 @@ const PARTS = [
   '.practice-check-button',
   '.practice-card .practice-sentence',
   '.practice-meaning',
-  '.practice-choose-meaning',
   '.practice-choice',
   '.practice-actions button',
 ];
@@ -38,8 +37,18 @@ function placesOf(parts) {
   return out;
 }
 
-/** The step's name, for the message. */
-const stepName = () => document.querySelector('.practice-now')?.textContent.trim() ?? '?';
+/** In the page: why the first lines of the answer shown are out of sight, or null when they are seen. */
+function answerOutOfSight() {
+  const answer = document.querySelector('.practice-answer');
+  if (!answer) return null;
+  const card = answer.closest('.practice-card').getBoundingClientRect();
+  const room = answer.parentElement.getBoundingClientRect();
+  const seen = Math.min(room.bottom, card.bottom) - Math.max(room.top, card.top);
+  return seen >= Math.min(answer.scrollHeight, 60) - 1 ? null : `${Math.round(seen)} of ${answer.scrollHeight} px`;
+}
+
+/** What the card asks the reader to do. */
+const stepName = () => document.querySelector('.practice-task')?.textContent.trim() ?? '?';
 
 async function cardKind(page) {
   return page.waitFor(
@@ -73,6 +82,8 @@ async function cardsStayStill(page, { needs = [] } = {}) {
     }
     await settle(page, 400);
     const after = await page.evaluate(placesOf, PARTS);
+    const cut = await page.evaluate(answerOutOfSight);
+    assert.equal(cut, null, `the answer on the ${step} card is in sight (card ${n + 1}): ${cut}`);
     const moved = Object.keys(before)
       .filter((key) => key in after && !key.startsWith('.practice-actions button'))
       .filter((key) => Math.abs(before[key].top - after[key].top) > 1 || Math.abs(before[key].left - after[key].left) > 1)
@@ -97,11 +108,19 @@ async function startAllDue(page) {
   await chooseDueOrNew(page);
   await page.clickButton('All', { within: '.practice' });
   await page.clickButton('Start with', { within: '.practice', partial: true });
-  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-now'), { message: 'a practice session' });
+  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-dot.now'), { message: 'a practice session' });
 }
 
 export async function phonePracticeCardsStayStillWhenAnswered(ctx) {
   const page = await openFullReader(ctx, PHONE);
+  await openPlace(page, 'Practice', '.practice-content[open]');
+  await startAllDue(page);
+  await cardsStayStill(page);
+}
+
+/** The smallest phones, where a long sentence and a long answer share the least room (Ane's number 20, 29 Dec 2026). */
+export async function smallPhonePracticeCardsStayStillWhenAnswered(ctx) {
+  const page = await openFullReader(ctx, { width: 320, height: 568 });
   await openPlace(page, 'Practice', '.practice-content[open]');
   await startAllDue(page);
   await cardsStayStill(page);
@@ -153,6 +172,6 @@ async function recogniseCardStaysStill(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
-  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-now'), { message: 'a practice session' });
-  await cardsStayStill(page, { needs: ['Recognise'] });
+  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-dot.now'), { message: 'a practice session' });
+  await cardsStayStill(page, { needs: ['Pick the definition'] });
 }

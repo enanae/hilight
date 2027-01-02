@@ -5,7 +5,7 @@ HiLight gets a new version number every Friday, with notes on what changed that 
 ## The numbers
 
 - **Every Friday** the middle number goes up by one and the last goes back to 0: 2.1.0, then 2.2.0.
-- **An urgent fix between Fridays** that readers should know about raises only the last number: 2.1.1.
+- **An urgent fix between Fridays** that readers should know about raises only the last number: 2.1.1. Its notes may be a single line.
 - **The first number** goes up only for a change readers must act on, such as a move to a new web address.
 
 ## Each Friday
@@ -16,6 +16,7 @@ Only what is on `main` reaches readers ([`branches.md`](branches.md)). While a s
 2. Write a new section at the top of [`release-notes.md`](release-notes.md), under `## HiLight <new version>`, starting with the line `Released on <day> <month> <year>, with the changes from <first day> to <last day>.`
    - Write for readers, not for us: what they can now do or will notice, in plain English (style guide 2.9 and [`interface-text.md`](interface-text.md)). Leave out tests, tooling, the website's internals and changes that were undone in the same week.
    - Group the lines under the same headings as the last version where they fit (Grammar and phrases, Reading, Languages, Keeping your words safe, Other). At least three headings and ten lines.
+   - Add a before and after picture or GIF only for a change that is really nice to see (Ane, 29 Dec 2026), two or three at most. Take them with the free books, put them in `docs/release-pictures/<new version>/`, and name them in the notes as `release-pictures/<new version>/<file>`. They are not part of the app's own download.
    - Send the new section to the thread that checks reader text by hand before merging.
 3. Set the new version in `package.json` and `package-lock.json` (`npm version <new version> --no-git-tag-version`).
 4. Open one pull request with both changes. `tests/release-notes.test.ts` checks that the notes are headed by the version in `package.json`.

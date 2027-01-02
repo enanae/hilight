@@ -5,7 +5,7 @@
  * of the entries read (reading-record.ts).
  */
 import { offsets } from '../reader/text-lengths';
-import type { TocItem } from '../types';
+import type { Book, TocItem } from '../types';
 
 /** The characters of text on one printed page, roughly: what "11 pages" counts. */
 export const CHARS_PER_PAGE = 1500;
@@ -227,10 +227,23 @@ export function entriesBefore(toc: readonly TocItem[], lengths: readonly number[
     .map((entry) => entry.key);
 }
 
-/** The share of the book's text that is one page: reading on by this much counts as reading on for a page. */
-export function onePage(lengths: readonly number[] | null): number {
+/**
+ * The sections of the book whose text is all in entries `read` to their end (BookReading.read): those from an entry's
+ * start to the next entry's. A section shared by several entries is read once all of them are.
+ */
+export function sectionsReadToTheEnd({ toc, sectionCount }: Pick<Book, 'toc' | 'sectionCount'>, read: ReadonlySet<string>): Set<number> {
+  // Each section counted as one character, so that an entry's bounds are the numbers of its sections.
+  const entries = entryBounds(toc, new Array<number>(sectionCount).fill(1));
+  const holdsOthers = new Set(entries.map(({ key }) => key.slice(0, Math.max(0, key.lastIndexOf('/')))));
+  const unread = new Set(entries.filter(({ key }) => !read.has(key) && !holdsOthers.has(key)).map(({ section }) => section));
+  const inRead = entries.filter(({ key }) => read.has(key)).flatMap(({ start, end }) => Array.from({ length: end - start }, (_, i) => start + i));
+  return new Set(inRead.filter((section) => !unread.has(section)));
+}
+
+/** The share of the book's text that is one page, of a printed book or as long as given: reading on by this much counts as reading on for a page. */
+export function onePage(lengths: readonly number[] | null, charsPerPage = CHARS_PER_PAGE): number {
   const total = lengths?.reduce((sum, n) => sum + n, 0) ?? 0;
-  return total > 0 ? Math.min(1, CHARS_PER_PAGE / total) : 1;
+  return total > 0 ? Math.min(1, charsPerPage / total) : 1;
 }
 
 /**

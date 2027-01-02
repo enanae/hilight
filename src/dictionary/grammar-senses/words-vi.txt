@@ -445,3 +445,12 @@ chàng	Noun	young man (anh chàng: guy); you (to a beloved man)
 cuối cùng	Adverb	finally, in the end
 cuối cùng	Adjective	last, final
 bác	Verb	to reject, to dismiss
+xin lỗi	Verb	to say sorry (Xin lỗi: I'm sorry, excuse me)
+trời	Noun	sky; weather (trời mưa: it is raining)
+tóc	Noun	hair (on the head)
+học sinh	Noun	pupil, student
+dù	Conjunction	even if, although
+dù	Noun	umbrella
+duy nhất	Adjective	only, single
+quân	Noun	troops, army; a playing card or a piece in a game
+khớp	Verb	to match, to fit; joint (khớp gối: knee joint)

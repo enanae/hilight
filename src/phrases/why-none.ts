@@ -12,6 +12,8 @@ export type NoTranslation =
   /** `mb`: the real size for this pair of languages, when known (the browser's own download names none). */
   | { kind: 'download'; mb: number | null }
   | { kind: 'none' }
+  /** The translator answered, but not in the reader's language (NotTranslatedError). */
+  | { kind: 'not-translated' }
   | { kind: 'offline' };
 
 /** Online, as the browser says, or as the dictionary's recent answer shows. */
@@ -35,37 +37,43 @@ function noTranslatorWhere(): string {
   return sendsCopies() ? `on ${deviceHere()}` : 'in this browser';
 }
 
-/** A download's size in whole megabytes ("42 MB"), or nothing when it is not known. */
-const size = (mb: number | null) => (mb ? ` (${Math.max(1, Math.round(mb))} MB)` : '');
+/** A download's size in whole megabytes ("42 MB"). */
+const megabytes = (mb: number) => `${Math.max(1, Math.round(mb))} MB`;
 
-/** The line's words for a reason, after "There is no definition yet, because". */
-export function reasonText(reason: NoTranslation, languageName: string): string {
-  if (reason.kind === 'download') return `offline translation for ${languageName} needs a download${size(reason.mb)}`;
-  if (reason.kind === 'offline') return 'you are offline';
+/** Why no definition can be made here now, as the end of a sentence. */
+function whyNone(kind: NoTranslation['kind'], languageName: string): string {
+  if (kind === 'offline') return 'you are offline';
+  if (kind === 'not-translated') return 'this phrase could not be translated on this device';
   return `there is no translator for ${languageName} ${noTranslatorWhere()}`;
 }
 
+/** That there is no definition yet, and why, or what to download to get one: in the whole panel, in lists and on cards. */
+export function noDefinitionYet(reason: NoTranslation, languageName: string): string {
+  if (reason.kind === 'download') return `There is no definition yet. To get one, download offline translation for ${languageName}${reason.mb ? ` (${megabytes(reason.mb)})` : ''}.`;
+  return `There is no definition yet, because ${whyNone(reason.kind, languageName)}.`;
+}
+
 /**
- * The small panel's line (PD3), short enough for one line beside Ignore on a 375 px phone ("Download needed (42 MB)"):
- * the panel does not grow, and the whole line is in the whole panel.
+ * The small panel's line (PD3), short enough for one line beside Download and Ignore on a 375 px phone: the panel does
+ * not grow, and the whole line is in the whole panel. It names what the button downloads ("Offline translation, 42 MB"):
+ * "Download needed (42 MB)" did not tell 3 of 4 simulated readers what would be downloaded (28 Dec 2026).
  */
 export function shortLine(reason: NoTranslation, languageName: string, saved = false): string {
-  if (reason.kind === 'download') return `Download needed${size(reason.mb)}`;
+  if (reason.kind === 'download') return `Offline translation${reason.mb ? `, ${megabytes(reason.mb)}` : ''}`;
   // Only a saved phrase is kept to be filled in later; an unsaved one is gone once its panel closes (promise A-003).
   if (reason.kind === 'offline') return saved ? 'Added when you are online' : 'You are offline';
-  return `No translator for ${languageName}`;
+  return reason.kind === 'not-translated' ? 'No definition found' : `No translator for ${languageName}`;
 }
 
 /** The whole line (PD3): why, and, for a saved phrase, what happens next. */
 export function noTranslationLine(reason: NoTranslation, languageName: string, saved: boolean): string {
-  const why = `There is no definition yet, because ${reasonText(reason, languageName)}.`;
+  const why = noDefinitionYet(reason, languageName);
   if (reason.kind === 'offline' && saved) return `${why} HiLight adds it when you are back online.`;
   if (reason.kind === 'download' && saved) return `${why} HiLight adds it after the download.`;
   return why;
 }
 
-/** Get it found nothing at all (PD6): neither the dictionary nor a translator for the language here. */
-export function nothingFoundLine(languageName: string): string {
-  const where = noTranslatorWhere();
-  return `This is not in the dictionary, and there is no translator for ${languageName} ${where}.`;
+/** Get it found nothing at all (PD6): no dictionary entry, and no translation for this reason. */
+export function nothingFoundLine(reason: NoTranslation, languageName: string): string {
+  return `This is not in the dictionary, and ${whyNone(reason.kind, languageName)}.`;
 }

@@ -4,10 +4,9 @@
  * to the bar changes its pictures in Settings too.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { percentText } from '../../percent';
+import { shareText } from '../../percent';
 import { pagesLeftText } from '../chapter-place';
 import { formatCount } from '../format';
-import { readShareText } from '../shelf';
 import { Icon } from './Icon';
 
 /** "2 pages left in this chapter". */
@@ -31,7 +30,7 @@ export function PagesLeft({ pages }: { pages: number }): JSX.Element {
 export function ShareOfBook({ share }: { share: number }): JSX.Element {
   return (
     <>
-      <b>{readShareText(share)}</b> of the book
+      <b>{shareText(share)}</b> of the book
     </>
   );
 }
@@ -54,14 +53,29 @@ export function HowFar({ children }: { children: JSX.Element }): JSX.Element {
   );
 }
 
-/** The book's name, over how far the reader is in it: `children` is the second line. */
-export function NameAndPlace({ title, lang, id, children }: { title: string; lang?: string; id?: string; children?: ComponentChildren }): JSX.Element {
+/** The book's name: the book's own text, read in its language. */
+export function BookName({ title, lang, id }: { title: string; lang?: string; id?: string }): JSX.Element {
+  return (
+    <span id={id} class="footline-name">
+      <bdi lang={lang}>{title}</bdi>
+    </span>
+  );
+}
+
+/** The name where it cannot be pressed: it keeps the place of the button that opens Contents (Footline.tsx). */
+export function StillName(book: { title: string; lang?: string; id?: string }): JSX.Element {
+  return (
+    <span class="footline-contents">
+      <BookName {...book} />
+    </span>
+  );
+}
+
+/** The book's name over how far the reader is in it: `children` is the second line. */
+export function NameAndPlace({ name, children }: { name: JSX.Element; children?: ComponentChildren }): JSX.Element {
   return (
     <span class="footline-book">
-      {/* The book's own text, read in its language. */}
-      <span id={id} class="footline-name">
-        <bdi lang={lang}>{title}</bdi>
-      </span>
+      {name}
       <span class="footline-under-name">{children}</span>
     </span>
   );
@@ -71,7 +85,7 @@ export function NameAndPlace({ title, lang, id, children }: { title: string; lan
 export function KnownWords({ known }: { known: number }): JSX.Element {
   return (
     <span class="footline-known" dir="ltr">
-      <b>{percentText(known)}</b> known
+      <b>{shareText(known)}</b> known
     </span>
   );
 }

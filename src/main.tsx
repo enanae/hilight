@@ -47,7 +47,6 @@ import { guardPressesOnNewControls } from './app/press-guard';
 import { startBookFonts } from './app/start-book-fonts';
 import { afterFrame } from './browser-turns';
 
-startTheme();
 startPressFeedback();
 titleTapGoesToTop();
 keepPressedButtonsInPlace();
@@ -95,6 +94,9 @@ async function start(): Promise<void> {
     </PartGuard>,
     root,
   );
+  // index.html has set the colours for the first frame. Followed only once the app knows which screen it shows: before
+  // that, a book's desk tone behind the status bar gave way to the page's colour for a moment (Ane, 29 Dec 2026).
+  startTheme();
   // The first screen is drawn: index.html's safe start screen is not needed (docs/keeping-words-safe.md, threat 1).
   window.__hilightStarted?.();
   refreshShelf();

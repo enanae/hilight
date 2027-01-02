@@ -28,7 +28,7 @@ fin da	ever since, from
 di tempo in tempo	from time to time
 # Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
 un po'	a bit, a little
-per cui	so, therefore; for which
+per cui	for which, why; so, therefore
 ci siamo	here we are; that's it
 far parte	to be part (of)
 tenere conto	to take into account
@@ -136,10 +136,10 @@ avere fretta	to be in a hurry
 avere freddo	to be cold (a person)
 avere caldo	to be hot (a person)
 avere bisogno	to need help, to be in need
-avere intenzione di	to intend to
+avere intenzione di	to intend to, to plan to
 avere voglia	to feel like it, to want to
 avere a che fare con	to have to do with
-avere successo	to be successful
+avere successo	to be successful, to succeed
 avere fiducia	to trust
 avere fortuna	to be lucky
 avere senso	to make sense
@@ -184,7 +184,7 @@ fare l'amore	to make love
 fare amicizia	to make friends
 fare fronte a	to face, to deal with
 fare fatica	to find it hard
-fare un salto	to visit for a short time; to jump
+fare un salto	to jump; to drop by, to visit for a short time
 fare a meno di	to do without
 fare riferimento a	to refer to
 dare fastidio	to annoy, to bother
@@ -284,3 +284,207 @@ in viaggio	on a journey, travelling
 restare al palo	to be left behind, to miss your chance
 spaccare le pietre	to be burning hot (of the sun)
 valere la pena	to be worth it
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+di forza	^ forcefully
+punto di forza	strong point, strength
+punti di forza	strong points, strengths
+rapporti di forza	balance of power
+da poco	recently, not long ago; trifling, insignificant
+di grazia	^ pray tell
+a mezzo di	by means of, through
+tutti e	^ all (of them)
+tutti e tre	all three
+tutte e tre	all three
+e allora	so, and then; so what
+in materia di	on the subject of, concerning
+per niente	not at all; for nothing
+a parte	apart from; separate, separately
+in disaccordo	in disagreement, at odds
+rapporto di forza	balance of power
+stato di grazia	state of grace; top form
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+fine settimana	weekend
+giro d'affari	turnover, total sales
+stato patrimoniale	balance sheet
+codice civile	civil code
+via libera	go-ahead, permission
+disegno di legge	bill (a planned law)
+disegni di legge	bills (planned laws)
+decreto legge	law passed by decree
+consiglio di amministrazione	board of directors
+consiglio d'amministrazione	board of directors
+amministratore delegato	managing director
+custodia cautelare	custody before trial
+conferenza stampa	press conference
+conferenze stampa	press conferences
+primo piano	first floor; close-up; foreground
+di primo piano	leading, very important
+in primo piano	in the foreground, at the centre of attention
+posta elettronica	email
+banca dati	database
+banche dati	databases
+resa dei conti	day of reckoning
+sala operatoria	operating theatre
+vigile urbano	local police officer
+vigili urbani	local police officers
+casa di cura	nursing home, private clinic
+rinvio a giudizio	committal for trial
+punto di vista	point of view
+punti di vista	points of view
+punto di riferimento	point of reference, landmark
+passo avanti	step forward
+conto corrente	current account
+conti correnti	current accounts
+sangue freddo	calm, self-control
+pista ciclabile	cycle path
+piste ciclabili	cycle paths
+via d'uscita	way out
+messa a punto	fine-tuning, adjustment
+quartier generale	headquarters
+parola d'ordine	password; watchword
+braccio di ferro	arm wrestling; test of strength
+colpo di scena	sudden turn of events
+colpi di scena	sudden turns of events
+colpo di stato	coup, overthrow of a government
+colpo di fulmine	love at first sight
+colpo d'occhio	glance; view
+previsioni del tempo	weather forecast
+fanalino di coda	the last one, the one at the bottom
+via di mezzo	middle way, compromise
+camera da letto	bedroom
+camere da letto	bedrooms
+camera d'albergo	hotel room
+occhiali da sole	sunglasses
+biglietto da visita	business card
+biglietti da visita	business cards
+macchina fotografica	camera
+macchine fotografiche	cameras
+macchina da scrivere	typewriter
+forze dell'ordine	police
+lista d'attesa	waiting list
+levata di scudi	outcry, strong protest
+diritto d'autore	copyright
+diritti d'autore	copyright, royalties
+borsa di studio	scholarship
+borse di studio	scholarships
+prima serata	prime time (on television)
+potere d'acquisto	purchasing power
+tabella di marcia	schedule
+colonna sonora	soundtrack
+colonne sonore	soundtracks
+aria condizionata	air conditioning
+carta di credito	credit card
+carte di credito	credit cards
+carta d'identità	identity card
+ferro da stiro	iron (for clothes)
+prima colazione	breakfast
+luna di miele	honeymoon
+mano d'opera	workers, labour
+messa in scena	staging; pretence
+messa in onda	broadcast
+opera d'arte	work of art
+opere d'arte	works of art
+ora di punta	rush hour
+ordine del giorno	agenda
+presa di posizione	stand, stated opinion
+presa in giro	joke at the expense of someone
+sedia a rotelle	wheelchair
+vigili del fuoco	fire brigade
+vigilia di natale	Christmas Eve
+tempo libero	free time
+terra di nessuno	no man's land
+diritti umani	human rights
+cassa integrazione	pay for workers who are laid off for a time
+capro espiatorio	scapegoat
+arma da fuoco	firearm
+armi da fuoco	firearms
+cintura di sicurezza	seat belt
+gioco di parole	play on words
+giochi di parole	plays on words
+pronto soccorso	accident and emergency department; first aid
+ragazza madre	single mother
+senso unico	one-way (of a street)
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+levati di torno	go away, leave me alone
+me cojoni	wow, damn (rude)
+nota bene	take note
+vai a quel paese	get lost
+fuori di	out of
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+c'era una volta	once upon a time there was
+fino a	until; up to, as far as
+da parte di	by, from; on the part of
+intorno a	around; about
+a partire da	from, starting from
+a decorrere da	from, starting from
+una volta	once, one time; in the past
+in seguito a	after, as a result of
+a seguito di	after, as a result of
+in vista	in sight; coming soon
+in corso	in progress, under way
+in via di sviluppo	developing (of a country)
+di serie	standard, included (of the parts of a car)
+al posto di	instead of, in place of
+fare i conti	to do the sums (fare i conti con: to face up to)
+mettere in scena	to put on, to stage (a play)
+senza dubbio	without doubt
+in alto	up, high up
+in nero	off the books, without paying tax
+in giro	around, out and about
+prendere di mira	to pick on, to target
+scendere in piazza	to take to the streets
+alle stelle	sky-high
+di seguito	in a row; below (in a text)
+vero e proprio	real, true
+di poco	slightly, just
+in bianco	blank; sleepless (of a night)
+fino in fondo	to the end, all the way
+scendere in campo	to take the field; to join the fight, to enter politics
+più che mai	more than ever
+mettere a punto	to tune up; to perfect, to develop
+farsi vedere	to show up, to let yourself be seen
+a prescindere da	regardless of, apart from
+da vicino	from up close, closely
+in via di	in the process of
+gridare allo scandalo	to protest loudly, to be outraged
+fin troppo	far too, all too
+a cielo aperto	in the open air
+in pieno	fully, completely
+a cavallo	on horseback
+a portata di mano	within reach, handy
+di andata	outward, one-way (of a journey)
+andare in scena	to be performed
+entrare in scena	to come on stage, to appear
+a vista	at sight
+in sicurezza	safely
+buon lavoro	have a good day at work
+a vicenda	each other
+alla salute	cheers, to your health
+in salvo	to safety, safe
+a dire il vero	to tell the truth
+allo stato brado	in the wild, untamed
+saltare in aria	to blow up, to explode
+in parole povere	in plain words
+non a caso	not by chance
+secondo me	in my opinion
+ad alto livello	at a high level
+in sintonia	in tune, in harmony
+da vendere	for sale; to spare, plenty of
+a cuore	at heart (stare a cuore: to matter to somebody)
+a dismisura	far too much, without limit
+a testa	each, per person
+in fondo	at the bottom, at the end; deep down, after all
+in capo a	within (a time)
+da brivido	thrilling, scary
+alle spalle di	behind (somebody's back)
+in definitiva	in the end, all things considered
+di pari passo	hand in hand, at the same pace
+in ritardo	late
+alla larga	away, at a distance (stare alla larga da: to keep away from)
+alla luce del sole	in broad daylight; openly
+alla luce di	in the light of
+di solito	usually
+per caso	by chance (per caso conosci Tom?: do you happen to know Tom?)
+per un soffio	by a hair's breadth, only just
+fare spallucce	to shrug your shoulders
+alzare le spalle	to shrug your shoulders

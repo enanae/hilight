@@ -31,6 +31,15 @@ const RULES: readonly Rule[] = [
     still: [],
   },
   {
+    rule: 'what a book is called (titleOf, shownTitle, titleNow)',
+    home: 'src/app/book-titles.ts',
+    // A title the reader sees: in a tag, or put into a sentence.
+    decides: /[{(,]\s*(?:sitting|ahead\.book|row)\.(?:title|book)\}|\$\{(?:sitting|book|ahead\.book)\.title\}|\btitles\.value\[/,
+    still: [],
+    // The books on the shelf, which are renamed there (renameShelfBook), and the title written into a pasted text's file.
+    notAbout: ['src/import/pasted-text.ts', 'src/app/components/RunningHead.tsx', 'src/app/components/HomeBooks.tsx'],
+  },
+  {
     rule: 'how wide a phone or a computer is',
     home: 'src/screen-size.ts',
     decides: /innerWidth\s*(?:<=?|>=?)|\((?:min|max)-(?:width|height):\s*[\d.]+(?:px|rem)\)/,
@@ -41,6 +50,15 @@ const RULES: readonly Rule[] = [
     home: 'src/app/components/DeleteButton.tsx',
     decides: /\bbtn-danger\b/,
     still: ['src/app/components/settings/parts.tsx'],
+  },
+  {
+    rule: 'how the words of a wait are shown (WaitWords)',
+    home: 'src/app/components/WaitWords.tsx',
+    decides: /\bhl-wait-words\b|<(p|span)[^>]*>(Looking (up|for|through)|Translating|Finding the|Loading the|Counting the)\b|[?:] '(Looking up|Translating|Finding the|Counting the)\b/,
+    // A chapter's end is in the book's own page, which has its own styles.
+    still: ['src/app/chapter-end.tsx'],
+    // Words for a screen reader over grey lines, a button's own words, and words that are handed to WaitWords.
+    notAbout: ['src/app/components/practice/card-parts.tsx', 'src/app/components/word-panel/LowLine.tsx', 'src/app/components/word-panel/use-phrase-definition.tsx'],
   },
   {
     rule: 'how much of the story is read, up to the reader’s place',
@@ -77,7 +95,7 @@ const RULES: readonly Rule[] = [
   {
     rule: 'what a place is called, on a button or over the place',
     home: 'src/app/place-names.ts',
-    decides: /\b(?:name|label|title|settings|help): '(?:Vocabulary|Practice|Sort words|Text|Contents|Reading log|Backups|Settings|Help|Home)'|\b(?:title|aria-label)="(?:Vocabulary|Practice|Sort words|Text|Contents|Reading log|Backups|Settings|Help|Home)"|>(?:Vocabulary|Practice|Sort words|Text|Contents|Reading log|Backups|Settings|Help|Home)</,
+    decides: /\b(?:name|label|title|settings|help): '(?:Vocabulary|Practice|Sort words|Text|Word panel|Contents|Reading log|Backups|Settings|Help|Home)'|\b(?:title|aria-label)="(?:Vocabulary|Practice|Sort words|Text|Word panel|Contents|Reading log|Backups|Settings|Help|Home)"|>(?:Vocabulary|Practice|Sort words|Text|Word panel|Contents|Reading log|Backups|Settings|Help|Home)</,
     still: [],
   },
   {

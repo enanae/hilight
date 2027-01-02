@@ -333,20 +333,15 @@ async function languageParadigmsInSlices(language: string, text: string): Promis
   return withCompoundHeads(language, withLastVerbs(language, await parseParadigmsInSlices(text)));
 }
 
-const loaded = new Map<string, ParadigmTable>();
 const tables = siteLists(
   (language) => `forms/paradigms.${language}.txt.gz`,
-  async (text, language) => {
-    const table = await languageParadigmsInSlices(language, text);
-    loaded.set(language, table);
-    return table;
-  },
+  (text, language) => languageParadigmsInSlices(language, text),
 );
 
 /** The language's tables if they have been fetched already, else null: for a line drawn at once, that cannot wait. */
 export function loadedParadigms(tag: string): ParadigmTable | null {
   const language = paradigmLanguage(tag);
-  return language ? (loaded.get(language) ?? null) : null;
+  return language ? tables.held(language) : null;
 }
 
 /** The language's tables, fetched once; null when it has none or the file could not be fetched (tried again next time). */

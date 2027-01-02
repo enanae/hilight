@@ -81,9 +81,9 @@ const TIME_SPENT = /^(?:暑假|寒假|假期|春节|春節|圣诞|聖誕|生日|
 /** After 那 these make it "that": 那一天, 那個人; before a new clause it is "then". */
 const AFTER_THAT = /^(?:一?[天個个年些次種种位隻只條条]|時|时|裡|里)/u;
 
-/** Before 該 when it is "should" and points to nothing: 自己該, 不知道該; and after it: 該怎麼辦, 該回家了. */
-const BEFORE_SHOULD = new Set([...'己道']);
+/** After 該 these make it "should": 該怎麼辦, 該回家了. */
 const AFTER_SHOULD = new Set([...'怎如回去做拿有是不']);
+
 /** After 總 or 总 these make it "always": 總有一天, 總是; before a noun it is "total, chief" (總統, 总降雨量). */
 const AFTER_ALWAYS = new Set([...'有是在会會能得要想不觉覺喜爱愛说說归歸']);
 
@@ -92,8 +92,6 @@ const BEFORE_NOT = new Set([...'不沒没非未無无']);
 
 /** What one learns to do: 會說中文 "can speak Chinese", 會游泳 "can swim"; elsewhere 會 is mostly "will". */
 const LEARNED_SKILL = /^(?:[说說讲講写寫][\p{Script=Han}]{0,2}[语語文话話字]|游泳|开车|開車|做饭|做飯|做菜|煮|唱歌|跳舞|骑|騎|弹|彈|用电脑|用電腦)/u;
-/** Before these 會 is "to know how to": 我學會了, 我很會. */
-const isLearnedSkill = (last: string, after: string): boolean => LEARNED_SKILL.test(after) || '很最真'.includes(last || ' ');
 
 /** Someone, then how much: 給我一杯茶 "give me a cup of tea"; 給我打電話 is "for me, to me". */
 const GIVES_SOMEONE = /^(?:[我你您他她它][们們]?|大家)(?:[一两兩三几幾点點些\d]|$|[\p{P}])/u;
@@ -101,6 +99,7 @@ const GIVES_SOMEONE = /^(?:[我你您他她它][们們]?|大家)(?:[一两兩三
 const WAITS = /^(?:一下|一会|一會|[我你您他她它](?!们|們)|到|待|着|著|了|不)/u;
 /** What stands before a new sentence or clause, not before the next thing in a list, nor a space after a foreign name. */
 const STARTS_SENTENCE = /^$|[，。！？：“「]/u;
+
 /** Paper and flat things after 張 with no number: 拍張照片 "take a photo", 買張票. */
 const FLAT_THING = /^(?:照片|相片|票|纸|紙|桌|椅|床|图|圖|画|畫|脸|臉|卡|地图|地圖|支票)/u;
 
@@ -136,7 +135,7 @@ export function chineseClassInContext(word: string, before: string, after: strin
       return AFTER_THAT.test(after) ? 'pronoun' : contentClass(word, before, last, after);
     case '该':
     case '該':
-      return SUBJECT_OR_ADVERB.has(last) || BEFORE_SHOULD.has(last) || AFTER_SHOULD.has(next) ? 'auxiliary' : 'determiner';
+      return SUBJECT_OR_ADVERB.has(last) || AFTER_SHOULD.has(next) ? 'auxiliary' : 'determiner';
     case '总':
     case '總':
       return AFTER_ALWAYS.has(next) || SUBJECT_OR_ADVERB.has(last) ? 'adverb' : 'adjective';
@@ -146,13 +145,13 @@ export function chineseClassInContext(word: string, before: string, after: strin
       return contentClass(word, before, last, after);
     case '会':
     case '會':
-      if (isLearnedSkill(last, after)) return 'verb';
+      if (LEARNED_SKILL.test(after)) return 'verb';
       return contentClass(word, before, last, after) === 'verb' ? 'auxiliary' : contentClass(word, before, last, after);
     case '给':
     case '給':
       return GIVES_SOMEONE.test(after) ? 'verb' : contentClass(word, before, last, after);
     case '等':
-      return WAITS.test(after) || (STARTS_SENTENCE.test(last) && !CLAUSE_EDGE.test(next)) ? 'verb' : contentClass(word, before, last, after);
+      return WAITS.test(after) || STARTS_SENTENCE.test(last) ? 'verb' : contentClass(word, before, last, after);
     case '张':
     case '張':
       return !startsClause && FLAT_THING.test(after) ? 'classifier' : contentClass(word, before, last, after);

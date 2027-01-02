@@ -15,11 +15,13 @@ import { pausedRun } from '../practice/paused';
 import { answeredToday, dueParts, type PracticeRecord } from '../practice/schedule';
 import { PHRASE_PRACTICE_KEY, practiceLoaded, records } from '../practice/store';
 import type { Level } from '../types';
+import { ignoredIn } from '../vocab/ignored-words';
 import { vocabulary } from '../vocab/vocabulary';
 import { formatCount } from './format';
-import { ROUND_SIZE } from './practice-round';
+import { practiseLabel, ROUND_SIZE } from './practice-round';
 import { levels } from './state';
-import { isPractised, phraseItem, practisedStarts } from './warm-up';
+import { phraseItem } from '../practice/items';
+import { isPractised, practisedStarts } from './warm-up';
 
 /** Whether words at a stored level are practised, as the levels and Practice's settings are now. */
 function practisedNow(): (level: Level) => boolean {
@@ -64,8 +66,9 @@ function offerOf(language: string, items: readonly string[], round: string[], no
 export function wordsToPractise(language: string, words: Iterable<string>, now = Date.now()): PracticeOffer {
   if (!practiceLoaded.value) return NOTHING;
   const practised = practisedNow();
+  const ignored = ignoredIn(language);
   const saved = new Set<string>();
-  for (const word of words) if (practised(vocabulary.level(language, word))) saved.add(vocabulary.levelWord(language, word));
+  for (const word of words) if (!ignored(word) && practised(vocabulary.level(language, word))) saved.add(vocabulary.levelWord(language, word));
   const kept = records(language);
   const items = [...saved];
   return offerOf(language, items, roundFrom(items, (word) => kept[word], (word) => vocabulary.changedAt(language, word) ?? 0, now), now);
@@ -93,8 +96,7 @@ export function phrasesToPractise(language: string, ids: Iterable<string>, now =
 }
 
 /** "Practise 7 words", "Practise 1 phrase"; for the rest of a round "Practise the other 4 words", "Practise the last word". */
-export function practiseLabel({ items, leftOver }: PracticeOffer, what: 'words' | 'phrases' = 'words'): string {
-  const one = what.slice(0, -1);
-  if (leftOver) return items.length === 1 ? `Practise the last ${one}` : `Practise the other ${formatCount(items.length)} ${what}`;
-  return `Practise ${formatCount(items.length)} ${items.length === 1 ? one : what}`;
+export function offerLabel({ items, leftOver }: PracticeOffer, what: 'words' | 'phrases' = 'words'): string {
+  if (!leftOver) return practiseLabel(items);
+  return items.length === 1 ? `Practise the last ${what.slice(0, -1)}` : `Practise the other ${formatCount(items.length)} ${what}`;
 }

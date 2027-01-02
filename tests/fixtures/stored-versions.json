@@ -1,25 +1,25 @@
 {
   "CHINESE_SPLITS_VERSION": {
-    "version": 2,
+    "version": 4,
     "digests": {
-      "zh": "2ccd3360ed15"
+      "zh": "46f83aebabf9"
     }
   },
   "DEFINITIONS": {
-    "version": "wiktionary:25",
+    "version": "wiktionary:32",
     "digests": {
       "ar": "abfda29a77cc",
       "da": "2104c77a0bde",
-      "de": "946346fc95d5",
-      "en": "f6f1a3d81da5",
+      "de": "31f6adaf2c8c",
+      "en": "05a8329b5bae",
       "es": "0f892b9845e7",
       "fi": "8e5321ff3927",
       "fr": "bd1ef33e964e",
       "hi": "11881db8ac56",
       "id": "58ed4bda0b4d",
-      "it": "29e081fa0d92",
+      "it": "b03a81cc852a",
       "ja": "ae6318ec5f56",
-      "ko": "3f3f826c20c8",
+      "ko": "9740dac920b3",
       "nb": "09dbff0225f2",
       "nl": "1e4e6c379ab8",
       "pl": "ed58cfa43229",
@@ -36,7 +36,7 @@
   "IPADIC_SPLITS_VERSION": {
     "version": 5,
     "digests": {
-      "ja": "59a7aeefedc7"
+      "ja": "7d6790af2946"
     }
   },
   "KOREAN_SPLITS_VERSION": {

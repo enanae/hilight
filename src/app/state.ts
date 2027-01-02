@@ -7,8 +7,6 @@ export {
   appLanguage,
   guessLearningLanguage,
   languageName,
-  type LanguageSource,
-  chooseBookLanguage,
 } from './languages';
 export {
   fontSample,
@@ -86,6 +84,7 @@ export {
   panel,
   readingScreen,
   shownBook,
+  bookLeaving,
   verticalShown,
   rtlShown,
   wordsBeingMarked,

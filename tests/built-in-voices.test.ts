@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { builtInVoice, hasBuiltInVoices, languagesWithVoices, voiceLeftOut, voiceSites } from '../src/voice/voice-table';
-import { prepareText, readStyle } from '../src/voice/supertonic';
+import { builtInVoice, earlierVoice, hasBuiltInVoices, languagesWithVoices, voiceLeftOut, voiceSites } from '../src/voice/voice-table';
+import { prepareText, readStyle, speakerOf } from '../src/voice/supertonic';
 import table from '../src/voice/voices.json';
 
 const voice = vi.hoisted(() => ({
   stored: false,
+  /** The language is read with the voice it had before. */
+  earlier: false,
   soundOf: vi.fn(async (_text: string, _lang: string) => ({ samples: new Float32Array(4), sampleRate: 22050 })),
   readyVoice: vi.fn(async (_lang: string, _onProgress?: (fraction: number, bytes?: { received: number; total: number }) => void) => {}),
   stopPlaying: vi.fn(),
@@ -19,6 +21,8 @@ vi.mock('../src/voice/built-in-voice', () => ({
   sayAhead: voice.sayAhead,
   stopVoiceDownload: voice.stopVoiceDownload,
   voiceStored: async () => voice.stored,
+  usesEarlierVoice: () => voice.earlier,
+  voiceInUse: (lang: string) => (voice.earlier ? earlierVoice(lang) : builtInVoice(lang)),
   voiceDownloadMb: (v: { downloadMb: number }) => v.downloadMb + 34,
 }));
 vi.mock('../src/voice/play-sound', () => ({ play: voice.play, stopPlaying: voice.stopPlaying, unlockAudio: voice.unlockAudio }));
@@ -26,6 +30,7 @@ vi.mock('../src/voice/play-sound', () => ({ play: voice.play, stopPlaying: voice
 const { listen, listenAhead, readOpenedAloud } = await import('../src/app/listen');
 const { lightVisit } = await import('../src/app/crash-guard');
 const { actionToast, toasts } = await import('../src/app/state');
+const { offerNewerVoiceAgain } = await import('../src/app/voice-download');
 const { listenVoiceChoice, readsAloud } = await import('../src/sound/settings');
 
 const SITES = 'https://voices.example/one,https://voices.example/two/';
@@ -39,6 +44,8 @@ afterEach(() => {
   listenVoiceChoice.value = 'device';
   readsAloud.value = false;
   voice.stored = false;
+  voice.earlier = false;
+  for (const lang of languagesWithVoices()) offerNewerVoiceAgain(lang);
 });
 
 describe('the table of built-in voices', () => {
@@ -74,6 +81,14 @@ describe('the table of built-in voices', () => {
     expect(voiceLeftOut('nb')).toBeNull();
   });
 
+  it.each([['es', 'es_ES-davefx-medium'], ['fi', 'fi_FI-harri-medium']])('reads %s with Supertonic, and with the smaller Piper voice on an iPhone, where a reader may have it already', (lang, piper) => {
+    vi.stubEnv('VITE_VOICES', SITES);
+    expect(builtInVoice(lang)?.engine).toBe('supertonic');
+    vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', maxTouchPoints: 5 });
+    expect(builtInVoice(lang)?.id).toBe(piper);
+    expect(voiceLeftOut(lang)).toBeNull();
+  });
+
   it('has no voice for a site that is not listed', () => {
     vi.stubEnv('VITE_VOICES', 'https://voices.example/one/');
     expect(builtInVoice('nb')).not.toBeNull();
@@ -102,6 +117,13 @@ describe('Supertonic', () => {
     expect(prepareText('여우', 'ko')).toBe(`<ko>${'여우'.normalize('NFKD')}.</ko>`);
     expect(prepareText('“Ciao” — disse ', 'it')).toBe('<it>"Ciao" - disse.</it>');
     expect(prepareText('Fine!', 'it')).toBe('<it>Fine!</it>');
+  });
+
+  it('reads Finnish with the voice Ane chose, and every other language with the first', () => {
+    vi.stubEnv('VITE_VOICES', SITES);
+    expect(builtInVoice('fi')?.engine).toBe('supertonic');
+    expect(speakerOf('fi-FI')).toBe(7);
+    expect(speakerOf('ko')).toBe(0);
   });
 
   it('takes one voice of voice.bin: its two tables, after the six numbers that give their shapes', () => {
@@ -154,7 +176,7 @@ describe('Listen', () => {
     deviceWith([deviceVoice(false)]);
     await listen('reven', 'nb');
     expect(spoken).toEqual([]);
-    expect(actionToast.value?.message).toBe('This device has no Norwegian voice. You can download the Piper Norwegian voice.');
+    expect(actionToast.value?.message).toBe('There is no Norwegian voice on this device. You can download the Piper Norwegian voice.');
     expect(actionToast.value?.detail).toMatch(/^\d+ MB\. It stays on this device and works offline\.$/);
     actionToast.value!.run();
     await vi.waitFor(() => expect(voice.play).toHaveBeenCalled());
@@ -240,7 +262,7 @@ describe('Listen', () => {
     readOpenedAloud('แมว', 'th');
     expect(toasts.value).toEqual([]);
     await listen('แมว', 'th');
-    expect(toasts.value.at(-1)?.message).toBe("This device has no Thai voice, so the word can't be read aloud.");
+    expect(toasts.value.at(-1)?.message).toBe("There is no Thai voice on this device, so the word can't be read aloud.");
     expect(spoken).toEqual([]);
   });
 
@@ -257,6 +279,23 @@ describe('Listen', () => {
     expect(voice.play).not.toHaveBeenCalled();
   });
 
+  it('asks a voice that failed once more, and then reads with the voice of the device', async () => {
+    deviceWith([deviceVoice(true)]);
+    listenVoiceChoice.value = 'hilight';
+    voice.stored = true;
+    const fail = async () => {
+      throw new Error('The voice was put to sleep');
+    };
+    voice.soundOf.mockImplementationOnce(fail);
+    await listen('ulv', 'nb');
+    expect(voice.play).toHaveBeenCalledTimes(1);
+    expect(toasts.value).toEqual([]);
+    voice.soundOf.mockImplementationOnce(fail).mockImplementationOnce(fail);
+    await listen('hare', 'nb');
+    expect(voice.play).toHaveBeenCalledTimes(1);
+    expect(spoken).toEqual(['hare']);
+  });
+
   it("goes back to the device's online voice, and does not ask again, when the reader says no", async () => {
     deviceWith([deviceVoice(false)]);
     await listen('reven', 'nb');
@@ -266,6 +305,48 @@ describe('Listen', () => {
     await listen('hare', 'nb');
     expect(actionToast.value).toBeNull();
     expect(spoken).toEqual(['reven', 'hare']);
+  });
+
+  describe('for a reader who has the Piper voice that Supertonic replaced', () => {
+    beforeEach(() => {
+      deviceWith([]);
+      voice.stored = true;
+      voice.earlier = true;
+    });
+    /** Listen to a word, and what is offered then; the message is gone before the next word. */
+    async function offeredAt(word: string, lang: string): Promise<string | null> {
+      actionToast.value = null;
+      await listen(word, lang);
+      const shown = actionToast.peek() as { message: string } | null;
+      expect(voice.soundOf).toHaveBeenLastCalledWith(word, lang);
+      expect(voice.play).toHaveBeenCalled();
+      return shown?.message ?? null;
+    }
+
+    it.each([['es', 'Spanish'], ['fi', 'Finnish']])('reads the word with it, and offers the newer voice once (%s)', async (lang, name) => {
+      expect(await offeredAt('a', lang)).toBe(`The Supertonic ${name} voice is easier to understand than the Piper ${name} voice you have now.`);
+      expect(await offeredAt('b', lang)).toBeNull();
+    });
+
+    it('never asks again after a no, until the voice is chosen in Settings', async () => {
+      await listen('a', 'es');
+      actionToast.value!.dismissed!();
+      expect(localStorage.getItem('hilight-kept-voices')).toBe('es');
+      expect(await offeredAt('b', 'es')).toBeNull();
+      offerNewerVoiceAgain('es');
+      expect(await offeredAt('c', 'es')).not.toBeNull();
+    });
+
+    it('asks nothing while the device is offline', async () => {
+      vi.stubGlobal('navigator', { ...navigator, onLine: false });
+      expect(await offeredAt('a', 'es')).toBeNull();
+    });
+
+    it('downloads the newer voice when the reader says yes', async () => {
+      await listen('a', 'es');
+      actionToast.value!.run();
+      await vi.waitFor(() => expect(voice.readyVoice).toHaveBeenCalledWith('es', expect.any(Function)));
+    });
   });
 
   it('asks again when the voice is chosen in Settings, also after No thanks', async () => {
@@ -317,5 +398,12 @@ describe('Listen', () => {
     readsAloud.value = true;
     readOpenedAloud('räv', 'sv');
     await vi.waitFor(() => expect(spoken).toEqual(['räv']));
+  });
+
+  it('makes the sound of an opened word ready, for a reader who may press Listen', () => {
+    deviceWith([]);
+    readOpenedAloud('kettu', 'fi');
+    expect(voice.sayAhead).toHaveBeenCalledWith(['kettu'], 'fi');
+    expect(voice.play).not.toHaveBeenCalled();
   });
 });

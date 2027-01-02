@@ -66,7 +66,8 @@ for … siden	ago (for to år siden: two years ago)	for …3 siden
 både … og	both … and	både …,6 og
 enten … eller	either … or	enten …,8 eller
 verken … eller	neither … nor	verken|hverken …,6 eller
-for å + verb	to, in order to (jeg leser for å lære: I read to learn)	for å @VERB
+for å + verb	to, in order to; for (doing), of (doing) after a word such as thank, blame or afraid (jeg leser for å lære: I read to learn)	for å @VERB
+for å ha + participle	for having done something (takk for å ha hjulpet: thank you for having helped)	for å ha @PART
 #
 # B1
 hvis … så	if … then (hvis det regner, så blir vi hjemme: if it rains, we stay at home)	hvis …,10 så
@@ -85,7 +86,7 @@ modal + ha + participle	could have, may have, must have done (det kan ha vært: 
 # C1
 hvor … enn	however … (hvor vanskelig det enn er: however hard it is)	hvor …4 enn
 hva … angår	as for, as far as … is concerned (hva meg angår: as for me)	hva …3 angår|angikk|gjelder
-ikke … men	not … but (ikke i dag, men i morgen: not today but tomorrow)	ikke …,8 men >!også
+ikke … men	not one thing but another (ikke i dag, men i morgen: not today but tomorrow)	ikke …,8 men >!også|!jeg|!du|!han|!hun|!det|!den|!de|!vi|!dere|!man|!her|!der|!nå|!da|!så|!hvis|!når
 ved å + verb	by doing (ved å øve: by practising)	ved å @VERB
 dels … dels	partly … partly	dels …,8 dels
 det gjelder å	the thing is to, you have to (det gjelder å være rask: the thing is to be quick)	det gjelder|gjaldt å

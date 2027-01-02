@@ -677,7 +677,6 @@ ytre	Verb	to express, to say
 ønske	Noun	wish
 ønske	Verb	to want, to wish
 øyeblikkelig	immediately
-stå	to stand
 stede	Noun	place
 innstilling	Noun	attitude; recommendation
 ca	Adverb	about, approximately
@@ -711,3 +710,6 @@ halsbånd	Noun	necklace; collar
 spyd	Noun	spear; skewer
 bol	Noun	nest, hive
 teppe	Noun	blanket; carpet, rug
+holde	Verb	to hold; to keep
+slutt	Noun	end, ending
+stå	Verb	to stand; to be (in a place)

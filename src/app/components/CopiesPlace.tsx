@@ -11,7 +11,7 @@ import type { Clash } from '../../vocab/newer-wins';
 import { levelOrder } from '../../vocab/vocabulary';
 import { PickOne } from './PickOne';
 import { backupNotes } from '../backup-settings';
-import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
+import { changesSinceBackup, copySavedVersion, lastCopySaved, savedChanges } from '../backup-tally';
 import { aboutBackups, riskClues, sinceLastBackup, whereWordsAre } from '../backup-risk';
 import { COPY_MESSAGE, copyQuestion, openCopyFile } from '../copies';
 import { deviceHere, sendsCopies, withArticle } from '../../device-kind';
@@ -19,10 +19,11 @@ import { formatCount, joinAnd } from '../format';
 import { pressWord } from '../input-modality';
 import { languageName, levels, modal, openSettingsAt, vocabularyVersion } from '../state';
 import { Modal } from './Modal';
+import { FrameSlot } from './frame/FrameSlot';
 import { PlacedMessage } from './PlacedMessage';
 import { knownName, levelName, RecentChanges } from './copies/RecentChanges';
 import { MoveSteps, moveButtonName } from './copies/MoveSteps';
-import { namesOf } from '../../vocab/word-count';
+import { ignoredIn } from '../../vocab/ignored-words';
 import { UpdateCopiesSection } from './copies/UpdateCopies';
 import { dayAndTime, shortDay } from '../day-text';
 import { BookSection } from './settings/parts';
@@ -66,9 +67,11 @@ function CopiesMain(): JSX.Element {
         <p class="copies-last">{lastCopyLine()}</p>
         <p class="ink-note">{aboutBackups(riskClues(), lastCopySaved() !== undefined && changesSinceBackup() === 0)}</p>
         <div class="copies-actions">
-          <button type="button" class="btn btn-primary" onClick={save}>
-            Back up now
-          </button>
+          <FrameSlot name="last-start">
+            <button type="button" class="btn btn-primary" onClick={save}>
+              Back up now
+            </button>
+          </FrameSlot>
           <button type="button" class="btn btn-secondary" onClick={() => input.current?.click()}>
             Restore from backup
           </button>
@@ -120,7 +123,7 @@ function holdsText(): string {
 function lastCopyLine(): string {
   const saved = lastCopySaved();
   if (saved === undefined) return `You have no backup yet. ${whereWordsAre(riskClues())}`;
-  return `Your last backup was on ${dayAndTime(saved)}. ${sinceLastBackup(changesSinceBackup())}`;
+  return `Your last backup was on ${dayAndTime(saved)}. ${sinceLastBackup(savedChanges())}`;
 }
 
 // ─── Opening a copy (story KW3) ───────────────────────────────────────
@@ -132,6 +135,7 @@ type LanguagePicks = ReadonlyMap<string, ReadonlyMap<string, 'copy' | 'here'>>;
 
 function CopyQuestion({ preview, answer, replaceFirst = false }: { preview: CopyPreview; answer(open: CopyAnswer | null): void; replaceFirst?: boolean }): JSX.Element {
   const [picks, setPicks] = useState<LanguagePicks>(new Map());
+  const [keepSettings, setKeepSettings] = useState(false);
   // Replace asks first (KW9): which language, when the backup holds several, then the numbers. A copy kept before an
   // update opens at that question: Add keeps the newer change of each word, so it could not undo what an update did.
   const replaceAt = (): string | 'which' => (preview.languages.length === 1 ? preview.languages[0]!.language : 'which');
@@ -149,7 +153,7 @@ function CopyQuestion({ preview, answer, replaceFirst = false }: { preview: Copy
     preview.booksNew && count(preview.booksNew, 'book', 'books'),
   ].filter((part): part is string => Boolean(part));
   const nothingNewer = noWordNewer && extras.length === 0;
-  const add = () => answer({ kind: 'add', picks });
+  const add = () => answer({ kind: 'add', picks, keepSettings });
   const pick = (language: string, word: string, side: 'copy' | 'here') => {
     const next = new Map(picks);
     next.set(language, new Map(picks.get(language)).set(word, side));
@@ -181,6 +185,7 @@ function CopyQuestion({ preview, answer, replaceFirst = false }: { preview: Copy
         </p>
       )}
       <p class="try-hint">Where a word differs, the newer change is kept. Notes from both are kept.</p>
+      {preview.settingsChange && <SettingsQuestion names={preview.settingsChange} keep={keepSettings} onPick={setKeepSettings} />}
       {/* A backup with nothing newer makes keeping the words as they are the main answer (step 1 walk, Priya). */}
       <div class="copies-actions">
         {nothingNewer ? (
@@ -208,7 +213,6 @@ function CopyQuestion({ preview, answer, replaceFirst = false }: { preview: Copy
           </button>
         )}
       </div>
-      {preview.settingsChange && <p class="try-hint copies-settings-change">{settingsChangeText(preview.settingsChange)}</p>}
     </div>
   );
 }
@@ -216,10 +220,28 @@ function CopyQuestion({ preview, answer, replaceFirst = false }: { preview: Copy
 /** Settings named before Add changes them; more than this are counted (D-054: one short line). */
 const SETTINGS_NAMED = 3;
 
-/** "These settings will change to match the backup: text size and colours." Only those with another value here (D-054). */
+/** Whether the settings change with the words: on a new device they should, and a reader who wants only the words keeps their own. */
+function SettingsQuestion({ names, keep, onPick }: { names: readonly string[]; keep: boolean; onPick(keep: boolean): void }): JSX.Element {
+  return (
+    <div class="copies-settings">
+      <p class="copies-settings-change" id="copies-settings-change">{settingsChangeText(names)}</p>
+      <PickOne
+        labelledBy="copies-settings-change"
+        options={[
+          { value: false, label: 'Match the backup' },
+          { value: true, label: 'Keep my settings' },
+        ]}
+        value={keep}
+        onChange={onPick}
+      />
+    </div>
+  );
+}
+
+/** "These settings are different in the backup: text size and colours." Only those with another value here (D-054). */
 export function settingsChangeText(names: readonly string[]): string {
   const named = names.length <= SETTINGS_NAMED + 1 ? [...names] : [...names.slice(0, SETTINGS_NAMED), `${formatCount(names.length - SETTINGS_NAMED)} more`];
-  return `These settings will change to match the backup: ${joinAnd(named)}.`;
+  return `${names.length === 1 ? 'This setting is' : 'These settings are'} different in the backup: ${joinAnd(named)}.`;
 }
 
 /** What the file is called: an older word list holds words only, and is not called a backup. */
@@ -232,7 +254,7 @@ export function withLanguagePicks(lang: LanguagePreview, picks: ReadonlyMap<stri
   if (!picks || picks.size === 0) return lang;
   const known = levels.value.at(-1)!.id;
   let { newer, keptHere, knownAfter } = lang;
-  const names = namesOf(lang.language);
+  const ignored = ignoredIn(lang.language);
   for (const clash of lang.clashes) {
     const side = picks.get(clash.word);
     if (side === undefined || side === clash.kept) continue;
@@ -245,8 +267,8 @@ export function withLanguagePicks(lang: LanguagePreview, picks: ReadonlyMap<stri
       newer++;
       keptHere--;
     }
-    // Known is counted in words, names left out, as previewCopy counts it (rule 8): a clash is one word, under its key.
-    if (names?.has(clash.word)) continue;
+    // Known is counted in words, ignored words left out, as previewCopy counts it (rule 8): a clash is one word, under its key.
+    if (ignored(clash.word)) continue;
     if (from === known && to !== known) knownAfter--;
     else if (from !== known && to === known) knownAfter++;
   }

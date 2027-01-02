@@ -29,6 +29,12 @@
         }
       ]
     },
+    "niña": { "es": [{ "partOfSpeech": "Noun", "language": "Spanish", "definitions": [{ "definition": "girl", "examples": [] }] }] },
+    "niño": { "es": [{ "partOfSpeech": "Noun", "language": "Spanish", "definitions": [{ "definition": "boy", "examples": [] }] }] },
+    "mich": { "de": [{ "partOfSpeech": "Pronoun", "language": "German", "definitions": [{ "definition": "me", "examples": [] }] }] },
+    "свої": {"uk": [{"partOfSpeech": "Pronoun", "language": "Ukrainian", "definitions": [{"definition": "<span class=\"form-of-definition use-with-mention\"><a href=\"/wiki/Appendix:Glossary#nominative_case\">nominative</a>/<a href=\"/wiki/Appendix:Glossary#vocative_case\">vocative</a> plural of <span class=\"form-of-definition-link\"><i class=\"Cyrl mention\" lang=\"uk\"><a href=\"/wiki/%D1%81%D0%B2%D1%96%D0%B9#Ukrainian\" title=\"свій\">свій</a></i></span></span>", "examples": []}]}]},
+    "свій": { "uk": [{ "partOfSpeech": "Pronoun", "language": "Ukrainian", "definitions": [{ "definition": "one's, my, his, her, its, our, your, their", "examples": [] }] }] },
+    "меня": { "ru": [{ "partOfSpeech": "Pronoun", "language": "Russian", "definitions": [{ "definition": "genitive/accusative of <a href=\"/wiki/%D1%8F#Russian\" title=\"я\">я</a>: me", "examples": [] }] }] },
     "casa": {
       "es": [
         {

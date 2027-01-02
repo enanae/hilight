@@ -33,3 +33,8 @@ export function verbParts(data: FamilyData, word: string): VerbParts | null {
     yourself: without ? `-${whole.slice(without.length)}` : null,
   };
 }
+
+/** The same in plain text, without what each piece means: "ви- + пити", "form of брати". */
+export function verbPartsText(parts: VerbParts): string {
+  return parts.kind === 'form of' ? `form of ${parts.verb}` : [parts.prefix, parts.verb, parts.yourself].filter(Boolean).join(' + ');
+}

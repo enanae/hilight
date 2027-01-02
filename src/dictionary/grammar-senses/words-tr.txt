@@ -338,8 +338,8 @@ alışılmadık	Adjective	unusual
 haldeydi	Noun	state, condition
 halim	Noun	state, condition
 halim	Adjective	gentle, mild (character)
-yemek	Noun	food, meal
 yemek	Verb	to eat
+yemek	Noun	food, meal
 ayına	Noun	month
 ayından	Noun	month
 değişimin	Noun	change
@@ -570,3 +570,20 @@ bakmış	Verb	he, she or it looked
 karşılığında	Postposition	in return for, in exchange for
 örneğin	Adverb	for example
 olgun	Adjective	ripe; mature
+gerek	Adjective	necessary, needed (yapmam gerek: I need to do it)
+üzgünüm	Adjective	I am sorry; I am sad
+gerçeği	Noun	the truth; reality
+kendimi	Pronoun	myself
+kendim	Pronoun	myself
+kendin	Pronoun	yourself
+elinden	Noun	from the hand (elinden geleni yapmak: to do your best)
+elimden	Noun	from my hand (elimden geleni yaptım: I did my best)
+ikimiz	Pronoun	both of us, the two of us
+varsa	Verb	if there is, if there are; if you have
+sence	Adverb	in your opinion, do you think
+anlama	Noun	understanding
+biridir	Pronoun	is one of
+hepiniz	Pronoun	all of you
+dair	Postposition	about, concerning
+yerine	Postposition	instead of; to the place
+ziyade	Adverb	rather, more (bundan ziyade: rather than this)

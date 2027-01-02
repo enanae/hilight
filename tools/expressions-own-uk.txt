@@ -15,7 +15,6 @@
 все добре	everything is fine
 дуже приємно	nice to meet you
 щиро дякую	thank you very much
-немає за що	you're welcome, don't mention it
 прошу пробачення	I beg your pardon, I am sorry
 на жаль	unfortunately
 на щастя	luckily, fortunately
@@ -94,7 +93,6 @@
 нічого собі	wow! well, well!
 ще б пак	of course! I should think so!
 отож-бо й воно	that is just it
-що ж	well then
 ну що ж	well then
 та ну	oh, come on; really?
 оце так	wow, now that is something
@@ -112,7 +110,7 @@
 не раз	more than once
 не варто	it is not worth it, you should not
 має бути	should be, must be
-може бути	maybe; can be
+може бути	may be, can be; maybe
 без сумніву	without doubt
 поза сумнівом	beyond doubt
 звичайно ж	of course
@@ -270,7 +268,7 @@
 не переживай	don't worry
 нічого страшного	it's all right, no harm done
 усе одно	all the same; it makes no difference
-все одно	all the same; it makes no difference
+все одно	anyway, all the same; it makes no difference (мені все одно: I don't care)
 мені байдуже	I don't care
 все ж	still, all the same
 все ж таки	still, all the same
@@ -425,7 +423,7 @@
 завдяки тому що	thanks to the fact that
 замість того щоб	instead of
 всього лише	only, just
-більше не	no longer
+більше не	no longer, not any more; never again
 з тим самим	with the same
 з метою	in order to, for the purpose of
 із тим самим	with the same
@@ -433,3 +431,56 @@
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 тримати себе в руках	to control yourself, to stay calm
 до кінця	to the end; completely
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+що ж	well then; what (що ж робити: what is to be done)
+що ж до	as for, as regards
+то є	^ that is, in other words
+немає за що	^ you're welcome, don't mention it
+у минулому році	last year
+в минулому році	last year
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+не можна	must not, it is not allowed; cannot
+поки що	for now, so far
+хоча би	at least
+точка зору	point of view
+позбавлення волі	imprisonment
+глухий кут	dead end
+здоровий глузд	common sense
+між іншим	by the way
+засоби масової інформації	the media
+воєнний стан	martial law
+заробітна плата	wages, pay
+особовий склад	personnel
+зараз же	at once
+двоюрідний брат	cousin (a man or boy)
+двоюрідна сестра	cousin (a woman or girl)
+державна зрада	treason
+наручний годинник	wristwatch
+навколишнє середовище	environment, nature
+по батькові	patronymic, the name taken from the name of the father
+так собі	so-so, not very good
+дитячий садок	nursery school, kindergarten
+медовий місяць	honeymoon
+сільське господарство	farming, agriculture
+крапка з комою	semicolon
+один до одного	to each other
+один від одного	from each other
+один на одного	at each other, on each other
+той самий	the same
+знову і знову	again and again
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+героям слава	^ glory to the heroes (said by Ukrainians in answer to glory to Ukraine)
+менше з тим	never mind that, anyway
+у свинячий голос	far too late
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+незважаючи на	in spite of, despite
+не на жарт	seriously, in earnest
+знизувати плечима	to shrug your shoulders
+з боку	from, on the part of; from the side
+у нормі	all right, fine
+в нормі	all right, fine
+дати спокій	to leave somebody alone
+бути в змозі	to be able to
+складати присягу	to take an oath
+скласти присягу	to take an oath
+про те	about the fact (про те, що: about the fact that)

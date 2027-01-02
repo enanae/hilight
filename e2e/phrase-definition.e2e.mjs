@@ -6,6 +6,7 @@
  * Get it and "All | No translation"; Practice gives a phrase with none the sentence with a gap.
  */
 import assert from 'node:assert/strict';
+import { frames } from './lib/drawn-frames.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
@@ -82,13 +83,22 @@ async function pickLevel(page, name) {
   await page.clickButton(name, { within: '.hl-popup .level-band', partial: true });
 }
 
+/** A press aimed at Translate the sentence began a download, since Download took its place a moment later. */
+export async function phoneButtonsOfAPhraseAreNotExchanged(ctx) {
+  const page = await openSpanish(ctx);
+  await page.openBook(ctx.books.spanish);
+  const first = () => [...(window.__e2e.popup()?.querySelectorAll('.word-panel-low-actions .panel-button') ?? [])].find((button) => getComputedStyle(button).visibility !== 'hidden' && !button.closest('.word-panel-low-round'))?.textContent ?? null;
+  const { seen } = await frames(page, first, () => selectPhrase(page, 'veces', 2));
+  assert.deepEqual([...new Set(seen.filter(Boolean))], ['Download'], 'the first button of the row is Download from the start');
+}
+
 export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
   const page = await openSpanish(ctx);
   await stayAfterALevel(page);
   await page.openBook(ctx.books.spanish);
   await selectPhrase(page, 'veces', 2);
   const line = await lowLine(page);
-  assert.match(line, /^Download needed \(\d+ MB\)$/, 'the line says why, with the real size');
+  assert.match(line, /^Offline translation, \d+ MB$/, 'the line names what is downloaded, with the real size');
   // Whole on one line beside Ignore, on the narrowest phone (375 px), also for the other reasons and a long language
   // name: the panel keeps its height and nothing is cut.
   const fits = await page.evaluate(() => {
@@ -104,7 +114,7 @@ export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
     return { out, title: gloss.title };
   });
   assert.deepEqual(Object.values(fits.out), [true, true, true, true, true], `each fits: ${JSON.stringify(fits.out)}`);
-  assert.match(fits.title, /^There is no definition yet, because offline translation for Spanish needs a download \(\d+ MB\)\.$/, 'the whole line is kept as its title');
+  assert.match(fits.title, /^There is no definition yet\. To get one, download offline translation for Spanish \(\d+ MB\)\.$/, 'the whole line is kept as its title');
   assert.equal(await page.evaluate(() => document.body.textContent.includes('Tap for the translation')), false, '"Tap for the translation" is gone');
   // Picking a level saves it at once, and the line adds what happens next.
   await pickLevel(page, 'Learning');
@@ -118,7 +128,7 @@ export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
   page.holdRequests('hilight-translation-models/');
   const heightBefore = await page.evaluate(() => window.__e2e.popup().getBoundingClientRect().height);
   await page.clickButton('Download', { within: '.hl-popup .phrase-low-actions' });
-  // The line that said "Download needed" says how the download goes, and no second line comes under it (Ane, 18 Dec).
+  // The line that named the download says how the download goes, and no second line comes under it (Ane, 18 Dec).
   await page.waitFor(() => /^Downloading/.test(window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent ?? ''), {
     message: 'the download under way, in the line',
   });
@@ -165,7 +175,7 @@ export async function phoneLineHoldsTheDownloadThenTheTranslation(ctx) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await selectPhrase(page, 'veces', 2);
-  assert.equal(await lowLine(page), 'Download needed', 'the line names the download');
+  assert.equal(await lowLine(page), 'Offline translation', 'the line names the download');
   const heightBefore = await page.evaluate(() => window.__e2e.popup().getBoundingClientRect().height);
   await page.clickButton('Download', { within: '.hl-popup .phrase-low-actions' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent === 'Downloading: 40%', { message: 'the progress, in the line' });
@@ -181,7 +191,7 @@ export async function phoneLineHoldsTheDownloadThenTheTranslation(ctx) {
     const popup = window.__e2e.popup();
     return { text: popup.textContent, under: !!popup.querySelector('.phrase-translation .sentence-translation-text') };
   });
-  assert.equal(after.text.includes('Download needed'), false, 'nothing says a download is needed any more');
+  assert.equal(after.text.includes('Offline translation'), false, 'nothing names a download any more');
   assert.equal(after.under, false, 'the translation is not repeated under the line');
 }
 
@@ -414,13 +424,13 @@ export async function practiceGivesAGapPhraseThreePhrasesAtRecognise(ctx) {
   const card = await page.evaluate(() => ({
     blank: document.querySelector('.practice-card .practice-blank')?.getAttribute('aria-label') ?? null,
     choices: [...document.querySelectorAll('.practice-choice .practice-choice-text')].map((c) => c.textContent),
-    dot: document.querySelector('.practice-dots .practice-dot.now')?.getAttribute('data-step') ?? null,
+    task: document.querySelector('.practice-task')?.textContent ?? null,
   }));
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/practice-gap-choices.png`);
   assert.equal(card.blank, 'hidden phrase');
   assert.equal(card.choices.length, 3, JSON.stringify(card));
   assert.ok(card.choices.includes('a menudo'), JSON.stringify(card));
-  assert.equal(card.dot, '0', 'its dot shows Recognise');
+  assert.equal(card.task, 'Pick the phrase');
   await page.clickButton('a menudo', { within: '.practice-choices', partial: true });
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
   assert.equal(await page.evaluate(() => document.querySelector('.practice-card .practice-blank')), null, 'the phrase drops into the gap');

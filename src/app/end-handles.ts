@@ -13,7 +13,7 @@ import { markPhrase, phrase, phraseRange, shownPhrase, type Phrase } from './phr
 import { phraseStore, type SavedPhrase } from '../phrases/store';
 import { statusId, takeOverSavedPhrase } from './components/PhraseSheet';
 import { defineWord, openFinishedPhrase } from './open-word';
-import { pressedWordSpan } from './pressed-word';
+import { endOfFill, pressedWordSpan } from './pressed-word';
 import { definition, language } from './state';
 import { tipDone } from './tips';
 
@@ -71,7 +71,8 @@ function showHandles(): void {
   // A drag under way keeps its handles; it shows the right ones when it is let go.
   if (dragging) return;
   const ends = handleEnds();
-  if (ends) showEndHandles(ends.first, ends.last, { onDrag, onDrop });
+  // At one word they stand where its fill ends, which is after its particles.
+  if (ends) showEndHandles(ends.first, (shownPhrase() ? null : endOfFill()) ?? ends.last, { onDrag, onDrop });
   else hideEndHandles();
 }
 

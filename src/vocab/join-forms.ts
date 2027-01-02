@@ -158,14 +158,15 @@ export function followForms({ forms, memory, unsaved, consolidate, readInFlight,
   }
 
   /** Dictionary forms became known: levels of those printed forms move, and the forms on the page take their word's level. */
-  function formsLearned(language: string, learned: readonly string[]): void {
+  function formsLearned(language: string, learned: readonly string[], reread: boolean): void {
     const words = loaded.get(language);
     if (!words || unread.has(language) || readInFlight(language) !== undefined) return;
-    // What each word showed before: its own row, as it had none followed before (a changed form is rare and not told apart).
+    // What each word showed before: its own row, as it had none followed before. Words the reader now reads as another
+    // word (forms.readAs) may have shown that of the word they followed until now, so they are always shown again.
     const before = new Map(learned.map((word) => [word, words.get(word) ?? 0]));
     const tidied = consolidate(language, words, learned);
     const changedWords = new Set(tidied?.entries.map((e) => e.word));
-    const shown = learned.filter((word) => !changedWords.has(word) && shownLevel(language, words, word) !== before.get(word));
+    const shown = learned.filter((word) => !changedWords.has(word) && (reread || shownLevel(language, words, word) !== before.get(word)));
     if (!tidied && shown.length === 0) return;
     if (tidied) void flush(language);
     notify({
@@ -176,5 +177,5 @@ export function followForms({ forms, memory, unsaved, consolidate, readInFlight,
     });
   }
 
-  forms?.subscribe((language, learned, all) => (all ? formsChangedAll(language) : formsLearned(language, learned)));
+  forms?.subscribe((language, learned, all, reread = false) => (all ? formsChangedAll(language) : formsLearned(language, learned, reread)));
 }

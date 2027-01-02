@@ -35,7 +35,7 @@ export function parseGrammarSenses(text: string): ReadonlyMap<string, Definition
   return found;
 }
 
-/** Arabic, Danish, German, Spanish, Finnish, French, Hindi, Indonesian, Italian, Norwegian, Dutch, Polish, Portuguese, Russian, Swedish, Thai, Turkish, Ukrainian, Vietnamese and Chinese have a second file, of common words that are not grammar words: th.txt also says how Thai is split (thai-words.ts). */
+/** Every language but English has a second file, of common words that are not grammar words: th.txt also says how Thai is split (thai-words.ts). */
 const files = wordLists(import.meta.glob('./grammar-senses/*.txt', { query: '?raw', import: 'default' }), parseGrammarSenses, {
   ar: ['ar', 'words-ar'],
   da: ['da', 'words-da'],
@@ -46,6 +46,8 @@ const files = wordLists(import.meta.glob('./grammar-senses/*.txt', { query: '?ra
   hi: ['hi', 'words-hi'],
   id: ['id', 'words-id'],
   it: ['it', 'words-it'],
+  ja: ['ja', 'words-ja'],
+  ko: ['ko', 'words-ko'],
   nb: ['nb', 'words-nb'],
   nl: ['nl', 'words-nl'],
   th: ['th', 'words-th'],
@@ -82,6 +84,9 @@ export function grammarSensesOf(language: string, word: string): readonly Defini
 /** What و "and" or ف "so" joined before a word says, before the grammar word after it. */
 const JOINED_WORDS: Readonly<Record<string, string>> = { و: 'and', ف: 'so' };
 
+/** Whether the sense gives a verb by its dictionary form ("to achieve"), which nothing can be said before: not "and to achieve". */
+const isDictionaryForm = (sense: Definition): boolean => sense.partOfSpeech === 'Verb' && sense.text.startsWith('to ');
+
 /**
  * The senses of a grammar word with و "and" or ف "so" joined before it, each said with that word first: ومن is "and
  * from, of", ولم "and did not" (new text, 15 Dec 2026: ومن showed "who?", ولم "for what, why"). Only a word of at
@@ -92,7 +97,7 @@ function joinedSenses(senses: ReadonlyMap<string, readonly Definition[]>, word: 
   const joined = JOINED_WORDS[word.charAt(0)];
   const rest = word.slice(1);
   const after = joined !== undefined && [...rest].length >= 2 ? (senses.get(rest) ?? senses.get(shortSpelling(rest) ?? '')) : undefined;
-  return after ? after.map((sense) => ({ ...sense, text: `${joined} ${sense.text}` })) : null;
+  return after ? after.map((sense) => (isDictionaryForm(sense) ? sense : { ...sense, text: `${joined} ${sense.text}` })) : null;
 }
 
 /**
@@ -139,8 +144,10 @@ export function ownEntryWithoutPage(language: string, word: string): DictionaryE
   return { word, phonetic: '', definitions, ...(lemma !== undefined && { lemma }) };
 }
 
+/** A verb that adds to the verb before it (Hindi सो गया, hindi-second-verb.ts): the dictionary lists it as a verb. */
+const SECOND_VERB = 'helping verb';
 /** Word classes whose inflected forms a reader learns as forms of their dictionary form: a verb's. */
-const INFLECTED_CLASSES = new Set(['verb', 'auxiliary']);
+const INFLECTED_CLASSES = new Set(['verb', 'auxiliary', SECOND_VERB]);
 const isInflected = (sense: Definition): boolean => INFLECTED_CLASSES.has(sense.partOfSpeech.toLowerCase());
 
 /**
@@ -151,7 +158,8 @@ const isInflected = (sense: Definition): boolean => INFLECTED_CLASSES.has(sense.
  */
 function dictionaryFormIn(entry: DictionaryEntry, partOfSpeech: string): string | undefined {
   if (!INFLECTED_CLASSES.has(partOfSpeech.toLowerCase())) return undefined;
-  const sameClass = (definition: Definition) => definition.partOfSpeech.toLowerCase() === partOfSpeech.toLowerCase();
+  const listedAs = partOfSpeech.toLowerCase() === SECOND_VERB ? 'verb' : partOfSpeech.toLowerCase();
+  const sameClass = (definition: Definition) => definition.partOfSpeech.toLowerCase() === listedAs;
   const formLine = entry.definitions.find((definition) => definition.formOf && sameClass(definition));
   const form = formLine?.lemma ?? (formLine ? entry.lemma : undefined);
   return form !== undefined && form.toLowerCase() !== entry.word.toLowerCase() ? form : undefined;

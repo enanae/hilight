@@ -160,8 +160,8 @@ olla hiljaa	to be quiet
 olla huolissaan	to be worried
 olla rakastunut	to be in love
 olla totta	to be true
-olla kotoisin	to come from (a place)
-olla kunnossa	to be all right, to be in order
+olla kotoisin	to come from, to be from (a place)
+olla kunnossa	to be all right, to be OK, to be in order
 olla ikävä	to miss, to long for
 olla tapana	to usually do, to have the habit of
 olla vaikeuksia	to have trouble
@@ -177,7 +177,7 @@ olla vailla	to be without, to lack
 olla käynnissä	to be going on, to be running
 olla vaarassa	to be in danger
 olla yhteydessä	to be in contact; to be connected
-olla poissa	to be away
+olla poissa	to be away, to be absent; to be gone
 olla kateellinen	to be jealous
 olla pahoillaan	to be sorry
 olla tyytyväinen	to be satisfied
@@ -220,7 +220,7 @@ antaa pois	to give away
 antaa apua	to help
 antaa aihetta	to give reason for
 saada lapsi	to have a child
-saada potkut	to be sacked
+saada potkut	to be fired, to get the sack
 saada unta	to be able to sleep
 saada loppumaan	to put an end to
 saada alkunsa	to begin, to come from
@@ -328,7 +328,7 @@ missä tahansa	anywhere, wherever
 mihin tahansa	anywhere, to any place
 miten niin	what do you mean, why
 miten vain	as you like
-mitä jos	what if
+mitä jos	what if; why not
 mitä varten	what for
 muutaman kerran	a few times
 niin että	so that
@@ -390,3 +390,42 @@ siipiensä alle	under your wing, into your care
 siipiensä suojaan	under your wing, into your care
 # Added 28 Dec 2026: the commonest one, which was "well!" and "yes, right" word by word.
 no niin	all right then; well, well
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+olla sanomista	to have something to say against it, to find fault
+sivu suun	missed, out of reach (a chance); without thinking
+sillä lailla	like that, in that way; that's it, well done
+kerta kaikkiaan	simply, absolutely
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+ai niin	oh yes, now I remember
+alla oleva	lying underneath; mentioned below
+antaa tulla	^ go ahead, come on
+hopi hopi	^ hurry up
+huh huh	^ phew, oh
+hui hai	^ who cares, nonsense
+hyvä on	^ all right, very well
+johan on	well, I never
+jopas jotakin	^ well, I never
+kaksin kerroin	in half, folded double
+katin kontit	^ nonsense
+kattia kanssa	nonsense
+kissa vieköön	^ good heavens
+kuuluu vastaus	is the answer
+käsi kädessä	hand in hand
+maan tasalle	to the ground (polttaa maan tasalle: to burn to the ground)
+mielin kielin	in a flattering way (olla mielin kielin: to flatter)
+mikä ettei	^ why not
+mitä sanotaan	^ what do you say? (to a child who forgets to say thank you)
+onnellisena elämänsä loppuun asti	happily ever after
+parhain terveisin	best regards
+piru vieköön	^ damn it (rude)
+pois päältä	off, switched off
+ripin rapin	quickly
+satoi tai paistoi	rain or shine
+sen enempää	any more, any further
+vasta kun	only when, not until
+voi hurja	^ oh my goodness
+yhä useammin	more and more often
+ystävällisin terveisin	with kind regards
+kohauttaa olkapäitään	to shrug your shoulders
+kohauttaa olkiaan	to shrug your shoulders
+juuri ja juuri	only just, barely

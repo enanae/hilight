@@ -9,6 +9,9 @@ import assert from 'node:assert/strict';
 
 export const knownDefects = {};
 
+/** The browser's work is measured in ms, and beside other tests it takes three times as long. */
+export const runsAlone = true;
+
 const LAPTOP = { width: 1440, height: 900, mobile: false };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

@@ -170,3 +170,43 @@
 ею	Pronoun	her, it (after some verbs); by her, by it
 должен	Adjective	he must, he has to; he owes (money)
 стрит	Noun	street (in names); straight (in poker)
+твой	Determiner	your, yours
+твоя	Determiner	your, yours
+твоё	Determiner	your, yours
+твои	Determiner	your, yours
+твоей	Determiner	your, yours
+твою	Determiner	your, yours
+твоего	Determiner	your, yours
+твоём	Determiner	your, yours
+твоим	Determiner	your, yours
+твоему	Determiner	your, yours
+твоих	Determiner	your, yours
+зовут	Verb	call (меня зовут: my name is)
+смог	Verb	could, was able to
+смог	Noun	smog
+пришлось	Verb	had to (мне пришлось: I had to)
+придётся	Verb	will have to (мне придётся: I will have to)
+знаком	Adjective	acquainted, familiar (я с ним знаком: I know him)
+знаком	Noun	a sign, a mark
+хватает	Verb	is enough (не хватает: there is not enough); grabs
+осталось	Verb	was left, remained
+нём	Pronoun	him, it (after a preposition)
+нему	Pronoun	him, it (after a preposition)
+той	Determiner	that
+та	Determiner	that
+ту	Determiner	that
+прости	Interjection	sorry, forgive me
+простите	Interjection	sorry, forgive me
+согласен	Adjective	in agreement (я согласен: I agree)
+согласна	Adjective	in agreement (я согласна: I agree)
+согласны	Adjective	in agreement (мы согласны: we agree)
+следующем	Adjective	next, following
+похож	Adjective	similar (похож на: looks like)
+похожа	Adjective	similar (она похожа на: she looks like)
+похожи	Adjective	similar (они похожи: they look alike)
+сильнее	Adverb	stronger, more strongly
+повезло	Verb	was lucky (мне повезло: I was lucky)
+томом	Noun	Tom (с Томом: with Tom); volume (of a book)
+томе	Proper noun	Tom (о Томе: about Tom)
+томе	Noun	volume (a book)
+все-таки	Adverb	still, all the same

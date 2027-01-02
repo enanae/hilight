@@ -10,8 +10,8 @@ export const PORTUGUESE = describe({
       words: ['raposa', 'cão'],
       letters: 'Aa',
     },
-    definitionScore: { fit: 91, misleading: 4, measured: '2026-12-15' },
-    phraseScore: { right: 84, misleading: 16, missed: 5, grammar: true, measured: '2026-12-16' },
+    definitionScore: { fit: 94, misleading: 2, measured: '2026-12-29' },
+    phraseScore: { right: 95, misleading: 2.5, missed: 3.3, grammar: true, measured: '2026-12-29' },
     formExample: ['fomos', 'ir'],
   },
   writing: {
@@ -26,6 +26,8 @@ export const PORTUGUESE = describe({
   },
   dictionaryForm: {
     joinedPronouns: {
+      // Without -se: it is as often "is done" (vendem-se casas, "houses are sold") or a part of the verb's own meaning
+      // (trata-se de, "it is about") as "himself, herself".
       pronouns: [
         ['lhes', 'to them'],
         ['lhe', 'to him, to her, to you'],
@@ -36,7 +38,6 @@ export const PORTUGUESE = describe({
         ['nas', 'them'],
         ['me', 'me, to me'],
         ['te', 'you, to you'],
-        ['se', 'himself, herself, themselves'],
         ['lo', 'it, him'],
         ['la', 'it, her'],
         ['no', 'it, him'],

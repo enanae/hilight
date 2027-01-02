@@ -19,6 +19,11 @@ describe('nameCaseForms', () => {
     ['ru', 'Китае', 'Китай'],
     ['ru', 'Волгой', 'Волга'],
     ['ru', 'Казани', 'Казань'],
+    ['pl', 'Japonii', 'Japonia'],
+    ['pl', 'Londynie', 'Londyn'],
+    ['pl', 'Krakowie', 'Kraków'],
+    ['pl', 'Włoszech', 'Włochy'],
+    ['pl', 'Kanadyjczykiem', 'Kanadyjczyk'],
   ])('gives the dictionary form of a name in another case (%s %s)', (language, printed, name) => {
     expect(nameCaseForms(language, printed)).toContain(name);
   });
@@ -27,9 +32,17 @@ describe('nameCaseForms', () => {
     expect(nameCaseForms('uk', 'Роза')).toEqual(['Роз']);
   });
 
+  it('leaves a Polish adjective to its own word: Nowego (Jorku) is "new", not the town Nowe', () => {
+    expect(nameCaseForms('pl', 'Nowego')).toEqual([]);
+  });
+
+  it('does not read an adjective as a town: Советском is no Советск', () => {
+    expect(nameCaseForms('ru', 'Советском')).toEqual([]);
+  });
+
   it('gives none for a short name, or for a language without rules', () => {
     expect(nameCaseForms('uk', 'Яну')).toEqual([]);
-    expect(nameCaseForms('pl', 'Barcelonie')).toEqual([]);
+    expect(nameCaseForms('fi', 'Barcelonassa')).toEqual([]);
   });
 });
 

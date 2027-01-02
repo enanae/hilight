@@ -66,7 +66,8 @@ export async function aWordWithNoDefinitionShowsNameAndOneTapNamesItAndMovesOn(c
   assert.equal(next.label, 'Definition of vivía', 'the next word opens at once');
   // No message and no Undo after Ignore (Ane, 10 Dec): Vocabulary's "Ignored words" puts it back.
   assert.doesNotMatch(next.state ?? '', /Ignored|Undo/);
-  assert.equal(await isNamed(page, 'Marta'), true, 'Marta wears the dots');
+  // “marta” is a word too (a marten), and the capital of a sentence's first word names nobody: ignored as that word.
+  assert.equal(await page.evaluate(() => window.__e2e.words('Marta')[0].hasAttribute('data-skip')), true, 'Marta wears the dots');
   // The next word has no definition either. Ignore stays under the finger from word to word.
   assert.ok(next.ignore);
   await press(page, next.ignore);
@@ -81,6 +82,36 @@ export async function rosaIsANameAndTheColourRosaStaysAWord(ctx) {
   await press(page, rosa.ignore);
   assert.equal(await isNamed(page, 'Rosa'), true, 'Rosa is a name');
   assert.equal(await isNamed(page, 'rosa'), false, 'the colour rosa stays a word');
+}
+
+/** Wait until the whole book has been read: how often each word comes is kept on the device just after. */
+const bookIsRead = (page) =>
+  page.waitFor(
+    () =>
+      new Promise((resolve) => {
+        const open = indexedDB.open('hilight-library');
+        open.onsuccess = () => {
+          const keys = open.result.transaction('books').objectStore('books').getAllKeys();
+          keys.onsuccess = () => {
+            open.result.close();
+            resolve(keys.result.some((key) => String(key).startsWith('words:')));
+          };
+        };
+      }),
+    { message: 'the whole book read' },
+  );
+
+/** The sentence's first word has a capital either way: the rest of the book tells Rosa, the name, from Casa, a word. */
+export async function aNameThatBeginsASentenceIsIgnoredAloneAndAWordThereInEveryForm(ctx) {
+  const page = await openNames(ctx);
+  await bookIsRead(page);
+  await press(page, (await openWord(page, 'Rosa', 1)).ignore);
+  assert.equal(await isNamed(page, 'Rosa', 1), true, 'Rosa is a name where she begins the sentence');
+  assert.equal(await isNamed(page, 'Rosa'), true, 'and inside the other one');
+  const ignored = (text) => page.evaluate((t) => window.__e2e.words(t).map((s) => s.hasAttribute('data-skip')), text);
+  assert.deepEqual(await ignored('rosa'), [false], 'the colour rosa stays a word');
+  await press(page, (await openWord(page, 'Casa')).ignore);
+  assert.deepEqual([await ignored('Casa'), await ignored('casa')], [[true], [true, true]], 'casa is ignored in every form');
 }
 
 export async function aNameOfSeveralWordsIsTakenWholeWithItsDashedOutline(ctx) {
@@ -201,15 +232,8 @@ export async function theSortingPileShowsNamesWithTheirCapital(ctx) {
   await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
   const seen = [];
   // Ties go by the book since PR 765, so the names, met once near the end, come in a later round: Sort more takes it on.
-  // A round ends on its review: Save, then Sort N more.
   const next = async () => {
     if ((await shown()) !== null) return shown();
-    const save = await page.evaluate(() => {
-      const button = [...document.querySelectorAll('.sort-wide')].find((b) => /^Save/.test(b.textContent));
-      button?.click();
-      return button !== undefined;
-    });
-    if (!save) return null;
     await page.waitFor(() => document.querySelector('.sort-more, .sort-start-reading'), { message: 'the round end' });
     const more = await page.evaluate(() => {
       const button = document.querySelector('.sort-more');

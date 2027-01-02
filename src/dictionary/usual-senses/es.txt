@@ -133,7 +133,6 @@ cerdo	pig
 cerrar	Verb	to close, to shut
 cheque	check
 cheto	posh
-chica	Noun	girl
 chico	Noun	boy
 choque	shock
 chorizo	thief
@@ -541,7 +540,6 @@ ofrecer	Verb	to offer
 olímpico	Adjective	Olympic
 operación	Noun	operation
 opositor	opponent
-oración	prayer
 orden	Noun	order
 ordenamiento	ordering
 ordenanza	ordinance
@@ -612,7 +610,6 @@ presentar	Verb	to present, to introduce
 presente	Adjective	present
 presente	Noun	present
 presentimiento	feeling
-presidenta	Noun	president (a woman)
 preso	prisoner
 primario	primary
 primer	Adjective	first
@@ -879,3 +876,19 @@ gallina	Noun	hen
 tejer	Verb	to weave; to knit
 lanzamiento	Noun	throw, shot (in sports); launch
 maduro	Adjective	ripe; mature
+error	Noun	mistake, error
+frase	Noun	sentence; phrase
+encantar	Verb	to delight (me encanta: I love it); to charm
+acabar	Verb	to finish, to end; to have just done (acabar de: to have just done)
+preguntar	Verb	to ask; to wonder (preguntarse: to wonder)
+jefe	Noun	boss, chief, head
+verdaderamente	Adverb	really, truly
+acostumbrado	Adjective	used to something, accustomed; usual
+abrigo	Noun	coat; shelter
+foto	Noun	photo, picture
+suficientemente	Adverb	enough, sufficiently
+levantar	Verb	to raise, to lift; to get up (levantarse: to get up)
+oración	Noun	prayer; sentence
+robar	Verb	to steal, to rob
+multitud	Noun	crowd; a lot
+despedir	Verb	to say goodbye to; to dismiss from a job

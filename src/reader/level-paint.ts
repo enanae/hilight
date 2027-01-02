@@ -150,8 +150,6 @@ export function createLevelPainter(options: {
         const level = String(levelOf(word));
         levelsByWord.set(word, level);
         for (const span of spansByWord.get(word) ?? []) {
-          // The word in focus follows another word here (src/app/context-word.ts), which paints it.
-          if (span.dataset.follows !== undefined) continue;
           if (span.dataset.level !== level) targets.push(span);
         }
       };

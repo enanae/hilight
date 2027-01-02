@@ -135,13 +135,13 @@ function MoreAboutEach(): JSX.Element {
       </p>
       <p>{`Looking words up ahead of time sends the dictionary the new words on the page you are reading, a few at a time${wifiHint()}`}</p>
       <p>
-        When Share anonymous usage data is on, HiLight tells{' '}
+        When Share anonymous usage data is on,{' '}
         <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">
           GoatCounter
         </a>{' '}
-        once a day that it was opened, so that HiLight’s maker can see whether anyone uses it. That is all HiLight sends: not who you are,
-        what you read, your words, settings, screen or the page that linked here. GoatCounter does not keep your internet address. Nothing
-        is sent when your browser asks sites not to track you.
+        is told once a day that HiLight was opened, so that the maker of HiLight can see whether anyone uses it. Nothing else is sent: not who you are,
+        what you read, your words, settings, screen or the page you came from. GoatCounter does not keep your internet address. Nothing
+        is sent if your browser is set to Do Not Track.
       </p>
       <p>
         {`When you press Listen, HiLight uses a voice on this ${deviceNoun()} when there is one. Where the browser only has an online voice, as Chrome has on some computers, the word is sent to the company that runs that voice. The list below shows which voice is used.`}

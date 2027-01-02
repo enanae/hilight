@@ -8,14 +8,14 @@ import type { JSX } from 'preact';
 import { verbParts, type VerbParts } from '../../../families/verb-parts';
 import { showsWordParts } from '../../state';
 import { WordLink } from '../vocab/WordLink';
-import { useFamilyData } from './use-word-parts';
+import { useFamilyFile } from '../../use-language-file';
 
 const FINISHED = 'finished (perfective)';
 
 /** `word`: a verb's dictionary form; null when no line is wanted. */
 export function useVerbParts(language: string, word: string | null): VerbParts | null {
   const wanted = word !== null && showsWordParts.value;
-  const data = useFamilyData(language, wanted);
+  const data = useFamilyFile(language, wanted);
   return wanted && data ? verbParts(data, word) : null;
 }
 

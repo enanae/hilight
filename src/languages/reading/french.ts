@@ -21,7 +21,7 @@ export const FRENCH = describeReading({
         // The counted list had "lui-même" (an emphatic pronoun, no reflexive) and lacked "te".
         pronouns: {
           se: third(),
-          "s'": third(),
+          "s'": { ...third(), notBefore: new Set(['il', 'ils']) },
           me: person('1s', 'je'),
           "m'": person('1s', 'je'),
           te: person('2s', 'tu'),
@@ -66,12 +66,43 @@ export const FRENCH = describeReading({
     notThisPhrase: {
       exclamationNotBefore: new Set(['de', "d'", 'du', 'des']),
       // "Elle va dans un sens": goes one way, not "in a way".
-      onlyAtStart: new Set(['dans un sens']),
+      // "On sort, histoire de prendre l'air" is just to; "la deuxième histoire de la série" the second story.
+      onlyAtStart: new Set(['dans un sens', 'histoire de']),
+      notBefore: {
+        // "au lieu dit Le Temple" is at the place called so, "malgré le long travail" despite the long work, "en matière
+        // plastique" of plastic, "sur le plan d'eau" on the lake, "de la part la plus animée" of the liveliest part.
+        'au lieu': wordSet('dit dénommé'),
+        'le long': wordSet('travail voyage chemin terme processus combat silence couloir'),
+        'en matière': wordSet('plastique grasse première'),
+        'sur le plan': new Set(["d'eau"]),
+        'de la part': wordSet('la'),
+        // "au passage de la frontière", "à la limite du village", "en prise de vue réelle", "sur le fil du rasoir".
+        'au passage': wordSet('de du des'),
+        'à la limite': wordSet('de du des entre'),
+        'en prise': wordSet('de'),
+        'sur le fil': wordSet('de du des'),
+        'en puissance': wordSet('de'),
+        // "au plus haut niveau": at the highest level.
+        'au plus': wordSet('haut bas fort profond près loin grand petit'),
+        // "j'ai mal compris": I misunderstood.
+        'avoir mal': wordSet('compris entendu fait dormi pris vécu agi commencé tourné'),
+        // "un chat à poil long": a long-haired cat.
+        'à poil': wordSet('long longs court courts ras dur durs'),
+      },
       notAfter: {
+        // "la ligne de front", "une boîte de conserve", "un arbre à cames en tête".
+        'de front': wordSet('ligne lignes'),
+        'de conserve': wordSet('boîte boîtes boite boites'),
+        'en tête': wordSet('cames'),
+        'en nature': wordSet('riche riches'),
+        // "très nombreux à venir": many came.
+        'à venir': wordSet('nombreux nombreuses prêt prête prêts prêtes invité invitée invités invitées premier première premiers'),
         // "un certain nombre de" is a number of, "le nombre de" the number of; "nombre de" alone is quite a few.
         'nombre de': wordSet('grand certain petit le bon faible même ce'),
         // "sans pour autant dire": without saying.
         'autant dire': wordSet('pour'),
+        // "aussi bien que lui": as well as him.
+        'bien que': wordSet('aussi si'),
         // "très en vue": prominent.
         'en vue': wordSet('très plus'),
       },
@@ -85,5 +116,6 @@ export const FRENCH = describeReading({
   },
   practice: {
     infinitiveAsNoun: 'yes',
+    startsThatChangeWordBefore: [/^[aàâæeéèêëiîïoôœuùûü]/iu, /^[hy]/iu],
   },
 });

@@ -73,6 +73,7 @@ ${contactFoot('Is something here wrong for your language, or is there another la
 
   function voice(kind) {
     if (kind === 'hilight') return yes('Piper');
+    if (kind === 'hilight-smaller-on-ios') return yes('Supertonic, and Piper on iPhone and iPad');
     if (kind === 'hilight-not-ios') return yes('Supertonic, not on iPhone or iPad');
     return no('Your browser’s voice only');
   }

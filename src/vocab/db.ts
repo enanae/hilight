@@ -10,6 +10,7 @@ import { connectionLost, isQuotaError, onBeforeRetry, onConnectionLost, readStor
 import type { DictionaryEntry, VocabRow } from '../types';
 import type { KeptBookRead } from './book-read';
 import { slicePauses } from '../reader/slices';
+import { oneWordForms } from '../text/word-key';
 import { againWhenShown, endWhenPutAway, isPutAway } from '../put-away';
 
 interface LemmaRow {
@@ -63,6 +64,8 @@ export interface ShelfBook {
   progress?: number;
   /** How far through the book's story the reader was, 0..1, as the bottom bar says it; absent until measured. */
   story?: number;
+  /** The text of the page where the reader stopped, from its first word on, for Home; absent before it was kept. */
+  pageText?: string;
   /** When the reader last had the book open: when they opened it, or closed it if they have since. In milliseconds since 1970. */
   openedAt: number;
   /**
@@ -83,7 +86,7 @@ export interface BookStart {
 }
 
 /** What a shelf entry keeps when the book is opened again (saveBook rewrites the rest). */
-const KEPT_ON_REOPENING = ['firstOpenedAt', 'start', 'pasted'] as const;
+const KEPT_ON_REOPENING = ['firstOpenedAt', 'start', 'pasted', 'pageText'] as const;
 
 /**
  * How far through a shelf book the reader is, 0..1: the share of its story, as the bottom bar says it; for a book last
@@ -517,6 +520,11 @@ export async function deleteWords(language: string, words: string[]): Promise<vo
 
 /** Cached dictionary forms: word -> lemma, or null when Wiktionary has no entry for the word. */
 export async function getLemmas(language: string): Promise<Map<string, string | null>> {
+  return oneWordForms(language, await getLemmasAsStored(language));
+}
+
+/** The same as they were stored: until 2.5.0 some name several words ("so eine" for sonne). */
+export async function getLemmasAsStored(language: string): Promise<Map<string, string | null>> {
   const rows = await (await vocab()).getAllFromIndex('lemma-cache', 'by_language', language);
   const lemmas = new Map<string, string | null>();
   for (const row of rows) if (row.rules === LEMMA_RULES) lemmas.set(row.word, row.lemma);
@@ -1019,12 +1027,11 @@ function isLegacyBook(value: unknown): value is LegacyBook {
  * Remember where the reader is in the open book, and how far through its text and its story (when known); does
  * nothing when no book is open.
  */
-export async function saveBookPosition(sectionIndex: number, scrollFraction: number, progress: number | null, story: number | null = null, textOffset?: number, bookId?: string): Promise<void> {
-  const place = { sectionIndex, scrollFraction, progress, story, textOffset, bookId };
+export async function saveBookPosition(place: PlaceOnShelf): Promise<void> {
   if (isPutAway()) {
     // No time to read the shelf before the page is frozen: the next page puts the place on it. Only with its book named,
     // as another may be open by then.
-    if (bookId !== undefined) writeStored(PLACE_LEFT_KEY, JSON.stringify(place));
+    if (place.bookId !== undefined) writeStored(PLACE_LEFT_KEY, JSON.stringify(place));
     return;
   }
   await storePlaceLeft();
@@ -1034,12 +1041,15 @@ export async function saveBookPosition(sectionIndex: number, scrollFraction: num
 /** The place to put on the shelf, from a page that was put away before it could: kept in localStorage, which needs no wait. */
 const PLACE_LEFT_KEY = 'hilight-place-left';
 
-interface PlaceOnShelf {
+export interface PlaceOnShelf {
   sectionIndex: number;
   scrollFraction: number;
+  /** How far through the book's text, and through its story; null while that is not known. */
   progress: number | null;
-  story: number | null;
+  story?: number | null;
   textOffset?: number;
+  /** The text of the page there (ShelfBook.pageText); absent when the page there is not shown. */
+  pageText?: string;
   bookId?: string;
 }
 
@@ -1064,21 +1074,28 @@ async function putPlaceLeft(): Promise<void> {
   if (readStored(PLACE_LEFT_KEY) === text) writeStored(PLACE_LEFT_KEY, JSON.stringify({ ...left, onShelf: true }));
 }
 
-async function writeBookPosition({ sectionIndex, scrollFraction, progress, story, textOffset, bookId }: PlaceOnShelf): Promise<void> {
+/** A shelf book with the reader's place in it. */
+export function leftAt(book: ShelfBook, { sectionIndex, scrollFraction, progress, story = null, textOffset, pageText }: PlaceOnShelf): ShelfBook {
+  // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So
+  // is how far, when it is not known here yet (the text still being measured): it was the old place's.
+  const samePlace = book.sectionIndex === sectionIndex && book.textOffset === textOffset;
+  const text = pageText ?? (samePlace ? book.pageText : undefined);
+  const { textOffset: _, progress: _progress, story: _story, pageText: _pageText, ...rest } = book;
+  return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }), ...(text ? { pageText: text } : {}) };
+}
+
+async function writeBookPosition(place: PlaceOnShelf): Promise<void> {
   await changeBooks(async (store, firstMadeAt) => {
     const [open, shelf] = await Promise.all([store.get(OPEN_BOOK), store.get(SHELF)]);
     // The copy named, when the caller knows it: the book kept as open may still be the one before, while the book just
     // opened is not on the shelf yet, and its place went onto that other copy.
-    const id = bookId ?? open;
+    const id = place.bookId ?? open;
     if (typeof id === 'string' && Array.isArray(shelf)) {
       queued(
         store.put(
           shelf.map((b) => {
             if (b.id !== id || openedSince(b, firstMadeAt)) return b;
-            // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So
-            // is how far, when it is not known here yet (the text still being measured): it was the old place's.
-            const { textOffset: _, progress: _progress, story: _story, ...rest } = b;
-            return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }) };
+            return leftAt(b, place);
           }),
           SHELF,
         ),

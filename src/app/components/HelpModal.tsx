@@ -55,17 +55,17 @@ function pins(mouse: boolean, pressMarks: boolean): Pin[] {
   );
   const word: Pin = mouse
     ? pressMarks
-      ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it to see its definition, and drag across words to select a phrase.{marks}</> }
+      ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it to see the definition, and drag across words to select a phrase.{marks}</> }
       : { name: 'A marked word', demo: 'click', text: <>Click it to see the definition, then choose a level under it. Right-click it to change the level, and drag across words to select a phrase.{marks}</> }
     : pressMarks
-      ? { name: 'A marked word', demo: 'tap', text: <>Tap it to mark it, and tap it again to mark it {known}. Long-press it to see its definition, and slide along the line to select a phrase.{marks}</> }
-      : { name: 'A marked word', demo: 'tap', text: <>Tap it to see its definition. Long-press it and slide up to choose a level, or slide along the line to select a phrase.{marks}</> };
+      ? { name: 'A marked word', demo: 'tap', text: <>Tap it to mark it, and tap it again to mark it {known}. Long-press it to see the definition, and slide along the line to select a phrase.{marks}</> }
+      : { name: 'A marked word', demo: 'tap', text: <>Tap it to see the definition. Long-press it and slide up to choose a level, or slide along the line to select a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
   return [
     { name: 'Home and your books', demo: mouse ? 'click' : 'tap', text: `${press} the house to see the books you opened last and to open another one. Home is at the start of that list.` },
     word,
-    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `In the bottom bar, you see the name of the book, the chapter you are in, and how many pages are left in the chapter, or another number you choose in Settings. ${press} the name to open Contents, where you can go to another chapter. Once you know 40% of the words in the book, you also see how much of it you know, beside ⋯. ${press} there to see how many of the words are at each of your levels. A word that is 10 times in the book is counted 10 times. You can hide this in Settings, under Reading, then Page and text.` },
-    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `The ⋯ button opens the menu: Vocabulary, Practice, Sort words, Text, Contents, Reading log, Backups, Settings and Help. Each of them has a Close button at the bottom. Home, at the top, takes you back to the first screen, and your place in this book is kept. Reading log lists each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
+    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `In the bottom bar, you see the name of the book, the chapter you are in, and how many pages are left in the chapter, or another number you choose in Settings. ${press} any of these to open Contents, where you can go to another chapter. Once you know 40% of the words in the book, you also see how much of it you know, beside ⋯. ${press} there to see how many of the words are at each of your levels. A word that is 10 times in the book is counted 10 times. You can hide this in Settings, under Reading, then Page and text.` },
+    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `${press} ⋯ to open the menu: Vocabulary, Practice, Sort words, Text, Word panel, Contents, Reading log, Backups, Settings and Help. To close any of them, ${press.toLowerCase()} Close or Done at the bottom. To open the menu, you can also ${press.toLowerCase()} anywhere else in the bottom bar, except on the name of the book, the chapter and pages under it, and how much of the book you know. With Home, at the top, you go back to the first screen, and your place in this book is kept. In Reading log you can see each time you read. There you can also read an earlier page again, and see in which chapters of this book you looked up the most words.` },
   ];
 }
 

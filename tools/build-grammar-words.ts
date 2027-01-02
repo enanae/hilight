@@ -33,8 +33,8 @@
  * - verb-after: words after which a word is a verb far more often than a noun ("har", "ble"): such a spelling is read
  *   as the verb ("har landet", has landed; not "the country").
  * - mostly-noun, mostly-verb, mostly-adjective: words used as that class at least 80% of the times they are a noun,
- *   verb, adjective or adverb ("dress", "playing", "little"). Where no translation can choose a sense (an English book
- *   read in English), the word's senses of that class come first (src/text/degree-words.ts). No mostly-adverb list:
+ *   verb, adjective or adverb ("dress", "playing", "little"). They help to tell what a word after an article is
+ *   ("a nice dress", "the longest hair"; src/text/degree-words.ts). No mostly-adverb list:
  *   treebanks tag joining words such as "though" adverbs, which a reader takes as conjunctions.
  * - bare-infinitive: verbs, by dictionary form, that most often have an infinitive after them with no infinitive
  *   marker ("la", let: "la meg gå"). A spelling that is a form of such a verb and of another ("la": la, or the past of

@@ -21,8 +21,6 @@ concurrency:
   queue: max
 env:
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-  GIT_HTTP_LOW_SPEED_LIMIT: 1000
-  GIT_HTTP_LOW_SPEED_TIME: 20
 
 jobs:
   take:
@@ -41,7 +39,20 @@ jobs:
       base: ${{ steps.take.outputs.base }}
       join: ${{ steps.take.outputs.join }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Fetching the repository stands still now and then, for as long as the job may take: 11 and 14 minutes on 25 Dec
+      # 2026, and 2 of 640 times on 28 Dec, while the others took 30 seconds at most. Git's own limit for a slow fetch
+      # (GIT_HTTP_LOW_SPEED_TIME) did not stop them. So the step is stopped after two minutes, and done again.
+      - &history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: code
+        continue-on-error: true
+        timeout-minutes: 2
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - &history-again
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           filter: blob:none
@@ -60,10 +71,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: blob:none
+      - *history
+      - *history-again
       - uses: ./.github/actions/join-pulls
         with:
           join: ${{ needs.take.outputs.join }}
@@ -104,7 +113,14 @@ jobs:
     outputs:
       failing: ${{ steps.judge.outputs.failing }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: code
+        continue-on-error: true
+        timeout-minutes: 2
+      - &code-again
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -136,10 +152,8 @@ jobs:
       matrix:
         pull: ${{ fromJSON(needs.take.outputs.pulls) }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: blob:none
+      - *history
+      - *history-again
       - uses: ./.github/actions/join-pulls
         with:
           join: ${{ needs.take.outputs.base }} ${{ matrix.pull.sha }}
@@ -166,7 +180,8 @@ jobs:
       pull-requests: write
       statuses: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *code
+      - *code-again
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -195,7 +210,8 @@ jobs:
       pull-requests: write
       statuses: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *code
+      - *code-again
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22

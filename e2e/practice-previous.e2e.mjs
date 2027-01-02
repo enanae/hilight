@@ -1,7 +1,7 @@
 /**
  * Previous in Practice (Ane, 10 Dec): no message line or Undo after an answer; instead a short ‹ at the start of the
  * answer band, a quarter of its width as the word panel's ‹ beside Next word, takes the reader back to the card before
- * shown as it was answered: the pick outlined, the right answer filled, or the button pressed marked (Ane, 10 Dec: "what
+ * shown as it was answered: a cross on a wrong pick, the right answer filled, or the button pressed marked (Ane, 10 Dec: "what
  * i picked should be marked"), and Next gives that answer again, so nothing counts twice. Greyed out on the first card, it keeps its room, so the main button beside it stands in
  * the same place on every card (design rule 5).
  */
@@ -136,36 +136,32 @@ export async function laptopPreviousGoesBackToTheCardBefore(ctx) {
 }
 
 /**
- * Alone at a session's end, ‹ said nothing to a beginner (walkthrough, 10 Dec): it names the card it goes back to,
- * "Back to hablar", from the place where ‹ stood on every card, and takes the reader back to that card.
+ * Beside Continue reading at a session's end, ‹ was taken for "‹ Practice" under it (Ane, 30 Dec): it is gone, and Continue
+ * reading is as wide as the band. Without a main button, ‹ names its card (tests/practice.test.tsx).
  */
-export async function phoneLonePreviousAtTheEndNamesItsCard(ctx) {
+export async function phoneTheEndHasNoPreviousBesideContinueReading(ctx) {
   const page = await ctx.newPage({ gestures: 'ring' });
   await startPractice(page, ctx);
-  let last = null;
-  let onCard = null;
+  await practiseToTheEnd(page);
+  const end = await page.evaluate(() => {
+    const band = document.querySelector('.practice-end-actions');
+    const { paddingLeft, paddingRight } = getComputedStyle(band);
+    const main = band.querySelector('.btn-primary');
+    return { main: main.textContent, previous: band.querySelector('.practice-prev'), free: band.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) - main.getBoundingClientRect().width };
+  });
+  assert.equal(end.main, 'Continue reading');
+  assert.equal(end.previous, null, 'no ‹ beside it');
+  assert.ok(Math.abs(end.free) < 1, `Continue reading is as wide as the band (${end.free} px free)`);
+  await shot(page, 'end-no-previous');
+}
+
+/** Answer every card, up to the session's end. */
+async function practiseToTheEnd(page) {
   for (let i = 0; i < 12; i++) {
     const kind = await page.waitFor(() => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-choice:not(:disabled), .practice-show') ? 'card' : null), { message: 'a card or the end' });
-    if (kind === 'end') break;
-    onCard = (await bandOfTheCard(page)).previous;
-    last = await answer(page);
+    if (kind === 'end') return;
+    await answer(page);
   }
-  await page.waitFor(() => document.querySelector('.practice-end'), { message: 'the end' });
-  const end = await page.evaluate(() => {
-    const b = document.querySelector('.practice-end-actions .practice-prev');
-    const r = b?.getBoundingClientRect();
-    return b && { text: b.textContent.trim(), alone: document.querySelector('.practice-end-actions .btn-primary') === null, left: Math.round(r.left), bottom: Math.round(r.bottom) };
-  });
-  assert.ok(end, 'Previous at the end');
-  if (end.alone) {
-    assert.ok(last, 'the last card had a word');
-    assert.equal(end.text, `Back to ${last}`, 'it names the card it goes back to');
-    assert.deepEqual({ left: end.left, bottom: end.bottom }, { left: onCard.left, bottom: onCard.bottom }, 'it starts where ‹ stood on the cards');
-    await shot(page, 'end-named-previous');
-    await page.clickButton(`Back to ${last}`, { within: '.practice', partial: true });
-    // The word itself: back on a card already answered, its word class ("Verb") shows beside it (#1071).
-    await page.waitFor((w) => document.querySelector('.practice-card .practice-word')?.firstElementChild?.textContent === w, { message: 'back on that card' }, last);
-  } else assert.equal(end.text, '', 'beside a main button it stays a short ‹');
 }
 
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
@@ -196,13 +192,12 @@ export async function phonePracticeStepsBackToItsStart(ctx) {
   await answer(page);
   await bandOfTheCard(page);
   const row = await page.evaluate(() => [...document.querySelectorAll('.practice-content .frame-last button')].map((b) => b.textContent.trim()));
-  // Since 18 Dec (Ane): Close keeps its place on every step, and ‹ Practice stands just above it, so that once Back has
-  // gone back to the start, Close is not under the finger (it was ‹ Practice alone, where Close was).
-  assert.deepEqual(row, ['Practice', 'Close'], `the last row is ‹ Practice above Close: ${row}`);
+  // One row (Ane, 29 Dec, number 22): ‹ Practice before Close, which ends where it did (back-close.e2e.mjs).
+  assert.deepEqual(row, ['Practice', 'Close'], `the last row is ‹ Practice, then Close: ${row}`);
   const back = await box(page, '.practice-content .frame-last .frame-back');
   const close = await box(page, '.practice-content .frame-last .frame-close');
-  assert.deepEqual(close, closeOnStart, 'Close is where it was on the start page');
-  assert.ok(back.bottom <= close.top, '‹ Practice is above Close');
+  assert.deepEqual([close.top, close.right, close.bottom], [closeOnStart.top, closeOnStart.right, closeOnStart.bottom], 'Close is on the same row as on the start page');
+  assert.deepEqual([back.top, back.right + 16], [close.top, close.left], '‹ Practice is beside Close');
   await shot(page, 'session-back-to-practice');
   await page.clickButton('Practice', { within: '.practice-content .frame-last' });
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'back at the start' });
@@ -219,6 +214,35 @@ export async function phonePracticeStepsBackToItsStart(ctx) {
   await page.waitFor(() => !document.querySelector('.practice-content'), { message: 'Practice closed' });
 }
 
+/**
+ * Back to the last card from the session's end, and then ‹ Practice: the answer was lost, and Practice offered the word
+ * as not practised yet (29 Dec 2026; nine of ten simulated readers went this way).
+ */
+export async function phoneTheLastAnswerIsKeptAfterLookingAtItsCard(ctx) {
+  const page = await ctx.newPage({ gestures: 'ring' });
+  await startPractice(page, ctx);
+  const practised = () => page.evaluate(() => new Promise((resolve, reject) => {
+    const open = indexedDB.open('hilight-practice');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const read = open.result.transaction('words').objectStore('words').getAll();
+      read.onsuccess = () => {
+        open.result.close();
+        resolve(read.result.map(({ word, record }) => `${word} ${record.answers}`).sort());
+      };
+    };
+  }));
+  await practiseToTheEnd(page);
+  const atTheEnd = await practised();
+  assert.equal(atTheEnd.length, 3, `three words practised: ${atTheEnd}`);
+  await page.key('Backspace');
+  await page.waitFor(() => document.querySelector('.practice-card'), { message: 'back on the last card' });
+  await page.clickButton('Practice', { within: '.practice-content .frame-last' });
+  await page.waitFor(() => !document.querySelector('.practice-card'), { message: 'the start of Practice' });
+  await settle(page);
+  assert.deepEqual(await practised(), atTheEnd, 'every answer is kept');
+}
+
 const MORE_NOUNS = {
   perro: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'dog', examples: [] }] }] },
   ventana: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'window', examples: [] }] }] },
@@ -226,7 +250,7 @@ const MORE_NOUNS = {
 
 /**
  * Back on a Recognise card with Previous, the card came back blank, "Pick a definition first" and Next greyed out (Ane,
- * 10 Dec: "what i picked should be marked don't you think?"). It now comes back as it was answered: the pick outlined,
+ * 10 Dec: "what i picked should be marked don't you think?"). It now comes back as it was answered: a cross on a wrong pick,
  * the right definition filled, Next ready to go on. New nouns with canned definitions start at Recognise
  * (practice-still.e2e.mjs).
  */
@@ -274,7 +298,9 @@ export async function phoneRecognisePickIsMarkedAfterPrevious(ctx) {
     }));
     assert.deepEqual(back.classes, answered, 'the pick and the right answer are marked as they were');
     assert.equal(back.pressed[0], 'true', 'the first choice shows as picked');
-    assert.equal(back.reason, '', 'no "Pick a definition first"');
+    const words = Object.keys(MORE_NOUNS).concat('casa', 'perro', 'ventana').join('|');
+    const line = back.classes[0] === 'right' ? /^$/ : new RegExp(`^“${texts[0]}” is (${words})\\.$`, 'u');
+    assert.match(back.reason, line, 'the line it had, not "Pick a definition first"');
     assert.equal(back.next, false, 'Next can go on');
   } finally {
     Object.keys(MORE_NOUNS).forEach((w, i) => {

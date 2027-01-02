@@ -10,9 +10,11 @@ vi.mock('../src/reader/reader', () => ({ createReader: () => ({ book: { value: n
 const { joinedLevelsMessage } = await import('../src/app/actions');
 const { language, modal, placedMessage, toasts, updateChanges } = await import('../src/app/state');
 const { forms } = await import('../src/phrases/forms');
-const { vocabulary } = await import('../src/vocab/vocabulary');
+const { createVocabulary, vocabulary } = await import('../src/vocab/vocabulary');
+const { levelForms } = await import('../src/vocab/level-forms');
+const { formsLeft } = await import('../src/vocab/forms-left');
 const { settleFormTable } = await import('../src/forms/registry');
-const { listChanges } = await import('../src/vocab/changes');
+const { listChanges, undoChange } = await import('../src/vocab/changes');
 
 const name = (id: number) => ['Unknown', 'Learning', 'Known'][id] ?? '';
 const undoToast = () => toasts.value.find((t) => t.kind === 'undo');
@@ -42,9 +44,27 @@ describe('forms of one word saved at different levels', () => {
     expect(vocabulary.level('es', 'casa')).toBe(1);
     await vi.waitFor(async () => expect((await listChanges()).map((c) => c.cause)).toContainEqual(expect.objectContaining({ kind: 'forms', into: 'casa', kept: 'set' })));
     await undoToast()!.undo!();
-    expect(vocabulary.level('es', 'casa')).toBe(2);
+    expect(['casa', 'casas'].map((word) => vocabulary.level('es', word))).toEqual([2, 1]);
+    // They stay apart when HiLight is opened again.
+    const reopened = createVocabulary({ forms: levelForms, left: formsLeft });
+    await reopened.load('es');
+    expect(['casa', 'casas'].map((word) => reopened.level('es', word))).toEqual([2, 1]);
     // Undone, the change is not offered for undoing again.
     expect((await listChanges()).filter((c) => c.cause.kind === 'forms')).toEqual([]);
+  });
+
+  it('get their own levels back from Recent changes too, but not one the reader has changed since', async () => {
+    await joinTwo('mesas', 'mesa');
+    await joinTwo('sillas', 'silla');
+    const join = async (into: string) => (await listChanges()).find((c) => c.cause.kind === 'forms' && c.cause.into === into)!;
+    await vi.waitFor(async () => expect(await join('silla')).toBeDefined());
+    await vocabulary.set('es', [{ word: 'silla', level: 3 }]);
+    await undoChange(await join('mesa'), vocabulary);
+    await undoChange(await join('silla'), vocabulary);
+    expect(['mesa', 'mesas', 'silla', 'sillas'].map((word) => vocabulary.level('es', word))).toEqual([2, 1, 3, 3]);
+    // A level given to either is again the level of both.
+    await vocabulary.set('es', [{ word: 'mesas', level: 3 }]);
+    expect(vocabulary.level('es', 'mesa')).toBe(3);
   });
 
   it('in Practice are said on the word’s own card, not over the round', async () => {

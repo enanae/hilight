@@ -36,7 +36,7 @@ import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { dealFiles, expectedSeconds, parseMachine } from './lib/deal-files.mjs';
 import { mostUsedFiles } from './lib/most-used.mjs';
 import { Page } from './lib/page.mjs';
-import { freePort, previewServer, viteBin } from './lib/preview-server.mjs';
+import { previewServer, viteBin } from './lib/preview-server.mjs';
 import { noteUsedCode, sourceOf } from './lib/used-code.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 import { writeFullBook } from './fixtures/full-book.mjs';
@@ -268,7 +268,7 @@ async function main() {
   if (!flags.has('--dist')) writeFormTables(join(outDir, 'e2e-forms'));
 
   if (USED_CODE) mkdirSync(USED_CODE, { recursive: true });
-  const server = previewServer(outDir, await freePort());
+  const server = previewServer(outDir);
   cleanups.push(() => server.stop());
   lastResorts.push(() => server.kill());
   await server.start();
@@ -534,7 +534,8 @@ async function runSideBySide(tests, runStarted) {
   cleanups.push(async () => rmSync(resultsFolder, { recursive: true, force: true }));
   const startRun = ({ files: shareFiles, again = null }, i) => {
     const resultsFile = join(resultsFolder, `${i + 1}.json`);
-    const dir = join(ARTIFACTS, `build-${i + 1}`);
+    // Named after the build, so that two runs with builds of their own do not remove each other's copies.
+    const dir = `${BUILD}-${i + 1}`;
     rmSync(dir, { recursive: true, force: true });
     // Files a test or the run writes (sw.js, index.html, e2e-forms/) get copies of their own, so a write does not reach
     // the other copies. A hard link is the same file: safe-start's broken index.html stopped the app starting in the

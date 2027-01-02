@@ -38,6 +38,18 @@ export function choosesIn(language: string): boolean {
   return choosesFromTables(language) || wordsNeverChange(language);
 }
 
+/**
+ * The candidates that start as `answer` does first, where a word's start changes the word before it: "le ___" rules
+ * out "âne" and "appel" without a thought for what they mean.
+ */
+function alikeStartsFirst(language: string, answer: string, candidates: readonly Candidate[]): Candidate[] {
+  const starts = practiceOf(language)?.startsThatChangeWordBefore;
+  if (!Array.isArray(starts)) return [...candidates];
+  const startOf = (word: string) => starts.findIndex((start: RegExp) => start.test(word));
+  const alike = ({ word }: Candidate) => startOf(word) === startOf(answer);
+  return [...candidates.filter(alike), ...candidates.filter((c) => !alike(c))];
+}
+
 /** What is known of the words that can be options. */
 export interface ChooseSources {
   /** The reader's own saved words, as saved (dictionary forms where levels follow them). */
@@ -70,6 +82,8 @@ export function kindOfClass(label: string | null | undefined): ParadigmKind | 'o
 export interface FormTables {
   of(word: string): readonly Paradigm[];
   formOf(printed: string): string;
+  /** The language they are of: how a word's start changes the word before it. */
+  language: string;
   /** Whether the language's nouns have a gender that the sentence can give away (not English or Finnish). */
   gendered: boolean;
   /** Whether an infinitive is also listed as a noun ("el andar", "le pouvoir"): a verb's noun table is then not a noun. */
@@ -89,7 +103,7 @@ interface AnswerForm {
  * answer's word class, when the dictionary entry says, to pick between tables (casa is a noun and a verb). `seed`
  * varies which of the reader's words are taken from one word to the next.
  */
-export function formOptions(answer: string, word: string, tables: FormTables, sources: ChooseSources, seed: string, kind?: ParadigmKind): string[] | null {
+export function formOptions(answer: string, word: string, tables: FormTables, sources: ChooseSources, seed: string, kind?: ParadigmKind): Candidate[] | null {
   // The answer's own kind: its dictionary entry's, else (when its entry is not known) what its tables say.
   if (kind === undefined) {
     const own = kindsOfWord(word, tables, sources);
@@ -112,15 +126,15 @@ export function formOptions(answer: string, word: string, tables: FormTables, so
     const lemma = tables.formOf(option);
     return !lemmas.includes(lemma) && sameKind(lemma) && formIn(tables.of(lemma), form, tables.gendered) === option ? [candidate(option, lemma, sources)] : [];
   });
-  const others = pickFair(printed, askedMeanings(word, sources), [...own, ...book]);
-  return others && others.map((option) => matchCase(option, answer));
+  const others = pickFair(printed, askedMeanings(word, sources), alikeStartsFirst(tables.language, printed, [...own, ...book]));
+  return others && others.map((option) => ({ ...option, word: matchCase(option.word, answer) }));
 }
 
 /**
  * The two other words for `answer` in a language whose words don't change form: the reader's saved words, then the
  * book's, of the same word class (`classOf`), and in Chinese of the same length; null when fewer than two.
  */
-export function unchangingOptions(answer: string, language: string, sources: ChooseSources, seed: string, classOf: (word: string) => string | null): string[] | null {
+export function unchangingOptions(answer: string, language: string, sources: ChooseSources, seed: string, classOf: (word: string) => string | null): Candidate[] | null {
   const wanted = classKey(classOf(answer));
   if (!wanted) return null;
   const chinese = language.toLowerCase().startsWith('zh');
@@ -146,6 +160,8 @@ function kindsOfWord(lemma: string, tables: FormTables, sources: ChooseSources):
 /** A word that could be an option, and its definition when known. */
 export interface Candidate {
   word: string;
+  /** Its dictionary form, which the definition belongs to. */
+  lemma: string;
   definition: string | null;
   /** All the word's senses, when known: a word one of whose other senses is the meaning asked fits the gap too. */
   senses?: readonly string[];
@@ -175,7 +191,7 @@ function formIn(paradigms: readonly Paradigm[], form: AnswerForm, gendered: bool
 /** The option `word` for the dictionary word `lemma`: its definition and senses as known. */
 function candidate(word: string, lemma: string, sources: ChooseSources): Candidate {
   const senses = sources.sensesOf?.(lemma);
-  return { word, definition: sources.definitionOf(lemma), ...(senses && { senses }) };
+  return { word, lemma, definition: sources.definitionOf(lemma), ...(senses && { senses }) };
 }
 
 /** What the card asks for: the answer's short definition, and the whole sense the card shows. */
@@ -188,18 +204,19 @@ function askedMeanings(word: string, sources: ChooseSources): string[] {
  * not meaning nearly the same as another's known definition, none of whose senses is the meaning asked
  * (`answerDefinition`), and not a letter's name. Null when fewer than two.
  */
-export function pickFair(answer: string, answerDefinition: string | readonly string[] | null, candidates: readonly Candidate[]): string[] | null {
-  const picked: string[] = [];
+export function pickFair(answer: string, answerDefinition: string | readonly string[] | null, candidates: readonly Candidate[]): Candidate[] | null {
+  const picked: Candidate[] = [];
   const asked = (typeof answerDefinition === 'string' ? [answerDefinition] : (answerDefinition ?? [])).map((meaning) => meaning.toLowerCase());
   const definitions = new Set<string>(asked);
-  for (const { word, definition, senses = [] } of candidates) {
-    if ([answer, ...picked].some((other) => other.toLowerCase() === word.toLowerCase() || lookAlike(other, word))) continue;
+  for (const option of candidates) {
+    const { word, definition, senses = [] } = option;
+    if ([answer, ...picked.map((other) => other.word)].some((other) => other.toLowerCase() === word.toLowerCase() || lookAlike(other, word))) continue;
     if (senses.some((sense) => asked.some((meaning) => sharesMeaning(meaning, sense.toLowerCase())))) continue;
     const key = definition?.toLowerCase();
     // Never two words that mean nearly the same, and never a letter's name (the same rule as Recognise's, word-class.ts).
     if (key && ([...definitions].some((known) => sharesMeaning(known, key)) || namesNoWord(key))) continue;
     if (key) definitions.add(key);
-    picked.push(word);
+    picked.push(option);
     if (picked.length === 2) return picked;
   }
   return null;

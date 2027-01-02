@@ -1,6 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { itemsFor } from '../src/app/sort';
-import { stretchCounts } from '../src/pile/pile';
 import type { Book } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -15,9 +14,9 @@ describe('the words of a sort with where the book has them', () => {
     const book = bookOf(['他看書。', '我有书。'], ['書很好。', '他有猫。']);
     const [bookWord, cat, dog] = await itemsFor(book, 'zh', ['书', '猫', '狗'].map(candidate));
     expect(bookWord!.sentence).toBe('他看書。');
-    expect(bookWord!.samples!.map(({ sentence }) => sentence)).toEqual(['他看書。', '我有书。', '書很好。']);
+    expect(bookWord!.moreSentences).toEqual(['我有书。', '書很好。']);
     expect(bookWord!.met + bookWord!.ahead).toBe(3);
-    expect(cat).toMatchObject({ sentence: '他有猫。', ahead: 1, stretches: stretchCounts([12 / 16]) });
-    expect(dog).toMatchObject({ sentence: null, stretches: stretchCounts([]) });
+    expect(cat).toMatchObject({ sentence: '他有猫。', ahead: 1, moreSentences: [] });
+    expect(dog).toMatchObject({ sentence: null, moreSentences: [] });
   });
 });

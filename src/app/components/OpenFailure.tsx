@@ -7,12 +7,12 @@ import { reader } from '../book-reader';
 import { titleOf } from '../book-titles';
 import { formatCount } from '../format';
 import { FAILURE_TEXT, FULL_WITH_NO_BOOKS, openFailure, type OpenFailure } from '../open-failure';
-import { BackTo } from './frame/FrameParts';
+import { backTo, FrameBackButton } from './frame/FrameParts';
 import { fileSize } from './OpeningPage';
 
 export const CHOOSE_ANOTHER = 'Choose another file';
 export const TRY_AGAIN = 'Try again';
-const START_PAGE = 'Back to Home';
+const START_PAGE = 'Home';
 
 /** A stored book as the "no room" screen lists it. */
 interface Stored {
@@ -108,7 +108,7 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
         >
           {full || (failure.cause === 'offline' && failure.retry) ? TRY_AGAIN : CHOOSE_ANOTHER}
         </button>
-        <BackTo name={book ? `Back to ${titleOf(book)}` : START_PAGE} onBack={close} />
+        <FrameBackButton back={backTo(book ? titleOf(book) : START_PAGE, close)} />
       </div>
     </section>
   );

@@ -77,7 +77,7 @@ export function usePanelKeys({ open, reviewing, panel, listScroll, rows, focused
   // The row in focus takes the keyboard's focus and comes on screen; an entry opened from it gives focus to its Back.
   useEffect(() => {
     if (!open || focused === null) return;
-    if (pageOpen) return void panel.current?.querySelector<HTMLElement>('.vt-word-back')?.focus({ preventScroll: true });
+    if (pageOpen) return void panel.current?.querySelector<HTMLElement>('.frame-back')?.focus({ preventScroll: true });
     const row = [...(listScroll.current?.querySelectorAll<HTMLElement>('.vb-row') ?? [])].find((r) => r.dataset.key === focused);
     const button = row?.querySelector<HTMLElement>('.vb-row-btn');
     button?.focus({ preventScroll: true });

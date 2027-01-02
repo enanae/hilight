@@ -105,6 +105,28 @@ export async function desktopTheArrowKeysMoveTheEdge(ctx) {
   assert.equal(await panelWidth(page), OWN_WIDTH, 'Home: its own width');
 }
 
+/** Presses faster than the page is drawn: the second started from the width before the first, and was lost (28 Dec 2026). */
+export async function desktopQuickPressesEachMoveTheEdge(ctx) {
+  const page = await openPanel(ctx);
+  const presses = 4;
+  await page.evaluate(async (presses) => {
+    const edge = document.querySelector('#vocab-panel .panel-resizer');
+    /** The next event, without a frame drawn in between. */
+    const nextEvent = () =>
+      new Promise((resolve) => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = resolve;
+        channel.port2.postMessage(null);
+      });
+    for (let i = 0; i < presses; i++) {
+      edge.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+      await nextEvent();
+    }
+  }, presses);
+  await settle(page);
+  assert.equal(await panelWidth(page), OWN_WIDTH + presses * 16, 'every press widens by 16 px');
+}
+
 export async function desktopCloseStaysUnderThePointerWithAWidePanel(ctx) {
   const page = await openPanel(ctx);
   await dragEdge(page, -1000);
@@ -135,10 +157,10 @@ export async function desktopANameOfTwoLinesStaysInItsRowOfTheMenu(ctx) {
   const page = await openPanel(ctx);
   await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
   await settle(page);
-  // That row shows only once a chapter's rest was marked, so its name is put on another.
+  // That row shows only once a chapter's rest was marked, so its name, made longer than any menu is wide, is put on another.
   const rows = await page.evaluate(() => {
     const items = [...document.querySelectorAll('#vocab-panel .action-menu-item, .action-menu .action-menu-item')];
-    items[0].querySelector('.action-menu-label').textContent = 'Only words marked with the rest of a chapter';
+    items[0].querySelector('.action-menu-label').textContent = 'Only words marked with the rest of a chapter, in every one of the books';
     return items.map((item) => ({ row: item.getBoundingClientRect().height, name: item.querySelector('.action-menu-label').getBoundingClientRect().height }));
   });
   assert.ok(rows[0].name > rows[1].name, 'the long name takes two lines');

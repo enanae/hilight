@@ -1,7 +1,8 @@
 /** Opening a word's definition, or the sheet of the saved phrase it is in, and looking the word up. */
 import { effect, untracked } from '@preact/signals';
+import { rectAtRest } from '../glide';
 import { lookupWord } from '../dictionary/lookup';
-import { peekLookup, printedForLookup } from '../dictionary/cached-lookup';
+import { peekAnswer, printedForLookup } from '../dictionary/cached-lookup';
 import { learnParticleVerb } from './particle-verbs';
 import { hasParticleVerbs } from '../text/particle-verbs';
 import { closePhrase, firstPiece, openPhrase, phrase, shownPhrase, type Phrase } from './phrase-selection';
@@ -102,7 +103,7 @@ export function defineWord(span: HTMLElement, openedBy: OpenedBy = 'reader'): vo
   // A word opened closes the phrase that was open, and its outline with it.
   // Read before anything on the page changes, while its layout is still the one drawn: read after, it would
   // lay the whole chapter out again in the middle of opening the panel.
-  const anchor = span.getBoundingClientRect();
+  const anchor = rectAtRest(span);
   const shown = phrase.peek();
   if (shown) closePhrase();
   const pieces = wordPieces(span);
@@ -158,24 +159,24 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
   const controller = new AbortController();
   lookupController = controller;
   const { signal } = controller;
-  // An entry this session already has is shown with the panel's first drawing, not in a second one just after.
+  // A compound without an entry of its own: its parts usually have one. A Japanese or Chinese word written only in
+  // characters is made of them (暮方: 暮 + 方, 洛中: 洛 + 中), each with an entry of its own (first-page check).
+  // Not when the analyser's dictionary already gave a gloss (电话: "telephone").
+  const parts = popup.parts ?? (popup.gloss ? undefined : characterParts(lang, popup.word));
+  // An answer this session already has is shown with the panel's first drawing, not in a second one just after.
   // The printed form, and whether it starts a sentence, matter only for the word itself, not for a form given to look
   // up instead: a German word printed with a capital may be a noun (Haar) or not (Bis at a sentence's start), see casing.ts.
   const printedAs = printedForLookup(popup);
-  const known = fresh ? null : peekLookup(lang, popup.lookup ?? popup.word, printedAs);
+  const known = fresh ? null : peekAnswer(lang, popup.lookup ?? popup.word, printedAs);
   const span = pressedWord()?.pieces[0];
-  if (known) {
-    definition.value = { ...popup, result: { ok: true, entry: known } };
-    joinParticleVerb(span, known, signal);
+  if (known && (known.ok || !parts)) {
+    definition.value = { ...popup, result: known };
+    if (known.ok) joinParticleVerb(span, known.entry, signal);
     return;
   }
   definition.value = popup;
   lookupWord(lang, popup.lookup ?? popup.word, { fresh, signal, ...printedAs }).then(async (result) => {
     if (definition.value !== popup) return;
-    // A compound without an entry of its own: its parts usually have one. A Japanese or Chinese word written only in
-    // characters is made of them (暮方: 暮 + 方, 洛中: 洛 + 中), each with an entry of its own (first-page check).
-    // Not when the analyser's dictionary already gave a gloss (电话: "telephone").
-    const parts = popup.parts ?? (popup.gloss ? undefined : characterParts(lang, popup.word));
     if (!result.ok && result.reason === 'not-found' && parts) {
       const looked = await Promise.all(parts.map((part) => lookupWord(lang, part, { fresh, signal })));
       if (definition.value !== popup) return;

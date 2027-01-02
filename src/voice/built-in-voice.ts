@@ -8,13 +8,14 @@
 import runtimeUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 import phonemizerUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm?url';
 import phonemizerDataUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.data?url';
-import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../big-workers';
+import { endTurn, someoneWaits, takeTurn, turnHolder, type BigWorker, type BigWorkerKind } from '../big-workers';
 import { DownloadError, downloadFailureMessages } from '../downloads/download-failure';
 import type { ExpectedFile } from '../downloads/fetch-checked';
 import { createFileStore, type DownloadProgress, type StoredData } from '../downloads/file-store';
 import type { Sound } from './play-sound';
-import { builtInVoice, hasBuiltInVoices, languagesWithVoices, type BuiltInVoice } from './voice-table';
-import type { VoiceLoadRequest, VoiceReply, VoiceSayRequest } from './voice.worker';
+import type { Speech } from './speech-turns';
+import { builtInVoice, earlierVoice, hasBuiltInVoices, languagesWithVoices, type BuiltInVoice } from './voice-table';
+import type { VoiceAheadRequest, VoiceLoadRequest, VoiceReply, VoiceSayRequest } from './voice.worker';
 
 export const VOICE_CACHE = 'hilight-voice-data';
 
@@ -48,6 +49,9 @@ const LOAD_SILENT_FOR_MS = 60_000;
 export class VoiceStopped extends Error {
   override name = 'VoiceStopped';
 }
+/** A sound made ahead was dropped for one the reader is likelier to ask for: the voice itself is well. */
+class NoLongerNeeded extends Error {}
+
 /** How many sounds made lately are kept. */
 const KEPT_SOUNDS = 40;
 
@@ -57,9 +61,29 @@ export function voiceDownloadMb(voice: BuiltInVoice): number {
   return Math.round(voice.downloadMb + engine / 1e6);
 }
 
-/** Whether the language's built-in voice is on this device, so it can speak with no download (its files are looked up once a visit: files.ts). */
+/** Languages read with their earlier voice in this visit, as the present one is not on this device (voiceStored). */
+const withEarlierVoice = new Set<string>();
+
+/** Whether the language is read with the voice it had before, while the present one waits to be downloaded. */
+export const usesEarlierVoice = (lang: string): boolean => withEarlierVoice.has(lang);
+
+/** The voice that reads the language now. */
+export const voiceInUse = (lang: string): BuiltInVoice | null => (usesEarlierVoice(lang) ? earlierVoice(lang) : builtInVoice(lang));
+
+/**
+ * Whether a built-in voice for the language is on this device, so it can speak with no download: the present one, or else
+ * the one the language had before, which then reads it (usesEarlierVoice).
+ */
 export async function voiceStored(lang: string): Promise<boolean> {
-  const voice = builtInVoice(lang);
+  withEarlierVoice.delete(lang);
+  if (await isStored(builtInVoice(lang))) return true;
+  if (!(await isStored(earlierVoice(lang)))) return false;
+  withEarlierVoice.add(lang);
+  return true;
+}
+
+/** Whether the voice can speak with no download (its files are looked up once a visit: files.ts). */
+async function isStored(voice: BuiltInVoice | null): Promise<boolean> {
   if (!voice) return false;
   // Running, it can speak also where its files could not be kept (a private window): no second download is asked for.
   if (speaker?.voice.id === voice.id && speaker.running) return true;
@@ -73,11 +97,18 @@ export const storedVoiceData = (): Promise<StoredData> => voiceFiles.storedData(
 /**
  * Delete the voice files this device can no longer use: a voice left out here (the Supertonic voices on an iPhone,
  * turned off there on 17 Dec 2026 after one had been downloaded: about 160 MB kept for nothing), a voice no longer in
- * the table, and engine files of an earlier version. Nothing is deleted in a build without voices.
+ * the table, a language's earlier voice once the present one is here, and engine files of an earlier version. Nothing is deleted in a build without voices.
  */
 export async function dropUnusableVoices(): Promise<void> {
   if (!hasBuiltInVoices()) return;
-  const voices = languagesWithVoices().flatMap((lang) => builtInVoice(lang) ?? []);
+  const usable = await Promise.all(
+    languagesWithVoices().map(async (lang) => {
+      const voice = builtInVoice(lang);
+      const earlier = earlierVoice(lang);
+      return earlier === null || (await isStored(voice)) ? [voice] : [voice, earlier];
+    }),
+  );
+  const voices = usable.flat().filter((voice) => voice !== null);
   await voiceFiles.pruneStored([RUNTIME, ...voices.flatMap(filesOf)].map((file) => file.url));
 }
 
@@ -87,6 +118,7 @@ export async function removeVoices(): Promise<void> {
   speaker?.stop();
   speaker = null;
   sounds.clear();
+  withEarlierVoice.clear();
   await voiceFiles.removeStored();
 }
 
@@ -98,7 +130,7 @@ class Speaker implements BigWorker {
   /** Counts ends, so that a start that waited for the turn while the voice was ended gives the turn back. */
   private ends = 0;
   private nextId = 0;
-  private readonly waiting = new Map<number, { resolve(sound: Sound): void; reject(error: Error): void }>();
+  private readonly waiting = new Map<number, Speech & { ahead: boolean; resolve(sound: Sound): void; reject(error: Error): void }>();
   /** Ends the worker when it has been silent too long while asked something (SILENT_FOR_MS). */
   private watchdog: ReturnType<typeof setTimeout> | null = null;
 
@@ -116,15 +148,39 @@ class Speaker implements BigWorker {
     return this.worker !== null;
   }
 
-  say(text: string, lang: string): Promise<Sound> {
+  /** Make the sound of `text`; `ahead` when the reader has not asked for it, so that what the reader asks for goes first. */
+  say(text: string, lang: string, ahead: boolean): Promise<Sound> {
     return this.withWorker((worker) => {
       const id = this.nextId++;
       return new Promise<Sound>((resolve, reject) => {
-        this.waiting.set(id, { resolve, reject });
-        worker.postMessage({ type: 'say', id, text, lang } satisfies VoiceSayRequest);
+        this.waiting.set(id, { text, lang, ahead, resolve, reject });
+        worker.postMessage({ type: 'say', id, text, lang, ahead } satisfies VoiceSayRequest);
         this.heard();
       });
     });
+  }
+
+  /** The reader asked for `text`, which may still be being made ahead: it goes first now (speech-turns.ts). */
+  first(text: string, lang: string): void {
+    const making = this.beingMade(text, lang);
+    if (!making) return;
+    making[1].ahead = false;
+    this.tell({ type: 'first', text, lang });
+  }
+
+  /** Stop making `text`, unless the reader has asked for it. */
+  drop(text: string, lang: string): void {
+    const making = this.beingMade(text, lang);
+    if (!making?.[1].ahead) return;
+    this.waiting.delete(making[0]);
+    this.tell({ type: 'drop', text, lang });
+    making[1].reject(new NoLongerNeeded());
+  }
+
+  private beingMade = (text: string, lang: string) => [...this.waiting].find(([, speech]) => speech.text === text && speech.lang === lang);
+
+  private tell(request: VoiceAheadRequest): void {
+    void this.worker?.then((worker) => worker.postMessage(request));
   }
 
   /** Download the voice if it is not on the device, and start it. */
@@ -138,6 +194,7 @@ class Speaker implements BigWorker {
     try {
       return await work(await (this.worker ??= this.start(onProgress)));
     } catch (error) {
+      if (error instanceof NoLongerNeeded) throw error;
       // Looked up again next time: the browser may have cleared the files.
       voiceFiles.forget(filesOf(this.voice));
       this.end();
@@ -150,8 +207,10 @@ class Speaker implements BigWorker {
     }
   }
 
+  /** Sounds made ahead do not keep another worker waiting: only what the reader asked for is finished first. */
   sleepNow(): void {
-    if (this.asking === 0) this.end();
+    const onlyAhead = this.waiting.size === this.asking && [...this.waiting.values()].every((speech) => speech.ahead);
+    if (onlyAhead) this.end();
   }
 
   stop(): void {
@@ -311,37 +370,77 @@ function speakerFor(voice: BuiltInVoice, lang: string): Speaker {
  * Download the language's voice, if it is not on this device, and start it, so that it can speak at once. The caller
  * asks the reader about the download. Rejects when the language has no built-in voice.
  */
-export function readyVoice(lang: string, onProgress?: DownloadProgress): Promise<void> {
+export async function readyVoice(lang: string, onProgress?: DownloadProgress): Promise<void> {
   const voice = builtInVoice(lang);
-  return voice ? speakerFor(voice, lang).ready(onProgress) : Promise.reject(new Error(`No built-in voice for ${lang}`));
+  if (!voice) throw new Error(`No built-in voice for ${lang}`);
+  await speakerFor(voice, lang).ready(onProgress);
+  // What the language's earlier voice said is not played any more.
+  if (withEarlierVoice.delete(lang)) sounds.clear();
 }
 
 /** The sound of `text` in the language's built-in voice: kept from before, else made. Rejects when the language has none. */
 export function soundOf(text: string, lang: string): Promise<Sound> {
-  const voice = builtInVoice(lang);
+  const voice = voiceInUse(lang);
   if (!voice) return Promise.reject(new Error(`No built-in voice for ${lang}`));
-  const key = `${lang}\u0000${text}`;
+  lastAskedAt = Date.now();
+  speakerFor(voice, lang).first(text, lang);
+  return keptOrMade(voice, text, lang, false);
+}
+
+const soundKey = (text: string, lang: string) => `${lang}\u0000${text}`;
+
+function keptOrMade(voice: BuiltInVoice, text: string, lang: string, ahead: boolean): Promise<Sound> {
+  const key = soundKey(text, lang);
   const kept = sounds.get(key);
   if (kept) {
     sounds.delete(key);
     sounds.set(key, kept);
     return kept;
   }
-  const made = speakerFor(voice, lang).say(text, lang);
+  const made = speakerFor(voice, lang).say(text, lang, ahead);
   sounds.set(key, made);
   made.catch(() => sounds.delete(key));
   while (sounds.size > KEPT_SOUNDS) sounds.delete(sounds.keys().next().value!);
   return made;
 }
 
+/** When the reader last heard something in a built-in voice (Date.now). */
+let lastAskedAt = -Infinity;
+/** A reader who listened this lately is likely to listen again: a slow voice that has gone to sleep is started for the next word. */
+const STILL_LISTENING_MS = 5 * 60_000;
+
+/** The words to make ahead that are not begun yet, the likeliest first, and the one being made. */
+let ahead: Speech[] = [];
+let makingAhead: Speech | null = null;
+
 /**
- * Make the sound of words the reader is likely to ask for next, so that Listen plays them at once (Korean and Japanese
- * take about two seconds a word). Only while the voice is already running because the reader is listening: this
- * never downloads a voice or starts one, so a reader who does not listen pays nothing, and a language pack that needs
- * the memory is not pushed out.
+ * Whether sounds may be made ahead now: with the voice that runs because the reader is listening, or by starting a slow
+ * voice again for a reader who listened lately. This never downloads a voice, so a reader who does not listen pays
+ * nothing, and a language pack that needs the memory is not pushed out.
+ */
+function mayMakeAhead(voice: BuiltInVoice): boolean {
+  if (speaker?.voice.id !== voice.id || someoneWaits()) return false;
+  return speaker.running || (voice.engine === 'supertonic' && turnHolder() === null && Date.now() - lastAskedAt < STILL_LISTENING_MS);
+}
+
+/**
+ * Make the sound of words the reader is likely to ask for next, the likeliest first, so that Listen plays them at once
+ * (Supertonic takes about two seconds a word). They are made one at a time, and newer words take the place of those
+ * before them, so a reader who moves on quickly leaves no work behind. One already under way is finished first, unless
+ * the likeliest of the new ones would have to wait for it and it is not among them.
  */
 export function sayAhead(texts: readonly string[], lang: string): void {
-  const voice = builtInVoice(lang);
-  if (!voice || speaker?.voice.id !== voice.id || !speaker.running || someoneWaits()) return;
-  for (const text of texts) soundOf(text, lang).catch(() => undefined);
+  ahead = texts.map((text) => ({ text, lang }));
+  const under = makingAhead;
+  if (!under) return void makeAhead();
+  const likeliestWaits = texts[0] !== undefined && !sounds.has(soundKey(texts[0], lang));
+  if (likeliestWaits && !(under.lang === lang && texts.includes(under.text))) speaker?.drop(under.text, under.lang);
+}
+
+async function makeAhead(): Promise<void> {
+  for (makingAhead = ahead.shift() ?? null; makingAhead; makingAhead = ahead.shift() ?? null) {
+    const { text, lang } = makingAhead;
+    const voice = voiceInUse(lang);
+    if (voice && mayMakeAhead(voice) && (await isStored(voice))) await keptOrMade(voice, text, lang, true).catch(() => undefined);
+  }
 }

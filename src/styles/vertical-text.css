@@ -10,9 +10,8 @@
   width: auto;
   min-width: 0;
 }
-.footline-paged .footline-contents {
+.footline-paged .footline-book {
   flex: 1 1 auto;
-  min-width: 0;
   padding-inline-start: 8px;
 }
 .footline-page {
@@ -23,6 +22,8 @@
   gap: var(--gap-parts);
   min-width: var(--control-h-small);
   height: var(--control-h-small);
+  /* Level with ⋯, which keeps clear of the iPhone's home bar the same way. */
+  margin-bottom: env(safe-area-inset-bottom, 0px);
   margin-inline-start: var(--gap-rows);
   padding: 0;
   border: 0;

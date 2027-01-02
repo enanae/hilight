@@ -19,7 +19,7 @@ const CARDS = 12;
 /** Room for rounding: dots that share a pixel's edge do not overlap. */
 const SLACK = 0.5;
 
-/** Where each dot of the session's row is drawn, and where the step's name is, as seen (inside its run's clip). */
+/** Where each dot of the session's row is drawn, and where the line that says what to do is, as seen (inside its run's clip). */
 function rowDrawing() {
   const row = document.querySelector('.practice-dots-area .practice-dots');
   if (!row) return null;
@@ -32,7 +32,7 @@ function rowDrawing() {
     return { what: `bar of ${run.className}`, left: r.left, right: r.right, full: true, width: r.width };
   });
   shapes.push(...bars);
-  for (const dot of row.querySelectorAll('.practice-run:not([data-bar]) > .practice-dot, .practice-now > .practice-dot')) {
+  for (const dot of row.querySelectorAll('.practice-run:not([data-bar]) > .practice-dot, .practice-dots > .practice-dot')) {
     const slot = dot.getBoundingClientRect();
     const width = parseFloat(getComputedStyle(dot, '::before').width);
     const drawn = rtl ? { left: slot.right - width, right: slot.right } : { left: slot.left, right: slot.left + width };
@@ -40,28 +40,31 @@ function rowDrawing() {
     const seen = clip(drawn, box);
     if (seen.right - seen.left > 0) shapes.push({ what: dot.className, ...seen, full: seen.left === drawn.left && seen.right === drawn.right, width });
   }
-  const now = row.querySelector('.practice-now');
   const rowBox = row.getBoundingClientRect();
-  const pill = now?.getBoundingClientRect();
+  const task = row.parentElement.querySelector('.practice-task').getBoundingClientRect();
   const faded = [...row.querySelectorAll('.practice-run')].some((run) => !['', 'none'].includes(getComputedStyle(run).maskImage || getComputedStyle(run).webkitMaskImage || ''));
-  return { faded, shapes, rowBox: { left: rowBox.left, right: rowBox.right }, pill: pill && { left: pill.left, right: pill.right }, nowDot: now?.querySelector('.practice-dot')?.className };
+  return { faded, shapes, rowBox: { left: rowBox.left, right: rowBox.right }, task: { left: task.left, right: task.right }, screen: innerWidth };
 }
 
-/** No two dots drawn over each other or over the step's name; the name whole in the row; every whole dot big enough to see. */
+/** The row as drawn once the card says what to do: it says so only when it is known whether it has answers to pick from. */
+async function drawnRow(page) {
+  await page.waitFor(() => document.querySelector('.practice-task')?.textContent !== '', { timeout: 15_000, message: 'what to do on the card' });
+  return page.evaluate(rowDrawing);
+}
+
+/** No two dots drawn over each other or over the line that says what to do; that line whole on the screen; every whole dot big enough to see. */
 function checkRow(drawing, where) {
   assert.ok(drawing, `the row of dots (${where})`);
-  const { shapes, pill, rowBox, nowDot } = drawing;
-  assert.ok(pill, `the step's name (${where})`);
-  assert.ok(pill.left >= rowBox.left - SLACK && pill.right <= rowBox.right + SLACK, `the step's name whole in the row (${where}: ${JSON.stringify({ pill, rowBox })})`);
-  const outside = shapes.filter((s) => s.what !== nowDot || !(s.left >= pill.left && s.right <= pill.right));
-  const sorted = [...outside, { what: 'step name', ...pill }].sort((a, b) => a.left - b.left);
+  const { shapes, task, rowBox, screen } = drawing;
+  assert.ok(task.right > task.left && task.left >= 0 && task.right <= screen, `what to do, whole on the screen (${where}: ${JSON.stringify(task)})`);
+  const sorted = [...shapes, { what: 'what to do', ...task }].sort((a, b) => a.left - b.left);
   for (let i = 1; i < sorted.length; i++) {
     const [a, b] = [sorted[i - 1], sorted[i]];
     assert.ok(b.left >= a.right - SLACK, `"${a.what}" and "${b.what}" overlap by ${(a.right - b.left).toFixed(1)} px (${where})`);
   }
-  for (const s of outside) if (s.full) assert.ok(s.width >= 3, `"${s.what}" is drawn ${s.width.toFixed(1)} px wide (${where})`);
+  for (const s of shapes) if (s.full) assert.ok(s.width >= 3, `"${s.what}" is drawn ${s.width.toFixed(1)} px wide (${where})`);
   // Nothing faded or cut: every shape whole inside the row (Ane, 10 Dec).
-  for (const s of outside) assert.ok(s.left >= rowBox.left - SLACK && s.right <= rowBox.right + SLACK, `"${s.what}" whole in the row (${where})`);
+  for (const s of shapes) assert.ok(s.left >= rowBox.left - SLACK && s.right <= rowBox.right + SLACK, `"${s.what}" whole in the row (${where})`);
   assert.equal(drawing.faded, false, `no run fades out (${where})`);
 }
 
@@ -99,7 +102,7 @@ async function startAllDue(page) {
   await chooseDueOrNew(page);
   await page.clickButton('All', { within: '.practice' });
   await page.clickButton('Start with', { within: '.practice', partial: true });
-  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-now'), { message: 'a practice session' });
+  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-dot.now'), { message: 'a practice session' });
 }
 
 export async function phoneDotsNeverOverlap(ctx) {
@@ -109,7 +112,7 @@ export async function phoneDotsNeverOverlap(ctx) {
   for (let card = 0; card <= CARDS; card++) {
     for (const width of PHONE_WIDTHS) {
       await setWidth(page, width, PHONE.height);
-      checkRow(await page.evaluate(rowDrawing), `${width} px, card ${card + 1}`);
+      checkRow(await drawnRow(page), `${width} px, card ${card + 1}`);
     }
     await setWidth(page, PHONE.width, PHONE.height);
     if (process.env.E2E_SHOTS && card % 4 === 3) await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
@@ -123,7 +126,7 @@ export async function laptopDotsNeverOverlap(ctx) {
   await openPlace(page, 'Practice', '.practice-content:is([open], .practice-column)');
   await startAllDue(page);
   for (let card = 0; card <= CARDS; card++) {
-    checkRow(await page.evaluate(rowDrawing), `laptop, card ${card + 1}`);
+    checkRow(await drawnRow(page), `laptop, card ${card + 1}`);
     if (!(await answer(page, card))) break;
   }
 }
@@ -140,18 +143,18 @@ export async function longSessionRowStaysWhole(ctx) {
   const LONG = 40;
   let bar = false;
   for (let card = 0; card < LONG; card++) {
-    checkRow(await page.evaluate(rowDrawing), `375 px, card ${card + 1}`);
+    checkRow(await drawnRow(page), `375 px, card ${card + 1}`);
     const look = await page.evaluate(() => {
-      const missed = document.querySelector('.practice-run:not([data-bar]) > .practice-dot.missed, .practice-run:not([data-bar]) > .practice-dot.again');
+      const missed = document.querySelector('.practice-run:not([data-bar]) > .practice-dot.missed');
       const style = missed && getComputedStyle(missed, '::before');
       const done = document.querySelector('.practice-run:not([data-bar]) > .practice-dot.done');
       const doneStyle = done && getComputedStyle(done, '::before');
       // The ink: the card shown now's dot is drawn in it.
-      const ink = getComputedStyle(document.querySelector('.practice-now > .practice-dot'), '::before').borderTopColor;
+      const ink = getComputedStyle(document.querySelector('.practice-dots > .practice-dot.now'), '::before').backgroundColor;
       return {
         bar: document.querySelector('.practice-run.answered[data-bar]') !== null,
-        ring: style ? style.borderStyle === 'solid' && style.borderTopColor === ink && !style.backgroundImage.includes(ink) : null,
-        doneInk: doneStyle ? doneStyle.borderTopColor === ink : null,
+        ring: style ? style.borderStyle === 'solid' && style.borderTopColor === ink && style.backgroundColor !== ink : null,
+        doneInk: doneStyle ? doneStyle.backgroundColor === ink : null,
       };
     });
     if (look.ring !== null) assert.equal(look.ring, true, `a missed dot is an empty ink ring (card ${card + 1})`);

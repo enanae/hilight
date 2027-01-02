@@ -2,24 +2,33 @@
  "source": "sherpa-onnx GitHub releases, tag tts-models (https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models), read 2026-12-24",
  "languages": {
   "en": "en_GB-alba-medium",
-  "es": "es_ES-davefx-medium",
+  "es": "supertonic-3",
   "fr": "fr_FR-siwis-medium",
   "de": "de_DE-thorsten-medium",
-  "pt": "pt_BR-faber-medium",
-  "ru": "ru_RU-dmitri-medium",
+  "pt": "supertonic-3",
+  "ru": "supertonic-3",
   "vi": "vi_VN-vais1000-medium",
   "tr": "tr_TR-fahrettin-medium",
-  "pl": "pl_PL-gosia-medium",
+  "pl": "supertonic-3",
   "nl": "nl_NL-ronnie-medium",
-  "sv": "sv_SE-nst-medium",
+  "sv": "supertonic-3",
   "nb": "no_NO-talesyntese-medium",
   "da": "da_DK-talesyntese-medium",
-  "fi": "fi_FI-harri-medium",
+  "fi": "supertonic-3",
   "ar": "supertonic-3",
   "hi": "supertonic-3",
   "it": "supertonic-3",
   "ko": "supertonic-3",
   "ja": "supertonic-3",
+  "uk": "supertonic-3"
+ },
+ "onIPhone": {
+  "fi": "fi_FI-harri-medium",
+  "es": "es_ES-davefx-medium",
+  "pt": "pt_BR-faber-medium",
+  "ru": "ru_RU-dmitri-medium",
+  "pl": "pl_PL-gosia-medium",
+  "sv": "sv_SE-nst-medium",
   "uk": "uk_UA-lada-x_low"
  },
  "voices": {
@@ -309,28 +318,6 @@
     }
    ]
   },
-  "fi_FI-harri-medium": {
-   "engine": "piper",
-   "site": 1,
-   "licence": "CC0",
-   "files": [
-    {
-     "name": "fi_FI-harri-medium.onnx",
-     "size": 63149192,
-     "sha256": "d6a42383b3c3386dd867ea5c5ed45904f7d08e50436a5cb114c0c2c520b6b696"
-    },
-    {
-     "name": "fi_FI-harri-medium.onnx.json",
-     "size": 4873,
-     "sha256": "3f9c9f76f74adf1fbe7279e41eea17d6610757e45effd6808bbea6be74b8916d"
-    },
-    {
-     "name": "MODEL_CARD",
-     "size": 304,
-     "sha256": "a0a7fa3f046f1e582689db76f93099735530343a3126f3f40ed64380c419a0b2"
-    }
-   ]
-  },
   "supertonic-3": {
    "engine": "supertonic",
    "site": 2,
@@ -407,6 +394,28 @@
      "name": "LICENSE",
      "size": 10760,
      "sha256": "f0d99857d1a5a706f7c06cb9ff2dbb7e379ed0d50a012a756aa3855836d48dea"
+    }
+   ]
+  },
+  "fi_FI-harri-medium": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "CC0",
+   "files": [
+    {
+     "name": "fi_FI-harri-medium.onnx",
+     "size": 63149192,
+     "sha256": "d6a42383b3c3386dd867ea5c5ed45904f7d08e50436a5cb114c0c2c520b6b696"
+    },
+    {
+     "name": "fi_FI-harri-medium.onnx.json",
+     "size": 4873,
+     "sha256": "3f9c9f76f74adf1fbe7279e41eea17d6610757e45effd6808bbea6be74b8916d"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 304,
+     "sha256": "a0a7fa3f046f1e582689db76f93099735530343a3126f3f40ed64380c419a0b2"
     }
    ]
   }

@@ -7,6 +7,7 @@ import { readerLevels, type LevelConfig } from '../../../levels/config';
 import { listenVoiceChoice, readsAloud } from '../../../sound/settings';
 import { canSpeak } from '../../../sound/speech';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
+import { offerNewerVoiceAgain } from '../../voice-download';
 import { builtInVoice, ENGINE_NAMES, hasBuiltInVoices, voiceLeftOut } from '../../../voice/voice-table';
 import { gestureScheme, setTapMarks, tapGivesMeaning } from '../../gesture-scheme';
 import { hasMouse, hasTouch } from '../../input-modality';
@@ -101,7 +102,10 @@ function VoiceRow(): JSX.Element {
         { value: 'hilight', label: voice ? ENGINE_NAMES[voice.engine] : 'Downloaded' },
       ]}
       value={listenVoiceChoice.value}
-      onChange={(value) => (listenVoiceChoice.value = value)}
+      onChange={(value) => {
+        listenVoiceChoice.value = value;
+        if (lang && value === 'hilight') offerNewerVoiceAgain(lang);
+      }}
     />
   );
 }

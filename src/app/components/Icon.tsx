@@ -1,4 +1,4 @@
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 
 /**
  * The app's icons, drawn for it on a 24-unit grid: lines in the text's colour,
@@ -6,6 +6,7 @@ import type { JSX } from 'preact';
  * A capital A in an icon has the shape of the one in `text`: tall and narrow.
  * One icon per action, wherever the action appears. An icon is decoration:
  * the button around it carries the name.
+ * The start page loads this file, so the icons that only the word panel uses are in word-panel/WordPanelIcon.tsx.
  */
 const SHAPES = {
   contents: (
@@ -151,14 +152,11 @@ const SHAPES = {
   ),
   undo: <path d="M9 13.5L4.5 9 9 4.5M4.5 9H15a5 5 0 0 1 0 10h-4" />,
   search: <path d="M15.2 15.2L20 20M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z" />,
-  // A letter over the dotted underline that an ignored word gets in the book.
+  // An underlined letter, as a marked word in the book, and a forbidden sign: not this word.
   ignore: (
     <>
-      <path d="M7.53 15.75l4.5-12.5 4.5 12.5M9.14 11.25h5.76" />
-      <Dot x={4.5} y={20} r={1.25} />
-      <Dot x={9.5} y={20} r={1.25} />
-      <Dot x={14.5} y={20} r={1.25} />
-      <Dot x={19.5} y={20} r={1.25} />
+      <path d="M2.48 14.15l3.87-10.75 3.87 10.75M3.86 10.28h4.95M2.6 19h7.2M14.3 12.3l6.2 6.2" />
+      <circle cx="17.4" cy="15.4" r="4.4" />
     </>
   ),
   // Scissors: where a word is split.
@@ -336,8 +334,19 @@ function Dot({ x, y, r = 1.25 }: { x: number; y: number; r?: number }) {
   return <circle cx={x} cy={y} r={r} fill="currentColor" stroke="none" />;
 }
 
-/** `<Icon name="contents" />`: 20 px by default; `size` takes a number of px or a length such as "1em". */
-export function Icon({ name, size = 20, class: extraClass }: { name: IconName; size?: number | string; class?: string }) {
+export interface IconLook {
+  /** A number of px or a length such as "1em"; 20 px if left out. */
+  size?: number | string;
+  class?: string;
+}
+
+/** `<Icon name="contents" />` */
+export function Icon({ name, ...look }: { name: IconName } & IconLook) {
+  return <LineDrawing {...look}>{SHAPES[name]}</LineDrawing>;
+}
+
+/** The lines that every icon is drawn with. */
+export function LineDrawing({ size = 20, class: extraClass, children }: IconLook & { children: ComponentChildren }) {
   return (
     <svg
       class={extraClass ? `icon ${extraClass}` : 'icon'}
@@ -352,7 +361,7 @@ export function Icon({ name, size = 20, class: extraClass }: { name: IconName; s
       aria-hidden="true"
       focusable="false"
     >
-      {SHAPES[name]}
+      {children}
     </svg>
   );
 }

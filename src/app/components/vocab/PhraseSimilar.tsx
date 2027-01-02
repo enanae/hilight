@@ -17,6 +17,7 @@ import { withDeclined, withVariant, withoutVariant } from '../../../phrases/vari
 import type { Book } from '../../../types';
 import { bookSplitting } from '../../state';
 import { LevelMark } from '../LevelMark';
+import { WaitWords } from '../WaitWords';
 
 /** The variant a shape found in the book stands for. */
 function variantOfShape(shape: SeenShape): PhraseVariant {
@@ -43,7 +44,7 @@ export function PhraseSimilar({ row, form, book }: { row: SavedPhrase; form: str
   }, [book, row.id]);
 
   if (!book) return <p class="vt-word-empty">Open a book to see other forms of this phrase in it.</p>;
-  if (found?.id !== row.id) return <p class="vt-word-empty">Looking through the book…</p>;
+  if (found?.id !== row.id) return <p class="vt-word-empty"><WaitWords>Looking through the book…</WaitWords></p>;
   if (found.shapes.length === 0) return <p class="vt-word-empty">No other forms of this phrase in this book.</p>;
 
   const now = () => phraseStore.get(row.language, row.id) ?? row;

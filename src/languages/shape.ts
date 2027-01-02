@@ -236,9 +236,6 @@ export interface OlderSpellings {
   commonToday?: ReadonlySet<string>;
 }
 
-/** An ending, and what the name may end in instead, most likely first ('' for nothing). Longer endings go first. */
-export type NameEnding = readonly [ending: string, ...endings: string[]];
-
 /** The endings of one kind of participle, and the ending of its first form, which the table lists. */
 export interface ParticipleKind {
   /** What stands before the ending ("нн" of построенные). */
@@ -386,8 +383,6 @@ export interface DictionaryForm {
    * English writes it with an apostrophe ("grandmother's"), and its table has none of those either.
    */
   genitiveS: Answer<'in the table' | 'not in the table' | 'after an apostrophe'>;
-  /** How names change in their cases; longer endings go first. */
-  nameEndings: Answer<readonly NameEnding[]>;
 }
 
 /** When a word that is "the" or "her, them" is the article (text/degree-words.ts). */
@@ -469,10 +464,18 @@ export interface ReflexivePronoun {
    * lei meg"); absent for the third person's, which is reflexive whatever the subject ("seg", "se", "sich").
    */
   subject?: string;
+  /**
+   * How a sentence begins that leaves its subject out, as messages and speech do: with one of these verbs right before
+   * the pronoun ("Gleder meg til helgen"), and nothing before the verb but the words in `after` ("Og har gledet meg").
+   * "Gir meg" ("gives me") and the command "Erinnere mich" are about somebody else's doing, so their verbs are not here.
+   */
+  subjectLeftOut?: { verbs: ReadonlySet<string>; after: ReadonlySet<string> };
   /** Reflexive only right after itself as subject: French "nous nous levons" (alone, "nous" is the subject). */
   doubled?: true;
   /** Reflexive only before lo, la, li, le or ne: Italian "se ne andò" ("se" alone is "if", "ce" alone "there"). */
   pairedOnly?: true;
+  /** Not reflexive right before one of these: French "s'il" is "if he". */
+  notBefore?: ReadonlySet<string>;
 }
 
 export interface ReflexiveFacts {
@@ -656,8 +659,16 @@ export interface NotThisPhrase {
   verbAfterPreposition?: { preposition?: string; ending: RegExp };
   /** The polite "you", where nouns have a capital, today (German) or in older books (Danish before 1948). */
   politeYou?: string;
-  /** A joined verb's particle stands at the end of its clause: "Ich lese mir selbst vor" is vorlesen, not sich lesen. */
-  particleEndsClause?: true;
+  /**
+   * A verb's form that is another verb's past unless one of these stands earlier in its clause: Swedish "hon satt på
+   * mattan" is sat on the mat (sitta), "har satt på" has turned on (sätta på).
+   */
+  formOnlyAfter?: Readonly<Record<string, Readonly<Record<string, ReadonlySet<string>>>>>;
+  /**
+   * A joined verb's particle stands at the end of its clause: "Ich lese mir selbst vor" is vorlesen, not sich lesen. The
+   * words that, as conjunctions do, begin the next one: "hört auf zu lachen" stops laughing (aufhören).
+   */
+  particleEndsClause?: ReadonlySet<string>;
   /** Printed words that are mostly meant as they stand: Dutch "aan het doen" is doing, not the idiom het doen, "to work". */
   mostlyLiteral?: RegExp;
 }
@@ -706,7 +717,35 @@ export interface AddressGroup {
   words: readonly AddressWord[];
 }
 
+/** What is taken off the form in the table, and what may then stand in its place: größten, less "en", with "e" is größte. */
+export interface ComparedForm {
+  takenOff: number;
+  endings: ReadonlySet<string>;
+}
+
+/** How words are compared, for the word panel's row "more (comparative)" (src/forms/comparison.ts). */
+export interface Comparison {
+  /** The endings that the table's comparative and superlative take in their turn; the table's own form always counts. */
+  comparative?: readonly ComparedForm[];
+  superlative?: readonly ComparedForm[];
+  /**
+   * The comparatives and superlatives that no table has, by how they are spelled: those of the adverbs whose dictionary
+   * form has this shape (szybko, szybciej), and with `adjectivesToo` of every word with an adjective's table.
+   */
+  bySpelling?: { adverbs: RegExp; adjectivesToo?: true; comparative: RegExp; superlative?: RegExp };
+  /** The words for "little" and "few": their comparative is less, not more. */
+  little: ReadonlySet<string>;
+  /** Whether a comparative can be spelled like the plain word before a noun: German schöner in "ein schöner Tag". */
+  sameBeforeNoun?: true;
+  /** What a printed word is of the plain word with this stem, where the table has no comparative: Finnish vanha-, vanhempi, vanhin. */
+  ofStem?: (stem: string, printed: string) => 'comparative' | 'superlative' | null;
+}
+
 export interface WordPage {
+  /** How names change in their cases: an ending, then what the name may end in instead, most likely first ("-": nothing). Longer endings go first. */
+  nameEndings: Answer<readonly string[]>;
+  /** The small words written after a hyphen on any word, which the dictionary has without them: Ukrainian послухай-но "just listen". */
+  smallWordsAfterHyphen: Answer<readonly string[]>;
   /**
    * Prefixes and endings with a plain meaning that holds in nearly every word they make, written and checked by hand.
    * One not listed shows without a meaning: the dictionary's notes on affixes are grammar talk or the wrong sense.
@@ -720,6 +759,8 @@ export interface WordPage {
   /** There is a list of the words nouns are counted with (public/counting/). */
   /** What the word page and the panel show beside a word, besides its article: Polish shows a noun's gender or a verb's partner. */
   besideTheWord: Answer<'plural' | 'hanja' | 'root' | 'gender or partner'>;
+  /** How words are compared (bigger, biggest), where a form may be more than the form tables list (src/forms/comparison.ts). */
+  comparison: Answer<Comparison>;
   /** What a word said twice adds: 看看 is 看 "a little, give it a go", đo đỏ is a softer đỏ. */
   saidTwice: Answer<'a little' | 'softer'>;
   measureWords: YesNo;
@@ -732,6 +773,8 @@ export interface WordPage {
   familyWordsForYou: Answer<readonly AddressGroup[]>;
   /** The verb and what the sentence turns on often come at its end, and a word is a character or two. */
   wholeSentenceInPanel: YesNo;
+  /** Particles are words of their own to the analyser, and are shown as part of the word before them: Japanese 本を. */
+  particlesJoinTheWordBefore: YesNo;
 }
 
 export interface Practice {
@@ -741,6 +784,11 @@ export interface Practice {
   /** An infinitive also has a noun's table: "el andar", "le pouvoir". */
   infinitiveAsNoun: YesNo;
   nounsHaveGender: YesNo;
+  /**
+   * The starts of a word that change the word before it, a kind each: "l'âne" but "le chat", "an apple" but "a pear",
+   * "lo zio" but "il cane". A start that goes either way (h in French) is a kind of its own.
+   */
+  startsThatChangeWordBefore: Answer<readonly RegExp[]>;
 }
 
 /** A language HiLight offers. */

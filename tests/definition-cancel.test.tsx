@@ -64,7 +64,7 @@ describe('the popup lookup', () => {
 });
 
 describe('the word entry\'s lookup', () => {
-  const props = { language: 'nb', book: null, splitting: 0, note: null, chapterOf: null, onReadThere: () => {}, family: null, backLabel: 'Back to list', onBack: () => {}, onOpenWord: () => {} };
+  const props = { language: 'nb', book: null, splitting: 0, note: null, chapterOf: null, onReadThere: () => {}, family: null, back: null, onOpenWord: () => {} };
   const group = (word: string) => ({ key: word, words: [{ word, level: 0 as const }] });
 
   it('is cancelled when the entry shows another word', () => {

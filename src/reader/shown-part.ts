@@ -26,8 +26,6 @@ interface Options {
   /** The part that holds a word, and the words of a part (section-word-index.ts). */
   partOf: (span: HTMLElement) => number;
   partSpans: (index: number) => HTMLElement[];
-  /** The level of a printed word. */
-  levelOf(word: string): number;
   /** The dictionary word a printed word counts as. */
   countsAs: (word: string) => string;
   /** The spans of a printed word. */
@@ -63,7 +61,7 @@ function noCounts(levels: LevelConfig): WordCounts {
   return Object.fromEntries(levels.map((level) => [level.id, 0]));
 }
 
-export function createShownPart({ content, entries, levels, firstVisibleWord, partOf, partSpans, levelOf, countsAs, spansOf }: Options): ShownPart {
+export function createShownPart({ content, entries, levels, firstVisibleWord, partOf, partSpans, countsAs, spansOf }: Options): ShownPart {
   const counts = signal<WordCounts>(noCounts(levels()));
   const label = signal<string | null>(null);
   const fragment = signal<string | null | undefined>(undefined);
@@ -105,10 +103,7 @@ export function createShownPart({ content, entries, levels, firstVisibleWord, pa
   function countWords(): void {
     const config = untracked(levels);
     if (!content()) return void (counts.value = noCounts(config));
-    // The word in focus can wear another word's level while its panel is open, and is painted after the count
-    // (src/app/context-word.ts): its own level counts. A mark on such a word left the count as it was (27 Dec 2026).
-    const levelOfSpan = ({ dataset: { follows, word, level } }: HTMLElement) => (follows !== undefined && word ? levelOf(word) : Number(level) || 0);
-    const shownOf = (span: HTMLElement) => displayLevel(config, levelOfSpan(span));
+    const shownOf = (span: HTMLElement) => displayLevel(config, Number(span.dataset.level) || 0);
     counts.value = tally.all({ source: [words.spans, index], spans: partSpans(index), keyOf: countsAs, counts: isVocabularySpan, shownOf, empty: () => noCounts(config) });
   }
 

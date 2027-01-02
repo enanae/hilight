@@ -6,7 +6,7 @@
  * (reworded-definitions.ts). Never stored: the cache keeps the dictionary's answer, so that a better file reaches every
  * word.
  */
-import type { DictionaryEntry } from '../types';
+import type { Definition, DictionaryEntry } from '../types';
 import { allCapitals } from './casing';
 import { grammarSensesSettled, loadGrammarSenses, withGrammarSenses } from './grammar-senses';
 import { loadWordClasses } from '../text/english-word-class';
@@ -16,6 +16,7 @@ import { loadPartSenses, withPartSensesRead } from './korean-parts';
 import { loadUsualSenses, usualSensesSettled, withUsualSenses } from './usual-senses';
 import { readableEntry } from './wiktionary';
 import { primaryLanguage } from '../text/word-key';
+import { wellKnownName } from './well-known-names';
 
 /** Reads what the layers need for the word. Asked for beside the lookup, so that neither waits for the other. */
 export async function loadLayers(language: string, word: string): Promise<void> {
@@ -32,9 +33,33 @@ export function layersSettled(language: string, word: string, entry: DictionaryE
   return grammarSensesSettled(language) && usualSensesSettled(language) && rewordedSettled(language) && simpleEnglishSettled(language, wordsOfEntry(word, entry));
 }
 
-/** Whether the entry is of an English name, not of the grammar word its letters spell: the month May is not may "might". */
-const isNameOfItsOwn = (language: string, word: string, entry: DictionaryEntry): boolean =>
-  primaryLanguage(language) === 'en' && entry.word !== word && entry.word.toLowerCase() === word && entry.definitions[0]?.partOfSpeech === 'Proper noun';
+/** Whether the entry is of a name, found by its capital letter: the month May, Swedish Tom. */
+const isOfAName = (word: string, entry: DictionaryEntry): boolean =>
+  entry.word !== word && entry.word.toLowerCase() === word && entry.definitions[0]?.partOfSpeech === 'Proper noun';
+
+/** Whether a definition is HiLight's own, of a name. */
+const isOwnName = (sense: Definition): boolean => sense.ownSense === true && sense.partOfSpeech === 'Proper noun';
+
+/**
+ * The entry of a name with HiLight's own definitions of the name before those of the word its letters spell: Swedish Tom
+ * was "empty". In English the word's are left out: the month May is not may "might".
+ */
+function withSensesOfAName(language: string, word: string, entry: DictionaryEntry): DictionaryEntry {
+  if (primaryLanguage(language) === 'en') return entry;
+  const { definitions } = withGrammarSenses(language, word, entry);
+  return { ...entry, definitions: [...definitions.filter(isOwnName), ...definitions.filter((sense) => !isOwnName(sense))] };
+}
+
+/**
+ * The entry of a well-known name with HiLight's own definition of it first, before the words its page also has (Texas "the
+ * topmost cabin deck on a steamboat") and in the place of any other line of its own for the name, kept from an earlier look-up. Without those of the word in small letters: Jane is not jane "a silver coin".
+ */
+function withWellKnownName(language: string, word: string, entry: DictionaryEntry): DictionaryEntry {
+  const name = wellKnownName(language, entry.word);
+  if (!name) return entry;
+  const ofAnotherWord = entry.lemmaDefinitions?.filter((sense) => (sense.of ?? entry.lemma)?.toLowerCase() !== word);
+  return { ...entry, definitions: [name, ...entry.definitions.filter((sense) => !isOwnName(sense))], ...(ofAnotherWord && { lemmaDefinitions: ofAnotherWord }) };
+}
 
 const isShortForm = (word: string): boolean => [...word].length > 1 && allCapitals(word);
 
@@ -42,9 +67,9 @@ const isShortForm = (word: string): boolean => [...word].length > 1 && allCapita
 export function withLayers(language: string, word: string, entry: DictionaryEntry, ownDictionary: boolean): DictionaryEntry {
   // A short form in capitals is another word than the one its letters spell: Spanish SE "south-east" is not se "himself".
   const readable = readableEntry(withRewordedTexts(language, entry));
-  const explained = isNameOfItsOwn(language, word, entry) ? readable : withGrammarSenses(language, word, readable);
+  const explained = (isOfAName(word, entry) ? withSensesOfAName : withGrammarSenses)(language, word, readable);
   const usual = isShortForm(entry.word) ? readable : withUsualSenses(language, word, explained);
-  return ownDictionary ? usual : withSimpleEnglish(language, isShortForm(entry.word) ? entry.word : word, usual);
+  return ownDictionary ? usual : withWellKnownName(language, word, withSimpleEnglish(language, isShortForm(entry.word) ? entry.word : word, usual));
 }
 
 /**

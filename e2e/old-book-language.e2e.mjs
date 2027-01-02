@@ -97,14 +97,14 @@ const storedShelfLanguage = (page) =>
 
 async function startPageSaysFrench(page, when) {
   if (await page.evaluate(() => document.querySelector('#upload-area.hidden') !== null)) await page.moreBooks();
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-language'), { message: `the start page (${when})` });
-  await page.waitFor(() => document.querySelector('.start-language')?.textContent?.includes('French'), {
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home'), { message: `the start page (${when})` });
+  await page.waitFor(() => document.querySelector('.app-header .ink-pill')?.textContent?.includes('French'), {
     timeout: 5000,
-    message: `the start page says French ${when}, not "${await page.evaluate(() => document.querySelector('.start-language')?.textContent)}"`,
+    message: `the start page says French ${when}, not "${await page.evaluate(() => document.querySelector('.app-header .ink-pill')?.textContent)}"`,
   });
   // Given time to follow the shelf, it stays French.
   await new Promise((done) => setTimeout(done, 800));
-  const after = await page.evaluate(() => ({ text: document.querySelector('.start-language')?.textContent, lang: localStorage.getItem('hilight-lang'), learning: localStorage.getItem('hilight-learning') }));
+  const after = await page.evaluate(() => ({ text: document.querySelector('.app-header .ink-pill')?.textContent, lang: localStorage.getItem('hilight-lang'), learning: localStorage.getItem('hilight-learning') }));
   assert.ok(after.text?.includes('French'), `the start page still says French ${when} (${after.text})`);
   assert.equal(after.lang, 'fr', `the language in use is French ${when}`);
   assert.equal(after.learning, 'fr', `the language being learned is French ${when}`);
@@ -122,7 +122,7 @@ export async function aBookTheReaderToldAnOlderVersionIsFrenchOpensAsFrenchWithH
 
   // The update. The start page is about French, her words are there, and the book opens in French with them.
   await page.goto(ctx.appUrl);
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-language') || window.__e2e.content(), { message: 'the start page or the book' });
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home') || window.__e2e.content(), { message: 'the start page or the book' });
   await startPageSaysFrench(page, 'after the update');
   assert.equal(await storedShelfLanguage(page), 'fr', 'the shelf entry is put right');
   await page.clickButton('Continue reading');

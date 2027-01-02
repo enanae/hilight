@@ -18,10 +18,10 @@ import { language, panel } from '../state';
 import type { Book, BookLocation, TocItem } from '../../types';
 import { formatCount } from '../format';
 import { Icon } from './Icon';
+import { columnPlace } from './frame/frame-place';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
-import { useSwipeDownToClose } from '../use-swipe-down';
-import { usePullUp } from '../pull-up';
+import { usePullUp, useSwipeDownToClose } from '../use-swipes';
 import { scrollWithin } from '../scroll-within';
 import { CHAPTER_WORDS } from '../../text/chapter-words';
 import { useKeptInView } from './use-kept-in-view';
@@ -38,7 +38,9 @@ const SMALL_TOC = 60;
  * current section.
  */
 export function TocPanel() {
-  const open = panel.value === 'toc';
+  // On a computer Contents is at one side of the book and the other places at the other (column-side.css): it goes while
+  // one of them is open, so that the book has room, and comes back after it.
+  const open = panel.value === 'toc' && columnPlace.value === null;
   const book = reader.book.value;
   const toc = book?.toc ?? [];
   // The entry last chosen here, or gone back to: several entries can share a section, and this tells them apart.
@@ -433,7 +435,7 @@ function TocEntries({ title, levelAt, items, path, depth, nested, currentKey, pl
               </p>
             )}
             <div class="toc-row" style={nested ? { paddingInlineStart: `calc(var(--toc-row-pad) + ${depth * 16}px)` } : undefined}>
-              {hasChildren ? (
+              {hasChildren && (
                 <button
                   type="button"
                   class="toc-toggle"
@@ -443,8 +445,6 @@ function TocEntries({ title, levelAt, items, path, depth, nested, currentKey, pl
                 >
                   <Icon name="chevron-right" size={16} />
                 </button>
-              ) : (
-                nested && <span class="toc-toggle" aria-hidden="true" />
               )}
               <button
                 type="button"

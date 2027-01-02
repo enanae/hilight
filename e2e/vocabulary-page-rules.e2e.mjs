@@ -11,7 +11,7 @@ export const timeouts = {
   aDigitGivesTheLevelOnEveryPage: 240_000,
   everyWayBackFromAPageGoesToTheCardItWasOpenedFrom: 300_000,
   everyWayBackFromALinkedWordGoesToThePageItWasOpenedFrom: 240_000,
-  contextOpensTheSentenceNearestTheReader: 120_000,
+  contextOpensASentenceNearTheReader: 120_000,
 };
 
 /** A whole sentence has no page in Vocabulary. The other kinds are left out where their page is of a kind already listed. */
@@ -45,12 +45,13 @@ async function openPageFromCard(page) {
 
 const title = (page) => page.evaluate(() => document.querySelector('#vocab-panel.open .vt-word-word')?.textContent ?? null);
 const back = {
-  'the Back button': (page) => page.evaluate(() => document.querySelector('#vocab-panel .vt-word-back').click()),
+  // On a phone a page opened from the book has Close alone, which goes back to the book.
+  'the Back button': (page) => page.evaluate(() => (document.querySelector('#vocab-panel .frame-back') ?? document.querySelector('#vocab-panel .frame-close')).click()),
   Escape: (page) => page.key('Escape'),
   "the phone's back gesture": (page) => page.evaluate(() => history.back()),
 };
-/** The back gesture is a phone's, and Escape a computer's. */
-const waysBack = (device) => Object.entries(back).filter(([way]) => way !== (device === 'laptop' ? "the phone's back gesture" : 'Escape'));
+/** The Back button and the back gesture are a phone's. A computer has the list beside the page, no Back button, and Escape. */
+const waysBack = (device) => Object.entries(back).filter(([way]) => (way === 'Escape') === (device === 'laptop'));
 
 export async function aDigitGivesTheLevelOnEveryPage(ctx) {
   await onEveryPage(ctx, 'laptop', async (page) => {
@@ -107,8 +108,11 @@ export async function openInBookLeavesTheCardClosed(ctx) {
   }, PAGE_KINDS.filter((kind) => ['word', 'phrase'].includes(kind.id)));
 }
 
-/** Until 27 Dec 2026 a phrase's page opened the first sentence of the book, wherever the reader was. */
-export async function contextOpensTheSentenceNearestTheReader(ctx) {
+/**
+ * Until 27 Dec 2026 a phrase's page opened the first sentence of the book, wherever the reader was. Since 1 Jan 2027 the
+ * sentence is near the reader, but not on the page being read: Open in book seemed to go nowhere from there.
+ */
+export async function contextOpensASentenceNearTheReader(ctx) {
   const opened = {};
   for (const [name, last] of [['a word', 'lluvia'], ['a phrase', 'fina']]) {
     const page = await openCardKinds(ctx, 'laptop');
@@ -131,7 +135,9 @@ export async function contextOpensTheSentenceNearestTheReader(ctx) {
     });
     await page.close();
   }
-  assert.ok(Math.abs(opened['a word'].sentence - 14) <= 2, `the reader is at sentence 14, and the page opened ${opened['a word'].sentence}`);
-  assert.deepEqual(opened['a phrase'], opened['a word'], "a phrase's page and a word's open the same sentence");
-  assert.ok(opened['a phrase'].inView, 'the open sentence is in view');
+  for (const [name, { sentence, inView }] of Object.entries(opened)) {
+    const away = Math.abs(sentence - 14);
+    assert.ok(away > 0 && away < 12, `the reader is at sentence 14, and the page of ${name} opened ${sentence}`);
+    assert.ok(inView, `the open sentence of ${name} is in view`);
+  }
 }

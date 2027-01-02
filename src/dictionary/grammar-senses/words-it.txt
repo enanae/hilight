@@ -63,7 +63,7 @@ svegliati	Verb	wake up; woken up
 migliori	Adjective	better, best
 casse	Noun	speakers (for sound); crates; cash desks
 trucca	Verb	does make-up; rigs, fixes (truccare una partita: to fix a match)
-fiera	Noun	trade fair, fair
+fiera	Noun	fair, trade fair
 fiera	Adjective	proud
 porto	Noun	port, harbour
 porto	Verb	I bring, I carry; I wear
@@ -356,6 +356,7 @@ stirando	Verb	stretching; ironing
 affamato	Adjective	hungry, starving
 fatti	Verb	made, done; also: facts, events
 po	Adverb	a little, a bit (un po’)
+po	Proper noun	Po (a river in Italy)
 dirigono	Verb	they go, they head (si dirigono verso: they head towards); they lead, they direct
 persa	Adjective	lost; Persian
 determinate	Adjective	certain, particular; determined
@@ -475,3 +476,41 @@ bellissima	Adjective	very beautiful
 venivano	Verb	they came; they were (venivano buttati: they were thrown)
 calmante	Adjective	calming; also: a medicine that calms
 punto	Noun	point; full stop; also: stung, pricked
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+signora	Noun	lady; Mrs, madam
+bambina	Noun	little girl
+compagna	Noun	partner, companion; classmate
+bufala	Noun	fake news, hoax; buffalo
+segretaria	Noun	secretary
+vostro	Determiner	your, yours (speaking to several people)
+vostra	Determiner	your, yours (speaking to several people)
+vostri	Determiner	your, yours (speaking to several people)
+vostre	Determiner	your, yours (speaking to several people)
+suoi	Determiner	his, her, its; your (polite)
+sue	Determiner	his, her, its; your (polite)
+mie	Determiner	my, mine
+miei	Determiner	my, mine
+riguardo	Preposition	about (riguardo a: about)
+riguardo	Noun	regard, respect, care
+impegnato	Adjective	busy; committed
+impegnata	Adjective	busy; committed
+impegnati	Adjective	busy; committed
+impegnate	Adjective	busy; committed
+figli	Noun	children, sons
+dispiace	Verb	sorry (mi dispiace: I am sorry); mind (ti dispiace?: do you mind?)
+occupato	Adjective	busy; taken, occupied
+occupata	Adjective	busy; taken, occupied
+occupati	Adjective	busy; taken, occupied
+occupate	Adjective	busy; taken, occupied
+guai	Noun	trouble
+guai	Interjection	woe (guai a te: don't you dare)
+farla	Verb	to do it, to make it
+fiero	Adjective	proud
+fieri	Adjective	proud
+fiere	Adjective	proud
+disposto	Adjective	willing, ready
+disposta	Adjective	willing, ready
+parti	Noun	parts; area (da queste parti: around here)
+parti	Verb	you leave
+averci	Verb	to have (averci fame: to be hungry)
+ceo	Noun	chief executive officer, the head of a company

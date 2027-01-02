@@ -31,6 +31,9 @@ export interface Placed {
   start: number;
   end: number;
   piece: LinderaPiece;
+  /** Chinese: the entry of the word whose first half this is, printed apart (见 in 见了面), and where its second half ends. */
+  whole?: LinderaPiece;
+  wholeEnd?: number;
 }
 
 /** lindera's pieces for a text as plain objects; lindera's own token objects are freed. */

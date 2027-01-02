@@ -163,7 +163,7 @@ async function scan(language: string): Promise<Counts> {
     if (SHOW && BRIEF.has(word)) problems.push(`${language} first sense ${word}: ${entry.definitions[0]?.partOfSpeech} "${shown}"`);
     // Choose takes these options only where a grammar word has no form table of its kind (choose-card.ts).
     const unchanging = choosesIn(language) && (!choosesFromTables(language) || kindOfClass(entry.definitions[0]?.partOfSpeech) === 'other');
-    const others = !unchanging ? null : unchangingOptions(word, language, { own: [...entries.keys()], book: [], definitionOf: (w) => (entries.get(w) ? shortMeaning(entries.get(w)!, language) : null), sensesOf: (w) => (entries.get(w) ? sensesOf(entries.get(w)!) : []), classOf: (w) => entries.get(w)?.definitions[0]?.partOfSpeech ?? null }, word, (w) => entries.get(w)?.definitions[0]?.partOfSpeech ?? null);
+    const others = !unchanging ? null : unchangingOptions(word, language, { own: [...entries.keys()], book: [], definitionOf: (w) => (entries.get(w) ? shortMeaning(entries.get(w)!, language) : null), sensesOf: (w) => (entries.get(w) ? sensesOf(entries.get(w)!) : []), classOf: (w) => entries.get(w)?.definitions[0]?.partOfSpeech ?? null }, word, (w) => entries.get(w)?.definitions[0]?.partOfSpeech ?? null)?.map((option) => option.word);
     if (others && shown) {
       counts.choose++;
       const fitting = others.filter((other) => sensesOf(entries.get(other)!).some((sense) => alsoRight(sense, [shown])));

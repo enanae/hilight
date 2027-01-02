@@ -1,5 +1,5 @@
 // @vitest-environment node
-// The real tables in public/forms/, read as the app reads them (in index.json's order), and the dictionary form each test word follows.
+// The real tables in public/forms/, read as the app reads them (in tables.json's order), and the dictionary form each test word follows.
 import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { IDBFactory } from 'fake-indexeddb';
@@ -15,7 +15,7 @@ import type { FormsManifest } from '../src/forms/download';
 
 const DIR = new URL('../public/forms/', import.meta.url);
 const read = (name: string): Uint8Array => new Uint8Array(readFileSync(new URL(name, DIR)) as ArrayLike<number>);
-const manifest = JSON.parse(strFromU8(read('index.json'))) as FormsManifest;
+const manifest = JSON.parse(strFromU8(read('tables.json'))) as FormsManifest;
 
 /** The language's usual words, as the app reads them (src/forms/usual.ts), where it has a file. */
 function usualOf(language: string): ReadonlyMap<string, string> {

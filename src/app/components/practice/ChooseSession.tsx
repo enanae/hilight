@@ -1,15 +1,14 @@
 import type { JSX } from 'preact';
+import { titleOf } from '../../book-titles';
 import type { LevelConfig } from '../../../levels/config';
 import { progressOf, type PausedRun } from '../../../practice/paused';
 import { dueParts, knownToday } from '../../../practice/schedule';
 import { BUILT_IN_ID, removeSession } from '../../../practice/sessions';
 import { sessionName } from '../../../practice/session-words';
 import { sessionSize, sizeAfterTimeAway, sizeCells, type PracticeSize } from '../../../practice/settings';
-import { continueReading } from '../../continue-reading';
 import { formatCount } from '../../format';
-import { practiceToday } from '../../practice-today';
 import { languageName } from '../../state';
-import { phraseIdOf, scopeOf, type PagesAhead } from '../../warm-up';
+import { scopeOf, type PagesAhead } from '../../warm-up';
 import { ListWords } from '../ListWords';
 import { NothingSaved } from './NothingSaved';
 import { RowWords } from './RowWords';
@@ -25,6 +24,8 @@ interface Props {
   now: () => number;
   ahead: PagesAhead | null;
   items: PracticeItems;
+  /** Whether today is done: this page is then behind "Choose words to practise", without the row of today's words. */
+  done: boolean;
   /** The row the reader chose, here or the last time; another is shown when it has nothing to offer now. */
   source: Source;
   onSource(source: Source): void;
@@ -40,21 +41,20 @@ interface Props {
 }
 
 /** What to practise: the start screen's rows with what each holds now, or, with nothing saved, how to begin. */
-export function ChooseSession({ lang, config, now, ahead, items, source, onSource, paused, onResume, getReady, onStart, onMake, onClose }: Props): JSX.Element {
+export function ChooseSession({ lang, config, now, ahead, items, done, source, onSource, paused, onResume, getReady, onStart, onMake, onClose }: Props): JSX.Element {
   const { saved, allPhrases, withPhrases, practisedPhrases, phraseRecords, practisedLevels, lists, sessionOf, itemsOf, missedItems, recordOf, dueCountOf } = items;
   // The warm-up is offered only when the pages ahead have words to practise (GP1); else any of the reader's words.
   const warmUp = itemsOf('ahead');
   const warmUpOffered = ahead !== null && warmUp.length > 0;
-  const missedOffered = missedItems().length > 0;
+  const missed = missedItems();
   const ownGone = (source.startsWith('session:') && sessionOf(source.slice('session:'.length)) === null) || (source.startsWith('list:') && !lists.some((list) => `list:${list.id}` === source));
-  const today = practiceToday(lang, now());
   const anyItems = itemsOf('any');
   // The first row is named for what it holds, whichever row is chosen.
   const onlyNew = anyItems.length > 0 && dueCountOf(anyItems) === 0;
   // Once today is done, the row of the words due today goes. Words never practised stay, for a reader who wants more.
-  const dueRow = !today.done || onlyNew;
+  const dueRow = !done || onlyNew;
   const phrasesRow = !dueRow && itemsOf('phrases').length > 0;
-  const gone = (source === 'ahead' && !warmUpOffered) || (source === 'missed' && !missedOffered) || ownGone || (source === 'any' && !dueRow) || (source === 'phrases' && !dueRow && !phrasesRow);
+  const gone = (source === 'ahead' && !warmUpOffered) || (source === 'missed' && missed.length === 0) || ownGone || (source === 'any' && !dueRow) || (source === 'phrases' && !dueRow && !phrasesRow);
   const shownSource = gone ? firstOffered() : source;
   const shownItems = itemsOf(shownSource);
   useFirstCardAhead(shownItems, shownSource === 'ahead' ? ahead?.sectionIndex : undefined, getReady);
@@ -62,7 +62,7 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
 
   const knewToday = practisedPhrases.filter((p) => knownToday(phraseRecords[p.id], now())).length;
   const oldestDue = shownSource === 'any' ? oldestDueOf(shownItems) : null;
-  // The size the start screen shows: a first round of 5 after time away, for Words due today (sizeAfterTimeAway).
+  // The size the start screen shows: a first round of 5 after time away, for the words to practise today (sizeAfterTimeAway).
   const startSize = (): PracticeSize => (shownSource === 'any' ? sizeAfterTimeAway(sessionSize.value, oldestDueOf(itemsOf(shownSource))) : sessionSize.value);
 
   /** The row chosen when the reader's own choice is not there: the words due, or once today is done the first row with words. */
@@ -105,12 +105,11 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
       lang={lang}
       source={shownSource}
       onSource={onSource}
-      ahead={warmUpOffered && ahead ? { title: ahead.book.title, scope: scopeOf(ahead), words: <RowWords lang={lang} items={warmUpWords} most={WARM_UP_SHOWN} /> } : null}
-      doneToday={today.done}
+      ahead={warmUpOffered && ahead ? { title: titleOf(ahead.book), scope: scopeOf(ahead), words: <RowWords lang={lang} items={warmUpWords} most={WARM_UP_SHOWN} /> } : null}
+      afterDone={done}
       dueRow={dueRow}
       phrasesRow={phrasesRow}
-      onContinue={today.done ? continueReading() : null}
-      missed={missedOffered}
+      missed={missed.length > 0 ? <RowWords lang={lang} items={missed} most={FIRST_SHOWN} /> : null}
       mixesPhrases={withPhrases && allPhrases.length > 0}
       phrases={{ saved: allPhrases.length, knewToday, reason: source === 'phrases' ? phrasesEmptyReason() : null }}
       available={shownItems.length}
@@ -120,7 +119,7 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
       firstWords={firstDue.length > 0 && !shownBefore ? <RowWords lang={lang} items={firstDue} most={FIRST_SHOWN} /> : undefined}
       languageName={languageName(lang)}
       oldestDue={oldestDue}
-      own={ownRows(lang, config, items, firstDue, today.done)}
+      own={ownRows(lang, config, items, firstDue, done)}
       onMake={practisedLevels.length > 0 ? onMake : undefined}
       onRemove={shownSource.startsWith('session:') && shownSource !== `session:${BUILT_IN_ID}` ? () => removeKept(shownSource.slice('session:'.length)) : null}
       onStart={() => onStart(shownSource, startSize())}
@@ -136,8 +135,8 @@ const FIRST_SHOWN = 4;
 /** The warm-up's row shows the words its button takes, up to this many: three lines on a phone, as many as readers found fine. */
 const WARM_UP_SHOWN = 12;
 
-/** The words a row begins with, one more than are shown when there are more. */
-const firstWords = (items: readonly string[]): string[] => items.filter((item) => phraseIdOf(item) === null).slice(0, FIRST_SHOWN + 1);
+/** The words and phrases a row begins with, one more than are shown when there are more. */
+const firstWords = (items: readonly string[]): string[] => items.slice(0, FIRST_SHOWN + 1);
 
 /** Whether two rows show the same first words, in any order. */
 const sameWords = (one: readonly string[], other: readonly string[]): boolean => [...one].slice(0, FIRST_SHOWN).sort().join('\n') === [...other].slice(0, FIRST_SHOWN).sort().join('\n');

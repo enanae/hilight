@@ -7,6 +7,7 @@
 import { keptSetting, onceChosen } from '../kept-setting';
 import { readStored } from '../storage';
 import type { Book } from '../types';
+import { titleInKey } from './book-key';
 import { bookKey } from './state';
 
 export const BOOK_TITLES_KEY = 'hilight-book-titles';
@@ -33,9 +34,15 @@ const storedTitles = (): Record<string, string> => titlesIn(readStored(BOOK_TITL
 const titles = keptSetting<Record<string, string>>(BOOK_TITLES_KEY, onceChosen({ read: titlesIn, write: (all) => JSON.stringify(all) }));
 
 /** The title to show for a book: the one given to it, else its own. */
-export function titleOf(book: Pick<Book, 'title' | 'author'>): string {
-  const key = bookKey(book);
-  return (key !== null && titles.value[key]) || book.title;
+export const titleOf = (book: Pick<Book, 'title' | 'author'>): string => shownTitle(bookKey(book), book.title);
+
+/** The same for what was kept with only the book's key, such as a session in the Reading log, and its own title then. */
+export const shownTitle = (key: string | null, own: string): string => (key !== null && titles.value[key]) || own;
+
+/** The same for a saved phrase, which keeps only the book's own title. */
+export function titleNow(own: string): string {
+  const key = Object.keys(titles.value).find((kept) => titleInKey(kept) === own.trim());
+  return shownTitle(key ?? null, own);
 }
 
 /** Give a book a title to show; an empty one, or its own, takes the given one away. */

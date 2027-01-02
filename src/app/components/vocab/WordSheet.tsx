@@ -6,8 +6,8 @@
  * (every definition, grouped by word type, with the reader's note at its top: Ane, 10 Dec; the definition chosen there
  * sets the line under the word, Forms, Family and History), Context (every sentence of the book with the word, once,
  * as one list under its chapters), Forms (a conjugation table where the language has one, seen forms wearing their
- * highlight), Family (the tree) and Origin (the word's history, only when it has one). The last
- * row is Back to list.
+ * highlight), Family (the tree) and Origin (the word's history, only when it has one). Under
+ * the tabs stands the level row.
  */
 import { useStartAgain } from '../../use-start-again';
 import { ListsPicker } from '../ListsPicker';
@@ -20,6 +20,7 @@ import { useContext, useMemo, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
 import { ownTables, type ParadigmTable } from '../../../forms/paradigms';
 import { definitionsPicked, pickDefinition } from '../../picked-definition';
+import type { FrameBack } from '../frame/FrameParts';
 import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
 import type { Book, Level, LookupResult } from '../../../types';
@@ -62,6 +63,7 @@ import { practiceLoaded, records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
 import { PracticeDot } from '../practice/PracticeDot';
 import type { TabName } from '../PlaceTabs';
+import { WaitWords } from '../WaitWords';
 
 export type WordTab = 'define' | 'context' | 'forms' | 'family' | 'history';
 
@@ -80,9 +82,8 @@ interface Props {
    * it belongs to), or null where the language has no family data (story Q7): then there is no Family tab.
    */
   family: ((definition: string | null) => ComponentChildren) | null;
-  /** "Back to list", or "Back to hacer" for a relative opened from a family. */
-  backLabel: string;
-  onBack(): void;
+  /** The step back drawn on the page, where the frame has no last row for it. */
+  back: FrameBack | null;
   /**
    * Opens another word's page over this one: a part of the word or one of its characters, from its history, on the
    * definition the link was drawn with (bajo "under" in debajo).
@@ -175,8 +176,7 @@ export function WordSheet(props: Props): JSX.Element {
       empty={history === null ? WAITING_TABS : undefined}
       tabsLabel="About this word"
       noun="word"
-      backLabel={props.backLabel}
-      onBack={props.onBack}
+      back={props.back}
     >
       {tab === 'define' && <DefineTab word={written} language={language} result={typesIn ? lookup : null} groups={groups} chosen={chosen} onChoose={choose} />}
       {tab === 'context' && <FamilyPointer parts={parts} lang={language} word={written} onOpen={() => setTab('family')} />}
@@ -255,7 +255,7 @@ function WordHead(props: {
   // No dictionary entry: the word read off the translation of the first sentence it was met in.
   const notFound = result !== null && !(result.ok && hasMeanings(result.entry));
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
-  const fromSentence = wordFromSentence(useSentenceTranslations(around, language));
+  const fromSentence = wordFromSentence(useSentenceTranslations(around, language), around?.word);
   // The definition chosen on Define (the reader's pick, or the one a link opened the page on), with its word type and,
   // for a definition of the word it is a form of, that word: "to come · verb · venir".
   const shown = chosen ?? (result?.ok && hasMeanings(result.entry) ? definitionOf(result.entry, { language, word: group.key }, null) : null);
@@ -284,7 +284,7 @@ function WordHead(props: {
         <p class="vt-word-def vb-entry-meaning">
           {changed > 0 && <span key={changed} class="vt-changed" aria-hidden="true" />}
           {result === null ? (
-            <span class="vb-quiet">Looking up the definition…</span>
+            <span class="vb-quiet"><WaitWords>Looking up the definition…</WaitWords></span>
           ) : definition ? (
             <>
               <DefinitionText text={definition[0] ?? ''} word={writtenWord(group)} lang={language} />
@@ -379,8 +379,8 @@ function WordLevelRow({ word, language, level }: { word: string; language: strin
 
 /**
  * Context (option C, 8 Dec): every sentence of the book with the word, once, as one list in the book's order. Each
- * chapter's name is written once, as a heading that stays in view, with its count. The sentence nearest the reader's
- * place starts open and in view; an open sentence shows its translation and Open in book under it. A tap opens or
+ * chapter's name is written once, as a heading that stays in view, with its count. A sentence near the reader's
+ * place, but not on the page being read, starts open and in view; an open sentence shows its translation and Open in book under it. A tap opens or
  * closes a sentence, and several can be open at once to compare them.
  */
 export function ContextTab(props: {
@@ -402,9 +402,9 @@ export function ContextTab(props: {
   const listKey = `${group.key}\u0000${onlyForm ?? ''}\u0000${props.occurrences?.length ?? -1}`;
   const { open, inView, toggle, bringIntoView } = useOpenSentences(listKey, shown, book, props.closed);
   const wide = useMediaQuery(SIDE_BY_SIDE);
-  if (!book && props.findingBook) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
+  if (!book && props.findingBook) return <p class="vt-word-empty"><WaitWords>Finding the sentences in this book…</WaitWords></p>;
   if (!book) return <p class="vt-word-empty">Open a book to see this word in its sentences.</p>;
-  if (props.occurrences === null) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
+  if (props.occurrences === null) return <p class="vt-word-empty"><WaitWords>Finding the sentences in this book…</WaitWords></p>;
   if (shown.length === 0) return <p class="vt-word-empty">{reader.book?.peek() === book ? 'This word is not in the book open now.' : 'This word is not in the book you read last.'}</p>;
   const members = new Set(group.words.map((w) => w.word));
   const matches = (key: string) => members.has(key) || standsFor(key, group.key, language);
@@ -594,7 +594,7 @@ function FormsTab({
     for (const form of seen ?? []) count.set(form, (count.get(form) ?? 0) + 1);
     return count;
   }, [seen]);
-  if (paradigms === 'loading') return <p class="vt-word-empty">Loading the table of forms…</p>;
+  if (paradigms === 'loading') return <p class="vt-word-empty"><WaitWords>Loading the table of forms…</WaitWords></p>;
   // The book's forms are word keys, in lower case; a table spells German nouns with their capital (Schule), and
   // Arabic forms with their vowel marks (كَتَبَ), which a key leaves out.
   const keyOf = (form: string) => (times.has(form) ? form : normalizeWord(form, language));

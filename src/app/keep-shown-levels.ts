@@ -12,14 +12,19 @@
  * languages are gone through again when it is opened (forgetKeptShown).
  */
 import { readSittings, loadSittings } from '../diary/sittings';
+import { spellingsToCheck } from '../forms/checked-at-update';
 import { formTable } from '../forms/registry';
-import type { FormTable } from '../forms/table';
+import { followedByLevels, type FormTable } from '../forms/table';
 import { loadUsualForms, tableInUse, withUsualFirst } from '../forms/usual';
-import { participlesUnderVerbsAt, tableReadAsAt, usualListAt, usualListNumber } from '../forms/usual-lists';
+import { participlesUnderVerbsAt, tableReadAsAt, usualListAt, usualListNumber, wordPairsAt } from '../forms/usual-lists';
+import { loadWordPairs, NO_PAIRS, wordPairsRead } from '../forms/word-pairs';
 import { forms } from '../phrases/forms';
+import { slicePauses } from '../reader/slices';
 import { readStored, writeStored } from '../storage';
 import { spellingKeyOf } from '../text/word-key';
 import type { Level } from '../types';
+import { bookWordsOf } from '../vocab/db';
+import { storeSpellings } from '../vocab/level-forms';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
 import { allEncounters } from './encounters';
 import { keepWhatLookupsShowed, tableCameLater } from './first-table';
@@ -117,17 +122,33 @@ export async function keepShownLevels(language: string): Promise<number> {
   const entry = done()[language];
   if (!table || (entry !== undefined && listOf(entry) >= usualListNumber(language))) return 0;
   // Today's list could not be read (offline, first opened after an update): nothing has changed yet, so it waits for the list.
-  if (usualListNumber(language) > 0 && !table.withoutUsual) return 0;
+  if (usualListNumber(language) > 0 && (!table.withoutUsual || !wordPairsRead(language))) return 0;
   await Promise.all([vocabulary.load(language), loadSittings()]);
   if (entry === undefined && tableCameLater(language)) {
     const kept = keepWhatLookupsShowed(language);
     noteDone(language);
     return kept;
   }
-  const saved = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
-  const kept = entry === undefined ? keepFromEarlierRule(language, saved) : await keepFromEarlierList(language, table, listOf(entry), saved);
+  const saved = levelsSaved(language);
+  const unlisted = await spellingsToCheck(language);
+  if (!unlisted) return 0;
+  const kept = entry === undefined ? keepFromEarlierRule(language, saved) : await keepFromEarlierList(language, table, { list: listOf(entry), saved, unlisted });
   noteDone(language);
   return kept;
+}
+
+const levelsSaved = (language: string): Map<string, Level> => new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
+
+/** The words of the reader's books that `wanted` picks, looked through with pauses: a shelf can hold tens of thousands. */
+async function formsInBooks(language: string, wanted: (word: string) => boolean): Promise<string[]> {
+  const pause = slicePauses();
+  const found: string[] = [];
+  for (const words of (await bookWordsOf(language)).values())
+    for (const word of words.keys()) {
+      if (wanted(word)) found.push(word);
+      await pause();
+    }
+  return found;
 }
 
 /** Words that showed the level furthest along of the words they could be a form of. */
@@ -146,23 +167,38 @@ function keepFromEarlierRule(language: string, saved: ReadonlyMap<string, Level>
 /**
  * Words that followed another word with an earlier list of usual words. A spelling the reader has not met by itself is
  * kept too where the word it followed was marked with many others at once: the marks name that word, not the spelling.
+ * So is a form of a word that has since been paired with another (forms/word-pairs.ts), and `unlisted` are the spellings
+ * that no table names as forms of such a word (forms/checked-at-update.ts). No list can hold every word a language makes
+ * (Turkish "uyandırıldığı", that one was woken), so the words of the reader's books are gone through too.
  */
-async function keepFromEarlierList(language: string, table: FormTable, list: number, saved: ReadonlyMap<string, Level>): Promise<number> {
+async function keepFromEarlierList(language: string, table: FormTable, { list, saved, unlisted }: { list: number; saved: ReadonlyMap<string, Level>; unlisted: readonly string[] }): Promise<number> {
   const today = await loadUsualForms(language);
   const earlier = usualListAt(language, list, today);
   const base = table.withoutUsual!;
-  const tableThen = tableReadAsAt(language, list, participlesUnderVerbsAt(language, list) ? tableInUse(base, language, earlier) : withUsualFirst(base, earlier));
+  const pairsToday = await loadWordPairs(language);
+  const pairs = wordPairsAt(language, list) ? pairsToday : NO_PAIRS;
+  const tableThen = tableReadAsAt(language, list, participlesUnderVerbsAt(language, list) ? tableInUse(base, language, earlier, pairs) : withUsualFirst(base, earlier));
   const followed = await wordsFollowed(language, tableThen, saved);
   const met = wordsMet(language);
-  const together = wordsMarkedTogether(language);
+  // "niña" was a word of its own before it was put under niño: the level given to it stays on "niñas" too.
+  const newlyPaired = pairs === pairsToday ? [] : [...saved.keys()].filter((word) => pairsToday.partners.has(word));
+  const named = new Set([...wordsMarkedTogether(language), ...newlyPaired]);
   let kept = 0;
-  const formsOfMarked = [...together].flatMap((word) => table.formsOf(word));
-  for (const word of new Set([...met, ...today.keys(), ...earlier.keys(), ...formsOfMarked])) {
-    if (saved.has(word) || forms.readingOf(language, word) !== undefined) continue;
+  // Forms by either table: "Hauptfrau", which has a level of its own now, is a form of "Hauptmann" only by the earlier one.
+  const tables = [table, tableThen].map(followedByLevels);
+  const formsOfMarked = [...named]
+    .flatMap((word) => storeSpellings(language, word))
+    .flatMap((word) => tables.flatMap((either) => either.formsOf(word)))
+    .map((form) => spellingKeyOf(form, language));
+  const inBooks = await formsInBooks(language, (word) => named.has(followed(word)));
+  // Read after the last pause: a word marked meanwhile has the level it was given.
+  const levels = levelsSaved(language);
+  for (const word of new Set([...met, ...today.keys(), ...earlier.keys(), ...formsOfMarked, ...unlisted, ...inBooks])) {
+    if (levels.has(word) || forms.readingOf(language, word) !== undefined) continue;
     const before = followed(word);
-    const level = saved.get(before);
+    const level = levels.get(before);
     if (level === undefined || level === vocabulary.level(language, word)) continue;
-    if (!met.has(word) && !together.has(before)) continue;
+    if (!met.has(word) && !named.has(before)) continue;
     forms.readAs(language, word, before);
     kept++;
   }

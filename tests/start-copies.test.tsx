@@ -6,7 +6,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Header } from '../src/app/components/Header';
 import { StartScreen, daysAgo } from '../src/app/components/StartScreen';
-import { BACKUP_REMINDER_KEY, backupMade, countChanges } from '../src/app/backup-reminder';
+import { backupMade, countChanges } from '../src/app/backup-reminder';
+import { BACKUP_REMINDER_KEY } from '../src/app/backup-tally';
 import { openCopyFile } from '../src/app/copies';
 import { shelf } from '../src/app/shelf';
 import { language, learningAsked, modal } from '../src/app/state';
@@ -36,37 +37,37 @@ describe('the start page line (story KW6)', () => {
 
   it('says when no backup was made, with Back up now beside it (story GS2)', async () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    const card = screen.getByRole('region', { name: 'Backups' });
-    expect(card.textContent).toContain('With a backup, you can get your words back if this computer is lost or breaks.');
+    expect(screen.getByRole('button', { name: /^Backups/ }).textContent).toContain('You have no backup yet.');
     fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
     await vi.waitFor(() => expect(saveCopy).toHaveBeenCalled());
   });
 
-  it('says when the last backup was made and how many words changed since', () => {
+  it('says when the last backup was made and needs no button then', () => {
     backupMade(Date.now() - 9 * 86_400_000);
     countChanges(46, () => true, () => {});
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByRole('region', { name: 'Backups' }).textContent).toContain('Your last backup was 9 days ago. Since then, 46 words have changed.');
+    expect(screen.getByRole('button', { name: /^Backups/ }).textContent).toContain('Your last backup was 9 days ago.');
+    expect(screen.queryByRole('button', { name: 'Back up now' })).toBeNull();
   });
 
-  it('warns of the seven days in Safari: in ink for a few words, in red with the alert sign from 100', () => {
+  it('warns of the seven days in Safari: in red with the alert sign, from 100 words', () => {
     vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', maxTouchPoints: 5 });
     countChanges(12, () => true, () => {});
     const few = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(few.container.querySelector('.start-copies-text')?.textContent).toBe('Make a backup before you stay away from HiLight for more than a week, so that you don’t lose your words.');
-    expect(few.container.querySelector('.start-copies-risk')).toBeNull();
+    expect(few.container.querySelector('.home-backups small')?.textContent).toBe('You have no backup yet.');
+    expect(few.container.querySelector('.home-backups-risk')).toBeNull();
     few.unmount();
     countChanges(100, () => true, () => {});
     const many = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(many.container.querySelector('.start-copies-risk')?.textContent).toBe('Make a backup before you stay away from HiLight for more than a week, so that you don’t lose your words.');
+    expect(many.container.querySelector('.home-backups-risk small')?.textContent).toBe('Make a backup before you go more than a week without opening HiLight, so that you don’t lose your words.');
     vi.unstubAllGlobals();
   });
 
   it('gives no warning where the browser does not delete the words, and opens the Backups page for the rest', () => {
     countChanges(4_000, () => true, () => {});
     const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(container.querySelector('.start-copies-risk')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Open Backups' }));
+    expect(container.querySelector('.home-backups-risk')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Backups/ }));
     expect(modal.value).toBe('copies');
   });
 

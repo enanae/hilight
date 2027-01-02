@@ -21,11 +21,12 @@ const sections = [
   ['Habló con delicadeza Nick Casi Decapitado.'],
   ['Ya casi era de noche en el pueblo.', 'Dumbledore le dejó el Apagador en su testamento.'],
 ];
-const book = { title: '', author: '', sectionCount: sections.length, textBlocks: async (index: number) => sections[index] ?? [] } as unknown as Book;
+const book = { title: '', author: '', toc: [], sectionCount: sections.length, textBlocks: async (index: number) => sections[index] ?? [] } as unknown as Book;
 const shown = { book: signal<Book | null>(book), sectionIndex: signal(0) };
 vi.mock('../src/app/book-reader', () => ({ reader: shown }));
 
 const { cardSentence, formsMet, missingSentence } = await import('../src/app/card-sentence');
+const { updateReading } = await import('../src/app/book-reading');
 const { recordEncounter } = await import('../src/app/encounters');
 const { keysOfSentence, onlyInNames } = await import('../src/text/examples');
 
@@ -138,6 +139,25 @@ describe('a sentence where the word was looked up (Ane, 11 Dec: a warm-up after 
   );
 });
 
+describe('a chapter further on that was read to its end (heuristic walkthrough, 28 Dec 2026)', () => {
+  const chapter = (sectionIndex: number) => ({ label: `Cuento ${sectionIndex + 1}`, location: { sectionIndex, fragment: null }, children: [] });
+  const stories = { ...book, title: 'Cuentos leídos', toc: sections.map((_, i) => chapter(i)) } as unknown as Book;
+
+  it('counts among the chapters read after going back, and one only looked into does not', async () => {
+    shown.book.value = stories;
+    shown.sectionIndex.value = 0;
+    try {
+      expect(await cardSentence('casi', 'es', aborted())).toBe(null);
+      updateReading(stories, (entry) => ({ ...entry, read: ['3'] }));
+      expect(await cardSentence('casi', 'es', aborted())).toBe('Ya casi era de noche en el pueblo.');
+      expect((await formsMet('casi', 'es')).map((met) => met.sentence)).toEqual(['Ya casi era de noche en el pueblo.']);
+      expect((await missingSentence('perro', 'es', aborted()))?.why).toBe('ahead');
+    } finally {
+      shown.book.value = book;
+    }
+  });
+});
+
 describe('a word the book prints only with a capital, as part of a name (Ane, 10 Dec: el Apagador)', () => {
   it("is shown in that sentence when there is no other, and the card never says the book doesn't have it", async () => {
     shown.sectionIndex.value = 3;
@@ -149,7 +169,7 @@ describe('a word the book prints only with a capital, as part of a name (Ane, 10
 
 describe('a word that is in no sentence, only in a heading or a short line (Ane, 27 Dec: "المستوى 1")', () => {
   async function inBook(blocks: string[][], test: () => Promise<void>, title = ''): Promise<void> {
-    shown.book.value = { title, author: '', sectionCount: blocks.length, textBlocks: async (index: number) => blocks[index] ?? [] } as unknown as Book;
+    shown.book.value = { title, author: '', toc: [], sectionCount: blocks.length, textBlocks: async (index: number) => blocks[index] ?? [] } as unknown as Book;
     try {
       await test();
     } finally {
@@ -222,6 +242,7 @@ describe("a card with no sentence from the chapters read says why (Ane, 10 Dec)"
     const flaky = {
       title: '',
       author: '',
+      toc: [],
       sectionCount: 3,
       textBlocks: async (index: number) => {
         if (index === 2 && failures-- > 0) throw new Error('NotReadableError');
@@ -233,7 +254,7 @@ describe("a card with no sentence from the chapters read says why (Ane, 10 Dec)"
       shown.sectionIndex.value = 0;
       // A chapter that fails once is read again in the same pass.
       expect(await missingSentence('treinta', 'es', aborted())).toEqual({ why: 'ahead', later: 'Tenía treinta años cuando llegó.' });
-      const broken = { title: '', author: '', sectionCount: 2, textBlocks: async (index: number) => (index === 1 ? Promise.reject(new Error('NotReadableError')) : ['Marta abrió la puerta de la casa.']) } as unknown as Book;
+      const broken = { title: '', author: '', toc: [], sectionCount: 2, textBlocks: async (index: number) => (index === 1 ? Promise.reject(new Error('NotReadableError')) : ['Marta abrió la puerta de la casa.']) } as unknown as Book;
       shown.book.value = broken;
       expect(await missingSentence('treinta', 'es', aborted())).toBe(null);
     } finally {

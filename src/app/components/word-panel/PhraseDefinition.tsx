@@ -3,7 +3,7 @@
  * source label, the phrase's dictionary entry and the reason there is no translation, as hooks, the one-line box for
  * the reader's own definition, and the wait for the reader to come back from Google Translate.
  */
-import { translatePhrase } from '../../../phrases/translate-phrase';
+import { NotTranslatedError, translatePhrase } from '../../../phrases/translate-phrase';
 import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -21,10 +21,12 @@ export function SourceLabel({ source }: { source: DefinitionSource }): JSX.Eleme
   return <span class="definition-source">{source}</span>;
 }
 
-export type LineTranslation = { kind: 'working' } | { kind: 'done'; text: string } | { kind: 'none' };
+export type LineTranslation = { kind: 'working' } | { kind: 'done'; text: string } | { kind: 'none' } | { kind: 'not-translated' };
 
-/** The phrase's translation when this device can make one without a download; null text: none wanted. */
-/** `sentence`: the sentence the phrase is in, whose translation the phrase's is read off where it can be (translate-phrase.ts). */
+/**
+ * The phrase's translation when this device can make one without a download; null text: none wanted.
+ * `sentence`: the sentence the phrase is in, whose translation the phrase's is read off where it can be (translate-phrase.ts).
+ */
 export function useLineTranslation(text: string | null, lang: string, sentence: string | null = null): LineTranslation {
   const [state, setState] = useState<LineTranslation>({ kind: text === null ? 'none' : 'working' });
   useEffect(() => {
@@ -41,8 +43,8 @@ export function useLineTranslation(text: string | null, lang: string, sentence: 
         }
         const done = await translatePhrase(text, sentence, lang, to);
         if (current) setState({ kind: 'done', text: done });
-      } catch {
-        if (current) setState({ kind: 'none' });
+      } catch (error) {
+        if (current) setState({ kind: error instanceof NotTranslatedError ? 'not-translated' : 'none' });
       }
     })();
     return () => void (current = false);
@@ -83,19 +85,25 @@ export function useOnline(): boolean {
   return online;
 }
 
-/** Why this device cannot translate the language now (PD3); null while asking, and when it can. */
-export function useNoTranslation(lang: string, wanted: boolean): NoTranslation | null {
-  const [reason, setReason] = useState<NoTranslation | null>(null);
+/** Whether this device can translate the language now, or why not (PD3); 'asking' until that is known. */
+export function useTranslationState(lang: string, wanted: boolean): 'asking' | 'ready' | NoTranslation {
+  const [state, setState] = useState<'asking' | 'ready' | NoTranslation>('asking');
   const online = useOnline();
   useEffect(() => {
-    if (!wanted) return setReason(null);
+    if (!wanted) return setState('asking');
     let current = true;
-    void translationState(lang).then((state) => {
-      if (current) setReason(state === 'ready' ? null : state);
+    void translationState(lang).then((now) => {
+      if (current) setState(now);
     });
     return () => void (current = false);
   }, [lang, wanted, online]);
-  return wanted ? reason : null;
+  return wanted ? state : 'asking';
+}
+
+/** Why this device cannot translate the language now (PD3); null while asking, and when it can. */
+export function useNoTranslation(lang: string, wanted: boolean): NoTranslation | null {
+  const state = useTranslationState(lang, wanted);
+  return typeof state === 'object' ? state : null;
 }
 
 /**

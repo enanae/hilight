@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { seen, seenText } from './helpers/seen-on-card';
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
@@ -7,7 +8,7 @@ import { loadReadingPart } from '../src/app/reading-part-loader';
 import { reader } from '../src/app/book-reader';
 import { PracticeView } from '../src/app/components/PracticeView';
 import { language, levels, modal, panel, practiceRoundWords, toasts } from '../src/app/state';
-import { practiceRound, roundLabel } from '../src/app/practice-round';
+import { practiceRound } from '../src/app/practice-round';
 import { warmUpRequest, type PagesAhead } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
 import { memoryKey, remember, sourceOf } from '../src/dictionary/definition-memory';
@@ -137,8 +138,9 @@ async function start(): Promise<void> {
   // Practice opens before its words are read, and Start comes with them.
   const button = await screen.findByRole('button', { name: /^(Start|Warm up) with/ });
   await act(() => void fireEvent.click(button));
-  // Every word of the session is looked up when it starts.
+  // Every word of the session is looked up when it starts, and its first card is shown once it is known what it asks.
   await lookupsSettle();
+  await waitFor(() => expect(document.querySelector('.practice-dots')).not.toBeNull());
 }
 
 const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practice-choice')].map((b) => b.textContent!.replace(/^\d\s*/, ''));
@@ -146,9 +148,12 @@ const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practic
 /** Answer the card shown: at Recognise pick the right meaning (or a wrong one) and press Next; else Knew it or Did not know. */
 async function answer(knew: boolean): Promise<void> {
   const word = currentWord()!;
+  // A phrase's definitions to choose from can still be read when its card is shown.
+  await waitFor(() => expect(document.querySelector('.practice-choices-waiting')).toBeNull());
   if (document.querySelector('.practice-choice')) {
-    const pick = choices().find((c) => (c === `${word}-meaning`) === knew)!;
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: new RegExp(pick) })));
+    // A word's meaning here is its name and "-meaning"; the phrase with a definition says its own.
+    const isRight = (c: string) => c === `${word}-meaning` || c === 'showed no signs';
+    await act(() => void fireEvent.click([...document.querySelectorAll('.practice-choice')][choices().findIndex((c) => isRight(c) === knew)]!));
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Next/ })));
   } else {
     // The answer shows first; only then do Did not know and Knew it take the band (GP4).
@@ -158,7 +163,9 @@ async function answer(knew: boolean): Promise<void> {
   }
 }
 
-const dots = () => [...document.querySelectorAll('.practice-dots .practice-dot')].map((dot) => `${dot.className.replace('practice-dot ', '')}:${dot.getAttribute('data-step')}`);
+const dots = () => [...document.querySelectorAll('.practice-dots .practice-dot')].map((dot) => dot.className.replace('practice-dot ', ''));
+/** What the line over the card says to do. */
+const task = () => document.querySelector('.practice-task')?.textContent;
 /** The words at a session's end by the step they stand on, as heard, each with its arrow. */
 const onStairs = () =>
   Object.fromEntries([...document.querySelectorAll('.word-stairs-words[role="group"]')].map((step) => [step.getAttribute('aria-label'), [...step.querySelectorAll('.word-stairs-word')].map((word) => word.textContent).sort()]));
@@ -168,28 +175,21 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
   it('offers the new words from reading, never the pile, and starts them at once', async () => {
     await save(['casa', 'perro', 'gato']);
     await loadPractice();
-    const round = practiceRound('es', NOW)!;
-    expect(round).toMatchObject({ due: 0, waiting: 3 });
-    expect(round.words).toHaveLength(3);
-    expect(roundLabel(round)).toBe('Review the 3 new words from your reading');
-    practiceRoundWords.value = round.words;
+    const round = practiceRound('es', NOW);
+    expect(round).toHaveLength(3);
+    practiceRoundWords.value = round;
     await open();
     await waitFor(() => expect(currentWord()).not.toBeNull());
-    expect(round.words).toContain(currentWord());
+    expect(round).toContain(currentWord());
     expect(practiceRoundWords.value).toBeNull();
   });
 
-  it('offers the words due first, at most 20, and says so without the size of the pile', async () => {
+  it('offers the words due first, at most 20, never the pile', async () => {
     const words = Array.from({ length: 30 }, (_, i) => `palabra${i}`);
     await save(words);
     for (const word of words) saveRecord('es', word, { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
     await loadPractice();
-    const round = practiceRound('es', NOW)!;
-    expect(round).toMatchObject({ due: 20 });
-    expect(roundLabel(round)).toBe('Review 20 words that are due');
-    expect(roundLabel({ due: 0, words: words.slice(0, 20), waiting: 34 })).toBe('Review 20 new words from your reading');
-    expect(roundLabel({ due: 0, words: ['casa'], waiting: 1 })).toBe('Review the new word from your reading');
-    expect(roundLabel({ due: 1, words: ['casa'], waiting: 3 })).toBe('Review 1 word that is due');
+    expect(practiceRound('es', NOW)).toHaveLength(20);
   });
 
   describe('with words due and new words waiting', () => {
@@ -200,22 +200,20 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
       await save([...due, ...named('nueva', newCount)]);
       for (const word of due) saveRecord('es', word, { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
       await loadPractice();
-      const round = practiceRound('es', NOW)!;
-      return { round, due: round.words.filter((w) => w.startsWith('repaso')).length, fresh: round.words.filter((w) => w.startsWith('nueva')).length };
+      const round = practiceRound('es', NOW);
+      return { round, due: round.filter((w) => w.startsWith('repaso')).length, fresh: round.filter((w) => w.startsWith('nueva')).length };
     }
 
     it('adds the new words of the day after the few that are due, and no more', async () => {
-      const { round, due, fresh } = await roundWith(3, 30);
+      const { due, fresh } = await roundWith(3, 30);
       expect({ due, fresh }).toEqual({ due: 3, fresh: 5 });
-      expect(roundLabel(round)).toBe('Review 3 words that are due and 5 new words');
     });
 
     it('fills the places the due words leave with new ones, after them, for a reader who takes 20 new words a day', async () => {
       newADay.value = 20;
       const { round, due, fresh } = await roundWith(3, 30);
       expect({ due, fresh }).toEqual({ due: 3, fresh: 17 });
-      expect(round.words.slice(0, 3).every((w) => w.startsWith('repaso'))).toBe(true);
-      expect(roundLabel(round)).toBe('Review 3 words that are due and 17 new words');
+      expect(round.slice(0, 3).every((w) => w.startsWith('repaso'))).toBe(true);
     });
 
     it('keeps places for the new words of the day when the due ones would fill the round', async () => {
@@ -241,12 +239,12 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
 
     it('counts the new words already practised today, and starts again the next day', async () => {
       const { round } = await roundWith(0, 30);
-      expect(round.words).toHaveLength(5);
-      for (const word of round.words.slice(0, 3)) saveRecord('es', word, answerAtStep(undefined, true, NOW, 1, 1));
-      expect(practiceRound('es', NOW)?.words).toHaveLength(2);
-      for (const word of round.words.slice(3)) saveRecord('es', word, answerAtStep(undefined, false, NOW, 0, 1));
-      expect(practiceRound('es', NOW)).toBeNull();
-      expect(practiceRound('es', NOW + DAY_MS)).toMatchObject({ due: 5, words: { length: 10 } });
+      expect(round).toHaveLength(5);
+      for (const word of round.slice(0, 3)) saveRecord('es', word, answerAtStep(undefined, true, NOW, 1, 1));
+      expect(practiceRound('es', NOW)).toHaveLength(2);
+      for (const word of round.slice(3)) saveRecord('es', word, answerAtStep(undefined, false, NOW, 0, 1));
+      expect(practiceRound('es', NOW)).toEqual([]);
+      expect(practiceRound('es', NOW + DAY_MS)).toHaveLength(10);
     });
 
     it('gives the places not needed for new words to due ones', async () => {
@@ -257,18 +255,13 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
       await save(['casa', 'gato']);
       saveRecord('es', 'casa', { box: 0, due: NOW - 60_000, missed: true, step: 0, level: 1 });
       await loadPractice();
-      expect(practiceRound('es', NOW)!.words).toEqual(['gato']);
-      expect(practiceRound('es', NOW + DAY_MS)!.words).toEqual(['casa', 'gato']);
-    });
-
-    it('names one word of a kind as one', () => {
-      expect(roundLabel({ due: 1, words: ['casa', 'gato'], waiting: 2 })).toBe('Review 1 word that is due and 1 new word');
+      expect(practiceRound('es', NOW)).toEqual(['gato']);
+      expect(practiceRound('es', NOW + DAY_MS)).toEqual(['casa', 'gato']);
     });
 
     it('takes only due words while more than two rounds of them wait, so that they do not pile up', async () => {
-      const { round, due, fresh } = await roundWith(41, 30);
+      const { due, fresh } = await roundWith(41, 30);
       expect({ due, fresh }).toEqual({ due: 20, fresh: 0 });
-      expect(roundLabel(round)).toBe('Review 20 words that are due');
     });
   });
 
@@ -276,12 +269,12 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
     await save(['casa']);
     saveRecord('es', 'casa', { box: 0, due: NOW, missed: true, step: 0, level: 1 });
     await loadPractice();
-    expect(practiceRound('es', NOW)).toBeNull();
-    expect(practiceRound('es', NOW + DAY_MS)).toMatchObject({ words: ['casa'], due: 1 });
+    expect(practiceRound('es', NOW)).toEqual([]);
+    expect(practiceRound('es', NOW + DAY_MS)).toEqual(['casa']);
   });
 
   it('offers nothing with nothing to practise', async () => {
-    expect(practiceRound('es', NOW)).toBeNull();
+    expect(practiceRound('es', NOW)).toEqual([]);
   });
 });
 
@@ -320,7 +313,7 @@ describe('practice: the start', () => {
     await save(['casa', 'perro', 'gato', 'mesa', 'silla']);
     // casa and perro are due again, gato not yet; mesa and silla were never practised.
     saveRecord('es', 'casa', { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
-    saveRecord('es', 'perro', { box: 0, due: NOW, missed: true, step: 0, level: 1 });
+    saveRecord('es', 'perro', { box: 0, due: NOW - DAY_MS, missed: true, step: 0, level: 1 });
     saveRecord('es', 'gato', { box: 2, due: NOW + DAY_MS, step: 0, level: 1 });
     sessionSize.value = 'all';
     // The clock at the test's own day: on the real day, two weeks after NOW, the line also said "Some have waited
@@ -341,14 +334,14 @@ describe('practice: the start', () => {
     expect(screen.getByRole('button', { name: 'Start with 4 words' })).toBeTruthy();
   });
 
-  it('offers the words you often miss, drawn as missed dots, and practises just those, due or not (R21 D)', async () => {
+  it('offers the words you often miss, shown under its name in the row, and practises just those, due or not (R21 D)', async () => {
     await save(['casa', 'perro', 'gato']);
     // perro was missed twice lately and is not due; gato was missed once.
     saveRecord('es', 'perro', { box: 1, due: NOW + DAY_MS, step: 0, level: 1, answers: 'mrmr' });
     saveRecord('es', 'gato', { box: 0, due: NOW, missed: true, step: 0, level: 1, answers: 'rm' });
     await open();
     const row = screen.getByRole('button', { name: /Words you often miss/ });
-    expect(row.querySelectorAll('.practice-dot.missed')).toHaveLength(3);
+    expect([...row.querySelectorAll('.practice-source-sample')].map((one) => one.textContent)).toEqual(['perro']);
     await act(() => void fireEvent.click(row));
     expect(row.getAttribute('aria-pressed')).toBe('true');
     const cells = [...screen.getByRole('group', { name: 'How many words?' }).querySelectorAll('button')];
@@ -399,8 +392,8 @@ describe('practice: Choose (CH1-CH3)', () => {
     await waitFor(() => expect(document.querySelectorAll('.practice-choice')).toHaveLength(3));
     // The card came after its words were found, outside a reader's action: its keys are listened for after a frame.
     await act(() => new Promise((done) => setTimeout(done, 50)));
-    expect(document.querySelector('.practice-step')?.textContent).toBe('Choose');
-    expect(dots()).toEqual(['now:2']);
+    expect(task()).toBe('Pick the word');
+    expect(dots()).toEqual(['now']);
     expect(choices().sort()).toEqual(['hablar', 'mirar', 'vivir']);
     const right = choices().indexOf('hablar') + 1;
     await act(() => void fireEvent.keyDown(document.body, { key: String(right) }));
@@ -441,7 +434,7 @@ describe('practice: three steps', () => {
     expect(currentWord()).toBe('casa');
     expect(document.querySelector('.practice-mark')?.textContent).toBe('casa');
     expect(new Set(choices())).toEqual(new Set(['casa-meaning', 'perro-meaning', 'gato-meaning']));
-    expect((screen.getByRole('button', { name: /^Next/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: /^Next/ })).toBeNull();
     await act(() => void fireEvent.keyDown(document.body, { key: String(choices().indexOf('casa-meaning') + 1) }));
     expect(document.querySelector('.practice-choice.right')?.textContent).toContain('casa-meaning');
     expect(answerShown).toHaveBeenCalledTimes(1);
@@ -479,7 +472,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     expect(currentWord()).toBe('casa');
-    expect(screen.queryByText('casa-meaning')).toBeNull();
+    expect(seen('.practice-def-main')).toBeNull();
     // Before the answer shows, the band holds only the button that shows it: no grading yet (GP4).
     expect(screen.getByRole('button', { name: 'Show the definition' }).classList.contains('btn-primary')).toBe(true);
     expect(screen.queryByRole('button', { name: /^Knew it/ })).toBeNull();
@@ -565,19 +558,17 @@ describe('practice: three steps', () => {
     expect(screen.getByText('casa-meaning')).toBeTruthy();
   });
 
-  it('a missed card\'s dot is hollow, not green, and the dot of the card shown now opens into its step\'s name (FS5, FS10, R21 C)', async () => {
+  it('says what to do beside the dots, one for each card, with no count (Ane, 28 Dec)', async () => {
     await save(['casa', 'perro', 'gato']);
     await open();
     await start();
-    const now = document.querySelector('.practice-dots .practice-now')!;
-    expect(now.querySelector('.practice-dot.now')).toBeTruthy();
-    expect(now.querySelector('.practice-step')!.textContent).toMatch(/^(Recognise|Remember|Produce)$/);
-    // The name is in the row only: the card does not repeat it under the word, and no count is shown.
-    expect(document.querySelectorAll('.practice-step')).toHaveLength(1);
-    expect(document.querySelector('.practice-dots')!.textContent).not.toMatch(/\d/);
-    expect(document.querySelector('.practice-dots-key')).toBeNull();
+    expect(dots()).toEqual(['now', 'ahead', 'ahead']);
+    expect(task()).toBe('Pick the definition');
+    expect(document.querySelector('.practice-dots')!.textContent).toBe('');
+    expect(screen.getByText('Card 1 of 3')).toBeTruthy();
     await answer(false);
-    expect(dots()[0]).toBe('missed:0');
+    // The word missed comes again last, as a card to come like the others.
+    expect(dots()).toEqual(['missed', 'now', 'ahead', 'ahead']);
   });
 
   it('the end screen draws every word on stairs up to Known, one step for each right answer it takes', async () => {
@@ -585,7 +576,7 @@ describe('practice: three steps', () => {
     saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
     saveRecord('es', 'perro', { box: 3, due: NOW, step: 3, level: 1, passes: 1 });
     saveRecord('es', 'gato', { box: 1, due: NOW, step: 1, level: 1 });
-    saveRecord('es', 'mesa', { box: 0, due: NOW, step: 0, level: 1 });
+    saveRecord('es', 'mesa', { box: 0, due: NOW - DAY_MS, step: 0, level: 1 });
     await open();
     await start();
     const missed = ['gato', 'mesa'];
@@ -620,7 +611,7 @@ describe('practice: three steps', () => {
     expect(screen.getByRole('button', { name: /^Knew it/ }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: /^Did not know/ }).getAttribute('aria-pressed')).toBe('false');
     expect(records('es').casa).toEqual({ box: 1, due: NOW, step: 1, level: 1 });
-    expect(dots()[0]).toBe('now:1');
+    expect(dots()[0]).toBe('now');
     expect(previous().disabled).toBe(true);
     // Answered again, it counts once.
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Knew it/ })));
@@ -714,13 +705,13 @@ describe('practice: three steps', () => {
     sessionSize.value = 12;
     await open();
     await start();
-    expect(dots()).toEqual(['now:0', 'ahead:0', 'ahead:0', 'ahead:0', 'ahead:0', 'ahead:0']);
+    expect(dots()).toEqual(['now', ...Array(5).fill('ahead')]);
     const order: string[] = [];
     for (let i = 0; i < 8; i++) {
       const word = currentWord()!;
       order.push(word);
       await answer(word !== 'a1');
-      if (i === 0) expect(dots()).toEqual(['missed:0', 'now:0', 'ahead:0', 'ahead:0', 'ahead again:0', 'ahead:0', 'ahead:0']);
+      if (i === 0) expect(dots()).toEqual(['missed', 'now', ...Array(5).fill('ahead')]);
     }
     // a1 missed three times: it came back twice, then not again.
     expect(order).toEqual(['a1', 'a2', 'a3', 'a4', 'a1', 'a5', 'a6', 'a1']);
@@ -732,7 +723,7 @@ describe('practice: three steps', () => {
     expect(endRows()).toEqual([]);
   });
 
-  it('wraps the dots of twenty words and three misses rather than shrinking them', async () => {
+  it('gives each of twenty words and three misses its dot', async () => {
     const words = Array.from({ length: 20 }, (_, i) => `w${i}`);
     await save(words);
     sessionSize.value = 20;
@@ -830,16 +821,17 @@ describe('practice: levels set the starting step (P8)', () => {
     await save(['a1', 'b1', 'c1', 'x1', 'y1', 'z1']);
     await save(['seen'], 3);
     await save(['familiar'], 4);
+    sessionSize.value = 20;
     await open();
     await start();
     // Oldest saved first: the New words at Recognise, then Seen at Choose, then Familiar at Produce. With no
     // sentence to fill, Seen's Choose card has nothing fair to offer and is shown at Produce (CH3).
-    expect(dots()).toEqual(['now:0', 'ahead:0', 'ahead:0', 'ahead:0', 'ahead:0']);
-    cleanup();
-    sessionSize.value = 20;
-    await open();
-    await start();
-    await waitFor(() => expect(dots().slice(-2)).toEqual(['ahead:3', 'ahead:3']));
+    const tasks: (string | null | undefined)[] = [];
+    for (let i = dots().length; i > 0; i--) {
+      tasks.push(task());
+      await answer(true);
+    }
+    expect(tasks).toEqual([...Array(6).fill('Pick the definition'), 'Remember the word', 'Remember the word']);
   });
 
   it('leaves a level set to Not practised out of practice', async () => {
@@ -857,7 +849,7 @@ describe('practice: levels set the starting step (P8)', () => {
     saveRecord('es', 'casa', { box: 2, due: NOW, step: 3, level: 1 });
     await open();
     await start();
-    expect(dots()).toEqual(['now:1']);
+    expect(task()).toBe('Remember the definition');
   });
 
   it('suggests the next level once a word climbs into its step, saying why; Move to changes the level and keeps the step', async () => {
@@ -932,7 +924,7 @@ describe('practice: levels set the starting step (P8)', () => {
     const more = screen.getByRole('button', { name: 'Practise 4 more' });
     await act(() => void fireEvent.click(more));
     await lookupsSettle();
-    expect(dots()).toEqual(['now:0', 'ahead:0', 'ahead:0', 'ahead:0']);
+    expect(dots()).toEqual(['now', 'ahead', 'ahead', 'ahead']);
     for (let i = 0; i < 4; i++) await answer(true);
     expect(screen.getByText('Done for today')).toBeTruthy();
   });
@@ -946,7 +938,7 @@ describe('practice: levels set the starting step (P8)', () => {
     await start();
     for (let i = 0; i < 5; i++) await answer(true);
     // The start page offers those 4 as new words of the day, so it is not said that nothing is left today (three readers, 26 Dec 2026).
-    expect(practiceRound('es', NOW)?.words).toHaveLength(4);
+    expect(practiceRound('es', NOW)).toHaveLength(4);
     expect(screen.getByText('5 words practised today')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Practise \d+ more/ })).toBeNull();
   });
@@ -957,7 +949,7 @@ describe('practice: levels set the starting step (P8)', () => {
     await open();
     await start();
     for (let i = 0; i < 5; i++) await answer(true);
-    expect(practiceRound('es', NOW)).toBeNull();
+    expect(practiceRound('es', NOW)).toEqual([]);
     expect(screen.getByText('Done for today')).toBeTruthy();
   });
 
@@ -1007,7 +999,7 @@ describe('practice: levels set the starting step (P8)', () => {
     const { PracticeLevelsHelp } = await import('../src/app/components/practice/PracticeLevelsHelp');
     render(<PracticeLevelsHelp />);
     const cells = [...document.querySelectorAll('.help-levels-row:last-child .help-levels-cell')].map((c) => c.textContent);
-    expect(cells).toEqual(['not saved, not practised', 'Recognise', 'Choose', 'not practised', 'not practised']);
+    expect(cells).toEqual(['not saved, not practised', 'Picking the definition', 'Picking the word', 'not practised', 'not practised']);
   });
 
   it('leaves where a level starts in practice off its card in Marks: it is chosen on the Practice page (DD10)', async () => {
@@ -1026,15 +1018,15 @@ describe('practice: levels set the starting step (P8)', () => {
     const { SettingsBook } = await import('../src/app/components/settings/SettingsBook');
     requestSettingsPlace({ page: 'practice' });
     render(<SettingsBook />);
-    const seen = await screen.findByRole('group', { name: 'In practice, Seen words start at' });
-    expect(within(seen).getByRole('button', { name: 'Choose' }).getAttribute('aria-pressed')).toBe('true');
-    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Left out' })));
+    const seen = await screen.findByRole('group', { name: 'Seen words start with' });
+    expect(within(seen).getByRole('button', { name: 'Picking the word' }).getAttribute('aria-pressed')).toBe('true');
+    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Not in Practice' })));
     expect(chosenStartSteps.value).toEqual({ '3': 'off' });
     expect(localStorage.getItem('hilight-practice-start-steps')).toBe('{"3":"off"}');
     // Produce is stored under the code it had before Choose came (2), Choose under 3.
-    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Produce' })));
+    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Remembering the word' })));
     expect(localStorage.getItem('hilight-practice-start-steps')).toBe('{"3":2}');
-    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Choose' })));
+    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Picking the word' })));
     expect(localStorage.getItem('hilight-practice-start-steps')).toBe('{"3":3}');
   });
 });
@@ -1088,14 +1080,15 @@ describe('phrases in practice (P9)', () => {
     ...(note ? { note } : {}),
   });
 
+  // New phrases come the newest first: "no mostraba señales", then "de vez".
   beforeEach(async () => {
-    await phraseStore.put(phrase(['no', 'mostraba', 'señales'], 'showed no signs', '2026-11-01T00:00:00Z'));
-    await phraseStore.put(phrase(['de', 'vez'], null, '2026-11-02T00:00:00Z', 'de vez en cuando'));
+    await phraseStore.put(phrase(['no', 'mostraba', 'señales'], 'showed no signs', '2026-11-02T00:00:00Z'));
+    await phraseStore.put(phrase(['de', 'vez'], null, '2026-11-01T00:00:00Z', 'de vez en cuando'));
   });
 
-  const cardText = () => document.querySelector('.practice-card')?.textContent ?? '';
+  const cardText = () => seenText('.practice-card');
 
-  it('come in turn with the words, labelled Phrase, as bars among the dots; answers go to their own records', async () => {
+  it('come in turn with the words, labelled Phrase; answers go to their own records', async () => {
     await save(['casa', 'perro', 'gato']);
     // Two more phrases with translations at a level not practised now: a phrase's wrong choices are other phrases'.
     await phraseStore.put({ ...phrase(['a', 'menudo'], 'often', '2026-10-01T00:00:00Z'), level: 2 as const });
@@ -1103,7 +1096,7 @@ describe('phrases in practice (P9)', () => {
     await open();
     await start();
     // With three other phrases saved, the one with no definition is picked from its gap at Recognise too (R21 D).
-    expect(dots()).toEqual(['now:0', 'ahead phrase:0', 'ahead:0', 'ahead phrase:0', 'ahead:0']);
+    expect(dots()).toEqual(['now', ...Array(4).fill('ahead')]);
     await answer(true);
     expect(cardText()).toContain('Phrase');
     expect(cardText()).toContain('no mostraba señales');
@@ -1139,9 +1132,11 @@ describe('phrases in practice (P9)', () => {
     // The card shows it once the store's change has reached it, a moment after the store has it.
     await waitFor(() => expect(cardText()).toContain('now and then'));
     expect(cardText()).toContain('Yours');
+    // The card still asks what it asked when it opened.
+    expect(task()).toBe('Remember the phrase');
   });
 
-  it('a gap phrase missed comes back one step easier: three phrases to pick for the gap, shown by its dot (R21 D, priya-7)', async () => {
+  it('a gap phrase missed comes back one step easier: three phrases to pick for the gap (R21 D, priya-7)', async () => {
     await phraseStore.put(phrase(['a', 'la', 'vez'], 'at the same time', '2026-11-03T00:00:00Z'));
     practicePhrases.value = 'mixed';
     saveRecord('es', 'de vez', { box: 2, due: NOW, step: 1, level: 1 }, PHRASE_PRACTICE_KEY);
@@ -1150,14 +1145,15 @@ describe('phrases in practice (P9)', () => {
     // At Remember: the gap is recalled, with nothing to pick from.
     expect(cardText()).toContain('Phrase: fill in the gap');
     expect(choices()).toEqual([]);
-    expect(dots()[0]).toBe('now phrase:1');
+    expect(task()).toBe('Remember the phrase');
     await answer(false);
     expect(records('es', PHRASE_PRACTICE_KEY)['de vez']).toMatchObject({ step: 0, missed: true });
     cleanup();
-    await open();
+    // The next day: a phrase missed today waits until then, as a word does.
+    await open({ now: () => NOW + DAY_MS });
     await start();
     // One step easier: the same gap, and three of the reader's phrases to pick the one that fills it.
-    expect(dots()[0]).toBe('now phrase:0');
+    expect(task()).toBe('Pick the phrase');
     expect(document.querySelector('.practice-sentence .practice-blank')).not.toBeNull();
     expect(choices().sort()).toEqual(['a la vez', 'de vez', 'no mostraba señales']);
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /de vez/ })));
@@ -1194,7 +1190,6 @@ describe('phrases in practice (P9)', () => {
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Phrases' })));
     expect(screen.getByText('You have 2 saved Spanish phrases.')).toBeTruthy();
     await start();
-    expect(dots().every((dot) => dot.includes('phrase'))).toBe(true);
     expect(dots()).toHaveLength(2);
     expect(cardText()).toContain('no mostraba señales');
     await answer(true);
@@ -1243,7 +1238,7 @@ describe('phrases in practice (P9)', () => {
     await open();
     await start();
     // One word alone has no other meanings to choose from: Remember.
-    expect(dots()).toEqual(['now:1']);
+    expect(task()).toBe('Remember the definition');
   });
 });
 

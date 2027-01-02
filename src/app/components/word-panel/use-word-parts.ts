@@ -5,8 +5,7 @@
  * the parts off in Settings. It does not wait for the dictionary: the file is on the device (walkthrough, root cause 2).
  */
 import { readingDescriptionOf } from '../../../languages/reading/all';
-import { useEffect, useState } from 'preact/hooks';
-import { loadedFamilies, loadFamilies, type FamilyData } from '../../../families/families';
+import type { FamilyData } from '../../../families/families';
 import { familyHanja, sharedSyllable, wordParts, type SharedSyllable, type WordPart } from '../../../families/word-parts';
 import type { PatternEnd } from '../../expression-here';
 import { asksForHanja } from '../../hanja-question';
@@ -14,29 +13,14 @@ import { shownEndings } from '../../../text/analysers/korean-endings';
 import { UNKNOWN } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { showsHanja, showsWordParts, vocabularyVersion } from '../../state';
+import { useFamilyFile } from '../../use-language-file';
 
 export type ShownParts = { kind: 'parts'; parts: WordPart[] } | { kind: 'shared'; shared: SharedSyllable } | null;
-
-/** The language's family file, in the first frame where it is loaded already, so that a row under the line does not come
- * a moment later and move what stands under it; null while it is fetched, when `wanted` is false, or when there is none. */
-export function useFamilyData(language: string, wanted: boolean): FamilyData | null {
-  const [, arrived] = useState(0);
-  const data = wanted ? loadedFamilies(language) : null;
-  useEffect(() => {
-    if (!wanted || data) return;
-    let current = true;
-    void loadFamilies(language).then((loaded) => current && loaded && arrived((n) => n + 1));
-    return () => {
-      current = false;
-    };
-  }, [language, wanted, data]);
-  return data;
-}
 
 /** `word`: the dictionary form the low line looks up; null when no row is wanted. */
 export function useWordParts(language: string, word: string | null): ShownParts {
   const wanted = word !== null && showsWordParts.value;
-  const data = useFamilyData(language, wanted);
+  const data = useFamilyFile(language, wanted);
   // A word the reader marks elsewhere can become the example of a shared syllable.
   void vocabularyVersion.value;
   if (!wanted || !data) return null;
@@ -46,14 +30,14 @@ export function useWordParts(language: string, word: string | null): ShownParts 
 /** A Sino-Korean word's hanja from the Korean family file, for a reader who reads them; null otherwise (root cause 6). */
 export function useFamilyHanja(language: string, word: string | null): string | null {
   const wanted = word !== null && readingDescriptionOf(language)?.wordPage?.besideTheWord === 'hanja' && showsHanja.value === true;
-  const data = useFamilyData(language, wanted);
+  const data = useFamilyFile(language, wanted);
   return wanted && data ? familyHanja(data, word) : null;
 }
 
 /** The same hanja for the question whether to show them (HanjaQuestion.tsx), at a word that asks it; null otherwise. */
 export function useHanjaToAsk(language: string, word: string | null): string | null {
   const wanted = word !== null && readingDescriptionOf(language)?.wordPage?.besideTheWord === 'hanja' && asksForHanja(word);
-  const data = useFamilyData(language, wanted);
+  const data = useFamilyFile(language, wanted);
   return wanted && data ? familyHanja(data, word) : null;
 }
 
@@ -80,6 +64,12 @@ export function lowRow(parts: ShownParts, span: HTMLElement | null, patternEnd: 
   const verbEndings = raw!.split(' ').some((piece) => /\/(E|VC|JA$|ZH$|TW.?$)/.test(piece));
   if (parts && !verbEndings) return parts;
   return { kind: 'parts', parts: patternEnd ? withPattern(endings, patternEnd) : endings };
+}
+
+/** The row with the particles printed after the word (joined-particles.ts) at its end: 〜ている is doing + 〜から because, so. */
+export function withParticles(row: ShownParts, particles: readonly WordPart[]): ShownParts {
+  if (particles.length === 0 || row?.kind === 'shared') return row;
+  return { kind: 'parts', parts: [...(row?.parts ?? []), ...particles] };
 }
 
 /**

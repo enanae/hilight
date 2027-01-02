@@ -46,7 +46,7 @@ describe('the real Norwegian list', { timeout: 20_000 }, () => {
 });
 
 describe('the guess with the real tables', { timeout: 20_000 }, () => {
-  const manifest = JSON.parse(strFromU8(read('index.json'))) as FormsManifest;
+  const manifest = JSON.parse(strFromU8(read('tables.json'))) as FormsManifest;
   setFormTable('nb', joinTables(manifest.languages.nb!.files.map((file) => parseFormTable(strFromU8(gunzipSync(read(file.path)))))));
   const split = (word: string) => tableSplit('nb', word, (part) => tableForm('nb', part, true), (part) => tableHeadForm('nb', part));
 

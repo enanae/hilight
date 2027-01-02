@@ -27,7 +27,7 @@ const languagesInFolder = (path) => offered(readdirSync(join(ROOT, path)).flatMa
 
 /** What the data files say, for the questions they answer. */
 const DATA = {
-  forms: () => offered(Object.keys(json('public/forms/index.json').languages)),
+  forms: () => offered(Object.keys(json('public/forms/tables.json').languages)),
   paradigms: () => LANGUAGES.filter((language) => existsSync(join(ROOT, `public/forms/paradigms.${language}.txt.gz`))),
   families: () => offered(Object.keys(json('src/app/language-files.json').families)),
   dictionaries: () => offered(Object.keys(json('src/app/language-files.json').dictionaries)),

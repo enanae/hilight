@@ -7,7 +7,7 @@ import type { DictionaryEntry, LookupResult } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { language, type DefinitionPopup as DefinitionPopupState } from '../../state';
 import { entryOf, partSenses, shownLemma, wordSenses, type Sense } from './senses';
-import { isPicked, pickDefinition } from '../../picked-definition';
+import { definitionsPicked, isPicked, pickDefinition } from '../../picked-definition';
 import { forgetPick } from '../../sense-picks';
 import { definitionWhileReading } from '../../shown-definition';
 import type { ExpressionAt } from '../../../phrases/expressions';
@@ -52,8 +52,12 @@ export function panelSenses(popup: DefinitionPopupState, result: LookupResult | 
 /** The word a definition in the panel's list is kept for: the expression, for an expression's, which says nothing about the word elsewhere. */
 const keptFor = (sense: Sense, word: string): string => (sense.expression && sense.of) || word;
 
-/** Whether the reader picked this definition of the panel's list. */
-export const isSensePicked = (sense: Sense | undefined, word: string): boolean => sense !== undefined && isPicked(language.value, keptFor(sense, word), sense.text);
+/**
+ * Whether the reader picked this definition of the panel's list. An expression has one definition, so what was picked
+ * for it stays picked in whatever words HiLight says it now ("bajar la cabeza", 29 Dec 2026).
+ */
+export const isSensePicked = (sense: Sense | undefined, word: string): boolean =>
+  sense !== undefined && (sense.expression ? definitionsPicked(language.value, keptFor(sense, word)).length > 0 : isPicked(language.value, word, sense.text));
 
 /** Keep the definition the reader picks in the panel's list. One of the word itself says that the expression there is not meant. */
 export function pickSenseInPanel(sense: Sense, senses: readonly Sense[], word: string, entry: DictionaryEntry | null): void {

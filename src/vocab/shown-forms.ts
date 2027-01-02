@@ -18,6 +18,10 @@ const MAX_PER_LANGUAGE = 20_000;
 type Stored = Record<string, Record<string, string>>;
 
 let cache: Stored | null = null;
+// Another tab kept one: what is written here next must hold it too.
+if (typeof window !== 'undefined') window.addEventListener('storage', ({ key }) => {
+  if (key === SHOWN_FORMS_KEY) cache = null;
+});
 
 function stored(): Stored {
   if (cache) return cache;
@@ -101,7 +105,7 @@ onRemembered((language, word, entry) => {
   // is the noun: the entry put together from both pages does (casing.ts, bothCasings).
   if (!capitalisesNouns(language) || word !== word.toLocaleLowerCase(language)) return;
   noteCapital(language, entry.word);
-  noteCapital(language, entryForm(word, entry));
+  noteCapital(language, entryForm(language, word, entry));
 });
 
 /**

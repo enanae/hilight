@@ -17,14 +17,16 @@ export const readingScreen = signal(false);
  * (book-reader.ts), so that the start page, messages and frames can read them without the reader's code (main.tsx).
  */
 export const shownBook = signal<Book | null>(null);
+/** The book is closed and its card slides off Home, which comes into view under it (book-card.ts). */
+export const bookLeaving = signal(false);
 export const verticalShown = signal(false);
 /** Whether the book shown reads right to left (the reader keeps it here, so that light parts need not import it). */
 export const rtlShown = signal(false);
 /** Whether the words of the section shown are being marked: the loading page waits for them (cover.ts). */
 export const wordsBeingMarked = signal(false);
 /**
- * A right-to-left book open: on <html> as data-book-dir="rtl", so that on a computer the places' columns open on the
- * left, beside Close, which the bottom bar puts at the left in such a book (rtl-columns.css; product owner, 17 Dec 2026:
+ * A right-to-left book open: on <html> as data-book-dir="rtl", so that on a computer the places' columns, but for Contents, open on the
+ * left, beside Close, which the bottom bar puts at the left in such a book (column-side.css; product owner, 17 Dec 2026:
  * the usual right-to-left convention). The start page and left-to-right books keep them on the right.
  */
 effect(() => {
@@ -34,7 +36,7 @@ effect(() => {
   else delete document.documentElement.dataset.bookDir;
 });
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
-export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | 'paste' | null>(null);
+export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | 'paste' | 'books' | null>(null);
 export const referenceOpen = signal(false);
 /**
  * A practice session is running, or a card is asking for the word itself: on a laptop the book beside Practice shows as

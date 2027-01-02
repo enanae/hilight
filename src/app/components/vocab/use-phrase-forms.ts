@@ -8,7 +8,8 @@ import { loadParadigms, type ParadigmTable } from '../../../forms/paradigms';
 import { dictionaryFormOf, needsFormTranslation, verbFormIn } from '../../../phrases/dictionary-form';
 import { forms } from '../../../phrases/forms';
 import { phraseStore, type SavedPhrase } from '../../../phrases/store';
-import { targetLanguage, translate, translationSupport } from '../../../translate/translator';
+import { translateAlone } from '../../../phrases/translate-phrase';
+import { targetLanguage, translationSupport } from '../../../translate/translator';
 
 /** The phrase's dictionary form, for the list and the phrase's page. */
 export type PhraseForm = (row: SavedPhrase) => string;
@@ -38,7 +39,7 @@ export function usePhraseForms(open: boolean, lang: string, saved: readonly Save
       for (const item of wanted.split('\n\n')) {
         const [id, form] = item.split('\n') as [string, string];
         if (!live) return;
-        const text = await translate(form, lang, to).catch(() => null);
+        const text = await translateAlone(form, lang, to).catch(() => null);
         const row = phraseStore.get(lang, id);
         if (!live || !text || !row) continue;
         await phraseStore.put({ ...row, formTranslation: { form, text } });

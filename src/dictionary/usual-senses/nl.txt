@@ -430,7 +430,6 @@ natuurlijk	Adjective	of course; natural
 nauw	Adjective	narrow; close
 net	just
 nota	note
-nou	well
 nuchter	Adjective	sober; down-to-earth
 nummer	Noun	number; song, track; issue (of a magazine)
 oefening	Noun	exercise, practice
@@ -535,7 +534,6 @@ prothese	prosthesis
 publiek	Noun	audience, public
 publiek	Adjective	public
 punt	Noun	point; full stop; tip
-raad	council
 raadsel	Noun	riddle, mystery
 raken	Verb	to hit, to touch; to become, to get
 reactie	Noun	reaction, response
@@ -559,8 +557,8 @@ restauratie	restoration
 richten	Verb	to aim, to direct; (zich richten op) to focus on
 rietje	straw
 rijden	Verb	to drive; to ride
-rijk	Noun	empire, kingdom; (het Rijk) the state
-rijk	Adjective	rich
+rijk	Noun	empire, kingdom; the state (het Rijk: the state)
+rijk	Adjective	rich, wealthy
 rijzen	Verb	to rise; to arise
 roepen	Verb	to call, to shout
 rol	Noun	role, part; roll
@@ -611,7 +609,7 @@ stappen	Verb	to step; to go out (for drinks, to bars or clubs)
 steeds	Adverb	always, still; more and more (steeds beter: better and better)
 stek	cutting
 steken	Verb	to stab, to sting; to put
-stellen	Verb	to put, to state; to suppose
+stellen	Verb	to put, to state; to ask (a question)
 stelling	theorem
 stem	Noun	voice; vote
 stemming	Noun	mood; vote
@@ -756,7 +754,6 @@ vreemd	Adjective	strange; foreign
 vriendin	Noun	girlfriend; friend (woman)
 vrij	Adjective	free; fairly, quite
 vroeg	Adjective	early
-vroeger	formerly
 vrouwelijk	Adjective	female; feminine
 waanzin	insanity
 waard	Adjective	worth
@@ -839,3 +836,25 @@ hip	Adjective	trendy, fashionable
 plan	Noun	plan
 bedienen	Verb	to serve; to operate (a machine)
 olie	Noun	oil
+zien	Verb	to see; to look (eruitzien: to look)
+zitten	Verb	to sit; to be (in a place)
+liggen	Verb	to lie; to be (in a place)
+staan	Verb	to stand; to be (in a place)
+spijt	Noun	regret (het spijt me: I'm sorry)
+vinden	Verb	to find; to think
+vroeger	Adverb	in the past, formerly; earlier
+hoeven	Verb	to need to, to have to
+naartoe	Adverb	to (waar naartoe: where to)
+raad	Noun	advice; council
+pen	Noun	pen
+les	Noun	lesson, class
+vandaan	Adverb	from (waar vandaan: where from)
+nou	Interjection	well, now
+foto	Noun	photo, picture
+uitmaken	Verb	to matter; to break up; to decide
+ongelukkig	Adjective	unhappy; unfortunate
+aantrekken	Verb	to put on (clothes); to attract
+schelen	Verb	to matter (het kan me niet schelen: I don't care); to differ
+ophouden	Verb	to stop, to end
+stropdas	Noun	tie
+enig	Determiner	any, some; only

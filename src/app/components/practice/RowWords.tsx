@@ -8,7 +8,7 @@ import { phraseStore } from '../../../phrases/store';
 import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { levels } from '../../state';
-import { phraseIdOf } from '../../warm-up';
+import { phraseIdOf } from '../../../practice/items';
 import { LevelMark } from '../LevelMark';
 
 interface Props {
@@ -16,6 +16,8 @@ interface Props {
   items: readonly string[];
   /** At most this many are shown, and "…" after them when there are more. */
   most: number;
+  /** Whether a screen reader reads the words: on a line of their own, not on a row or button that has its name. */
+  heard?: boolean;
 }
 
 function MarkedItem({ lang, item }: { lang: string; item: string }): JSX.Element {
@@ -25,10 +27,10 @@ function MarkedItem({ lang, item }: { lang: string; item: string }): JSX.Element
   return <LevelMark level={level}>{phrase ? phrase.text : shownForm(lang, item)}</LevelMark>;
 }
 
-export function RowWords({ lang, items, most }: Props): JSX.Element {
+export function RowWords({ lang, items, most, heard = false }: Props): JSX.Element {
   const shown = items.slice(0, most);
   return (
-    <span class="practice-source-samples book-lang" lang={lang} aria-hidden="true">
+    <span class="practice-source-samples book-lang" lang={lang} aria-hidden={heard ? undefined : 'true'}>
       {shown.map((item, i) => (
         // The "…" stays beside the last word: alone on a line of its own it looked like a word left out.
         <span key={item} class={phraseIdOf(item) === null ? 'practice-source-sample' : 'practice-source-sample phrase'}>

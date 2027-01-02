@@ -6,6 +6,7 @@ The [style guide](style-guide.md) says **what** HiLight looks like and where thi
 
 How to use this page:
 - **Before drawing:** read the check questions below, and name the principles your design relies on in its brief or studies page.
+- **While drawing:** use the app's own sizes, icons and parts. Every drawing passes `node tools/drawing-check.mjs` before Ane or a reader sees it ([how](drawing-check.md)).
 - **During an audit:** go through the check questions for every screen you changed.
 - **When writing to Ane:** use the plain names in the headings. If you cite a source, give the author's name, as in the headings.
 
@@ -31,6 +32,7 @@ Ask these of every screen. Each one links to its principle further down.
 14. How many choices does the reader face at once, and could the rarely used ones wait a step? ([14](#14-few-choices-at-a-time-in-small-groups))
 15. Does every line, box, shade, icon and text style on the screen carry information? ([15](#15-cut-visual-noise))
 16. Does every movement show where something came from, where it went, or that a touch landed, and is it over before the reader wants to act again? ([16](#16-motion-shows-what-changed))
+17. Is everything the screen says true, and does it say so when HiLight is unsure? ([17](#17-say-only-what-is-true))
 
 Principles 12 to 15 are about **space, tidiness and mental effort**: how much a screen asks the reader to sort out before they can use it. The [clutter count](#the-clutter-count) after them turns them into numbers an audit can check.
 
@@ -95,6 +97,8 @@ Principles 12 to 15 are about **space, tidiness and mental effort**: how much a 
 **Don't:**
 - Show amounts with colour shades alone.
 - Use the Learning yellow for decoration or a chosen state. It then stops meaning Learning.
+- Let colour say something alone. About 8% of men with European background have trouble telling red from green ([Birch 2012](https://doi.org/10.1364/JOSAA.29.000313)). Add a word, a shape or a position, and look at the screen in grey.
+- Treat dark as light turned around. In proofreading tests people were more accurate with dark text on light, most of all with small letters ([Piepenbrock 2013](https://doi.org/10.1080/00140139.2013.790485)), so small text in dark needs extra care.
 
 **Check:** what does the eye go to first on this screen? Is that the most important thing?
 
@@ -224,7 +228,8 @@ Principles 12 to 15 are about **space, tidiness and mental effort**: how much a 
 
 **Don't:**
 - Write a paragraph of small grey text. Readers skip it (Ane, 7 Dec).
-- Use a picture with no words where its meaning could be guessed wrong.
+- Use a picture with no words where its meaning could be guessed wrong. In our tests only 2 of 18 simulated readers guessed Ignore from a letter over dots.
+- Show half a word or half a sentence with dots. Show it in full or not at all.
 - Write as if a thing had feelings or intentions. Books, files, words, dictionaries, settings and screens never say, want, wait, answer, decide or keep anything. "The book did not say its language" shipped and Ane caught it (15 Dec).
 
 **Check:** if the reader reads none of the small text, do they still get it right? And in each sentence, is the one doing something a person or HiLight, never a thing?
@@ -394,6 +399,27 @@ Most of the principles above aim at instant reading. That is wrong in a few plac
 
 **Style guide:** 2.1, 2.8, 2.13.
 
+## 17. Say only what is true
+
+**Where it comes from:** research on trust in automatic aids. People who saw an aid make mistakes stopped trusting it even when it was right, unless they were told why it might be wrong ([Dzindolet 2003](https://doi.org/10.1016/S1071-5819%2803%2900038-7)). The aim is that people rely on it as much as it deserves, no more and no less ([Lee 2004](https://doi.org/10.1518/hfes.46.1.50_30392)).
+
+**What it says:** one wrong number makes people doubt all the others, and an aid that never admits doubt is either trusted too much or not at all.
+
+**Why it matters in HiLight:** readers keep words here that they have worked for, and most of them cannot tell whether a definition is right. One simulated reader said: "If one number is wrong, I don't believe the others."
+
+**Do:**
+- Say what each number counts, and count it the same way everywhere.
+- Say what happened after a press, and offer Undo. Say what is kept when something is removed.
+- Show where a definition comes from, so that the reader can check it, and say when HiLight is unsure.
+
+**Don't:**
+- Change a word's level without being asked, or remove something without saying so.
+- Frighten or flatter. A backup warning on the first page worried simulated readers, "0% Known" after a story they had understood discouraged them, and "Done for today" is untrue while words are waiting.
+
+**Check:** is everything on this screen true for a new reader, for one with thousands of words, and with no internet?
+
+**Style guide:** 2.7, part 10. The questions to ask readers about trust are in [How to run a design session](design-sessions.md#7-ask-about-trust-mental-effort-and-colour).
+
 ---
 
 ## The clutter count
@@ -428,7 +454,7 @@ Use these names in studies, stories, pages, code comments and replies to Ane, so
 | Home | The first screen with no book open: recent books, a free book to try, Vocabulary and Practice. The app and the Menu call it Home (design check, 17 Dec: this list said Start page). |
 | Reading screen | A book open: the house with the reader's books at the top, the page, and the bottom bar with the book's name. |
 | Bottom bar | The row under the book: pages left in the chapter and the Menu button. |
-| Menu | The list of places that opens from the Menu button: Vocabulary, Practice, Sort words, Text, Contents, Reading log, Backups, Settings, Help. |
+| Menu | The list of places that opens from the Menu button: Vocabulary, Practice, Sort words, Text, Word panel, Contents, Reading log, Backups, Settings, Help. |
 | Word panel | What opens when you tap a word in the book. On a laptop it sits beside the word. Its tabs are Context (Test on a Learning word), Define, Forms, Note and Fix, above the level row and ‹ Close ›. |
 | Low word panel | How the word panel opens on a phone: one line with the word and its definition, the level row and ‹ Close ›. It is the only word panel: the rest is on the word's page in Vocabulary. |
 | Phrase panel | The word panel for a phrase you selected by sliding across words. Its tabs are Context, Words, Forms and Note. It also opens low on a phone. |

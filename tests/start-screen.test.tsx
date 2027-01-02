@@ -3,17 +3,21 @@
  * they are learning and offered a starter book; a returning reader gets the
  * recent books first, and the practice that is due.
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { changeLanguage, openBookFile, openShelfBook } from '../src/app/later-actions';
+import { HomeBooks } from '../src/app/components/HomeBooks';
 import { StartScreen } from '../src/app/components/StartScreen';
 import { bookToContinue, languageInProgress } from '../src/app/last-book';
 import { LANGUAGE_SCORES, LEAST_FIT, MOST_MISLEADING } from '../src/app/language-scores';
 import { shelf } from '../src/app/shelf';
 import { freeBooksUrl, openStarterBook, STARTER_FAILED, type StarterBook } from '../src/app/starter-books';
-import { chooseLearningLanguage, guessLearningLanguage, language, learningAsked, learningChosenAt, learningLanguage, toasts } from '../src/app/state';
+import { chooseLearningLanguage, guessLearningLanguage, language, learningAsked, learningChosenAt, learningLanguage, toasts, rememberPosition } from '../src/app/state';
 import type { ShelfBook } from '../src/vocab/db';
 import { writeStored } from '../src/storage';
+import { phraseStore } from '../src/phrases/store';
+import { loadPractice } from '../src/practice/store';
+import { vocabulary } from '../src/vocab/vocabulary';
 
 vi.mock('../src/app/later-actions', () => ({
   changeLanguage: vi.fn(async () => {}),
@@ -138,12 +142,11 @@ describe('a returning reader', () => {
     shelf.value = [book('a', 'Niebla'), book('b', 'Marianela')];
   });
 
-  it('lists Your books, the one read last first, with Continue reading alone at the foot, in place of the introduction (SP4, GS2)', () => {
+  it('shows the books, the one read last first, with Continue reading at the foot, in place of the introduction (SP4, GS2)', () => {
     const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(Array.from(container.querySelectorAll('.start-recent-list .start-book-title'), (title) => title.textContent)).toEqual(['Niebla', 'Marianela']);
+    expect(Array.from(container.querySelectorAll('.home .start-book-title'), (title) => title.textContent)).toEqual(['Niebla', 'Marianela']);
     expect(screen.getByRole('heading', { name: 'Recent books' })).toBeTruthy();
-    // The band does not name the book again: it is the first row just above (GS2).
-    expect(container.querySelector('.start-band .start-current')?.textContent).toBe('Continue reading');
+    expect(container.querySelector('.start-band .home-go')?.textContent).toBe('Continue readingNiebla');
     expect(screen.getByRole('button', { name: 'Open a book' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Read books in the language you are learning' })).toBeNull();
   });
@@ -214,11 +217,26 @@ describe('a returning reader', () => {
     expect(learningLanguage.value).toBe('zh');
   });
 
-  it('has one door each to Vocabulary and Practice: their rows, with no second link line (DD1)', () => {
+  it('has one door each to Vocabulary and Practice: one row, and one for the words to practise, beside the words of today (DD1)', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getAllByRole('button', { name: /^Practice/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Practice' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Choose words to practise' })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: /^Vocabulary/ })).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Privacy' })).toBeTruthy();
+  });
+
+  it('counts the phrases in the round under Practice also when they are read after the words', async () => {
+    await loadPractice();
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+    onTestFinished(async () => {
+      await vocabulary.set('es', [{ word: 'casa', level: 0 }]);
+      await phraseStore.remove('es', 'de vez');
+    });
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    await screen.findByRole('button', { name: 'Practise 1 word' });
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 50)));
+    await act(async () => void (await phraseStore.put({ language: 'es', id: 'de vez', text: 'de vez', words: ['de', 'vez'], translation: 'x', sentence: null, book: null, level: 1, saved: '2026-11-01T00:00:00Z' })));
+    expect(screen.getByRole('button', { name: 'Practise 1 word and 1 phrase' })).toBeTruthy();
   });
 
   it('is still pointed to free books in their language', () => {
@@ -264,9 +282,21 @@ describe('a returning reader', () => {
     expect(screen.queryByRole('button', { name: 'Start with this book' })).toBeNull();
   });
 
-  it('can take a book off the list', () => {
+  it('shows the text of the page where the reader stopped, or the start of its sentence for a book last read in an earlier version', () => {
+    shelf.value = [{ ...book('a', 'Niebla'), pageText: 'Al aparecer Augusto a la puerta de su casa' }];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Marianela from recent books' }));
+    expect(screen.getByText('Al aparecer Augusto a la puerta de su casa')).toBeTruthy();
+    cleanup();
+    shelf.value = [book('Marianela\nGaldós', 'Marianela')];
+    rememberPosition('Marianela\nGaldós', { sectionIndex: 2, scrollFraction: 0.5 }, { sentence: 'Se puso el sol.' });
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByText('Se puso el sol.')).toBeTruthy();
+  });
+
+  it('can take a book off the list', () => {
+    render(<HomeBooks />);
+    fireEvent.click(screen.getByRole('button', { name: 'More about Marianela' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Remove from Home' }));
     expect(shelf.value.map((b) => b.id)).not.toContain('b');
   });
 });

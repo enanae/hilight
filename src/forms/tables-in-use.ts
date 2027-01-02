@@ -4,7 +4,7 @@
  * at the start, before any table is there to ask (tests/start-page-imports.test.ts).
  */
 import type { KeptAnswers } from './kept-answers';
-import type { FormTable } from './table';
+import { followedByLevels, type FormTable } from './table';
 import { primaryLanguage } from '../text/word-key';
 
 export interface TableAnswer {
@@ -22,6 +22,8 @@ export interface TableAnswer {
   pronouns?: true;
   /** The first candidate is the word the spelling usually is, counted in real text (usual.ts), not only the table's order. */
   counted?: true;
+  /** The first candidate is the word whose level this one has by the list of words that share a level (word-pairs.ts): looking the word up changes nothing. */
+  paired?: true;
 }
 
 /** What a table says about a word: lookUpForms in registry.ts. */
@@ -90,11 +92,17 @@ export function useKeptAnswers(language: string, answers: KeptAnswers): void {
   if (!formTableSettled(language)) kept.set(primaryLanguage(language), answers);
 }
 
-/** What the language's table says about a word (lookUpForms), or said the last time, while it is on its way; null when neither knows the word. */
+/** The words whose level follows this dictionary form, by the language's table. */
+export function formsWithLevelOf(language: string, lemma: string): string[] {
+  const table = formTable(language);
+  return table ? followedByLevels(table).formsOf(lemma) : [];
+}
+
+/** What the language's table says about the word whose level a word shows (lookUpForms), or said the last time, while it is on its way; null when neither knows the word. */
 export function tableAnswer(language: string, word: string): TableAnswer | null {
   const key = primaryLanguage(language);
   const inUse = tables.get(key);
-  return inUse ? inUse.lookUp(inUse.table, language, word) : (kept.get(key)?.get(word) ?? null);
+  return inUse ? inUse.lookUp(followedByLevels(inUse.table), language, word) : (kept.get(key)?.get(word) ?? null);
 }
 
 /** Hear when a language's table is added or removed. */

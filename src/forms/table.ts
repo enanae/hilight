@@ -30,6 +30,9 @@ const SPACE = 32;
 const NEWLINE = 10;
 const BAR = 124;
 
+/** The table that decides whose level a word shows. */
+export const followedByLevels = (table: FormTable): FormTable => table.forLevels ?? table;
+
 export interface FormTable {
   /**
    * The dictionary forms the table gives for a form, in its order; [] when it
@@ -44,10 +47,17 @@ export interface FormTable {
   formsOf(lemma: string): string[];
   /** Pairs of a form and a dictionary form, and dictionary forms (lines). */
   readonly size: { pairs: number; lemmas: number };
+  /**
+   * The table that levels follow, where it is another one: "girls" has the level of "boy" in Spanish, and the definition
+   * "girl" (word-pairs.ts). Everything else asks this table. Read it with followedByLevels.
+   */
+  readonly forLevels?: FormTable;
   /** The table as it was before each spelling's usual word was moved to the front (usual.ts); absent where none was. */
   readonly withoutUsual?: FormTable;
   /** The word a spelling usually is, as counted in real text (usual.ts); undefined where none was counted. */
   usualWord?(key: string): string | undefined;
+  /** Whether the list of words that share a level (word-pairs.ts) says which word this one follows; only in the table that levels follow. */
+  isPaired?(key: string): boolean;
   /** Set on a table that finds the words it does not list as version 2.5.0 did, for the levels given there (usual-lists.ts). */
   readonly asIn2_5?: true;
 }

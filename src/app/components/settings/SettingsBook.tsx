@@ -5,6 +5,7 @@
  * on a tab's page turns to the next or previous tab, except on the book card, a level's handle, a field or an open
  * menu. On a computer with a book open it is the column beside the book.
  */
+import { titleOf as bookTitle } from '../../book-titles';
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { INNER_PAGES, isTab, takeSettingsPlace, turnedTab, type InnerPage, type SettingsPage, type SettingsTab } from '../../settings-book';
@@ -26,7 +27,7 @@ import { ReadingPage } from './ReadingPage';
 import { DeleteEverythingPage, ResetPage, resetWordsTitle, ResetWordsPage } from './ResetPages';
 import { StoragePage } from './StoragePage';
 import { TryOnPage } from './TryOnPage';
-import { useSwipeToTurn } from './use-swipe-to-turn';
+import { listenForTurns, type Way } from '../../../swipe-to-turn';
 import { PLACE_NAMES } from '../../place-names';
 
 const TABS: readonly PlaceTab<SettingsTab>[] = [
@@ -62,6 +63,9 @@ const ABOUT_DEVICE = new Set<SettingsPage>(['data', 'move', 'restore', 'backup-o
 /** Whether `inner` is opened from `outer`. */
 const isInside = (inner: SettingsPage, outer: SettingsPage): boolean => !isTab(inner) && INNER_PAGES[inner] === outer;
 
+/** Where a sideways swipe is the element's own (a slide on the book card, a drag, typing). */
+const OWN_SWIPES = '.book-card, .level-handle, input, textarea, select, .ink-menu, .level-ring';
+
 export function SettingsBook(): JSX.Element {
   const [place, setPlace] = useState<{ page: SettingsPage; turn: 1 | -1 | 0 }>(() => ({ page: takeSettingsPlace().page, turn: 0 }));
   const body = useRef<HTMLDivElement>(null);
@@ -81,15 +85,27 @@ export function SettingsBook(): JSX.Element {
     body.current?.scrollTo?.({ top: leftAt.get(page) ?? 0 });
     leftAt.delete(page);
   }, [page]);
-  const turnedTo = (by: 1 | -1) => (isTab(page) ? turnedTab(page, by) : null);
-  useSwipeToTurn(
-    body,
-    (by) => turnedTo(by) !== null,
-    (by) => {
-      const to = turnedTo(by);
-      if (to) go(to);
-    },
-  );
+  // A page that goes left brings the next one, as a finger turns a page.
+  const turnedTo = (way: Way) => (isTab(page) ? turnedTab(page, way === 'left' ? 1 : -1) : null);
+  const swiped = useRef({ turnedTo, go });
+  swiped.current = { turnedTo, go };
+  useLayoutEffect(() => {
+    const element = body.current;
+    return element
+      ? listenForTurns(element, {
+          page: () => element.querySelector<HTMLElement>(':scope > .book-page'),
+          canTurn: (way) => swiped.current.turnedTo(way) !== null,
+          turn(way) {
+            const to = swiped.current.turnedTo(way);
+            if (to) swiped.current.go(to);
+          },
+          far: 60,
+          // Twice as far sideways as up or down, so that a scroll is never a turn.
+          lean: 1 / 2,
+          ownSwipes: OWN_SWIPES,
+        })
+      : undefined;
+  }, []);
 
   return (
     <Modal
@@ -97,7 +113,7 @@ export function SettingsBook(): JSX.Element {
       // Data holds "Forget this book's words" and Language holds "This book is in…" and choices kept per language, so
       // "For all books" would promise the wrong scope on either (findings 20-7; B1 promise F-003). Language names the
       // book it is about. The row keeps room for the line on every tab, so the title never moves (design check F4).
-      subtitle={page === 'edits' ? reader.book.value?.title : ABOUT_DEVICE.has(page) ? undefined : 'For all books'}
+      subtitle={page === 'edits' ? reader.book.value ? bookTitle(reader.book.value) : undefined : ABOUT_DEVICE.has(page) ? undefined : 'For all books'}
       class="settings-book"
       place="settings"
       // An inner page is one step in: "‹ Settings" goes back to its tab (round E, CF3), or to the page it was opened from.

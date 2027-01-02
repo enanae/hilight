@@ -1,0 +1,50 @@
+# Korean: HiLight's own short definitions of common printed forms, written 29 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). The dictionary read them as other words: 난 "I" was "revolt", 우리는 "we" was
+# "counter for roof tiles". Found by comparing the first definition of each word with translated sentences.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+난	Pronoun	I (as for me)
+나는	Pronoun	I (as for me)
+내	Determiner	my
+내	Pronoun	I
+그는	Pronoun	he
+그가	Pronoun	he
+그의	Determiner	his
+걸	Noun	the thing, short for 것을 (먹을 걸: something to eat)
+안	Adverb	not (안 가다: not to go)
+안	Noun	inside
+우리는	Pronoun	we
+우리가	Pronoun	we
+우린	Pronoun	we
+우리한테	Pronoun	to us
+가장	Adverb	most, -est
+네	Interjection	yes
+네	Determiner	your; four
+자기	Pronoun	yourself, himself, herself; darling
+적	Noun	time, experience (본 적이 있다: to have seen); enemy
+적이	Noun	time, experience (본 적이 있다: to have seen); enemy
+같이	Adverb	together
+너는	Pronoun	you
+넌	Pronoun	you
+날	Noun	day
+날	Pronoun	me
+못	Adverb	cannot, not be able to
+못	Noun	nail
+법을	Noun	way of doing, how to (운전하는 법: how to drive); law
+널	Pronoun	you
+대해	Adverb	about (사랑에 대해: about love)
+저는	Pronoun	I (polite)
+아니야	Adjective	is not; no
+아무도	Pronoun	nobody, no one
+그렇게	Adverb	so, like that, in that way
+중	Noun	among, of; during
+위해	Adverb	for, in order to (너를 위해: for you)
+위해서	Adverb	for, in order to (너를 위해: for you)
+갈	Verb	going to go, to go
+일이	Noun	work; thing, matter
+본	Verb	saw, seen (본 적이 있다: to have seen)
+당신의	Determiner	your
+누가	Pronoun	who
+입고	Verb	wear and, wearing
+볼	Verb	going to see, to see
+거야	Noun	will, is going to (할 거야: I will do it)
+하는	Verb	doing, who does

@@ -1,3 +1,4 @@
+import { useReadyToShow } from './use-ready-to-show';
 import type { RefObject } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { pageArrives, pageLeaves } from '../page-card';
@@ -34,14 +35,18 @@ export function comeInFromClosed(panel: HTMLElement): void {
 
 /**
  * On a phone, where such a panel is a whole page (Vocabulary), its card slides on to the table as it opens and off it
- * as it closes (page-card.ts); on a computer the stylesheet's transition moves it.
+ * as it closes (page-card.ts); on a computer the stylesheet's transition moves it. Until what it opens on is `known`, its
+ * card would come in with the title of something else, or with rows that are moved a moment later. Returns whether it is
+ * shown yet (useReadyToShow).
  */
-export function usePageCard(open: boolean, panel: RefObject<HTMLElement | null>): void {
+export function usePageCard(open: boolean, panel: RefObject<HTMLElement | null>, known: boolean): boolean {
+  const ready = useReadyToShow(open, known);
   const wasOpen = useRef(false);
   useLayoutEffect(() => {
-    if (open === wasOpen.current || !panel.current) return;
+    if (open === wasOpen.current || (open && !ready) || !panel.current) return;
     wasOpen.current = open;
     if (open) pageArrives(panel.current);
     else pageLeaves(panel.current);
-  }, [open]);
+  }, [open, ready]);
+  return ready;
 }

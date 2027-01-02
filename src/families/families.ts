@@ -148,10 +148,8 @@ export function loadFamilies(language: string, fetchFile?: FetchFile): Promise<F
   return hasFamilies(language) ? families.load(primaryLanguage(language), fetchFile) : Promise.resolve(null);
 }
 
-/** The language's family file if it is loaded already, for drawing a word's line in the same frame as the word; else null. */
-export function loadedFamilies(language: string): FamilyData | null {
-  return families.made(primaryLanguage(language));
-}
+/** The language's family file if it has been fetched already, else null. */
+export const loadedFamilies = (language: string): FamilyData | null => families.held(primaryLanguage(language));
 
 /**
  * A family file's data. Its tables are read as maps with no inherited keys: a plain object would answer the Spanish

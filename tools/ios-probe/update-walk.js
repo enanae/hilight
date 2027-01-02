@@ -110,7 +110,7 @@
     await until(() => e2e()?.words?.().length > 0 || button('Continue reading'), 'the book or the start page', 120000);
     if (e2e().words().length === 0) button('Continue reading').click();
     await until(() => e2e().words().length > 0 && !e2e().busy(), 'the book open', 300000);
-    await until(() => !document.querySelector('.hl-loading-overlay.first:not(.lifting), .language-pack-progress, [data-hl-finishing]'), 'the book ready', 300000);
+    await until(() => !document.querySelector('.hl-loading-overlay.first, .language-pack-progress, [data-hl-finishing]'), 'the book ready', 300000);
     const seconds = Math.round((performance.now() - started) / 1000);
     await sleep(15000);
     return seconds;

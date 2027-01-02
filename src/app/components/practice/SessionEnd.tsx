@@ -27,10 +27,9 @@ import { shownForm } from '../../../vocab/shown-forms';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { KnownShareBar, share } from './KnownShareBar';
 import { WordStairs, type StairWord } from './WordStairs';
-import { DoneToday } from './DoneToday';
 import { PreviousCard, PreviousCardAction } from './PreviousCard';
 import { whileWorking } from '../../while-working';
-import { percentOf, percentText } from '../../../percent';
+import { shareText } from '../../../percent';
 import { middleNames } from '../../known-words';
 import { frameCloseIsMain } from '../frame/frame-place';
 
@@ -65,8 +64,8 @@ interface Props {
   summary: string;
   /** "Ready for chapter III" after a warm-up, else "20 words practised today". */
   title: string;
-  /** Whether nothing is left for today: the ticked page of a calendar and "Done for today" stand in the title's place. */
-  doneToday: boolean;
+  /** Once nothing is left for today, what stands in the title's place (DoneToday.tsx). */
+  doneToday: JSX.Element | null;
   /** For a warm-up: where the pages ahead are ("in Capítulo III"), and the share known there before and now. */
   scope: string;
   warmUp: { before: Readiness; after: Readiness } | null;
@@ -74,9 +73,8 @@ interface Props {
   wordsIn: string | null;
   /** The main button: "Continue reading", "Start the chapter" or "Practise 5 more"; null when Close is the way on. */
   main: EndButton | null;
-  /** Another round: "Practise 5 more", or "Practise more" after a warm-up (Ane, 10 Dec). It stands under or over the main one. */
+  /** Another round: "Practise 5 more", or "Practise more" after a warm-up (Ane, 10 Dec). It stands over the main one. */
   second: EndButton | null;
-  secondUnderMain: boolean;
   /** Set the item's level (the reader chose a level the screen offered, or went back to the one it had). */
   onLevel(row: EndRow, level: Level): void;
 }
@@ -115,7 +113,7 @@ function YourWords({ lang }: { lang: string }): JSX.Element {
 function shareChange(before: Readiness, after: Readiness): string {
   const withMiddle = middleNames(levels.peek(), offPath.peek()) !== null;
   const of = (r: Readiness) => share(r.known + (withMiddle ? r.lately : 0), r);
-  return percentOf(of(before)) === percentOf(of(after)) ? percentText(of(after)) : `${percentText(of(before))} → ${percentText(of(after))}`;
+  return shareText(of(before)) === shareText(of(after)) ? shareText(of(after)) : `${shareText(of(before))} → ${shareText(of(after))}`;
 }
 
 /** After a warm-up: how much of the pages ahead the reader knew before and knows now, and how the phrases there went. */
@@ -169,7 +167,7 @@ function offersText(count: number): string | null {
   return count === 1 ? 'One word is ready for a new level.' : `${formatCount(count)} words are ready for a new level.`;
 }
 
-export function SessionEnd({ rows, summary, title, doneToday, scope, warmUp, wordsIn, main, second, secondUnderMain, onLevel }: Props): JSX.Element {
+export function SessionEnd({ rows, summary, title, doneToday, scope, warmUp, wordsIn, main, second, onLevel }: Props): JSX.Element {
   const config = levels.value;
   const done = useRef<HTMLButtonElement>(null);
   const hasMain = main !== null;
@@ -238,7 +236,7 @@ export function SessionEnd({ rows, summary, title, doneToday, scope, warmUp, wor
     <>
       <div ref={end} class="practice-end">
         <div class="practice-end-head">
-          {doneToday ? <DoneToday /> : <h3 class="practice-end-title">{title}</h3>}
+          {doneToday ?? <h3 class="practice-end-title">{title}</h3>}
         </div>
         <p id="practice-summary" class={rows.length > 0 ? 'visually-hidden' : 'practice-summary'}>
           {summary}
@@ -328,19 +326,20 @@ export function SessionEnd({ rows, summary, title, doneToday, scope, warmUp, wor
           })}
         </ul>
       </div>
-      {/* The main action ("Continue reading", "Start the chapter") above the Close row, and Previous back to the last card, where
-          the finger last pressed an answer; with neither, no band and no second Close (CF9). */}
+      {/* The main action ("Continue reading", "Start the chapter") above the Close row. Without one, Previous back to the last
+          card: beside a main action it was a fourth way out, easily taken for "‹ Practice" under it (Ane, 30 Dec). With
+          neither, no band and no second Close (CF9). */}
       {(hasMain || canGoBack) && (
         <div class="practice-actions practice-end-actions">
-          {/* On a row of its own, on the side that keeps the main button where the finger last pressed Next. */}
-          {!secondUnderMain && another}
-          {main && (
+          {/* On a row of its own over the main button, which stands where the finger last pressed Next. */}
+          {another}
+          {main ? (
             <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={whileWorking(main.onPress)}>
               {main.label}
             </button>
+          ) : (
+            <PreviousCard named />
           )}
-          <PreviousCard named={!hasMain} />
-          {secondUnderMain && another}
         </div>
       )}
     </>

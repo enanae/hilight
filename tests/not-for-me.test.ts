@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isVocabulary, setSkippedWords, tokenize } from '../src/text/tokenizer';
-import { cleanNotForMe, isNotForMe, mergeNotForMe, notForMe, setNotForMe } from '../src/vocab/not-for-me';
+import { cleanNotForMe, mergeNotForMe, notForMe, setNotForMe } from '../src/vocab/not-for-me';
 
 afterEach(() => {
   setSkippedWords('es', new Set());
@@ -18,8 +18,8 @@ describe('Not for me (SP11)', () => {
 
   it('is kept per language, given back, and merged from a backup', () => {
     setNotForMe('es', ['ratón', 'cola'], true);
-    expect(isNotForMe('es', 'ratón')).toBe(true);
-    expect(isNotForMe('fr', 'ratón')).toBe(false);
+    expect(notForMe('es').has('ratón')).toBe(true);
+    expect(notForMe('fr').has('ratón')).toBe(false);
     setNotForMe('es', ['ratón'], false);
     expect([...notForMe('es')]).toEqual(['cola']);
     mergeNotForMe({ es: ['pie'], fr: ['chat'] });
@@ -29,15 +29,15 @@ describe('Not for me (SP11)', () => {
 
   it('is read once for a whole list of words, and again when what is stored changes in any way', () => {
     setNotForMe('es', ['ratón'], true);
-    isNotForMe('es', 'ratón');
+    notForMe('es').has('ratón');
     const parse = vi.spyOn(JSON, 'parse');
-    for (const word of ['ratón', 'cola', 'pie']) isNotForMe('es', word);
+    for (const word of ['ratón', 'cola', 'pie']) notForMe('es').has(word);
     expect(parse).not.toHaveBeenCalled();
     parse.mockRestore();
     // As another tab or "Delete everything" changes it.
     localStorage.setItem('hilight-not-for-me', JSON.stringify({ es: ['cola'] }));
-    expect(isNotForMe('es', 'cola')).toBe(true);
+    expect(notForMe('es').has('cola')).toBe(true);
     localStorage.clear();
-    expect(isNotForMe('es', 'cola')).toBe(false);
+    expect(notForMe('es').has('cola')).toBe(false);
   });
 });

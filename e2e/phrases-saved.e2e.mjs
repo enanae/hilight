@@ -84,6 +84,7 @@ export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   assert.deepEqual(await page.counts(), before, 'the phrase is not counted with the words');
 
   // A tap opens the phrase's own page in Vocabulary (VT9, VT17), with its level picked; no second sheet on top.
+  await page.settled({ atLeast: 300 });
   const rect = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-item .vb-row-btn')));
   await page.click(rect.x, rect.y);
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-word[aria-label="Marta vivía en"]'), { message: 'the saved phrase page' });

@@ -1,16 +1,9 @@
 {
-  "branch": "claude/project-thread-0nyy1g",
-  "why": "The built header at the very top of the Home Screen app on iOS 27, now that adding HiLight and opening it are one order for the hand",
+  "branch": "claude/project-thread-qe8p7p",
+  "why": "Memory with a long Chinese book of which every paragraph is its own, and with the voice (1 Jan 2027)",
   "runs": [
-    {
-      "probe": "home-screen-top.js",
-      "pack": "es-dark",
-      "mac": "xcode-27"
-    },
-    {
-      "probe": "home-screen-top.js",
-      "pack": "es-light",
-      "mac": "xcode-27"
-    }
+    {"probe": "long-book.js", "pack": "zh-distinct", "app": "1c65a87d379cd150444e214dab935f5d0b1719c0"},
+    {"probe": "long-book.js", "pack": "zh-distinct", "app": "9b4473a7d91b691d0cbe7a1ca36923d731ace535"},
+    {"probe": "long-book.js", "pack": "zh-distinct-listen", "app": "1c65a87d379cd150444e214dab935f5d0b1719c0"}
   ]
 }

@@ -4,7 +4,7 @@
  * form tables (form-meaning.ts), for the word without these; this names the endings after it.
  */
 import type { WordPart } from '../families/word-parts';
-import { formTable, lookUpForms } from '../forms/registry';
+import { formTable, isFormOf } from '../forms/registry';
 
 /** Particles written onto the end, longest first, with what they add. */
 const PARTICLES: [ending: string, meaning: string][] = [
@@ -38,12 +38,24 @@ export interface FinnishSplit {
   ends: WordPart[];
 }
 
-/** Whether the table of forms gives `lemma` for `form`, or `form` is the lemma. */
-function formOf(form: string, lemma: string): boolean {
-  if (form === lemma) return true;
-  const table = formTable('fi');
-  const answer = table && lookUpForms(table, 'fi', form);
-  return answer?.candidates.includes(lemma) === true;
+/**
+ * Endings of a verb that turn round or add what the verb alone does not say, and that the table of forms lacks:
+ * käyttämättä is "without using", and showed only "to use" (28 Dec 2026).
+ */
+const VERB_ENDINGS: readonly { pattern: RegExp; lemma: RegExp; meaning: string }[] = [
+  { pattern: /^(.{2,})(m(?:atta|ättä))$/u, lemma: /[aä]$/u, meaning: 'without doing' },
+  // Of kieltäminen "forbidding", which was "becoming": wrong for 106 of 109 such words.
+  { pattern: /^(.{2,})(miseksi)$/u, lemma: /(?<!^(?:ih|huo))minen$/u, meaning: 'in order to do' },
+];
+
+/** The verb as printed and the ending with what it adds; null for any other word. */
+export function finnishVerbEnding(printed: string, lemma: string, partOfSpeech: string | null): WordPart[] | null {
+  for (const { pattern, lemma: ofLemma, meaning } of VERB_ENDINGS) {
+    const [, stem, ending] = pattern.exec(printed.toLocaleLowerCase('fi')) ?? [];
+    // A word of its own (välttämättä "absolutely") is no verb, and is its own dictionary form.
+    if (stem && ofLemma.test(lemma) && /^(?:verb|noun)$/iu.test(partOfSpeech ?? '') && printed !== lemma) return [{ text: stem, meaning: null }, { text: `-${ending}`, meaning }];
+  }
+  return null;
 }
 
 /**
@@ -54,6 +66,9 @@ function formOf(form: string, lemma: string): boolean {
 export function finnishSplit(printed: string, lemma: string, partOfSpeech: string | null = null): FinnishSplit | null {
   let rest = printed.toLocaleLowerCase('fi');
   const base = lemma.toLocaleLowerCase('fi');
+  const isVerb = /verb/iu.test(partOfSpeech ?? '');
+  // maahan "into the country" is a form of maa itself, not maa and -han. A verb has no such form: onhan is on and -han.
+  const isInto = () => !isVerb && /h[aä]n$/u.test(rest) && formTable('fi')?.candidates(rest)?.includes(base) === true;
   const ends: WordPart[] = [];
   const cut = (list: [string, string][], shortest: number) => {
     if (rest === base) return false;
@@ -63,8 +78,8 @@ export function finnishSplit(printed: string, lemma: string, partOfSpeech: strin
     ends.unshift({ text: `-${found[0]}`, meaning: found[1] });
     return true;
   };
-  while (cut(PARTICLES, SHORTEST_BEFORE_PARTICLE));
+  while (!isInto() && cut(PARTICLES, SHORTEST_BEFORE_PARTICLE));
   // -ksi is a case ending ("becoming"), not -si "your".
-  if (!rest.endsWith('ksi') && !/verb/iu.test(partOfSpeech ?? '')) cut(OWNERS, SHORTEST_BEFORE_OWNER);
-  return ends.length > 0 && formOf(rest, base) ? { core: rest, ends } : null;
+  if (!rest.endsWith('ksi') && !isVerb) cut(OWNERS, SHORTEST_BEFORE_OWNER);
+  return ends.length > 0 && isFormOf('fi', rest, base) ? { core: rest, ends } : null;
 }

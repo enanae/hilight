@@ -65,6 +65,8 @@ const BY_CARD_AND_PLACE: Record<string, [meaning: string, name: string]> = {
   'passive|present': ['is done', 'passive'],
   'passive|past': ['was done', 'past passive'],
   'passive|supine': ['been done', 'passive supine'],
+  // Finnish valittiin "was chosen", on the card "Past".
+  'past|passive': ['was done', 'past passive'],
   'participles|active present': ['who is doing', 'present active participle'],
   'participles|active past': ['who did', 'past active participle'],
   'participles|passive present': ['being done', 'present passive participle'],

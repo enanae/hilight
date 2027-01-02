@@ -42,7 +42,7 @@ function extraMemoryNote(extraMb: number): string {
 }
 const JAPANESE_MEMORY_NOTE = extraMemoryNote(languagePackMemoryMb('ja', 'sudachi') - languagePackMemoryMb('ja', 'ipadic'));
 /** On an iPhone or iPad, where the more accurate pack needs more memory than Safari gives a page (analysers.ts). */
-const LARGE_JAPANESE_LEFT_OUT = "The more accurate Japanese language pack can't be used on iPhone or iPad yet, because it needs more memory than Safari allows a page.";
+const LARGE_JAPANESE_LEFT_OUT = "The more accurate Japanese language pack can't be used on iPhone or iPad yet, because it needs more memory than a page in Safari can use.";
 const HANJA_OPTIONS = [
   { value: 'yes', label: 'show' },
   { value: 'no', label: "don't show" },
@@ -200,9 +200,9 @@ function Corrections({ lang, shownAsNames }: { lang: string; shownAsNames: Reado
     <>
       {/* Empty, one line says both what is missing and where it comes from; two grey lines read as clutter (design check A2). */}
       {rows.length === 0 ? (
-        <p class="try-hint">No corrections in this language yet. You can add them from a word’s Fix tab.</p>
+        <p class="try-hint">No corrections in this language yet. You can add them with the Fix button on a word.</p>
       ) : (
-        <p class="try-hint">You can add these from a word’s Fix tab.</p>
+        <p class="try-hint">You can add these with the Fix button on a word.</p>
       )}
       {rows.length > 0 && (
         <ul class="correction-rows">

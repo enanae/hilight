@@ -13,9 +13,9 @@ import { practiceLoaded } from '../../../practice/store';
 import type { WordGroup } from '../../../vocab/groups';
 import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { phrasesToPractise, practiseLabel, wordsToPractise } from '../../practice-offer';
+import { phrasesToPractise, offerLabel, wordsToPractise } from '../../practice-offer';
 import { openPracticeRound, panel } from '../../state';
-import { phraseIdOf } from '../../warm-up';
+import { phraseIdOf } from '../../../practice/items';
 import { Icon } from '../Icon';
 import { LevelMark } from '../LevelMark';
 import type { ListChoices } from './use-list-choices';
@@ -27,15 +27,17 @@ interface Props {
   lang: string;
   config: LevelConfig;
   choices: ListChoices;
+  /** Vocabulary is on its way out (use-closing.ts). */
+  closing: boolean;
   /** What is listed: words, or the phrases while the list shows those. */
   words: readonly WordGroup[];
   phrases: readonly SavedPhrase[];
 }
 
-export function PractiseRow({ lang, config, choices, words, phrases }: Props): JSX.Element | null {
+export function PractiseRow({ lang, config, choices, closing, words, phrases }: Props): JSX.Element | null {
   const { showingPhrases, search, filter } = choices;
-  // Not while searching: the button would come and go with each letter typed.
-  const offered = panel.value === 'vocab' && !search;
+  // Not while searching: the button would come and go with each letter typed. On the way out it stays, as the rows do.
+  const offered = (panel.value === 'vocab' || closing) && !search;
   const loaded = practiceLoaded.value;
   const offer = useMemo(() => {
     if (!offered) return null;
@@ -50,7 +52,7 @@ export function PractiseRow({ lang, config, choices, words, phrases }: Props): J
     <button type="button" class="vt-practise" disabled={items.length === 0} onClick={() => openPracticeRound(items, 'words')}>
       <Icon name="practice" size={20} />
       <span class="vt-practise-text">
-        <span class="vt-practise-label">{items.length === 0 ? `No ${what} to practise` : practiseLabel(offer, what)}</span>
+        <span class="vt-practise-label">{items.length === 0 ? `No ${what} to practise` : offerLabel(offer, what)}</span>
         {/* With one level chosen, the list under it begins with these very words. */}
         {filter === 'all' && (
           <span class="vt-practise-samples book-lang" lang={lang} aria-hidden="true">

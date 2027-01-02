@@ -131,44 +131,44 @@
 ところ	Noun	point, moment (just as)
 まま	Noun	as it is, still
 わけ	Noun	reason (わけがない: it is not possible that)
-する	Verb	do
-する	Verb	make into, choose
-いる	Verb	is, there is (a person or animal)
+する	Verb	to do
+する	Verb	to make into, to choose
+いる	Verb	to be, there is (a person or animal)
 いる	Auxiliary	is ...ing (after て)
-ある	Verb	is, there is (a thing)
-ある	Verb	have
+ある	Verb	to be, there is (a thing)
+ある	Verb	to have
 ある	Determiner	a certain, one
-なる	Verb	become, get
+なる	Verb	to become, to get
 できる	Verb	to be able to, can; to be made, to be finished
-言う	Verb	say
-言う	Verb	call, be called
-いう	Verb	say
-いう	Verb	call, be called
-思う	Verb	think
-来る	Verb	come
-くる	Verb	come
+言う	Verb	to say
+言う	Verb	to call, to be called
+いう	Verb	to say
+いう	Verb	to call, to be called
+思う	Verb	to think
+来る	Verb	to come
+くる	Verb	to come
 くる	Auxiliary	(comes to, starts to)
-行く	Verb	go
-いく	Verb	go
+行く	Verb	to go
+いく	Verb	to go
 いく	Auxiliary	(goes on, keeps)
 しまう	Auxiliary	to finish, to do by mistake (after て); to put away
-みる	Verb	see, look at
+みる	Verb	to see, to look at
 みる	Auxiliary	try (doing)
-くれる	Verb	give (to me)
+くれる	Verb	to give (to me)
 くれる	Auxiliary	(does for me)
-あげる	Verb	give
+あげる	Verb	to give
 あげる	Auxiliary	(does for someone)
-もらう	Verb	receive, get
+もらう	Verb	to receive, to get
 もらう	Auxiliary	(has someone do)
 おく	Auxiliary	to do in advance (after て); to put, to leave
 くださる	Verb	please (do), kindly do
-くださる	Verb	give (to me, polite)
+くださる	Verb	to give (to me, polite)
 下さる	Verb	please (do), kindly do
-下さる	Verb	give (to me, polite)
-いただく	Verb	receive (polite)
-いただく	Verb	eat, drink (polite)
-ござる	Verb	is, there is (very polite)
-おる	Verb	is, there is (humble)
+下さる	Verb	to give (to me, polite)
+いただく	Verb	to receive (polite)
+いただく	Verb	to eat, to drink (polite)
+ござる	Verb	to be, there is (very polite)
+おる	Verb	to be, there is (humble)
 私	Pronoun	I, me
 わたし	Pronoun	I, me
 僕	Pronoun	I, me (a man or boy)
@@ -267,7 +267,7 @@
 すべて	Noun	all, everything
 すべて	Adverb	all, entirely
 これら	Pronoun	these
-それら	Pronoun	those
+それら	Pronoun	they, those
 さらに	Adverb	further, even more; moreover
 もっと	Adverb	more
 ほとんど	Adverb	almost, nearly; mostly
@@ -309,7 +309,7 @@
 以上	Noun	more than, at least (a number); the above
 無い	Adjective	not there; without
 登場	Noun	appearance (on a stage, in a story, on the market)
-非常	Adjective	extreme; an emergency (非常に: very)
+非常	Adjective	great, extreme (非常に: very); emergency
 元	Noun	origin; before a title: former
 近く	Noun	the area near; near; soon
 最	Prefix	the most ... (最大: the biggest)
@@ -317,7 +317,6 @@
 前後	Noun	about (after a number); front and back
 多く	Noun	many; most
 ごと	Suffix	each, every (after a noun or a length of time)
-ビル	Noun	a building with several floors
 おかげ	Noun	thanks to, because of (something good)
 次第	Noun	depending on; as soon as
 余り	Adverb	too much; with a negative: not very
@@ -335,6 +334,7 @@
 よし	Interjection	all right!, good!
 よし	Adjective	all right!, good!
 お	Prefix	added before a word to make it polite
+ご	Prefix	added before a word to make it polite
 いけない	Adjective	must not, not allowed; no good
 すまない	Interjection	sorry, I'm sorry
 ろ	Auxiliary	right?, I suppose (after だ: だろ)
@@ -351,3 +351,5 @@
 漁る	Verb	to rummage through, to hunt for
 ふける	Verb	to be absorbed in; to grow late; to grow old
 子	Noun	child; young (of an animal)
+だって	Conjunction	but, because
+ありがとう	Interjection	thank you

@@ -11,18 +11,23 @@ export const MOST_LANGUAGES_READING = {
     manyShortWords: 'no',
   },
   wordPage: {
+    nameEndings: 'not checked',
+    smallWordsAfterHyphen: 'not checked',
     besideTheWord: 'not checked',
+    comparison: 'not checked',
     saidTwice: 'not checked',
     articles: 'no',
     measureWords: 'no',
     historyThroughCharacters: 'no',
     familyWordsForYou: 'not checked',
     wholeSentenceInPanel: 'no',
+    particlesJoinTheWordBefore: 'no',
   },
   practice: {
     chooseForm: 'yes',
     wordsNeverChange: 'no',
     infinitiveAsNoun: 'no',
     nounsHaveGender: 'yes',
+    startsThatChangeWordBefore: 'no',
   },
 } satisfies { [Area in keyof ReadingAreas]: Partial<ReadingAreas[Area]> };

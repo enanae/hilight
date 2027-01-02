@@ -23,7 +23,7 @@ hebben + participle	has done, have done (the perfect: ik heb gewerkt, I have wor
 participle + hebben	has done, have done (the perfect, the verbs at the end: dat hij het gedaan heeft)	@PART heb|hebt|heeft|hebben|had|hadden $
 zijn + participle	has gone, has come, has become (the perfect of verbs of moving or changing)	ben|bent|is|zijn|was|waren …12? gestopt|gestart|gegroeid|opgehouden|gegaan|gekomen|geworden|gebleven|geweest|vertrokken|gestorven|geboren|gevallen|gestegen|gedaald|verdwenen|verschenen|ontstaan|gebeurd|begonnen|gelopen|gereden|gevlogen|teruggekomen|aangekomen|opgegroeid|veranderd
 worden + participle	is done, was done (the passive: het huis wordt gebouwd, the house is being built)	word|wordt|worden|werd|werden …8? @PART
-is … geworden	has been done (the passive in the perfect: het is gebouwd geworden, it has been built; geworden is often left out)	is|was|waren|ben|bent …4? @PART geworden? $
+is … geworden	has been done (het is gedaan: it has been done); has gone, has become (hij is ziek geworden: he has become ill)	is|was|waren|ben|bent …4? @PART geworden? $
 om … te + verb	to, in order to (om te leren: to learn)	om …6? te @V
 #
 # B1
@@ -34,8 +34,9 @@ noch … noch	neither … nor	noch …,6 noch
 hoe … hoe	the more … the more (hoe eerder hoe beter: the sooner the better)	hoe …,4 hoe|des
 zo … dat	so … that	zo …,3 dat
 te … om te	too … to (te moe om te lopen: too tired to walk)	te …2 om te @V
-staan te + verb	stand (doing), sit (doing), lie (doing), be busy (doing) (zat te lezen: sat reading)	staat|staan|stond|stonden|zit|zitten|zat|zaten|ligt|liggen|lag|lagen|loopt|lopen|liep|liepen …2? te @V
-blijken te + verb	turn out to, appear to (het blijkt te werken: it turns out to work)	blijkt|blijken|bleek|bleken|schijnt|schijnen|scheen|lijkt|lijken|leek|leken …4? te @V
+staan te + verb	stand (doing), sit (doing), lie (doing), be busy (doing) (zat te lezen: sat reading)	<!in staat|staan|stond|stonden|zit|zitten|zat|zaten|ligt|liggen|lag|lagen|loopt|lopen|liep|liepen …2? te @V
+blijken te + verb	turn out to, appear to (het blijkt te werken: it turns out to work)	blijkt|blijken|bleek|bleken …4? te @V
+lijken te + verb	to seem to (het lijkt te werken: it seems to work)	lijkt|lijken|leek|leken|schijnt|schijnen|scheen …4? te @V
 laten + verb	let, have (something done) (hij laat het huis schilderen: he has the house painted)	laat|laten|liet|lieten …6? @V
 #
 # B2
@@ -46,7 +47,7 @@ als … zou	if … would, if … were to (als het zou regenen: if it should rain
 # C1
 hoe … ook	however … (hoe moeilijk het ook is: however hard it is)	hoe …4 ook
 wat … betreft	as for, as far as … is concerned (wat mij betreft: as far as I am concerned)	wat …3 betreft|aangaat|aanbelangt
-niet … maar	not … but (niet vandaag maar morgen: not today but tomorrow)	niet …,8 maar >!ook
+niet … maar	not one thing but another (niet vandaag maar morgen: not today but tomorrow)	niet …,8 maar >!ook|!ik|!je|!jij|!u|!hij|!ze|!zij|!het|!we|!wij|!jullie|!dat|!er|!hier|!nu|!toen|!als
 door te + verb	by doing (door te oefenen: by practising)	door …3? te @V
 zonder te + verb	without doing (zonder te kijken: without looking)	zonder …3? te @V
 in plaats van te + verb	instead of doing	in plaats van …3? te @V

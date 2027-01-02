@@ -1,27 +1,22 @@
-/** What follows when words, the language or the book change: the backup reminder, joined levels, splitting the page again. */
+/** What follows when words, the language or the book change: joined levels, splitting the page again. */
 import { dropChanged } from '../vocab/quick-marks';
-import { computed, effect, untracked } from '@preact/signals';
+import { effect, untracked } from '@preact/signals';
 import { particleEndings } from '../text/particle-verbs';
 import { formTable, onFormTable } from '../forms/registry';
 import type { Level, LevelMerge } from '../types';
 import { levelOf as levelDef } from '../levels/config';
 import { countSavedWords } from './home-screen-invite';
-import { undoSet, vocabulary } from '../vocab/vocabulary';
-import { forgetChange, recordChange } from '../vocab/changes';
+import { vocabulary } from '../vocab/vocabulary';
+import { forgetChange, recordChange, takeBackChange, wordChanges } from '../vocab/changes';
 import { bookHoldsBlock } from '../vocab/book-scan';
 import { moveRecords } from '../practice/store';
 import { analyserBookText } from '../text/analysers/index';
 import { followVariantSpellings } from './variant-spellings';
 import { allJustSaved } from './join-words';
-import { ask } from './requests';
 import { openChange, openCopies } from './copies';
-import { changesSinceBackup, countWordChanges, remindIfDue } from './backup-reminder';
-import { keptHereMessage, tellKeptHereNow } from './kept-here';
-import type { RequestAnswerAt } from './requests';
 import { formatCount } from './format';
 import { matchingAt } from './forms-apart';
 import {
-  definition,
   dismissUndo,
   language,
   levels,
@@ -36,37 +31,12 @@ import { reader } from './book-reader';
 import { keepOpenWordThrough } from './keep-open-word';
 // The reader's answers to taps, given as this file loads.
 import './taps';
+// What changed since the last backup, counted as this file loads.
+import './saved-changes';
 
 // A word whose level changed since a tap gave it its first one leaves the note.
 vocabulary.subscribe(({ language: lang }) => dropChanged(lang, (word) => vocabulary.level(lang, word)));
 
-// ─── The backup reminder (backup-reminder.ts) ────────────────────────
-
-/** Not while a dialog is open or a word's definition (the word-by-word mode). */
-const defining = computed(() => definition.value !== null);
-const reminderBusy = () => modal.value !== null || defining.value;
-/** The backup code is fetched with the vocabulary panel's; the reminder's button fetches it if needed. */
-const backUpNow = (at?: RequestAnswerAt) => void import('./backup').then((m) => m.downloadBackup(undefined, at));
-// Every change to the words here counts toward "changed since your last backup", words taken from another backup too:
-// the last backup saved here lacks them (step 1 walk, Priya). Each word counts once, with its level and date before its
-// first change, and a change that puts both back (an undo) takes it off the count again. Only levels moved to their
-// dictionary form are not new words. A change another tab stored is counted there (the tallies are shared).
-vocabulary.subscribe(({ language: lang, entries, before, moved, merged, elsewhere }) => {
-  if (moved || merged || elsewhere) return;
-  const was = new Map((before ?? []).map((b) => [b.word, b]));
-  countWordChanges(
-    lang,
-    entries.map(({ word, level }) => {
-      const b = was.get(word);
-      const after = { level, ...(level !== 0 && { changed: vocabulary.changedAt(lang, word) }) };
-      return b ? { word, before: { level: b.level, ...(b.changed !== undefined && { changed: b.changed }) }, after } : { word, after };
-    }),
-    reminderBusy,
-    backUpNow,
-  );
-  // Once, with no backup yet, the next chapter end says where the words are kept.
-  if (tellKeptHereNow(changesSinceBackup())) ask({ id: 'kept-here', message: keptHereMessage(), label: 'Back up now', run: backUpNow, atRisk: false });
-});
 // The Home Screen invitation counts the words saved.
 vocabulary.subscribe(({ entries, elsewhere }) => {
   if (!elsewhere) countSavedWords(entries.filter((entry) => entry.level !== 0).length);
@@ -88,15 +58,15 @@ vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   // At the chapter's end, in the card that asked (forms-apart.ts); in Practice, on that word's card, not over the
   // round.
   const onCard = matchingAt.current ?? (untracked(() => modal.value) === 'practice' && n === 1 ? { place: 'practice-card' as const, key: merged[0]!.word } : undefined);
-  const earlier = merged.map(({ word, earlier, earlierChanged }) => ({ word, level: earlier, ...(earlierChanged !== undefined && { changed: earlierChanged }) }));
-  const undo = undoSet(vocabulary, lang, earlier);
-  // Kept in Changes too, where it can be undone for 30 days.
   const kept: 'set' | 'both' | 'further' = merged.every((m) => m.kept === 'set') ? 'set' : merged.some((m) => m.kept === 'set') ? 'both' : 'further';
   const cause = n === 1 ? { kind: 'forms' as const, into: merged[0]!.word, forms: merged[0]!.forms, kept } : { kind: 'forms' as const, kept };
-  const levelAfter = new Map(merged.map((m) => [m.word, m.level]));
-  const recorded = recordChange(lang, cause, earlier, (word) => levelAfter.get(word) ?? 0);
+  const levelAfter = new Map(merged.flatMap((m) => m.before.map(({ word }) => [word, m.level] as const)));
+  const before = merged.flatMap((m) => m.before);
+  const after = (word: string) => levelAfter.get(word) ?? 0;
+  // Kept in Changes too, where it can be undone for 30 days.
+  const recorded = recordChange(lang, cause, before, after);
   const takeBack = async () => {
-    const back = await undo();
+    const back = await takeBackChange({ language: lang, cause, words: wordChanges(before, after) }, vocabulary);
     const id = await recorded;
     if (id) await forgetChange(id);
     return back;
@@ -153,13 +123,6 @@ effect(() => {
   const now = modal.value;
   if (now !== null && shownModal === null) untracked(dismissUndo);
   shownModal = now;
-});
-
-// A reminder held back by a dialog or the word-by-word mode comes when both are over.
-effect(() => {
-  void modal.value;
-  void defining.value;
-  untracked(() => remindIfDue(reminderBusy, backUpNow));
 });
 
 /** Every block of the book shown, for an analyser that splits a whole book while it starts (Kiwi). */

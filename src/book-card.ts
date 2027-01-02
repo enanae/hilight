@@ -73,15 +73,9 @@ export function bookArrives(): void {
   slide(true, () => {});
 }
 
-/** Whether the book's card is on its way off the table. */
-let leaving = false;
-export const bookIsLeaving = (): boolean => leaving;
-
-/** Draws the book's card back off the start page, then closes the book with `close`: at once with reduced motion. */
-export function bookLeaves(close: () => void): void {
-  leaving = slide(false, () => {
-    leaving = false;
-    close();
-  });
-  if (!leaving) close();
+/** Draws the book's card back off the start page, then closes the book with `close`: at once with reduced motion. True while it slides. */
+export function bookLeaves(close: () => void): boolean {
+  const slides = slide(false, close);
+  if (!slides) close();
+  return slides;
 }

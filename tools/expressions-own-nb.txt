@@ -78,7 +78,7 @@ tross alt	after all
 et par	a couple (of)
 så lenge	as long as, for now
 slik at	so that, with the result that
-for at	so that, in order that
+for at	so that; that, because (lei meg for at: sorry that)
 samtidig som	while, at the same time as
 ikke engang	not even
 slett ikke	not at all
@@ -92,7 +92,7 @@ i tillegg til	in addition to, besides
 som følge av	as a result of
 i hovedsak	mainly, mostly
 i forkant av	ahead of, before
-i ferd med å	in the process of
+i ferd med å	about to; in the middle of (i ferd med å lese: reading)
 på linje med	in line with
 i tråd med	in line with, in accordance with
 i strid med	in conflict with, contrary to
@@ -177,7 +177,6 @@ gå tapt	to be lost
 gå en tur	to go for a walk
 gå på tur	to go for a walk, to go hiking
 gå i gang med	to start on
-gå under	to be destroyed; to sink
 en gang iblant	now and then
 en gang til	once more
 en stund	a while
@@ -229,7 +228,7 @@ være i gang med	to be in the middle of
 være klar over	to be aware of
 være på vei	to be on the way
 være vant til	to be used to
-være lei av	to be tired of
+være lei av	to be tired of, to be fed up with
 være forelsket i	to be in love with
 være stolt av	to be proud of
 være stille	to be quiet
@@ -246,7 +245,7 @@ få lov	to be allowed
 få barn	to have a child
 få sove	to be able to sleep
 få til	to manage, to succeed in
-få nok av	to be fed up with
+få nok av	to have had enough of, to be fed up with
 late som	to pretend
 late som om	to pretend that
 late til	to seem
@@ -312,7 +311,6 @@ spørre om	to ask about, to ask if
 stille spørsmål	to ask questions
 stille et spørsmål	to ask a question
 spille ingen rolle	not to matter
-sørge for	to make sure, to take care of
 stå for	to be responsible for; to stand for
 slå på	to turn on; to hit
 slå av	to turn off
@@ -326,7 +324,6 @@ snu seg	to turn round
 venne seg til	to get used to
 kle på seg	to get dressed
 kle av seg	to get undressed
-kose seg	to have a nice time
 undre seg over	to wonder about
 bekymre seg for	to worry about
 konsentrere seg om	to concentrate on
@@ -365,13 +362,11 @@ hver dag	every day
 når det kommer til	when it comes to
 et øyeblikk	a moment
 et stykke	a piece; some distance
-komme på	to think of, to remember; to arrive on
 komme på besøk	to come to visit
 være på besøk	to be visiting
 legge vekt på	to think something important, to stress
 uten at	without
 komme på vippen	to hold the balance of power
-hver sin	one each, each their own
 hvert sitt	one each, each their own
 hver si	one each, each their own
 hver sine	each their own
@@ -383,7 +378,98 @@ ruse opp	to come up suddenly and violently (of bad weather)
 sette bu	to set up a home
 stange bu	to bump heads together and say "bu" (a children's game)
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
-på toppen	at the top; on top of that, to make it even better or worse
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 interessere i #	to be interested in; to interest someone in
 interessere i *	to be interested in; to interest someone in
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+kose seg	to enjoy yourself, to have a nice time
+spor av	traces of, signs of
+gjette på	to guess, to guess at
+sett i forhold til	seen in relation to, compared with
+komme på	to think of, to remember; to come to
+være ute med #	to have something new out (a book, a record); to be done for, to be lost
+være ute med *	to have something new out (a book, a record); to be done for, to be lost
+gå under	to be destroyed, to sink; to go by (gå under navnet: to go by the name)
+ta mål av seg	to aim to, to set your mind on
+stå på	to stand on; to be on, to be written on; to keep at it
+stå på #	to stand on; to be on, to be written on; to keep at it
+utsette seg for	to expose yourself to
+henge seg på	to join in with, to follow
+i drift	in operation, running; adrift
+henge med #	to keep up; to hang out with
+alt for å	everything to (gjøre alt for å hjelpe: to do everything to help)
+alt for ikke å	everything not to (gjøre alt for ikke å falle: to do everything not to fall)
+enn så lenge	for now, so far
+knytte seg til	to be connected with; to become attached to
+ta opp	to bring up (a topic); to take up; to record
+gjøre seg *	to look good, to work well; to make yourself understood, liked and so on (gjøre seg forstått: to make yourself understood)
+ikke en gang	not even
+en gang i blant	now and then
+nå en gang	simply, just
+ligge i #	to lie in, to be in; to consist in
+ligge i *	to lie in, to be in; to consist in
+føre til #	to lead to, to cause
+føre til *	to lead to, to cause
+sørge for	to make sure, to take care of; to provide
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+ad undas	to ruin (gå ad undas: to go completely wrong)
+bløt til skinnet	soaking wet
+du søte grøt	oh my goodness
+faen i helvete	damn it to hell (rude)
+faen spare	damn it (rude)
+fy for all landsens	how disgusting, how horrible
+god aften	good evening
+god bedring	get well soon
+god dag	hello, good day
+god ettermiddag	good afternoon
+god formiddag	good morning
+god kveld	good evening
+god morgen	good morning
+gratulerer med dagen	happy birthday
+i ilden	under fire; into the fire
+på huset	free, paid by the bar or restaurant; on the house
+ti kniver i hjertet	cross my heart, I promise
+uff a meg	oh dear
+uff da	oh dear
+uff ja	oh dear, yes
+vær så god	here you are; you're welcome
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+det var en gang	once upon a time there was; it was once
+det var engang	once upon a time there was
+i kveld	this evening, tonight
+legge ut	to post (online); to pay in advance; to put out
+kommer til å	will, is going to (det kommer til å regne: it is going to rain)
+det finnes	there is, there are
+komme seg	to get (somewhere); to recover
+i stedet for	instead of
+på grunn av	because of
+til stede	present, there
+en gang	once; one day, some time
+slå opp	to look up (a word, a page); to break up; to open
+så langt	so far; as far as
+for øvrig	by the way; otherwise
+det vil si	that is, that is to say
+på rad	in a row
+ha det	goodbye; to be doing (ha det bra: to be well)
+forholde seg	to relate to, to deal with; to be the case
+gjøre seg	to look good, to work well
+meg selv	myself
+blant andre	among others
+stå opp	to get up; to rise
+til tross	in spite of, despite
+hver sin	one each, their own
+kaste seg	to throw yourself
+leve opp	to live up to (leve opp til: to live up to)
+pådra seg	to catch (an illness), to bring on yourself
+et og annet	a thing or two
+god natt	good night
+på toppen	at the top; on top of that
+eller hva	or what; right? (at the end of a question)
+ha lov til	to be allowed to (do something)
+ha lov	to be allowed
+gjøre seg ferdig	to finish what you are doing
+gjøre seg ferdig med	to finish with
+avlegge ed	to take an oath
+gå an	to be possible, to be acceptable
+gjøre seg klare	to get ready
+gjøre seg ferdige	to finish what you are doing

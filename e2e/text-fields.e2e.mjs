@@ -199,6 +199,45 @@ export async function phoneOnItsSideFieldsInVocabularysListAreSeenWhileTyping(ct
   assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['search in Vocabulary', "a list's name"]), [], 'the fields can be seen while they are typed in');
 }
 
+/** The search beside Close in the Reading log ends over the keyboard, and the title leaves it the room (29 Dec 2026). */
+export async function phoneOnItsSideTheReadingLogsSearchIsSeenWhileTyping(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['search in the reading log']), [], 'the field can be seen while it is typed in');
+}
+
+/**
+ * The definition of a phrase, written in the list, is seen whole above the keyboard (iPhone simulator, 28 Dec 2026: with
+ * the row that offers to practise above it, the box ended 40 px behind the keyboard). Safari scrolls by itself only
+ * until the letters show, and the field takes the focus as it opens.
+ */
+export async function aPhrasesDefinitionInTheListStandsAboveTheKeyboard(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['a definition of a phrase']), [], 'the field can be seen while it is typed in on a phone on its side');
+  const LEFT_ABOVE_KEYBOARD = 377;
+  const entry = fieldNamed('a definition of a phrase');
+  const page = await openField(ctx, {}, entry);
+  await openKeyboard(page, entry.field, LEFT_ABOVE_KEYBOARD);
+  const field = await page.evaluate((selector) => document.querySelector(selector).getBoundingClientRect().toJSON(), entry.field);
+  assert.ok(field.top >= 0 && field.bottom <= LEFT_ABOVE_KEYBOARD, `the field lies from ${field.top} to ${field.bottom}`);
+  await page.close();
+}
+
+/** The card with the name stood where it had opened, behind the keyboard (iPhone simulator, 30 Dec 2026). */
+export async function aWordPanelsNameIsSeenWhileTyping(ctx) {
+  const name = 'the name of a word panel';
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, [name]), [], 'the name can be seen while it is typed in on a phone on its side');
+  for (const { width, height, left } of [{ width: 750, height: 338, left: LEAST_ABOVE_KEYBOARD }, { width: 320, height: 568, left: 253 }]) {
+    const { field } = fieldNamed(name);
+    const page = await openField(ctx, { width, height, mobile: true }, fieldNamed(name));
+    const card = () => page.evaluate(() => (({ left: x, top, width: wide, height: high }) => [x, top, wide, high].map(Math.round))(document.querySelector('.edit-panel-choices').getBoundingClientRect()));
+    const before = await card();
+    await openKeyboard(page, field, left);
+    const [, top, , high] = await card();
+    assert.ok(top >= 0 && top + high <= left, `on ${width} px the card lies from ${top} to ${top + high}, and the keyboard begins at ${left}`);
+    await openKeyboard(page, field, height);
+    assert.deepEqual(await card(), before, 'the card is back in its place once the keyboard has gone');
+    await page.close();
+  }
+}
+
 /** The title of the sheet left the note 30 px, less than a line of it (iPhone simulator, 26 Dec 2026). */
 export async function phoneOnItsSideANoteInPracticeIsSeenWhileTyping(ctx) {
   assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['a note in Practice']), [], 'the note can be seen while it is typed');
@@ -256,12 +295,14 @@ async function whileTypedIn(page, field) {
       if (box.left - ring < edge.left || box.right + ring > edge.right) cutBy.push(around.className);
     }
     return {
-      look: { backgroundColor, borderColor, borderRadius, boxShadow, outline, outlineOffset },
+      look: { borderColor, borderRadius, boxShadow, outline, outlineOffset },
       // A field of one line; a note is as high as its lines, and a search field keeps room for its clear button.
       line: element.tagName === 'INPUT' ? { minHeight, paddingBlock } : null,
       end: element.type === 'search' ? null : paddingInlineEnd,
       corrected: element.getAttribute('autocorrect') !== 'off',
       cutBy,
+      backgroundColor,
+      onTheDesk: element.closest('.vt-bottom, .frame-last, .word-panel') !== null,
     };
   }, field);
 }
@@ -270,7 +311,12 @@ async function everyFieldLooksAlike(ctx, screen) {
   const fields = await atEveryField(ctx, screen, whileTypedIn);
   const ofBookWords = TEXT_FIELDS.filter(({ bookWords }) => bookWords).map(({ name }) => name);
   const [first] = Object.values(fields).filter(({ line, end }) => line && end);
-  for (const [name, { look, line, end, corrected, cutBy }] of Object.entries(fields)) {
+  // On the desk tone in light a field is paper white, as the buttons there; on paper it has a soft fill (on-desk.css).
+  const fillOf = (desk) => Object.values(fields).find(({ onTheDesk }) => onTheDesk === desk)?.backgroundColor;
+  const [onDesk, onPaper] = [fillOf(true), fillOf(false)];
+  assert.notEqual(onDesk, onPaper, 'a field on the desk has a colour of its own');
+  for (const [name, { look, line, end, corrected, cutBy, backgroundColor, onTheDesk }] of Object.entries(fields)) {
+    assert.equal(backgroundColor, onTheDesk ? onDesk : onPaper, `${name}: the colour of a field on the ${onTheDesk ? 'desk' : 'paper'}`);
     assert.deepEqual(look, first.look, `${name}: the look every field has`);
     if (line) assert.deepEqual(line, first.line, `${name}: as high as every field`);
     if (end) assert.equal(end, first.end, `${name}: as much room beside the text as in every field`);

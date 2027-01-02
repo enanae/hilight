@@ -18,6 +18,7 @@
 ने	Postposition	(marks who did it, in the past)
 तक	Postposition	until, up to, as far as
 लिए	Postposition	for (के लिए)
+लिए	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
 साथ	Postposition	with (के साथ)
 बाद	Postposition	after (के बाद)
 पहले	Adverb	before, first, earlier
@@ -121,9 +122,9 @@
 कहाँ	Adverb	where
 कहां	Adverb	where
 कोई	Pronoun	someone, anyone
-कोई	Determiner	some, any
-कुछ	Pronoun	something, anything
-कुछ	Determiner	some, a few
+कोई	Determiner	some, any, a
+कुछ	Pronoun	something, some, anything
+कुछ	Determiner	some, a few; something
 सब	Pronoun	all, everyone, everything
 सभी	Pronoun	all, everyone
 हर	Determiner	every, each
@@ -133,7 +134,7 @@
 जिन	Pronoun	which, whom (plural)
 वही	Pronoun	the same, that very
 यही	Pronoun	this very, this same
-ऐसा	Adjective	such, like this
+ऐसा	Adjective	such, like this, like that
 ऐसे	Adverb	like this, in this way
 एक	Determiner	a, an
 एक	Numeral	one
@@ -165,11 +166,17 @@
 रहे	Auxiliary	(with है or थे: are ...-ing)
 गया	Verb	went
 गया	Auxiliary	(after a verb) was ...-ed (किया गया: was done)
+गया	Helping verb	done completely, after another verb (सो गया: fell asleep)
 गई	Verb	went (feminine)
+गई	Helping verb	done completely, after another verb (सो गया: fell asleep)
 गयी	Verb	went (feminine)
+गयी	Helping verb	done completely, after another verb (सो गया: fell asleep)
 गए	Verb	went (plural)
+गए	Helping verb	done completely, after another verb (सो गया: fell asleep)
 दिया	Verb	gave
+दिया	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
 दी	Verb	gave (feminine)
+दी	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
 किया	Verb	did, made
 कर	Particle	having done, and then (खाकर: after eating)
 कर	Verb	to do
@@ -182,7 +189,9 @@
 चाहिए	Verb	should, need, must
 जाता	Auxiliary	is ...-ed (किया जाता है: is done)
 जाता	Verb	goes
+जाता	Helping verb	done completely, after another verb (सो गया: fell asleep)
 जाती	Auxiliary	is ...-ed (feminine)
+जाती	Helping verb	done completely, after another verb (सो गया: fell asleep)
 अब	Adverb	now
 अभी	Adverb	right now, just, still
 यहाँ	Adverb	here
@@ -208,6 +217,7 @@
 दे	Verb	to give
 दो	Numeral	two
 दो	Verb	give! (asking for something)
+दो	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
 चल	Verb	to go, to move
 भर	Verb	to fill
 भर	Adverb	all over, throughout (दिन भर: all day)

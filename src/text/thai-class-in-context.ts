@@ -13,7 +13,7 @@
  * - กันเอง after a verb is "among themselves", not "friendly".
  * - ที่ is "that, which" before what someone is or does (คนที่มา); before a place, or after a verb of being and going
  *   somewhere, it is "at" (นั่งอยู่ที่โต๊ะ).
- * - ถึง before what someone does or must do is "that is why" (ทำไมเธอถึงมา); at the start of a clause "even though"; elsewhere "to, until".
+ * - ถึง after "why" or before what someone must do is "that is why" (ทำไมเธอถึงมา); at the start of a clause, with จะ, "even though"; elsewhere "to, until".
  * - พอ and ส่วน at the start of a clause are "as soon as" and "as for"; elsewhere "enough" and "part".
  * - อัน, คัน and ดอก beside a number or "this" count things, vehicles and flowers; อัน before a description is "which is".
  * - ต่อ at the end of what is done is "on, further" (พูดต่อ "went on speaking"); elsewhere "to, per".
@@ -25,7 +25,6 @@
  * - สัก is "just, about" (สักครั้ง "just once"), but for a tattoo's picture or its maker.
  * - ออก after "not" at the end of its clause is "able to" (นึกไม่ออก "cannot think of it").
  * - นี่ by itself is "hey!", and ตายแล้ว by itself "oh no!".
- * - ใช่ after "not" is "to be" (ไม่ใช่อาหาร "is not food"), not "yes".
  *
  * Pure.
  */
@@ -117,8 +116,10 @@ const NO_PLACE =
 const PLACE =
   /^\s?(?:\d|จังหวัด|เบาะ|อู่|บริเวณ|บ้าน|เมือง|หาง|กรุง|ค่าย|โรง|ห้อง|ตู้|หน้า|ร้าน|ระดับ|สนาม|ลาน|ประตู|เขต|วัด|โต๊ะ|จัตุรัส|อำเภอ|สถานี|ศูนย์|มหาวิทยาลัย|ตลาด|ประเทศ|ท่า|สวน|ป้าย|มุม|พื้น|ปลาย|ด้าน|ขอบ|ริม|เชิง|คอ(?!ย)|จมูก|แท่ง|สำนักงาน|ถนน|หมู่บ้าน|ทะเล|ชายหาด)/u;
 /** After ถึง these are what someone does because of it: ทำไมถึงคอยาว "why is its neck so long". */
-const WHY = /(?:ทำไม|เรา|เธอ|เขา|ฉัน|ผม|คุณ|มัน)$/u;
+const WHY = /ทำไม.{0,40}$/u;
 const MUST = /^(?:ต้อง|จะต้อง|ได้มา|ไม่)/u;
+/** After ถึง at the start of a clause these make it "even though": ถึงเราจะมองไม่เห็น; not ถึงเวลานอนแล้ว "it is time for bed". */
+const EVEN_THOUGH = /^(?:กระนั้น|แม้|(?!เวลา)\S{0,8}จะ)/u;
 const AT_START = /(?:^|[\s\p{P}])$/u;
 /** Before อัน these still count: which one, this one. */
 const DESCRIBED_BY = /^(?:สวยสด|ยอดเยี่ยม|งดงาม|สวย|ยิ่งใหญ่|เป็น|แสน|น่า|วกวน|ดี|มี|ยาวนาน|สำคัญ|ทรง)/u;
@@ -134,7 +135,6 @@ const GOES_BAD = /(?:รถ|เครื่อง|คอมพิวเตอร
 const TOUCHED = /^(?:หัว|ตัว|มือ|ขา|หน้า|แขน|เท้า|ใจ|ผิว|น้ำ|ฝน|แดด|ไหล่|จมูก)/u;
 const TATTOO_AFTER = /^(?:แล้ว|ลาย|ยันต์|รูป|$|[\s\p{P}])/u;
 const TATTOO_BEFORE = /(?:รอย|ช่าง|การ|ลาย)$/u;
-const ONE_OF_A_PAIR = /^\s?(?:ซ้าย|ขวา)/u;
 const PERCHED_ON = /^(?:บน|กิ่ง|อยู่|ติด)/u;
 const NOT_BEFORE = /ไม่$/u;
 const ENDS_OR_AT_ALL = /^(?:$|[\s\p{P}]|เลย|อีก)/u;
@@ -152,8 +152,7 @@ export function thaiClassInContext(word: string, before: string, after: string):
       return atOrThat(before, after);
     case 'ถึง':
       if (WHY.test(before) || MUST.test(after)) return 'adverb';
-      // "2 ถึง 4 นิ้ว": from two to four.
-      if (AT_START.test(before) && !/\d\s*$/u.test(before)) return 'conjunction';
+      if (AT_START.test(before) && EVEN_THOUGH.test(after)) return 'conjunction';
       return NOT_BEFORE.test(before) && CLAUSE_END.test(after) ? surely('verb') : undefined;
     case 'พอ':
       return AT_START.test(before) && !CLAUSE_END.test(after) ? surely('conjunction') : 'adverb';
@@ -178,7 +177,7 @@ export function thaiClassInContext(word: string, before: string, after: string):
     case 'โดน':
       return TOUCHED.test(after) ? surely('verb') : undefined;
     case 'ข้าง':
-      return countsBeside(before, after) || ONE_OF_A_PAIR.test(after) ? surely('noun') : undefined;
+      return countsBeside(before, after) ? surely('noun') : undefined;
     case 'สัก':
       return TATTOO_AFTER.test(after) || TATTOO_BEFORE.test(before) ? 'verb' : surely('adverb');
     case 'ออก':
@@ -211,8 +210,6 @@ export function thaiClassInContext(word: string, before: string, after: string):
       return GOING.test(before) && !STILL_DOING.test(after) ? 'preposition' : 'adverb';
     case 'กันเอง':
       return DONE_AMONG_THEMSELVES.test(before) ? 'adverb' : undefined;
-    case 'ใช่':
-      return before.endsWith('ไม่') ? 'verb' : undefined;
     case 'หลัง':
       return BEFORE_BACK.test(before) ? 'noun' : undefined;
     case 'ทรง':

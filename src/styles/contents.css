@@ -72,7 +72,7 @@
   list-style: none;
   overflow-y: auto;
   flex: 1;
-  padding: 0 var(--space-6) var(--space-4);
+  padding: 0 0 var(--space-4);
   background: var(--desk);
 }
 
@@ -131,31 +131,11 @@
   }
 }
 
-/* Contents: the chapters are one card, one tone off the paper sheet (layer look A, lines-compare-contents frame A). */
-.toc-list > .toc-entry {
-  background: var(--layer-card);
-}
-.toc-list > .toc-entry:first-child {
-  border-start-start-radius: var(--radius-lg);
-  border-start-end-radius: var(--radius-lg);
-}
-.toc-list > .toc-entry:last-child {
-  border-end-start-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
-}
-.toc-list > .toc-entry:is(:first-child, :last-child) {
-  overflow: hidden;
-}
-/* A free book of stories: one card for each reading level, its heading above the card, outside it. */
+/* Contents is one long list straight on the paper, with no card (Ane, 29 Dec). A free book of stories: each reading level
+   begins with its heading. */
 .toc-list > .toc-entry:has(> .toc-level) {
   position: relative;
   margin-top: calc(1.4 * var(--text-base) + var(--gap-sections));
-  border-start-start-radius: var(--radius-lg);
-  border-start-end-radius: var(--radius-lg);
-}
-.toc-list > .toc-entry:has(+ .toc-entry > .toc-level) {
-  border-end-start-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
 }
 .toc-list > .toc-entry + .toc-entry:has(> .toc-level) > .toc-row::before {
   content: none;
@@ -167,10 +147,8 @@
   font: 400 var(--text-base) / 1.4 var(--font-ui);
   color: var(--text-muted);
 }
-/* --- Contents: an inset card on the desk tone, as Vocabulary's list (the rough-edges rule paints the list paper;
-   the card is the paper now). The chapter you are in is shaded across the card, with no ink edge. --- */
 .toc-panel > .toc-list {
-  padding-top: var(--space-6);
+  padding-top: var(--space-2);
 }
 
 /* Back to my place, full width at the top of the column, in the same spot after every jump. */
@@ -183,8 +161,9 @@
   margin-bottom: var(--gap-groups);
 }
 
-/* The disclosure button in front of an entry with children; an empty one keeps a leaf's name aligned. */
+/* The disclosure button in front of an entry with children, where the others have their number. */
 .toc-toggle {
+  margin-inline-end: var(--gap-groups);
   flex: none;
   display: flex;
   align-items: center;
@@ -254,7 +233,8 @@
   display: block;
   font-family: var(--book-lang-family, var(--font-book));
   font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
-  line-height: 1.3;
+  /* A script drawn larger (Arabic) reaches further under its line too. */
+  line-height: calc(1.3 * var(--book-lang-scale, 1));
   overflow-wrap: break-word;
 }
 
@@ -286,15 +266,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* On the narrowest phones (320 px) the set-in edge, the tick column and the gaps took a third of the row, so a two-word
-   name wrapped and the › fell onto a line of its own under the pages (design check, 17 Dec, F-3): less of each there. */
+/* On the narrowest phones (320 px) the gaps in a row leave more room for the name, which wrapped after one word there
+   (design check, 17 Dec, F-3). */
 @media (max-width: 359px) {
-  .toc-list {
-    padding-inline: var(--space-4);
-  }
-  .toc-row {
-    --toc-row-pad: var(--space-4);
-  }
   .toc-head,
   .toc-link {
     column-gap: var(--gap-rows);

@@ -4,25 +4,28 @@
  * place of a page that has only rare forms of a verb. The order is the point of the list: each way's comment says why
  * it comes before the next. What no way finds may still be two words written as one (compound-parts.ts).
  */
-import { joinedWordsOf, otherSpellings, tableBeforeEndings } from '../languages/words';
-import { shortVowelsLeftOut } from '../languages/writing';
+import { joinedWordsOf, tableBeforeEndings } from '../languages/words';
+import { capitalisesNouns, shortVowelsLeftOut } from '../languages/writing';
 import type { LookupResult } from '../types';
 import { arabicLemmaByOneMark, arabicLemmaByVowels, type PrintedLemma } from './arabic-lemma';
 import { sectionsForPrint } from './arabic-vowels';
 import type { Casing } from './casing';
 import { nameForms } from './compounds';
 import { arabicAfterFuture, arabicWithMy, englishOwner, fallbackForms, fallbackLimit } from './fallback-forms';
-import { firstSettled, formLookup, joinedReading, onlyVerbForms, type PageReads, vowelledFormLookup } from './form-lookup';
-import { nuktaSpelling } from './hindi-nukta';
-import { otherHindiSpellings } from './hindi-spelling';
+import { firstSettled, type FormLookup, formLookup, joinedReading, onlyVerbForms, type PageReads, vowelledFormLookup } from './form-lookup';
 import { type EarlyAnswers, startLemmaEarly, tableFormLookup } from './lemma-definitions';
 import type { Limit } from '../limiter';
 import { hasNameCases } from './name-cases';
 import { joinedLookup, ownDictionaryWord, ownGlosses, searchLookup } from './other-ways';
+import { spellingsToTry } from './spellings-to-try';
 import { usualWordWithoutVowels } from './usual-lemma';
 import { fetchWiktionary } from './wiktionary-lookup';
 import { glossEntry, hasWordGlosses } from './word-glosses';
+import { wellKnownName } from './well-known-names';
 import { straightApostrophes } from '../text/apostrophes';
+import { isBookName, isMostlyName } from '../text/book-names';
+import { tableForm } from '../forms/registry';
+import { printedNames } from './printed-names';
 
 /** A form asked for before the word itself: a German word printed with a capital inside a sentence, Haar for haar. */
 export interface FirstForm {
@@ -84,29 +87,59 @@ const nothingToTakeOff = ({ vowelled, otherForms }: Attempt) => vowelled !== nul
 const firstOf = (forms: readonly string[], { language, template, limit, signal }: Attempt): Promise<LookupResult> =>
   firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
 
-/** The word's own page: under the form it is printed in, or the usual word of one printed without its vowels. */
+/**
+ * The word's own page: under the form it is printed in, or the usual word of one printed without its vowels. The likeliest
+ * form is asked for alone, as it most often has a page, then the names it may be together, and the ordinary word last: a
+ * word looked up ahead of the reader is to cost few requests at once.
+ */
 async function ownPage(attempt: Attempt): Promise<LookupResult> {
   const { language, word, vowelled, present, exact, template, limit, signal, firstForms, pageReads } = attempt;
   const usual = exact || vowelled || template ? null : await usualWordWithoutVowels(language, word);
+  const pageOf = (form: string) => formLookup(language, form, template, limit, vowelled, false, { present }, pageReads);
+  const [likeliest = word, ...others] = usual ? [usual, ...firstForms] : firstForms;
+  const steps = [[pageOf(likeliest)], [...namesWellKnown(attempt), ...others.slice(0, -1).map(pageOf), ...namesInEnglish(attempt)], others.slice(-1).map(pageOf)];
   let result: LookupResult = { ok: false, reason: 'not-found' };
-  for (const form of usual ? [usual, ...firstForms] : firstForms) {
-    result = await firstSettled([formLookup(language, form, template, limit, vowelled, false, { present }, pageReads)], signal);
-    if (!isMissing(result, signal)) break;
+  for (const step of steps) {
+    if (isMissing(result, signal)) result = await firstSettled(step, signal);
   }
   return result;
 }
 
+/** A capital letter of the Latin alphabet, as the names of the English part have. */
+const LATIN_CAPITAL = /^(?=\p{Lu})\p{Script=Latin}/u;
+
+/** The name in HiLight's own list, which costs no request: before the names it may be a case form of (Polish Emily is no Emil). */
+function namesWellKnown({ language, template, first }: Attempt): FormLookup[] {
+  const name = first && !template ? wellKnownName(language, first.first) : null;
+  return first && name ? [async () => ({ ok: true, entry: { word: first.first, phonetic: '', definitions: [name] } })] : [];
+}
+
 /**
- * Printed without the nukta Wiktionary spells it with: रकम is रक़म (hindi-nukta.ts). Or in the other of two spellings:
- * मन्दिर is मंदिर, लगाई is लगायी (hindi-spelling.ts).
+ * A name of the open book that its language's part of the dictionary does not have is most often in the English part:
+ * Norwegian Boston was "to live + a tone", Italian Dan "damage" and French Ken a rude verb (29 Dec 2026). A word that is
+ * no name there keeps its own entry.
  */
-const otherHindiSpelling: Way = {
-  when: (attempt, soFar) => missing(attempt, soFar) && otherSpellings(attempt.language) === 'without nukta',
+function namesInEnglish({ language, template, limit, first, firstForms }: Attempt): FormLookup[] {
+  if (template || !first || wellKnownName(language, first.first) || !isBookName(language, first.first)) return [];
+  return firstForms.filter((form) => LATIN_CAPITAL.test(form)).map((name) => async (signal) => {
+    const found = await formLookup('en', name, null, limit)(signal);
+    const definitions = found.ok ? found.entry.definitions.filter((sense) => sense.partOfSpeech === 'Proper noun') : [];
+    return found.ok && definitions.length > 0 ? { ok: true, entry: { ...found.entry, definitions } } : { ok: false, reason: 'not-found' };
+  });
+}
+
+/**
+ * Printed in another spelling than Wiktionary's (spellings-to-try.ts): मन्दिर is मंदिर, Ukrainian вiн with a Latin i is він.
+ * That spelling may be a form without a page of its own (कब्जे is क़ब्ज़े, of क़ब्ज़ा). After the table of forms, which knows कारें as "cars" where a spelling can only be guessed at.
+ */
+const otherSpelling: Way = {
+  when: (attempt, soFar) => missing(attempt, soFar),
   async find(attempt) {
-    const { word, signal } = attempt;
+    const { language, word, signal } = attempt;
     let result: LookupResult | null = null;
-    for (const spelled of [await nuktaSpelling(word), ...otherHindiSpellings(word)]) {
-      if (spelled && (!result || isMissing(result, signal))) result = await firstOf([spelled], attempt);
+    for (const spelled of await spellingsToTry(language, word)) {
+      const forms = new Set([spelled, tableForm(language, spelled) ?? spelled]);
+      if (!result || isMissing(result, signal)) result = await firstOf([...forms], attempt);
     }
     return result;
   },
@@ -306,7 +339,6 @@ const nameElsewhere: Way = {
 
 /** The ways to find a word that its own page did not settle, in the order they are tried. */
 const WAYS: readonly Way[] = [
-  otherHindiSpelling,
   nounWithMy,
   arabicVerbWithItsVowels,
   shorterFormsWithTheirVowels,
@@ -319,6 +351,7 @@ const WAYS: readonly Way[] = [
   ownDefinitions,
   verbWithPronouns,
   tableOfForms,
+  otherSpelling,
   nameWithCases,
   withoutItsVowels,
   wiktionarySearch,
@@ -334,8 +367,26 @@ function withStraightApostrophes(forms: readonly string[]): string[] {
   return [...new Set(forms.flatMap((form) => [straightApostrophes(form), form]))];
 }
 
-function ownForms({ word, first, names }: WordAsked): string[] {
-  return withStraightApostrophes(first && first.first !== word ? [first.first, ...(first.source === 'printed' ? names : []), word] : [word]);
+/**
+ * The names a word printed with a capital may be a form of. The table of forms tells the dictionary form of names that
+ * are words too, Finnish Tomille of Tom, though it has it for tom, a drum: only where the book prints the word more often
+ * so, as Polish Nowym is mostly "new", not the surname Nowy. None in German, where a capital does not show a name:
+ * Nachts would be "night" and not "at night".
+ */
+function namesInOtherCases(language: string, word: string, printed: string): string[] {
+  if (capitalisesNouns(language)) return [];
+  const inTable = isMostlyName(language, printed) ? tableForm(language, word) : null;
+  return [...nameForms(language, printed), ...(inTable === null ? [] : printedNames(language, inTable, printed))];
+}
+
+/**
+ * The forms whose pages are the word's own. A word printed as a name is one in another case before it is an ordinary
+ * word: Russian Франции is Франция "France", not франций "francium" (29 Dec 2026).
+ */
+function ownForms({ language, word, first, names }: WordAsked): string[] {
+  if (!first || first.first === word) return withStraightApostrophes([word]);
+  const others: Partial<Record<Casing, readonly string[]>> = { printed: names, capital: namesInOtherCases(language, word, first.first) };
+  return withStraightApostrophes([first.first, ...(others[first.source] ?? []), word]);
 }
 
 /** The word's other forms: the word without an ending, or without what is written onto it. */

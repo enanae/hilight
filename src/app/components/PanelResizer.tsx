@@ -12,7 +12,7 @@
  * does a double click.
  */
 import type { JSX, RefObject } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { clampWidth, KEY_STEP_PX, PANEL_RESIZED, PLACE_LIMITS_REM, readPanelWidth, RESIZING_CLASS, savePanelWidth, widthBounds } from '../panel-width';
 
 const WIDTH_PROPERTY = '--hl-vocab-width';
@@ -21,7 +21,7 @@ const KEY_STEPS: Readonly<Record<string, number>> = { ArrowLeft: KEY_STEP_PX, Ar
 
 /**
  * Which way widens the column: +1 when it sits at the right (the pointer moving left widens it), -1 at the left, as in a
- * right-to-left book on a computer (rtl-columns.css), where its edge is the right one and moving right widens it.
+ * right-to-left book on a computer (column-side.css), where its edge is the right one and moving right widens it.
  */
 function widening(): 1 | -1 {
   return document.documentElement.dataset.bookDir === 'rtl' ? -1 : 1;
@@ -49,8 +49,9 @@ export function PanelResizer({ panel, place, property }: Props): JSX.Element {
   const [own] = useState(() => ({ px: 0 }));
 
   // The stored width as a property read by the panel's CSS (Vocabulary) or as the place's own width; none leaves the panel its own.
+  // Before the next key is heard, not after the page is drawn: each press of an arrow key starts from the panel's width.
   const asProperty = place === undefined || property !== undefined;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!asProperty) {
       const box = panel.current;
       if (!box) return;

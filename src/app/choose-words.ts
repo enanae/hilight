@@ -3,7 +3,7 @@
  * stands for its dictionary form and every printed form listed under it.
  */
 import type { Level, WordLevel } from '../types';
-import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
+import { ignoreInEveryForm, stopIgnoringForms } from '../vocab/ignored-words';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import type { WordGroup } from '../vocab/groups';
 
@@ -20,17 +20,11 @@ export async function giveLevel(language: string, rows: readonly WordGroup[], le
 }
 
 /**
- * Ignore every chosen row, as the sorting pile does: each key leaves the levels (set back to unknown) and is kept
- * among the ignored words. Resolves to the Undo, which puts back the levels and the ignored words as they were.
+ * Ignore every chosen row (none is ignored yet: ignored words are not listed). Each word keeps its level, as it does
+ * when it is ignored in the word panel, so that Stop ignoring gives it back. Returns the Undo.
  */
-export async function ignoreRows(language: string, rows: readonly WordGroup[]): Promise<() => Promise<unknown>> {
+export function ignoreRows(language: string, rows: readonly WordGroup[]): () => Promise<unknown> {
   const keys = rows.map((row) => row.key);
-  const wasIgnored = keys.filter((key) => isNotForMe(language, key));
-  setNotForMe(language, keys, true);
-  const previous = await vocabulary.set(language, wordsOfRows(rows).map((word) => ({ word, level: 0 as const })));
-  const undoLevels = undoSet(vocabulary, language, previous);
-  return async () => {
-    setNotForMe(language, keys.filter((key) => !wasIgnored.includes(key)), false);
-    await undoLevels();
-  };
+  ignoreInEveryForm(language, keys);
+  return async () => stopIgnoringForms(language, keys);
 }

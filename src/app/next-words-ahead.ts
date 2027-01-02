@@ -57,7 +57,8 @@ export function lookUpNextWords(from: HTMLElement, language: string, rule: StopR
   reach = count;
   const next = nextStops(from, rule, count);
   // Their sound too, when HiLight's voice is reading words aloud: made on the device, so the lookup's rules do not apply.
-  listenAhead(next.map((span) => printedAt(span)?.text.trim() || span.dataset.word!), language);
+  // The word in focus comes first: the reader may still ask to hear it.
+  listenAhead([from, ...next].map((span) => printedAt(span)?.text.trim() || span.dataset.word!), language);
   if (!mayLookAhead()) return;
   for (const span of next) void lookUp(span, language, from);
 }

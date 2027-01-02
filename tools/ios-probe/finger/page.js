@@ -3,6 +3,8 @@
 (() => {
   const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
   const ON_ITS_WAY_IN_MS = 20000;
+  /** Turns of 50 ms: a tap was given up after 5 s while the Mac stood still for 28 s at a time (28 Dec 2026). */
+  const TURNS_FOR_A_TAP = 1200;
   /** Where the page's left top corner is on the screen, in points; found by a tap (findThePage). */
   let corner = null;
   let keyboard = null;
@@ -67,7 +69,7 @@
     const at = { x: Math.round(innerWidth / 2), y: Math.round(innerHeight / 2) };
     try {
       await order('tap', at);
-      for (let i = 0; i < 100 && !tap.touched; i++) await sleep(50);
+      for (let i = 0; i < TURNS_FOR_A_TAP && !tap.touched; i++) await sleep(50);
       await sleep(500);
     } finally {
       finding = null;

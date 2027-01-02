@@ -7,7 +7,7 @@
 के मामले में	in the matter of, when it comes to
 के प्रति	towards (feelings or duty towards someone)
 के तहत	under (a law, a plan)
-अभी तक	so far, until now; (with नहीं) not yet
+अभी तक	so far, still; (with नहीं) not yet
 नजर रखना	to keep an eye on
 इंतजार करना	to wait (for)
 शुरू करना	to start, to begin
@@ -45,7 +45,7 @@
 आमतौर पर	usually
 आस पास	nearby, around
 आस-पास	nearby, around
-इस तरह	like this, in this way
+इस तरह	like this, in this way, this kind of
 इस तरह के	this kind of, such
 इस प्रकार	in this way, thus
 इस बार	this time
@@ -82,7 +82,7 @@
 कितनी बार	how many times, how often
 कितने बजे	what time, at what time
 किस तरह	what kind of (किस तरह का संगीत: what kind of music); how, in what way
-किसी को	someone, anyone
+किसी को	someone, to someone; (with नहीं) nobody
 किसी भी	any
 की आवश्यकता है	is needed (मुझे मदद की आवश्यकता है: I need help)
 की ओर से	from; on behalf of
@@ -113,17 +113,17 @@
 के माध्यम से	through, by
 के योग्य	worthy of, fit for
 के संबंध में	regarding, about
-के समय	at the time of
+के समय	at the time of, during
 के समान	like, similar to
 के हिसाब से	according to
 कैसा है	how is, what is it like
 कैसे हैं	how are, how are you
 कोई और	someone else, something else; another
 कोई नहीं	nobody, no one
-कोई भी	any, anyone; with a negative: nobody
+कोई भी	anyone, any; (with नहीं) nobody, no
 कोशिश की	tried
-कौन सा	which
-कौन सी	which
+कौन सा	which, what
+कौन सी	which, what
 कौन से	which
 क्या मतलब	what does it mean
 क्या हुआ	what happened
@@ -141,25 +141,24 @@
 जो कुछ	whatever, everything that
 जो भी	whatever, whichever
 जोर से	loudly, hard
-ठीक से	properly
+ठीक से	properly, well
 तब से	since then
 ताकि वे	so that they
 थोड़ी देर	a little while
-थोड़ी सी	a little, slightly
+थोड़ी सी	a little, some
 दुनिया भर में	all over the world
 दो बार	twice
 दोपहर का खाना	lunch
 न केवल	not only
 न तो	neither (न तो … और न ही: neither … nor)
 नया साल	New Year
-नहीं तो	otherwise, if not
+नहीं तो	otherwise, or else
 निश्चित रूप से	certainly, definitely
 पता नहीं	do not know, who knows
 पता लगाना	to find out, to trace
 पता होना	to know (आपको पता होना चाहिए: you should know)
 पहली बार	for the first time, the first time
 पहले से ही	already
-पहले ही	already
 पिछली बार	last time
 पिछले महीने	last month
 पिछले सप्ताह	last week
@@ -170,7 +169,7 @@
 प्रधान मंत्री	prime minister
 प्राप्त करना	to get, to receive; to gain
 फिर कभी	ever again, another time
-बंद करना	to close; to turn off; to stop
+बंद करना	to stop; to close; to turn off
 बड़े पैमाने पर	on a large scale, widely
 बहुत कम	very little, very few
 बहुत कुछ	a lot, much
@@ -206,7 +205,6 @@
 सबसे ज्यादा	the most
 सबसे पहले	first of all, first
 सबसे बड़ा	the biggest
-साथ में	together
 साथ ही	also, as well as
 साफ करना	to clean
 सामना करना	to face
@@ -220,7 +218,7 @@
 हाल ही में	recently
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 के लिए	for; to, in order to
-के पास	to, near; used to say what someone has (उसके पास: he has, she has)
+के पास	used to say what someone has (उसके पास: he has, she has); near, to
 तब तक	until then, by then
 अब तक	so far, until now; ever
 ढंग से	in a … way (शानदार ढंग से: splendidly); properly
@@ -245,3 +243,145 @@
 कोई बात नहीं	never mind, it does not matter, no problem
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 शुरू होना	to start, to begin (फ़िल्म शुरू हुई: the film began)
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+किसी तरह की	some kind of, any kind of
+किसी तरह का	some kind of, any kind of
+किसी तरह के	some kind of, any kind of
+कभी भी	ever, at any time; (with नहीं) never
+न के बराबर	next to nothing, hardly any
+इसके साथ ही	at the same time, along with this
+पहले ही	already; just, only (दो दिन पहले ही: only two days ago)
+की तरफ से	from, on behalf of
+साथ में	with it, along with; together
+के पार	across; beyond, over
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+में से	of, out of, from among
+आम आदमी	ordinary person, the common man
+गृह मंत्री	home minister, interior minister
+गृह मंत्रालय	home ministry, interior ministry
+विदेश मंत्री	foreign minister
+विदेश मंत्रालय	foreign ministry
+राज्य मंत्री	junior minister
+मुख्य मंत्री	chief minister, head of a state government
+मुख्य न्यायाधीश	chief justice
+प्रबंध निदेशक	managing director
+हवाई अड्डा	airport
+हवाई अड्डे	airports; airport (हवाई अड्डे पर: at the airport)
+हवाई जहाज	aeroplane
+हवाई जहाज़	aeroplane
+अंतरिक्ष यान	spacecraft
+अंतरिक्ष यात्री	astronaut
+दस लाख	one million
+वित्त वर्ष	financial year
+दंड संहिता	penal code
+आचार संहिता	code of conduct
+सूचना प्रौद्योगिकी	information technology
+स्वर्ण जयंती	golden jubilee, fiftieth anniversary
+रजत जयंती	silver jubilee, twenty-fifth anniversary
+शपथ ग्रहण	taking an oath of office
+पूर्ण बहुमत	absolute majority
+आधी रात	midnight, the middle of the night
+थल सेना	army
+वायु सेना	air force
+समुद्र तल	sea level; seabed
+चुनाव क्षेत्र	constituency, voting district
+निर्वाचन क्षेत्र	constituency, voting district
+प्रति व्यक्ति	per person
+सीमा शुल्क	customs duty
+चश्मदीद गवाह	eyewitness
+जन्म स्थान	birthplace
+शेयर बाज़ार	stock market
+शेयर बाजार	stock market
+नुक्कड़ नाटक	street theatre
+आजीवन कारावास	life imprisonment
+संयुक्त राष्ट्र	United Nations
+रेल गाड़ी	train
+सड़क दुर्घटना	road accident
+बनाए रखना	to maintain, to keep up
+हासिल करना	to get, to achieve
+पूरा करना	to complete, to finish
+स्पष्ट करना	to make clear, to explain
+तैयार करना	to prepare
+स्वीकार करना	to accept, to admit
+विचार करना	to think over, to consider
+विश्वास करना	to believe, to trust
+चर्चा करना	to discuss
+यात्रा करना	to travel
+लागू करना	to put into effect, to apply
+प्रदान करना	to give, to provide
+प्रवेश करना	to enter
+नष्ट करना	to destroy
+समाप्त करना	to end, to finish
+रक्षा करना	to protect, to defend
+साफ़ करना	to clean
+विकसित करना	to develop
+धन्यवाद देना	to thank
+ध्यान देना	to pay attention
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+आपस में	with one another, among themselves
+वास्तव में	really, in fact
+रह जाना	to be left; to remain
+जैसे तैसे	somehow, with difficulty
+लगता है कि	it seems that
+कंधे उचकाना	to shrug your shoulders
+शादी करना	to marry, to get married
+प्यार करना	to love
+पसंद करना	to like
+पढ़ाई करना	to study
+फ़ोन करना	to phone
+फोन करना	to phone
+माफ़ करना	to forgive (माफ़ कीजिए: excuse me, sorry)
+माफ करना	to forgive (माफ कीजिए: excuse me, sorry)
+इंतज़ार करना	to wait
+मेहनत करना	to work hard
+दिखाई देना	to be seen, to be visible
+सुनाई देना	to be heard
+पैदा होना	to be born; to arise
+पैदा करना	to produce, to give rise to
+आराम करना	to rest
+ठीक करना	to repair, to put right
+ठीक होना	to be all right, to get well
+दर्द होना	to hurt
+अध्ययन करना	to study
+बरबाद करना	to ruin; to waste
+बर्बाद करना	to ruin; to waste
+अनुवाद करना	to translate
+भरोसा करना	to trust
+वादा करना	to promise
+इनकार करना	to refuse; to deny
+बर्ताव करना	to behave, to treat
+सैर करना	to go for a walk, to take a trip
+जाने देना	to let somebody go
+बारिश होना	to rain
+धोखा देना	to deceive, to cheat
+पार करना	to cross
+हड़ताल करना	to go on strike
+जल्दी करना	to hurry
+हमला करना	to attack
+कम करना	to reduce
+धूम्रपान करना	to smoke
+नफ़रत करना	to hate
+नफरत करना	to hate
+पीछा करना	to follow, to chase
+मौका देना	to give somebody a chance
+गलती करना	to make a mistake
+राज करना	to rule
+इकट्ठा करना	to collect
+साबित करना	to prove
+रवाना होना	to set off, to leave
+खत्म होना	to end, to run out
+बंद होना	to close; to stop
+प्रयोग करना	to use
+याद करना	to remember; to learn by heart; to miss
+याद आना	to come to mind; to be missed
+महसूस करना	to feel
+फ़ैसला करना	to decide
+फैसला करना	to decide
+तय करना	to decide, to settle
+तैयार होना	to be ready, to get ready
+खड़ा होना	to stand, to stand up
+मिलने आना	to come to see somebody
+जन्म लेना	to be born
+सांस लेना	to breathe
+साँस लेना	to breathe
+मना करना	to forbid; to refuse

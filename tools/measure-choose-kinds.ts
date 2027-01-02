@@ -71,10 +71,11 @@ async function measure(language: string) {
     const oldKind = kindOfClass(label);
     const before = formOptionsBefore(answer, lemma, tables, { own, book, definitionOf: () => null }, lemma, oldKind === 'other' || oldKind === null ? undefined : oldKind);
     const sources = { own, book, definitionOf: () => null, classOf: savedClass };
-    const after =
+    const chosen =
       oldKind === 'other'
         ? unchangingOptions(answer, language, sources, lemma, (w) => (w === answer ? label : savedClass(w)))
         : formOptions(answer, lemma, tables, sources, lemma, oldKind ?? undefined);
+    const after = chosen && chosen.map((option) => option.word);
     if (before && mixed(lemma, before) && result.pairs.length < 8) result.pairs.push(`${answer} (${label}): ${before.join(', ')} → ${after ? after.join(', ') : 'no Choose step'}`);
     for (const [options, tally] of [[before, result.before], [after, result.after]] as const) {
       if (!options) continue;

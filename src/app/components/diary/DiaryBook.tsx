@@ -4,7 +4,8 @@
  * between days. An entry gives the time of day, the chapter, its first and
  * last lines, and the words looked up or marked in it, each wearing its level
  * and answering as in the book (PanelWord). Search finds the sittings a word
- * was met in.
+ * was met in. Above the days stand one of the reader's hardest pages to read
+ * again (EarlierPageRow) and, for the open book, how the look-ups change (OverTime).
  *
  * A sitting's own page gives the two lines in full, what the sitting did to
  * each word ("looked up", "marked Known"), and Undo the marks from this
@@ -13,14 +14,15 @@
 import { bookText } from '../../../text/script';
 import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { dayName, isSameDay } from '../../../days';
 import { clockTime, LISTED_WORDS, placeOf, sittingMarks, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
 import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { formatCount } from '../../format';
-import { bookIdOf, clearDiary, diarySitting, sittings } from '../../diary';
+import { shownTitle } from '../../book-titles';
+import { bookIdOf, clearDiary, diarySitting, phrasesOf, sittings } from '../../diary';
 import { openSort } from '../../sort';
 import { language, languageName, levels, modal, showNotice, vocabularyVersion } from '../../state';
 import { findText } from '../../editions';
@@ -28,44 +30,67 @@ import { CannotUndo, DeleteButton } from '../DeleteButton';
 import { levelName } from '../LevelMark';
 import { Modal } from '../Modal';
 import { PanelWord } from '../vocab/PanelWord';
+import { PhraseName } from '../vocab/PhraseName';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { Icon } from '../Icon';
 import { EmptyPage } from '../EmptyPage';
 import { PickOne } from '../PickOne';
 import { UndoMarks } from './UndoMarks';
 import { OverTime } from './OverTime';
+import { EarlierPageAgain, PressedWordDefinition } from './EarlierPageAgain';
+import { EarlierPageRow } from './EarlierPageRow';
+import { readingAgain } from '../../earlier-page';
 import { descriptionOf } from '../../../languages/all';
+import { FrameSlot } from '../frame/FrameSlot';
+import { useOutOfSight } from '../use-out-of-sight';
 import { SearchField } from '../SearchField';
 import { PLACE_NAMES } from '../../place-names';
 
+type Scope = 'book' | 'all';
+
+/** The name of the sitting's book, as the page and Home give it. */
+const bookOf = (sitting: Sitting): string => shownTitle(sitting.book, sitting.title);
+
 export function DiaryBook(): JSX.Element {
   const id = diarySitting.value;
-  const all = sittings.value;
-  const close = () => (modal.value = null);
-  const open = id ? all.find((s) => s.id === id) : undefined;
+  const again = readingAgain.value;
+  const open = id ? sittings.value.find((s) => s.id === id) : undefined;
+  // Kept here, so that the list is as it was after a step into a session or a page.
+  const [scope, setScope] = useState<Scope>(reader.book.peek() ? 'book' : 'all');
+  useEffect(() => () => void (readingAgain.value = null), []);
+  const backToList = () => {
+    diarySitting.value = null;
+    readingAgain.value = null;
+  };
+  // The search stands before Close, just over a phone's keyboard while it is typed in: the place ends there.
+  const body = useRef<HTMLDivElement>(null);
+  const [frame] = useState(() => ({ get current() { return body.current?.closest<HTMLElement>('.frame') ?? null; } }));
+  const outOfSight = useOutOfSight(frame, '.diary-search', true);
   return (
     <Modal
       title={PLACE_NAMES.diary}
-      class="help-content diary-content"
+      class={`help-content diary-content${outOfSight ? ' above-keyboard' : ''}`}
+      style={outOfSight ?? undefined}
+      bodyRef={body}
       place="diary"
-      onClose={close}
-      footer={open ? <SittingNav sitting={open} /> : undefined}
-      // A sitting's page is one step in: "‹ Reading log" goes back to the list (round E, CF3).
-      back={open ? { label: PLACE_NAMES.diary, onBack: () => (diarySitting.value = null) } : null}
+      onClose={() => (modal.value = null)}
+      footer={open ? <SittingNav sitting={open} /> : again && <PressedWordDefinition language={again.page.sitting.language} />}
+      // A sitting's page, or a page read again, is one step in: "‹ Reading log" goes back to the list (round E, CF3).
+      back={open || again ? { label: PLACE_NAMES.diary, onBack: backToList } : null}
     >
-      {open ? <SittingPage sitting={open} /> : <DiaryList />}
+      {open ? <SittingPage sitting={open} /> : again ? <EarlierPageAgain key={again.page.sitting.id} page={again.page} /> : <DiaryList scope={scope} setScope={setScope} />}
     </Modal>
   );
 }
 
-function DiaryList(): JSX.Element {
+function DiaryList({ scope, setScope }: { scope: Scope; setScope: (scope: Scope) => void }): JSX.Element {
   const lang = language.value;
   const book = reader.book.value;
   const here = book ? bookIdOf(book) : null;
-  const [scope, setScope] = useState<'book' | 'all'>(here ? 'book' : 'all');
   const [query, setQuery] = useState('');
   const all = sittings.value;
-  const list = sittingsOf(all, lang, scope === 'book' && here ? here : undefined);
+  const ofBook = scope === 'book' ? here : null;
+  const list = useMemo(() => sittingsOf(all, lang, ofBook ?? undefined), [all, lang, ofBook]);
   const hits = query.trim() ? sittingsWith(all, lang, query) : null;
   // A diary with no sitting at all is only its drawing, line and button (story GT6): nothing to search or choose yet.
   if (all.length === 0) {
@@ -78,7 +103,9 @@ function DiaryList(): JSX.Element {
   return (
     <div class="diary">
       <PanelTapHint />
-      <SearchField class="diary-search" label="Find a word in your reading log" placeholder="Find a word" lang={lang} search={query} onSearch={setQuery} />
+      <FrameSlot name="last-start">
+        <SearchField class="diary-search" label="Find a word in your reading log" placeholder="Find a word" lang={lang} search={query} onSearch={setQuery} />
+      </FrameSlot>
       {hits ? (
         <SearchHits hits={hits} query={query} />
       ) : (
@@ -96,8 +123,8 @@ function DiaryList(): JSX.Element {
               ]}
             />
           )}
-          {/* All books opens with how often the reader looks words up, month by month (story PG5); not in This book. */}
-          {(scope === 'all' || !here) && <OverTime sittings={all} language={lang} />}
+          <EarlierPageRow key={ofBook} sittings={list} />
+          {ofBook !== null && <OverTime sittings={list} language={lang} book={ofBook} />}
           {list.length === 0 ? <NothingYet hasBook={!!book} /> : <Days sittings={list} showBook={scope === 'all'} />}
           {all.length > 0 && <ClearDiary />}
         </>
@@ -145,7 +172,7 @@ function Entry({ sitting, showBook }: { sitting: Sitting; showBook: boolean }): 
       <div class="diary-entry-top">
         <button type="button" class="diary-entry-head" onClick={() => (diarySitting.value = sitting.id)}>
           <b>{timeOfDay(sitting.start)}</b>
-          <span>{[showBook ? sitting.title : null, place].filter(Boolean).join(' · ')}</span>
+          <span>{[showBook ? bookOf(sitting) : null, place].filter(Boolean).join(' · ')}</span>
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
         <SortSitting sitting={sitting} />
@@ -272,12 +299,14 @@ function restOfWords(more: number, atOnce: number): string {
   return parts.length === 0 ? '' : `and ${parts.join(', and ')}`;
 }
 
-/** The sitting's words, each wearing its level now and answering as in the book; those marked all at once are counted. */
+/** The sitting's words, each wearing its level now and answering as in the book, then its phrases; those marked all at once are counted. */
 function Words({ sitting }: { sitting: Sitting }): JSX.Element | null {
   void vocabularyVersion.value;
   const atOnce = markedAtOnce(sitting);
-  if (sitting.words.length === 0 && atOnce === 0) return null;
-  const rest = restOfWords(Math.max(0, sitting.words.length - LISTED_WORDS), atOnce);
+  const phrases = phrasesOf(sitting);
+  const named = sitting.words.length + phrases.length;
+  if (named === 0 && atOnce === 0) return null;
+  const rest = restOfWords(Math.max(0, named - LISTED_WORDS), atOnce);
   return (
     <p class="diary-words book-lang" lang={sitting.language}>
       {sitting.words.slice(0, LISTED_WORDS).map((w) => (
@@ -285,7 +314,10 @@ function Words({ sitting }: { sitting: Sitting }): JSX.Element | null {
           {shownForm(sitting.language, w.word)}
         </PanelWord>
       ))}
-      {sitting.words.length === 0 ? (
+      {phrases.slice(0, Math.max(0, LISTED_WORDS - sitting.words.length)).map((row) => (
+        <PhraseName key={row.id} row={row} class="diary-phrase" />
+      ))}
+      {named === 0 ? (
         <span class="diary-more">{atOnce === 1 ? '1 word marked all at once' : `${formatCount(atOnce)} words marked all at once`}</span>
       ) : (
         rest && <span class="diary-more">{rest}</span>
@@ -303,22 +335,23 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
   void vocabularyVersion.value;
   const place = placeOf(sitting);
   const atOnce = markedAtOnce(sitting);
+  const phrases = phrasesOf(sitting);
   return (
     <div class="diary diary-sitting">
       <header class="diary-sitting-title">
         <p class="diary-kicker">
           {dayName(sitting.start)} · {timeOfDay(sitting.start)}
         </p>
-        <h2>{place ? capitalised(place) : sitting.title}</h2>
+        <h2>{place ? capitalised(place) : bookOf(sitting)}</h2>
         <p class="diary-sub">
-          {place ? `${sitting.title}, ` : ''}
+          {place ? `${bookOf(sitting)}, ` : ''}
           {clockTime(sitting.start)} to {clockTime(sitting.end)}
         </p>
       </header>
       <Lines sitting={sitting} full />
-      {sitting.words.length > 0 || atOnce > 0 ? (
+      {sitting.words.length > 0 || phrases.length > 0 || atOnce > 0 ? (
         <>
-          <h4 class="diary-label">Words in this session</h4>
+          <h4 class="diary-label">{phrases.length > 0 ? 'Words and phrases in this session' : 'Words in this session'}</h4>
           <PanelTapHint />
           <ul class="diary-word-rows">
             {sitting.words.map((w) => (
@@ -331,6 +364,14 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
                 <span class="diary-did">{didOf(w)}</span>
               </li>
             ))}
+            {phrases.map((row) => (
+              <li key={row.id}>
+                <span class="book-lang" lang={sitting.language}>
+                  <PhraseName row={row} />
+                </span>
+                <span class="diary-did">saved</span>
+              </li>
+            ))}
           </ul>
           {/* A bulk mark's words are kept in its note, not listed one by one (sittingMarks). */}
           {atOnce > 0 && <p class="diary-more">{atOnceSentence(atOnce, sitting.words.length > 0)}</p>}
@@ -339,7 +380,7 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
           </div>
         </>
       ) : (
-        <p class="diary-empty">No words were looked up or marked in this session.</p>
+        <p class="diary-empty">No words or phrases were looked up or marked in this session.</p>
       )}
     </div>
   );
@@ -382,7 +423,7 @@ function SearchHits({ hits, query }: { hits: { sitting: Sitting; words: string[]
             <b>
               {dayName(sitting.start)}, {timeOfDay(sitting.start).toLowerCase()}
             </b>
-            <span>{[sitting.title, placeOf(sitting)].filter(Boolean).join(' · ')}</span>
+            <span>{[bookOf(sitting), placeOf(sitting)].filter(Boolean).join(' · ')}</span>
             <span class="book-lang" lang={sitting.language}>
               {words.map((word) => shownForm(sitting.language, word)).join(', ')}
             </span>

@@ -101,6 +101,30 @@ describe('App', () => {
       await vi.waitFor(() => expect(openBookFiles).toHaveBeenCalledWith(files));
     });
 
+    it('does not take words dragged from its own page, or a selection from elsewhere, for a book', async () => {
+      render(<App />);
+      vi.mocked(openBookFiles).mockClear();
+      const selection = [new File(['x'], '_com.apple.Pasteboard.0x42hq.webarchive')];
+      expect(drop(['Files'], selection).defaultPrevented).toBe(true);
+      document.body.dispatchEvent(new Event('dragstart', { bubbles: true }));
+      expect(drop(['Files'], [new File(['x'], 'a.epub')]).defaultPrevented).toBe(true);
+      expect(openBookFiles).not.toHaveBeenCalled();
+      // The next one comes from outside again.
+      drop(['Files'], [new File(['x'], 'b.epub')]);
+      await vi.waitFor(() => expect(openBookFiles).toHaveBeenCalledTimes(1));
+    });
+
+    it('opens a book also after a drag that the word panel has stopped', async () => {
+      render(<App />);
+      vi.mocked(openBookFiles).mockClear();
+      const panel = document.body.appendChild(document.createElement('div'));
+      panel.addEventListener('dragstart', (event) => event.preventDefault());
+      panel.dispatchEvent(new Event('dragstart', { bubbles: true, cancelable: true }));
+      panel.remove();
+      drop(['Files'], [new File(['x'], 'a.epub')]);
+      await vi.waitFor(() => expect(openBookFiles).toHaveBeenCalledTimes(1));
+    });
+
     it('leaves dragged text and links alone', () => {
       vi.mocked(openBookFiles).mockClear();
       render(<App />);

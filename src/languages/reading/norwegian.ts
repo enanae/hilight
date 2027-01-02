@@ -4,6 +4,12 @@ import { NEVER } from '../never';
 import { wordSet } from '../word-set';
 import { describeReading } from './describe';
 
+/** How a sentence begins that leaves out its "jeg" or "vi". The verbs are seldom said there about somebody else. */
+const SUBJECT_LEFT_OUT = {
+  verbs: wordSet('gleder gledet gledde føler følte koser koset kjeder kjedet gruer gruet skammer bryr angrer konsentrerer befinner befant nøyer nærmer fryder frydet giftet undrer'),
+  after: wordSet('og men har hadde ikke'),
+};
+
 export const NORWEGIAN = describeReading({
   code: 'nb',
   phrases: {
@@ -24,7 +30,7 @@ export const NORWEGIAN = describeReading({
       subjects: ['jeg', 'du', 'han', 'hun', 'den', 'det', 'vi', 'dere', 'de'],
       auxiliaries: ['ha', 'være', 'bli'],
       reflexive: {
-        pronouns: { seg: third(), meg: person('1s', 'jeg'), deg: person('2s', 'du'), oss: person('1p', 'vi'), dere: person('2p', 'dere') },
+        pronouns: { seg: third(), meg: person('1s', 'jeg', { subjectLeftOut: SUBJECT_LEFT_OUT }), deg: person('2s', 'du'), oss: person('1p', 'vi', { subjectLeftOut: SUBJECT_LEFT_OUT }), dere: person('2p', 'dere') },
         dictionary: 'seg',
         name: (verb) => `${verb} seg`,
         verbOf: () => null,
@@ -50,6 +56,7 @@ export const NORWEGIAN = describeReading({
       ting gang tid dag år mann kvinne liv verden del godt bra stor liten ny første mye mange lite annen andre samme
     `),
     notThisPhrase: {
+      formOnlyAfter: { sette: { satt: wordSet('har hadde ha blir ble bli blitt er var være vært') } },
       notAfter: {
         // "glad for at du kom", "frykt for å bli stemplet": the word before asks for its "for", and no purpose is meant.
         'for at': wordSet(`
@@ -73,7 +80,12 @@ export const NORWEGIAN = describeReading({
         'på toppen': wordSet('av'),
         // "i starten av november", not "at first".
         'i starten': wordSet('av'),
+        // "helse betyr alt for meg": health means everything to me.
+        'alt for': wordSet('meg deg ham henne oss dere dem'),
         'ha rett': wordSet('til på'),
+        // "er med andre ord" is in other words; "hun er nok en av dem" is probably one of them.
+        'være med': wordSet('andre stor store stort'),
+        'nok en': wordSet('av'),
       },
       // "noe annet land" is any other country, "i det siste tilfellet" in the last case, "er for meg uforståelig" no pushy person.
       onlyAtEnd: new Set(['noe annet', 'i det siste', 'i det samme', 'være for seg']),
@@ -84,5 +96,9 @@ export const NORWEGIAN = describeReading({
   wordPage: {
     articles: { one: byGender({ m: 'en', f: 'ei', n: 'et' }), several: 'no' },
     prefixesAndEndings: { 'u-': 'not', 'gjen-': 'again', 'over-': 'over', 'under-': 'under', '-løs': 'without', '-het': '-ness', '-inne': 'woman' },
+    comparison: {
+      bySpelling: { adverbs: /^(?:ofte|lenge|seint|sent|snart|tidlig|langt)$/u, comparative: /(?:er|ere)$/u, superlative: /est$/u },
+      little: wordSet('lite få'),
+    },
   },
 });

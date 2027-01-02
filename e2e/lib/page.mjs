@@ -100,6 +100,11 @@ export const PAGE_HELPERS = `(() => {
       for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
       return copy.textContent ?? '';
     },
+    /** Whether the reader sees this line of the book, or it is further down: a line that the top bar cuts is hidden (pale-lines.ts). */
+    isUncut: (el) => {
+      const r = el.getBoundingClientRect();
+      return r.height > 0 && r.top >= h.scroller().getBoundingClientRect().top - 1;
+    },
     /** A visible button or menu row whose accessible name (aria-label, else text) is name, or contains it with partial = true. */
     button: (name, within = document, partial = false) => {
       const scope = typeof within === 'string' ? document.querySelector(within) : within;
@@ -633,6 +638,13 @@ export class Page {
     await this.waitFor(() => document.querySelector('.modal') === null, { message });
   }
 
+  /** On Home: take a book off the list of recent books, as the reader does; the list stays open. */
+  async removeFromRecentBooks(title) {
+    if (!(await this.evaluate(() => document.querySelector('.home-books') !== null))) await this.clickButton('See all books');
+    await this.clickButton(`More about ${title}`, { within: '.home-books' });
+    await this.clickButton('Remove from Home', { within: '.home-books' });
+  }
+
   async openPlace(name) {
     const shown = { Contents: '#toc-panel.open', Vocabulary: '#vocab-panel.open', Text: '#text-sheet.open' }[name];
     const state = await this.evaluate(
@@ -676,7 +688,8 @@ export class Page {
         !window.__e2e.busy() &&
         (!document.querySelector('#toc-panel.open') ||
           [...document.querySelectorAll('#toc-panel .toc-link[aria-current="true"] .toc-name, #toc-panel .toc-entry.now .toc-name')].some((e) => e.textContent.trim() === n)),
-      { message: `${message} shown` },
+      // A long book on a slow computer takes longer than the usual wait.
+      { message: `${message} shown`, timeout: 15_000 },
       name,
     );
     if (await this.evaluate(() => document.querySelector('#toc-panel.open') !== null)) {
@@ -688,6 +701,8 @@ export class Page {
   /** Open the shelf from the book's name and go to the start page with its "Home" tile, keeping the book (DD7, R21 D). */
   async moreBooks() {
     if (!(await this.evaluate(() => document.querySelector('#shelf:not([hidden])') !== null))) {
+      // The house comes with the text of the book open at launch (cover.ts).
+      await this.waitFor(() => document.querySelector('#btn-shelf')?.checkVisibility({ checkVisibilityCSS: true }), { message: 'the house shown' });
       const name = await this.evaluate(() => window.__e2e.rect(document.querySelector('#btn-shelf')));
       await this.click(name.x, name.y);
     }

@@ -4,6 +4,7 @@
  * had 月 "the Moon", 1日 had 日 "the sun", 大江氏 "Mr Oe" had 氏 "a family, a clan", 速度法 had 法 "law, rule".
  * Where such a word has several uses, the one with the most words comes first.
  */
+import { surely } from '../sure-class';
 import type { Token } from '../tokenizer';
 
 const AFTER_NUMBER: Readonly<Record<string, string>> = {
@@ -257,16 +258,31 @@ const AT_THE_END: Readonly<Record<string, string>> = {
   高: 'amount',
 };
 
-/** What a word means as the last part of a longer one; undefined where it is not listed. */
-export const japaneseSuffixSense = (word: string): string | undefined => AT_THE_END[word];
+const ENDS_WITH_DIGIT = /\p{N}$/u;
+const ENDS_WITH_NUMBER = /[\p{N}一二三四五六七八九十百千万何数]$/u;
 
-const ENDS_WITH_NUMBER = /\p{N}$/u;
+/**
+ * What a word means as the last part of a longer one, after `before`; undefined where it is not listed. After a number
+ * in kanji it counts: the 軒 of 二軒 is "(counts houses)", not "eaves".
+ */
+export const japaneseSuffixSense = (word: string, before = ''): string | undefined =>
+  (ENDS_WITH_NUMBER.test(before) ? AFTER_NUMBER[word] : undefined) ?? AT_THE_END[word];
 
-/** Gives the words after a number, and those the analyser reads as the end of another, the sense they have there. */
-export function withSuffixSenses(tokens: Token[]): Token[] {
+/** The verbs that make a verb of the noun right before them: 記録する "to record", 記録できる, 記録いたします. */
+const MAKES_A_VERB: ReadonlySet<string> = new Set(['する', 'できる', '出来る', 'なさる', 'いたす', '致す']);
+
+/**
+ * Gives the words after a number, and those the analyser reads as the end of another, the sense they have there, and a
+ * noun that する makes a verb of the class of a verb: 記録された is "was recorded", not "a record".
+ */
+export function withSensesInPlace(tokens: Token[]): Token[] {
   tokens.forEach((token, i) => {
     if (!token.isWord || token.isGrammar) return;
-    const counted = ENDS_WITH_NUMBER.test(tokens[i - 1]?.text ?? '') ? AFTER_NUMBER[token.text] : undefined;
+    if (token.wordClass === 'Noun' && MAKES_A_VERB.has(tokens[i + 1]?.lemma ?? '')) {
+      token.wordClass = surely('verb');
+      return;
+    }
+    const counted = ENDS_WITH_DIGIT.test(tokens[i - 1]?.text ?? '') ? AFTER_NUMBER[token.text] : undefined;
     if (counted) {
       token.gloss = counted;
       token.wordClass = 'Counter';

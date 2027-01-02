@@ -27,11 +27,9 @@ nog niet	not yet
 nog nooit	never (yet), never before
 er zin in hebben	to feel like it
 het eens zijn met	to agree with
-het over hebben	to talk about (waar heb je het over? what are you talking about?)
 bezig zijn met	to be busy with, to be working on
 rekening houden met	to take into account
 de moeite waard	worth it, worthwhile
-aan de hand	going on (wat is er aan de hand? what is going on?)
 het lijkt erop dat	it seems that, it looks as if
 bestaan uit	to consist of
 in het kader van	as part of, within the framework of
@@ -115,7 +113,7 @@ zich terugtrekken	to withdraw, to retreat
 zich aanpassen	to adapt
 zich redden	to manage, to get by
 zich verloven	to get engaged
-zich verslapen	to oversleep
+zich verslapen	to wake up too late
 zich onthouden	to abstain, to refrain
 zich verontschuldigen	to apologise
 zich vestigen	to settle
@@ -125,9 +123,8 @@ zich aansluiten	to join
 zich verplaatsen	to move, to travel
 zich baseren	to base yourself on
 zich beperken	to limit yourself to, to be limited to
-zich houden	to keep to, to stick to; to pretend (zich doof houden: to pretend not to hear)
+zich houden	to keep (zich stil houden: to keep quiet); to pretend (zich doof houden: to pretend you cannot hear)
 zich verdiepen	to become absorbed in, to go deeply into
-poeh poeh	^ well, well; how grand (said to show that you are not impressed)
 honger hebben	to be hungry
 dorst hebben	to be thirsty
 haast hebben	to be in a hurry
@@ -168,7 +165,6 @@ afscheid nemen	to say goodbye
 afscheid nemen van	to say goodbye to
 deel nemen aan	to take part in
 plaats nemen	to sit down
-in beslag nemen	to take up (time, space); to seize
 een beslissing nemen	to make a decision
 een besluit nemen	to make a decision
 verliefd worden	to fall in love
@@ -177,7 +173,7 @@ boos worden	to get angry
 ziek worden	to fall ill
 al lang	for a long time already
 voor zover	as far as
-een aantal	a number of, several
+een aantal	a number of, some, several
 een stuk	a piece; a lot (een stuk beter: a lot better)
 een heleboel	a lot of
 elke keer	every time
@@ -195,7 +191,7 @@ met elkaar	with each other, together
 naar buiten	outside, out
 naar binnen	inside, in
 niet alleen	not only; not alone
-nog een keer	once more
+nog een keer	once more, again
 om die reden	for that reason
 onder leiding van	led by
 op dit moment	at the moment
@@ -244,3 +240,114 @@ zij het	^ albeit, although
 # Definitions that opened with a bracket, written plainly (27 Dec 2026).
 in dier voege	in that way
 van de grond komen	to take off, to become successful
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+te weten	^ to wit
+te weten komen	to find out
+op weg helpen	to help to get started, to give a helping hand
+voor de bijl gaan	to be beaten; to give in
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+tot aan	up to, until
+nog maar	only; only just
+nog eens	once again; another
+alleen maar	only, just
+niet eens	not even (hij kon niet eens lopen: he could not even walk); disagreeing (het niet eens zijn: to disagree)
+nog niet eens	not even
+wel eens	sometimes, ever
+uit elkaar	apart (uit elkaar gaan: to break up)
+bij elkaar	together
+door elkaar	mixed up, in a mess
+tot en met	up to and including
+al met al	all in all
+al sinds	ever since
+sterker nog	what is more, in fact
+ten minste	at least
+vandaag de dag	nowadays
+van alles	all sorts of things
+wat voor	what kind of
+wat een	what a
+heen en weer	back and forth
+hier en daar	here and there
+door en door	through and through
+naar boven	up, upstairs
+naar beneden	down, downstairs
+van buiten	from outside; by heart
+op slag	at once, instantly
+op het nippertje	only just, at the last moment
+om het even	all the same, no matter
+een en ander	a few things, all this
+des te meer	all the more
+of zo	or something like that
+raad van bestuur	board of directors
+halve finale	semi-final
+schone kunsten	fine arts
+beeldende kunst	visual arts
+middelbare school	secondary school
+mobiele telefoon	mobile phone
+openbaar vervoer	public transport
+rode draad	main theme, thread that runs through something
+stoffelijk overschot	mortal remains, body
+stand van zaken	state of affairs
+geheime dienst	secret service
+bebouwde kom	built-up area
+begane grond	ground floor
+lopende band	assembly line
+korte broek	shorts
+vrije wil	free will
+hof van beroep	court of appeal
+grote lijnen	main points, broad outline
+ongedaan maken	to undo
+laten vallen	to drop
+laten varen	to give up, to abandon
+gas geven	to accelerate
+zorgen maken	to worry
+doorn in het oog	thorn in your side
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+dan wel	^ or, or else
+een touw vastknopen aan	to make sense of
+goed bezig	well done, keep it up
+graag gedaan	^ you're welcome
+lekker belangrijk	who cares, it doesn't matter
+lekker puh	serves you right
+nota bene	take note
+nou nou	^ well, well
+ook alweer	again (hoe heet je ook alweer?: what is your name again?)
+op de schobberdebonk	at the expense of others, as a beggar
+petje af	^ well done, hats off
+poeh poeh	^ well, well (said when you are not impressed)
+schip ahoi	^ ship ahoy
+veel beterschap	get well soon
+wat dan nog	^ so what?
+wel thuis	^ get home safely
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+er was eens	once upon a time there was
+niet meer	no longer, not any more
+van de week	this week
+zorgen voor	to take care of, to look after; to make sure of
+naar verluidt	reportedly, it is said
+in beslag nemen	to take up (time or space); to seize
+in de eerste plaats	first of all, in the first place
+achter de rug	over, behind you
+op de been	on your feet, up and about
+om te beginnen	to begin with
+maar liefst	no less than
+het over hebben	to talk about (waar heb je het over?: what are you talking about?)
+to go	to take away (of food)
+uit de buurt	away, not nearby
+in kaart brengen	to map, to get a clear picture of
+aan de hand	going on (wat is er aan de hand?: what is going on?)
+in orde	all right, in order
+voor de boeg hebben	to have ahead of you
+van harte	from the heart; congratulations
+mijns inziens	in my opinion
+aan de lopende band	non-stop, all the time
+op eigen houtje	on your own, without asking
+het doen	to do it; to work (of a machine)
+zich bezig houden	to be busy with something, to spend your time on it
+zich staande houden	to keep going, to manage in a hard situation
+zich afzijdig houden	to stay out of it, to keep out of things
+zich schuil houden	to hide, to stay hidden
+zich koest houden	to keep calm, to keep quiet
+zijn schouders ophalen	to shrug your shoulders
+akkoord gaan met	to agree to
+akkoord gaan	to agree
+op de been krijgen	to get (people) together; to get somebody back on their feet

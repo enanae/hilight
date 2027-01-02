@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { parseFamilies, type RootsData } from '../src/families/families';
-import { verbParts } from '../src/families/verb-parts';
+import { verbParts, verbPartsText } from '../src/families/verb-parts';
 
 const fileOf = (language: string) => parseFamilies(gunzipSync(readFileSync(new URL(`../public/families/${language}.json.gz`, import.meta.url))).toString()) as RootsData;
 const ukrainian = fileOf('uk');
@@ -51,6 +51,11 @@ describe('what a finished verb is made of', () => {
     expect(verbParts(russian, 'залаять')).toBeNull();
     // To contain, not to boil.
     expect(verbParts(polish, 'zawrzeć')).toMatchObject({ verb: 'zawierać' });
+  });
+
+  it('can be said in plain text', () => {
+    expect(verbPartsText(verbParts(ukrainian, 'сховатися')!)).toBe('с- + ховати + -ся');
+    expect(verbPartsText(verbParts(ukrainian, 'взяти')!)).toBe('form of брати');
   });
 
   it('has only verbs that are not their own partner', () => {

@@ -1,4 +1,6 @@
-अंगारा हो जाना	for your face to redden from anger; to become upset, angry
+अंगारा हो जाना	to go red with anger
+अंतरिक्ष यात्री	astronaut
+अंतरिक्ष यान	spacecraft
 अंधेर नगरी चौपट राजा	a kangaroo court
 अक़्ल बड़ी या भैंस	brains matter more than strength
 अगली बार	next time
@@ -8,12 +10,14 @@
 अगले हफ्ते	next week
 अच्छी तरह	well, properly
 अच्छी तरह से	well, properly
+अध्ययन करना	to study
+अनुवाद करना	to translate
 अपने आप	by itself, automatically; on your own
 अपने आप को	yourself, himself, herself
 अब तक	so far, until now; ever
 अब भी	still, even now
 अब से	from now on; from now (अब से दो घंटे: two hours from now)
-अभी तक	so far, until now; (with नहीं) not yet
+अभी तक	so far, still; (with नहीं) not yet
 अभी भी	still
 अलग अलग	separately; apart
 अल्लाहो अकबर	Allahu akbar
@@ -21,29 +25,37 @@
 अहल ईमान	people of faith, O ye who believe (a Quranic instruction towards the Muslim believers)
 आखिरी बार	the last time
 आगे कुआँ पीछे खाई	between the devil and the deep blue sea (Literally, "A well ahead, a chasm behind")
+आचार संहिता	code of conduct
 आज कल	nowadays
 आज तक	until today, so far
 आज रात	tonight
 आज शाम	this evening
 आज सुबह	this morning
+आजीवन कारावास	life imprisonment
 आठों पहर	all day, for twenty-four hours
 आदमी हो या चूहा	are you a man or a mouse
+आधी रात	midnight, the middle of the night
 आप कैसे हैं	how are you
 आपका नाम क्या है	what is your name (formal)
 आपके लिए	for you
-आपस में	with one another, as one
+आपस में	with one another, among themselves
+आम आदमी	ordinary person, the common man
 आम तौर पर	usually; generally
 आम तौर से	usually; generally
 आमतौर पर	usually
 आयुष्मान भव	may you live long
+आराम करना	to rest
 आराम से	comfortably; easily
 आस पास	nearby, around
 आस-पास	nearby, around
 आसानी से	easily
 आस्तीन का साँप	a snake in the grass
 इंक़िलाब ज़िंदाबाद	long live the revolution
+इंतज़ार करना	to wait
 इंतजार करना	to wait (for)
-इस तरह	like this, in this way
+इकट्ठा करना	to collect
+इनकार करना	to refuse; to deny
+इस तरह	like this, in this way, this kind of
 इस तरह के	this kind of, such
 इस प्रकार	in this way, thus
 इस बार	this time
@@ -56,6 +68,7 @@
 इसके अलावा	besides this, in addition
 इसके बाद	after this, then
 इसके साथ	with this, along with this
+इसके साथ ही	at the same time, along with this
 इससे पहले	before this, before that
 इसी कारण	for this reason
 इसी तरह	in the same way, likewise
@@ -82,12 +95,14 @@
 और अधिक	more, even more
 और भी	even more; and also
 कंगाली में आटा गीला	when it rains, it pours
+कंधे उचकाना	to shrug your shoulders
 कई बार	many times, often
 कब तक	until when, how long
 कभी कभी	sometimes, from time to time
 कभी नहीं	never
-कभी भी	anytime
+कभी भी	ever, at any time; (with नहीं) never
 कभी-कभी	sometimes
+कम करना	to reduce
 कम से कम	at least
 कल रात	last night; tomorrow night
 कल सुबह	tomorrow morning; yesterday morning
@@ -101,8 +116,11 @@
 कितने बजे	what time, at what time
 कितने बजे हैं	what time is it?
 किस तरह	what kind of (किस तरह का संगीत: what kind of music); how, in what way
-किसी को	someone, anyone
+किसी को	someone, to someone; (with नहीं) nobody
 किसी तरह	somehow; some kind of (किसी तरह का मज़ाक: some kind of joke)
+किसी तरह का	some kind of, any kind of
+किसी तरह की	some kind of, any kind of
+किसी तरह के	some kind of, any kind of
 किसी भी	any
 की अपेक्षा	compared with, than; requirement, expectation
 की आदत करना	to make a habit of
@@ -114,8 +132,9 @@
 की जरूरत है	is needed (मुझे मदद की जरूरत है: I need help)
 की ज़रूरत है	is needed (मुझे मदद की ज़रूरत है: I need help)
 की तरफ	towards
+की तरफ से	from, on behalf of
 की तरफ़	in the direction of, toward
-की तरह	like; in the manner of
+की तरह	like, in the way of
 की तुलना में	compared to, than
 की बजाय	instead of
 की भाँति	like, similar to
@@ -136,7 +155,7 @@
 के अतिरिक्त	besides, in addition to; except
 के अनुरूप	in accordance with, corresponding with
 के अनुसार	according to
-के अलावा	besides, in addition to, aside from
+के अलावा	besides, apart from, except
 के आगे	in front of, ahead of
 के आधार पर	on the basis of, based on
 के आसपास	around, near
@@ -156,8 +175,8 @@
 के निकट	near, close to
 के नीचे	under, below
 के परे	beyond, removed from; away from
-के पार	across (from one side to another)
-के पास	to, near; used to say what someone has (उसके पास: he has, she has)
+के पार	across; beyond, over
+के पास	used to say what someone has (उसके पास: he has, she has); near, to
 के पीछे	behind
 के प्रति	towards (feelings or duty towards someone)
 के बग़ल में	near, about, around, next to (in the immediate neighbourhood of)
@@ -188,7 +207,7 @@
 के संग	together, with
 के संबंध में	regarding, about
 के समक्ष	in front of, before
-के समय	at the time of
+के समय	at the time of, during
 के समान	like, similar to
 के समीप	near
 के साथ	with
@@ -201,12 +220,12 @@
 कोई और	someone else, something else; another
 कोई नहीं	nobody, no one
 कोई बात नहीं	never mind, it does not matter, no problem
-कोई भी	any, anyone; with a negative: nobody
+कोई भी	anyone, any; (with नहीं) nobody, no
 कोशिश करना	to try
 कोशिश की	tried
 कौड़ी को तंग	steeped in poverty, destitute
-कौन सा	which
-कौन सी	which
+कौन सा	which, what
+कौन सी	which, what
 कौन से	which
 क्या बात है	amazing; good job
 क्या मतलब	what does it mean
@@ -215,7 +234,9 @@
 क्या हुआ	what happened
 क्या हो रहा है	what is happening, what is going on
 क्यों नहीं	why not
+खड़ा होना	to stand, to stand up
 खत्म करना	to end, to finish
+खत्म होना	to end, to run out
 खरी खोटी सुनाना	to tell someone off, to give someone a piece of your mind
 ख़ास तौर पर	especially, particularly
 ख़ुदा ना ख़ास्ता	^ God forbid
@@ -228,12 +249,20 @@
 खास तौर पर	especially
 खुद को	yourself, himself, herself
 खोदा पहाड़ निकली चुहिया	much ado about nothing
+गलती करना	to make a mistake
 गागर में सागर भरना	to express much in a few words
 गुड मॉर्निंग	^ good morning
-गूँगे का गुड़ खाना	to experience feelings inexpressible in words
+गूँगे का गुड़ खाना	to feel something you cannot put into words
+गृह मंत्रालय	home ministry, interior ministry
+गृह मंत्री	home minister, interior minister
 घी के दिए जलाना	extravagant celebrations; to express great joy or success
+चर्चा करना	to discuss
 चश्म-ए-बद दूर	^ Chashme Baddoor; "far be the evil eye"; knock on wood, touch wood
+चश्मदीद गवाह	eyewitness
+चुनाव क्षेत्र	constituency, voting district
 छोड़ देना	to leave, to give up; to let go
+जन्म लेना	to be born
+जन्म स्थान	birthplace
 जन्मदिन की बधाई	^ happy birthday!
 जन्मदिन की शुभकामनाएँ	^ happy birthday!
 जन्मदिन मुबारक हो	^ happy birthday!
@@ -245,10 +274,12 @@
 जल-थल एक होना	of land to be submerged under water; of a deluge to set in
 जले पर नमक छिड़कना	to rub salt in the wound
 जल्द से जल्द	as soon as possible
+जल्दी करना	to hurry
 जल्दी से	quickly
 जवाब देना	to answer, to reply
 जहाँ कहीं	wherever, whithersoever
 जागृत हो जाना	to wake up, to awaken; to arise
+जाने देना	to let somebody go
 जी नहीं	no
 जी हाँ	yes
 जुग जुग जियो	^ May you live long!
@@ -256,6 +287,7 @@
 जैसी करनी वैसी भरनी	as you sow, so shall you reap
 जैसे कि	such as, like
 जैसे को तैसा	tit for tat
+जैसे तैसे	somehow, with difficulty
 जैसे ही	as soon as
 जो कि	which, who (जो कि चार बजे है: which is at four)
 जो कुछ	whatever, everything that
@@ -265,17 +297,24 @@
 झट से	quickly, fast; soon
 टाइम क्या है	what time is it?
 टिक टिक	^ tick tock (the sound of a clock)
-ठीक से	properly
+ठीक करना	to repair, to put right
+ठीक से	properly, well
+ठीक होना	to be all right, to get well
 ढंग से	in a … way (शानदार ढंग से: splendidly); properly
 ढाक के तीन पात	same old story, same old same old
 तब तक	until then, by then
 तब से	since then
+तय करना	to decide, to settle
 तरह-तरह का	versatile, various, diverse, multifarious
 ताकि वे	so that they
+तैयार करना	to prepare
+तैयार होना	to be ready, to get ready
 तो क्या हुआ	so what, what does it matter
+थल सेना	army
 थाली का बैगन होना	to be fickle or easily influenced; to keep switching sides
 थोड़ी देर	a little while
-थोड़ी सी	a little, slightly
+थोड़ी सी	a little, some
+दंड संहिता	penal code
 दफ़ा हो जा	^ get lost, go away (rude)
 दम के दम	for a moment
 दम के दम का	momentary; fleeting
@@ -284,9 +323,12 @@
 दम बना रहे	^ may you live long (like as to give blessings to one below)
 दम भर	for a moment
 दम भर में	in the (space of) a moment
+दर्द होना	to hurt
+दस लाख	one million
+दिखाई देना	to be seen, to be visible
 दिन भर	all day, the whole day
 दिन में तारे देखना	to see stars; to be dazed after an unfortunate event
-दिल्ली चलो	^ "Go to Delhi", a slogan raised on occasion of a procession to Delhi.
+दिल्ली चलो	^ on to Delhi! (a cry of the fight for independence)
 दिवाली की शुभकामनाएँ	^ Happy Diwali!
 दीये तले अँधेरा	darkness lies under the lamp
 दुनिया भर में	all over the world
@@ -296,51 +338,84 @@
 दो नावों की सवारी	to try to pursue two conflicting paths at once; to be indecisive or duplicitous
 दो बार	twice
 दोपहर का खाना	lunch
+धन्यवाद देना	to thank
 धीरे धीरे	gradually; bit by bit
+धूम्रपान करना	to smoke
 धूम्रपान निषेध	no smoking
+धोखा देना	to deceive, to cheat
+ध्यान देना	to pay attention
 ध्यान में रखना	to keep in mind
+न के बराबर	next to nothing, hardly any
 न केवल	not only
 न तो	neither (न तो … और न ही: neither … nor)
 नंगे पाँव	barefoot
 नए वर्ष की शुभकामनाएँ	happy New Year
 नजर रखना	to keep an eye on
+नफरत करना	to hate
+नफ़रत करना	to hate
 नया साल	New Year
 नया साल मुबारक	Happy New Year
-नहीं तो	otherwise, if not
+नष्ट करना	to destroy
+नहीं तो	otherwise, or else
+निर्वाचन क्षेत्र	constituency, voting district
 निश्चित रूप से	certainly, definitely
-नौ दो ग्यारह होना	colloq. to slip quietly away; to take to your heels
+नुक्कड़ नाटक	street theatre
+नौ दो ग्यारह होना	to run away
 पचड़े में पड़ना	to get embroiled in a muddle, to get involved in a mess
+पढ़ाई करना	to study
 पता चलना	to find out, to come to know (मुझे पता चला: I found out)
 पता नहीं	do not know, who knows
 पता लगाना	to find out, to trace
 पता होना	to know (आपको पता होना चाहिए: you should know)
 पल्ले नहीं पड़ना	to not to understand something; to go over your head
+पसंद करना	to like
 पहली बार	for the first time, the first time
 पहले से	already
 पहले से ही	already
-पहले ही	already
+पहले ही	already; just, only (दो दिन पहले ही: only two days ago)
+पार करना	to cross
 पिछली बार	last time
 पिछले महीने	last month
 पिछले सप्ताह	last week
 पिछले साल	last year
 पिछले हफ्ते	last week
+पीछा करना	to follow, to chase
 पीठ पीछे	behind someone's back
+पूरा करना	to complete, to finish
 पूरा का पूरा	complete, entire, whole
 पूरी तरह	completely, fully
 पूरी तरह से	completely, fully
+पूर्ण बहुमत	absolute majority
+पैदा करना	to produce, to give rise to
+पैदा होना	to be born; to arise
+प्यार करना	to love
 प्यार में पड़ना	to fall in love
 प्यार हो जाना	to fall in love; to become besotted in love
+प्रति व्यक्ति	per person
 प्रथम दृष्ट्या	at first sight, prima facie
+प्रदान करना	to give, to provide
 प्रधान मंत्री	prime minister
+प्रबंध निदेशक	managing director
+प्रयोग करना	to use
+प्रवेश करना	to enter
 प्रवेश निषेध	no entry, do not enter
 प्रवेश वर्जित	no entry, do not enter
 प्राप्त करना	to get, to receive; to gain
+फ़ैसला करना	to decide
+फ़ोन करना	to phone
 फिर कभी	ever again, another time
 फिर भी	even then, still, in spite of that
 फिर से	again
-बंद करना	to close; to turn off; to stop
+फैसला करना	to decide
+फोन करना	to phone
+बंद करना	to stop; to close; to turn off
+बंद होना	to close; to stop
 बड़े पैमाने पर	on a large scale, widely
 बधाई हो	^ congratulations!
+बनाए रखना	to maintain, to keep up
+बरबाद करना	to ruin; to waste
+बर्ताव करना	to behave, to treat
+बर्बाद करना	to ruin; to waste
 बहुत कम	very little, very few
 बहुत कुछ	a lot, much
 बहुत ज्यादा	too much, very much
@@ -354,19 +429,28 @@
 बाप रे	^ dear me!
 बार बार	time and again, again and again
 बार-बार	again and again, repeatedly
+बारिश होना	to rain
 बाल बाँका न होना	not to be harmed in the slightest, to remain unscathed
 बाहर जाना	to go out
 बीच में आना	to intervene, interfere; to obstruct; to come in the middle
 भगवान की कृपा से	by the Grace of God (not necessarily in a religious context)
 भगवान न करे	^ God forbid
+भरोसा करना	to trust
 भाग लेना	to take part
 भूखे पेट	on an empty stomach
 भौ भौ	^ bow-wow, woof-woof; representing the sound of a dog barking
 मदद करना	to help
+मना करना	to forbid; to refuse
 मरता क्या न करता	desperate times call for desperate measures
+महसूस करना	to feel
 माता-पिता	parents
+माफ करना	to forgive (माफ कीजिए: excuse me, sorry)
+माफ़ करना	to forgive (माफ़ कीजिए: excuse me, sorry)
 माफ़ कीजिए	^ excuse me; (I am) sorry; forgive me (apology)
 मिच्छामि दुक्कड़म	Micchami Dukkadam; may all the evil that has been done by me be in vain
+मिलने आना	to come to see somebody
+मुख्य न्यायाधीश	chief justice
+मुख्य मंत्री	chief minister, head of a state government
 मुख्य रूप से	mainly
 मुझे पता नहीं	I don't know
 मुझे प्यास लगी है	I am thirsty
@@ -374,43 +458,72 @@
 मुझे माफ़ करो	I'm sorry (informal)
 मुझे माफ़ कीजिए	I'm sorry (formal)
 मुश्किल से	hardly, barely; with difficulty
+में से	of, out of, from among
 मेरे पास है	I have
 मेरे लिए	for me
 मेरे साथ	with me
 मेरे हिसाब से	in my opinion
+मेहनत करना	to work hard
+मौका देना	to give somebody a chance
 यहाँ तक कि	even
 यहां तक कि	even
 या तो	either (या तो … या: either … or)
 या फिर	or else, or
+यात्रा करना	to travel
+याद आना	to come to mind; to be missed
+याद करना	to remember; to learn by heart; to miss
 याद दिलाना	to remind
 याद रखना	to remember
 यूँ ही	simply; by chance
 यों ही	simply; by chance
+रक्षा करना	to protect, to defend
 रक्षाबंधन की शुभकामनाएँ	^ Happy Raksha Bandhan!
-राई का पहाड़ बनाना	to make a mountain out of a molehill
+रजत जयंती	silver jubilee, twenty-fifth anniversary
+रवाना होना	to set off, to leave
+रह जाना	to be left; to remain
+राई का पहाड़ बनाना	to make a big fuss about something small
 राखी की शुभकामनाएँ	^ Happy Rakhi! (an interjection commonly used on the festival of Rakhi to greet each other)
 राखी मुबारक	^ Happy Rakhi! (an interjection commonly used on the festival of Rakhi to greet each other)
+राज करना	to rule
+राज्य मंत्री	junior minister
 रात का खाना	dinner
 रात भर	all night
 रान में ज़ोर होना	to be masculine, to have an abundance of virility
 राम जाने	I don't know; God knows
+रेल गाड़ी	train
 रेलवे स्टेशन	railway station
 रोटी-दाल से ख़ुश	having enough to live on
+लगता है कि	it seems that
+लागू करना	to put into effect, to apply
 लाल सलाम	^ hello! greetings!
 वन्दे मातरम्	Vande Mataram; the motto of India, meaning "I praise thee
 वसुधैव कुटुम्बकम्	Vasudhaiva Kutumbakam (a phrase from the Maha Upanishad, meaning "the world is a family")
 वस्तु रूप में	in-kind
+वादा करना	to promise
+वायु सेना	air force
 वालेकुम अस्सलाम	^ "And upon you be peace"; reply to सलाम अलैकुम (salām alaikum, “salaam alaikum”)
-वास्तव में	really, in reality; actually, in actuality; in fact
+वास्तव में	really, in fact
+विकसित करना	to develop
+विचार करना	to think over, to consider
+वित्त वर्ष	financial year
+विदेश मंत्रालय	foreign ministry
+विदेश मंत्री	foreign minister
 विशेष रूप से	especially
+विश्वास करना	to believe, to trust
 वैसे भी	anyway, nevertheless
+शपथ ग्रहण	taking an oath of office
 शब बख़ैर	good night
+शादी करना	to marry, to get married
 शुभ क्रिस्मस	merry Christmas
 शुभ रात्रि	^ good night
 शुभ संध्या	^ good evening
 शुरू करना	to start, to begin
 शुरू होना	to start, to begin (फ़िल्म शुरू हुई: the film began)
+शेयर बाज़ार	stock market
+शेयर बाजार	stock market
+संयुक्त राष्ट्र	United Nations
 सच में	really, truly
+सड़क दुर्घटना	road accident
 सत श्री अकाल	^ hello; goodbye, farewell
 सत्यमेव जयते	Satyameva Jayate; national motto of India, meaning "truth alone triumphs"
 सब कुछ	everything
@@ -421,22 +534,37 @@
 सबसे पहले	first of all, first
 सबसे बड़ा	the biggest
 समय क्या है	what time is it (what is the time of day?)
-सलाम अलैकुम	^ salaam alaikum (Muslim greeting)
+समाप्त करना	to end, to finish
+समुद्र तल	sea level; seabed
+सलाम अलैकुम	^ peace be upon you (a Muslim greeting)
 सहीफ़ा ख़्वाँ	Reader of Quran; A man of Qirat
 साँच को आँच नहीं	truth fears no trial
-सांच को आंच नहीं	The truth cannot be hidden forever.
-साथ में	together
+साँस लेना	to breathe
+सांच को आंच नहीं	the truth has nothing to fear
+सांस लेना	to breathe
+साथ में	with it, along with; together
 साथ ही	also, as well as
 साफ करना	to clean
+साफ़ करना	to clean
+साबित करना	to prove
 साम दाम दंड़ भेद	Negotiation, bribery, threats, and division—the four classical techniques for manipulation
 सामना करना	to face
+सीमा शुल्क	customs duty
+सुनाई देना	to be heard
 सुमड़ी में लेना	to steal
+सूचना प्रौद्योगिकी	information technology
 से परे	beyond
 से पहले	before
+सैर करना	to go for a walk, to take a trip
 सोलह आने सच	absolutely; completely correct
 सोशल मीडिया	social media
+स्पष्ट करना	to make clear, to explain
 स्पष्ट रूप से	clearly
+स्वर्ण जयंती	golden jubilee, fiftieth anniversary
+स्वीकार करना	to accept, to admit
+हड़ताल करना	to go on strike
 हम असर	contemporary, concurrent
+हमला करना	to attack
 हमेशा के लिए	forever
 हर कहीं	everywhere
 हर कोई	everyone (in general); people
@@ -445,19 +573,24 @@
 हर बार	every time
 हर रोज़	every day
 हर साल	every year
-हर हर महादेव	"Hail Shiva, the Destroyer": an invocation towards Shiva, the god of destruction and time.
+हर हर महादेव	praise to Shiva!
 हरि बोल	^ interjection usually used during prayers, time of distress
 हरि ॐ	^ Hari Om; Hindu mantra; phrase used as a greeting
-हल्के से लेना	to take sneakily; to steal
+हल्के से लेना	to take lightly, without being serious about it
+हवाई अड्डा	airport
+हवाई अड्डे	airports; airport (हवाई अड्डे पर: at the airport)
+हवाई जहाज	aeroplane
+हवाई जहाज़	aeroplane
 हाँ में हाँ मिलाना	to feign agreement or concurrence with someone
 हाथ में होना	in the control of
 हाथों हाथ	from hand to hand; in no time
 हाय रब्बा	^ oh my Lord!
 हाल ही के	recent (हाल ही के महीनों में: in recent months)
 हाल ही में	recently
+हासिल करना	to get, to achieve
 हिंदी की चिंदी करना	to find fault with every little thing
-हिंदी की चिंदी निकालना	To explain a very obvious fact; to nitpick.
+हिंदी की चिंदी निकालना	to find fault with every small thing
 हिस्सा लेना	to take part
-हो जाना	to become; to occur, be done
+हो जाना	to become; to be done; to happen
 हो सकता है	can be, may be; maybe, it may be that
 होली की शुभकामनाएँ	^ Happy Holi! (an interjection commonly used on the festival of Holi to greet each other)

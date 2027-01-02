@@ -90,9 +90,19 @@ export const ITALIAN = describeReading({
         'in serie': wordSet('a b c d'),
         // "sul posto di lavoro": at work.
         'sul posto': wordSet('di del'),
+        // "di mezzo punto": of half a point; "per forza di legge": by force of law; "del genere umano": of mankind.
+        'di mezzo': wordSet('punto gruppo milione miliardo secolo chilometro metro litro chilo grado'),
+        'per forza': wordSet('di'),
+        'del genere': wordSet('umano'),
+        // "la via da seguire": the way to follow.
+        'via da': wordSet('seguire percorrere'),
       },
-      // "ha ammesso che": admitted that.
-      notAfter: { 'ammesso che': wordSet('ho hai ha abbiamo avete hanno avevo avevi aveva avevamo avevano avere avendo avrebbe avrebbero') },
+      notAfter: {
+        // "ha ammesso che": admitted that.
+        'ammesso che': wordSet('ho hai ha abbiamo avete hanno avevo avevi aveva avevamo avevano avere avendo avrebbe avrebbero'),
+        // "problemi di cuore": heart trouble.
+        'di cuore': wordSet('problemi problema malato malata malati malattia malattie attacco attacchi'),
+      },
     },
   },
   wordPage: {
@@ -101,5 +111,6 @@ export const ITALIAN = describeReading({
   },
   practice: {
     infinitiveAsNoun: 'yes',
+    startsThatChangeWordBefore: [/^[aàeèéiìoòuù]/iu, /^(?:s[^aàeèéiìoòuù]|z|gn|ps|pn|x|y)/iu],
   },
 });

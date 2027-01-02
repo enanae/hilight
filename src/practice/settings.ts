@@ -59,7 +59,7 @@ export function pickSize(size: PracticeSize, now = Date.now()): void {
 const AWAY_MS = TIME_AWAY_MS;
 
 /**
- * The size Words due today starts on (back-after-a-break round, 9 Dec, 102 simulated readers, study 1A: best average
+ * The size the words to practise today start on (back-after-a-break round, 9 Dec, 102 simulated readers, study 1A: best average
  * rank, no reader put it last): after time away, when the longest-waiting due word fell due two weeks ago or more, a
  * first round of 5, not the stored size ("Start with 350 words. Right. Not today.", R22 graham-4). Nothing else changes
  * on screen. A size the reader picks after the words fell due is theirs again, and so is the stored size once nothing

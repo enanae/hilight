@@ -34,7 +34,7 @@ const option = (name: string, otherwise: number) => {
 
 /** The language's dictionary forms of a printed word, from its tables on disk. */
 function formTable(language: string): (word: string) => readonly string[] {
-  const index = JSON.parse(readFileSync('public/forms/index.json', 'utf8')) as { languages: Record<string, { files: { path: string }[] }> };
+  const index = JSON.parse(readFileSync('public/forms/tables.json', 'utf8')) as { languages: Record<string, { files: { path: string }[] }> };
   const tables = (index.languages[language]?.files ?? []).map((file) => parseFormTable(gunzipSync(readFileSync(`public/forms/${file.path}`)).toString('utf8')));
   let usual: ReadonlyMap<string, string> = new Map();
   try {

@@ -63,19 +63,19 @@ async function theDownloadAnswersEachPress(ctx, size) {
   page.holdRequests('hilight-voices');
   page.answerOutside((request) => (request.url.includes('hilight-voices') ? UNREACHABLE : null));
   await page.clickButton('Listen', { within: '.hl-popup' });
-  await page.waitFor(() => /This device has no Spanish voice/.test(document.querySelector('.action-toast')?.textContent ?? ''), { message: 'the offer of a voice' });
+  await page.waitFor(() => /There is no Spanish voice on this device/.test(document.querySelector('.action-toast')?.textContent ?? ''), { message: 'the offer of a voice' });
   const waited = await page.evaluate(() => window.__messageAt - window.__pressedAt);
   // It waited a second with nothing pressed, as a message that comes up on its own does (unasked.ts).
   assert.ok(waited < 900, `the offer came ${Math.round(waited)} ms after the press`);
 
   await page.clickButton('Download', { within: '.action-toast' });
   assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the word, with its Listen, stays open');
-  await page.waitFor(() => /Downloading the Piper Spanish voice \(0%\)/.test(document.querySelector('.action-toast')?.textContent ?? ''), { timeout: 800, message: 'the download shown at once' });
+  await page.waitFor(() => /Downloading the Supertonic Spanish voice \(0%\)/.test(document.querySelector('.action-toast')?.textContent ?? ''), { timeout: 800, message: 'the download shown at once' });
 
   // Listen pressed again meanwhile: the download goes on, and is not offered a second time.
   await page.clickButton('Listen', { within: '.hl-popup' });
   await page.settled({ atLeast: 300 });
-  assert.match(await message(page), /Downloading the Piper Spanish voice/);
+  assert.match(await message(page), /Downloading the Supertonic Spanish voice/);
 
   await page.clickButton('Stop', { within: '.action-toast' });
   await page.waitFor(() => document.querySelector('.action-toast') === null, { message: 'the download stopped' });

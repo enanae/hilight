@@ -45,7 +45,11 @@ export function isForeignBlock(text: string, language: string): boolean {
   // A book in Latin letters: a block with letters and none of them Latin is in another script, so another language
   // (red team 21 Dec, F4: a Chinese, Arabic or Korean chapter of a book labelled English was sorted and marked as English).
   if (code !== '' && !LATIN_LETTER.test(text) && LETTER.test(text)) return true;
-  if (code === 'en') return false;
+  return code !== 'en' && readsAsEnglish(text);
+}
+
+/** Whether a text reads as English: by its little words, which are told from four words on, or as Project Gutenberg's own. */
+export function readsAsEnglish(text: string): boolean {
   // Project Gutenberg's own lines around a book (its title line, "*** START OF THE PROJECT GUTENBERG EBOOK …",
   // "Other information and formats: www.gutenberg.org…") are always English, but have too few little words to tell.
   // A long block naming Gutenberg is one of them (its licence) only if it reads as English at all: otherwise it is the

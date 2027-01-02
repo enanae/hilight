@@ -5,7 +5,9 @@
  */
 import { signal } from '@preact/signals';
 import type { DownloadBytes } from '../downloads/file-store';
-import { readyVoice, stopVoiceDownload } from '../voice/built-in-voice';
+import { readyVoice, stopVoiceDownload, voiceInUse } from '../voice/built-in-voice';
+import { deviceSaysOffline } from '../dictionary/network';
+import { keptSetting } from '../kept-setting';
 import { voiceName } from '../voice/voice-table';
 import { actionToast, languageName, showAnswer } from './state';
 
@@ -15,8 +17,13 @@ export const voiceDownload = signal<{ lang: string; fraction: number } | null>(n
 /** "the Supertonic Korean voice". */
 export const voiceNameOf = (lang: string): string => voiceName(lang, languageName(lang)) ?? `the ${languageName(lang)} voice`;
 
+/** The name of the voice that reads the language now: Piper, for a reader who has not downloaded a newer one. */
+export const nameOfVoiceInUse = (lang: string): string => voiceName(lang, languageName(lang), voiceInUse(lang)) ?? voiceNameOf(lang);
+
 /** "The Supertonic Korean voice", to begin a sentence. */
-export const voiceNameFirst = (lang: string): string => voiceNameOf(lang).replace(/^t/, 'T');
+export const voiceNameFirst = (lang: string): string => atStart(voiceNameOf(lang));
+
+export const atStart = (name: string): string => name.replace(/^t/, 'T');
 
 const OFFER = 'voice-offer';
 
@@ -33,13 +40,43 @@ export interface VoiceOffer {
 export function offerVoice({ lang, mb, deviceHasVoice, accepted, declined }: VoiceOffer): void {
   actionToast.value = {
     id: `${OFFER}-${lang}`,
-    message: deviceHasVoice ? `To use ${voiceNameOf(lang)}, download it once.` : `This device has no ${languageName(lang)} voice. You can download ${voiceNameOf(lang)}.`,
+    message: deviceHasVoice ? `To use ${voiceNameOf(lang)}, download it once.` : `There is no ${languageName(lang)} voice on this device. You can download ${voiceNameOf(lang)}.`,
     detail: `${mb} MB. It stays on this device and works offline.`,
     label: 'Download',
     answers: true,
     run: accepted,
     dismissed: declined,
   };
+}
+
+/** The languages whose earlier voice the reader chose to keep, kept on this device: they are not asked about the newer one again. */
+const KEPT_VOICES_KEY = 'hilight-kept-voices';
+const keptVoices = keptSetting<string[]>(KEPT_VOICES_KEY, { read: (stored) => (stored ?? '').split(',').filter(Boolean), write: (langs) => langs.join(','), first: '' });
+/** Languages whose newer voice was offered in this visit, whatever the reader did with the message. */
+const offeredNewer = new Set<string>();
+
+/**
+ * Offer the language's newer voice to a reader whose earlier one goes on reading: at most once a visit, never again after
+ * a no, and not offline, where it could not be downloaded.
+ */
+export function offerNewerVoice({ lang, mb, accepted }: Pick<VoiceOffer, 'lang' | 'mb' | 'accepted'>): void {
+  if (offeredNewer.has(lang) || keptVoices.value.includes(lang) || deviceSaysOffline()) return;
+  offeredNewer.add(lang);
+  actionToast.value = {
+    id: `${OFFER}-${lang}`,
+    message: `${voiceNameFirst(lang)} is easier to understand than ${nameOfVoiceInUse(lang)} you have now.`,
+    detail: `${mb} MB. It stays on this device and works offline.`,
+    label: 'Download',
+    answers: true,
+    run: accepted,
+    dismissed: () => (keptVoices.value = [...keptVoices.value, lang]),
+  };
+}
+
+/** The reader chose the downloaded voice in Settings: the newer one may be offered again. */
+export function offerNewerVoiceAgain(lang: string): void {
+  offeredNewer.delete(lang);
+  if (keptVoices.value.includes(lang)) keptVoices.value = keptVoices.value.filter((kept) => kept !== lang);
 }
 
 /** The question no longer applies: a word is being read aloud without the download. */

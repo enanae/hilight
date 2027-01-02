@@ -24,7 +24,7 @@ export class SharedPieces {
 
   /** The same places, each pointing to the one kept copy of its entry. */
   share(placed: readonly Placed[]): Placed[] {
-    return placed.map(({ start, end, piece }) => ({ start, end, piece: this.entryOf(piece) }));
+    return placed.map(({ piece, whole, ...place }) => ({ ...place, piece: this.entryOf(piece), ...(whole && { whole: this.entryOf(whole) }) }));
   }
 
   /**

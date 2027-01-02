@@ -22,9 +22,12 @@ export function useSoughtWord(
 ) {
   // A phrase opened from the list (VT9): its id, shown in the same sheet as a word.
   const [openPhraseId, setOpenPhraseId] = useState<string | null>(null);
-  // On opening, and when the book or language changes while open: clear the search, close any word, and go to the
-  // word looked at last, with no word panel open (VT7).
-  useEffect(() => {
+  /**
+   * On opening, and when the book or language changes while open: clear the search, close any word, and go to the word
+   * looked at last, with no word panel open (VT7). Run before the first picture (use-list-scroll.ts): a picture
+   * later, the list was seen at its top and then somewhere else (30 Dec 2026).
+   */
+  const beginAtLastWord = () => {
     if (!open) return;
     setSearch('');
     // Going back to where the reader left the list keeps the rows that were shown then.
@@ -41,7 +44,7 @@ export function useSoughtWord(
     // Only a saved word: one never marked sits behind the Unknown filter, so the list opens at its top (R19 Q2).
     const last = lastLooked.peek();
     setGoingTo(last?.language === lang && !neverMarked(lang, last.word) ? last.word : null);
-  }, [open, book, lang]);
+  };
   // A word pointed at in the book (story W5): the word list, cleared of a search that would hide it, finds its row.
   const seek = vocabularySeek.value;
   const [shownPhrase, setShownPhrase] = useState<string | null>(null);
@@ -123,9 +126,13 @@ export function useSoughtWord(
     setFilter('all');
   }, [book, lang]);
 
+  // A page asked for and not drawn yet: a word's or a phrase's, from wherever it was pressed.
+  const pageComing = open && seek !== null && seek.page === true && seek.language === lang && sought.current !== seek;
   // A word's page opened from the word panel (the seek about to be acted on, or acted on and not yet left) covers the
   // list: the list is not worked out until the reader goes back to it, so the page comes up without waiting for it
   // (Open in Vocabulary, frame by frame, 10 Dec: the list took most of the press's first frame).
-  const cardPageComing = open && seek !== null && seek.page === true && seek.fromCard === true && seek.language === lang && sought.current !== seek;
-  return { openPhraseId, setOpenPhraseId, shownPhrase, setShownPhrase, unsavedPhrase, openedFromCard, phraseFromBook, closePhrasePage, cardPageComing };
+  const cardPageComing = pageComing && seek.fromCard === true;
+  // A word's or a phrase's page is what the panel shows, over the list or beside it.
+  const pageAsked = entries.length > 0 || openPhraseId !== null;
+  return { beginAtLastWord, openPhraseId, pageAsked, setOpenPhraseId, shownPhrase, setShownPhrase, unsavedPhrase, openedFromCard, phraseFromBook, closePhrasePage, pageComing, cardPageComing };
 }

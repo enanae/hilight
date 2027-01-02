@@ -38,8 +38,8 @@ export async function siteText(path: string, fetchFile: FetchFile = fromSite): P
 export interface OnceEach<T> {
   /** What is made for this key, made once; null when it could not be, and tried again the next time. */
   load(key: string, fetchFile?: FetchFile): Promise<T | null>;
-  /** What was made for this key, once it is there; null before that, and where it could not be made. */
-  made(key: string): T | null;
+  /** What was made for this key, or null while it has not been: for what is drawn at once and cannot wait. */
+  held(key: string): T | null;
   /** Make it again the next time. */
   forget(key: string): void;
 }
@@ -47,7 +47,7 @@ export interface OnceEach<T> {
 /** Have `make` run once for each key, such as a language, for as long as it gives something. */
 export function onceEach<T>(make: (key: string, fetchFile?: FetchFile) => Promise<T | null>): OnceEach<T> {
   const made = new Map<string, Promise<T | null>>();
-  const ready = new Map<string, T>();
+  const held = new Map<string, T>();
   const load = (key: string, fetchFile?: FetchFile): Promise<T | null> => {
     const before = made.get(key);
     if (before) return before;
@@ -56,7 +56,7 @@ export function onceEach<T>(make: (key: string, fetchFile?: FetchFile) => Promis
       .then((result) => {
         if (made.get(key) !== making) return result;
         if (result === null) made.delete(key);
-        else ready.set(key, result);
+        else held.set(key, result);
         return result;
       });
     made.set(key, making);
@@ -64,9 +64,9 @@ export function onceEach<T>(make: (key: string, fetchFile?: FetchFile) => Promis
   };
   const forget = (key: string): void => {
     made.delete(key);
-    ready.delete(key);
+    held.delete(key);
   };
-  return { load, made: (key) => ready.get(key) ?? null, forget };
+  return { load, held: (key) => held.get(key) ?? null, forget };
 }
 
 /** A list of the site for each key: its file, and how its text is read. */

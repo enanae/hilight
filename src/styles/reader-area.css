@@ -70,6 +70,20 @@
   padding-right: var(--hl-card-room-right, 0px);
 }
 
+/* Lies over a line that is about to go under the top bar, in the page's colour, so that the line gets paler and is gone
+   before it is cut (pale-lines.ts). */
+.pale-line {
+  position: absolute;
+  inset-inline: 0;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Only once the page stands still does it change by itself. */
+.pale-line.still {
+  transition: opacity var(--dur-fast) linear;
+}
+
 /* Vertical text: the columns end short of the screen's edges, not cut off at them. */
 .epub-scroller[data-writing='vertical-rl'] {
   left: 32px;

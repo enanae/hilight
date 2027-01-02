@@ -187,3 +187,18 @@ pandangan	Noun	sight, view; opinion
 kurasa	Verb	I think, I feel
 selamat	Interjection	good, happy (in greetings: selamat tidur, good night)
 selamat	Adjective	safe
+akankah	Adverb	will, in a question (akankah dia datang?: will he or she come?)
+nyonya	Noun	Mrs, madam
+mantan	Adjective	former, ex- (mantan presiden: former president)
+olehnya	Pronoun	by him, by her, by it
+topeng	Noun	mask
+menjadi	Verb	to become, to be
+kembali	Adverb	back, again
+kembali	Verb	to come back, to return
+apapun	Pronoun	anything, whatever; any
+benar-benar	Adverb	really, truly
+pasti	Adverb	certainly, must
+padamu	Preposition	to you, on you
+laki-laki	Noun	man, boy; male
+dirinya	Pronoun	himself, herself, itself
+milenial	Noun	millennial, a person born between about 1981 and 1996

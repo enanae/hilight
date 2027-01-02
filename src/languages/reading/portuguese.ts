@@ -60,8 +60,15 @@ export const PORTUGUESE = describeReading({
         'na época': wordSet('passada anterior seguinte atual actual de do da dos das em'),
         // "de cabeça baixa": with your head bowed, not from memory.
         'de cabeça': wordSet('baixa erguida alta quente fria cheia'),
+        // "rematou de pé esquerdo": shot with the left foot.
+        'de pé': wordSet('esquerdo direito'),
       },
       notAfter: {
+        // "dor de cabeça": a headache.
+        'de cabeça': wordSet('dor dores'),
+        // "acho bem que": I think it right that, "ainda bem que" it is good that; "de princípio a fim": from start to finish.
+        'bem que': wordSet('ainda acho achas acha achamos acham'),
+        'a fim': wordSet('princípio início'),
         // "foi assim que": that was how.
         'assim que': wordSet('é foi era será seria fora fosse for sido ser'),
         // "afirma agora que": now says that.

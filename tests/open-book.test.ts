@@ -451,7 +451,7 @@ describe('the reader’s place', () => {
     await reader.goTo({ sectionIndex: 3, fragment: null });
     saveReadingPosition();
     expect(placeIn('Cuentos')).toMatchObject({ sectionIndex: 1, scrollFraction: 0.5 });
-    expect(saveBookPosition).toHaveBeenLastCalledWith(1, 0.5, 0.3, null, undefined, key('Cuentos'));
+    expect(saveBookPosition).toHaveBeenLastCalledWith(expect.objectContaining({ sectionIndex: 1, scrollFraction: 0.5, progress: 0.3, bookId: key('Cuentos') }));
   });
 
   it('after a jump chosen in Contents opens again where the reader went, with how much is read as it was', async () => {
@@ -461,8 +461,7 @@ describe('the reader’s place', () => {
     await reader.goTo({ sectionIndex: 3, fragment: null });
     saveReadingPosition();
     expect(placeIn('Cuentos')).toMatchObject({ sectionIndex: 3, left });
-    const [section, , progress] = vi.mocked(saveBookPosition).mock.lastCall!;
-    expect([section, progress]).toEqual([3, 0.3]);
+    expect(vi.mocked(saveBookPosition).mock.lastCall![0]).toMatchObject({ sectionIndex: 3, progress: 0.3 });
     // Closed and opened again, the place left is still theirs, with the way back.
     closeBook();
     keptPlace.value = null;

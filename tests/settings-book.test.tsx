@@ -5,7 +5,8 @@ import { OpeningPage } from '../src/app/components/settings/OpeningPage';
 import { gestureScheme } from '../src/app/gesture-scheme';
 import { clickChangesLevel } from '../src/app/level-ring';
 import { requestSettingsPlace, takeSettingsPlace, turnedTab } from '../src/app/settings-book';
-import { chooseBookLanguage, defaultBookLanguage, language } from '../src/app/state';
+import { chooseBookLanguage } from '../src/app/choose-book-language';
+import { defaultBookLanguage, language } from '../src/app/state';
 import { USE_RECORD_KEY, useRecordVersion } from '../src/app/use-record';
 
 afterEach(() => {
@@ -208,9 +209,9 @@ describe('what the pages say after the simulated readers (S10)', () => {
     const { chosenStartSteps } = await import('../src/practice/settings');
     requestSettingsPlace({ page: 'practice' });
     render(<SettingsBook />);
-    const learning = within(dialog()).getByRole('group', { name: 'In practice, Learning words start at' });
-    expect(within(learning).getByRole('button', { name: 'Recognise' }).getAttribute('aria-pressed')).toBe('true');
-    await act(() => void fireEvent.click(within(learning).getByRole('button', { name: 'Left out' })));
+    const learning = within(dialog()).getByRole('group', { name: 'Learning words start with' });
+    expect(within(learning).getByRole('button', { name: 'Picking the definition' }).getAttribute('aria-pressed')).toBe('true');
+    await act(() => void fireEvent.click(within(learning).getByRole('button', { name: 'Not in Practice' })));
     expect(chosenStartSteps.value).toEqual({ '1': 'off' });
     chosenStartSteps.value = {};
   });

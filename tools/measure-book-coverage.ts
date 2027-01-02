@@ -21,7 +21,7 @@ import type { FormsManifest } from '../src/forms/download';
 const LANGUAGE = 'nb';
 const [bmFile, nnFile, listArg] = process.argv.slice(2);
 const read = (path: string) => new Uint8Array(readFileSync(path));
-const manifest = JSON.parse(strFromU8(read('public/forms/index.json'))) as FormsManifest;
+const manifest = JSON.parse(strFromU8(read('public/forms/tables.json'))) as FormsManifest;
 const usual = parseUsualForms(readFileSync(`src/forms/usual/${LANGUAGE}.txt`, 'utf8'));
 setFormTable(LANGUAGE, tableInUse(joinTables(manifest.languages[LANGUAGE]!.files.map((f) => parseFormTable(strFromU8(gunzipSync(read(`public/forms/${f.path}`)))))), LANGUAGE, usual));
 const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: registryTables, readings: { read: () => new Map(), write: () => {} } as never });

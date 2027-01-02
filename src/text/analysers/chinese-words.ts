@@ -20,7 +20,7 @@
 import { onceEach, siteText, type FetchFile } from '../../downloads/site-lists';
 import { bestSplit, parseWordCounts, type WordCounts } from '../best-split';
 import { toSimplified } from '../simplified';
-import { commonCharacters, namesAmong } from './chinese-names';
+import { commonCharacters, dotsBeside, namesAmong, namesBesideDots } from './chinese-names';
 import { keptApart } from './chinese-apart';
 import { place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
@@ -174,10 +174,12 @@ function splitRun(text: string, run: readonly Placed[], tokenizer: LinderaTokeni
   return withNames(text, out, tokenizer);
 }
 
-/** The pieces of a run with each name written in single characters made one piece (chinese-names.ts). */
+/** The pieces of a run with each name written in single characters, or beside the dot of a foreign name, made one piece (chinese-names.ts). */
 function withNames(text: string, pieces: Placed[], tokenizer: LinderaTokenizer): Placed[] {
-  const single = pieces.map((item) => (item.end - item.start === 1 ? keyOf(text.slice(item.start, item.end)) : null));
-  const found = namesAmong(single, common);
+  const keys = pieces.map((item) => keyOf(text.slice(item.start, item.end)));
+  const besideDots = namesBesideDots(keys, dotsBeside(text, pieces[0]!.start, pieces.at(-1)!.end));
+  const single = keys.map((key, i) => (key.length === 1 && !besideDots.some(([from, to]) => from <= i && i < to) ? key : null));
+  const found = [...besideDots, ...namesAmong(single, common)].sort((a, b) => a[0] - b[0]);
   if (found.length === 0) return pieces;
   const out: Placed[] = [];
   let next = 0;
@@ -185,7 +187,7 @@ function withNames(text: string, pieces: Placed[], tokenizer: LinderaTokenizer):
     out.push(...pieces.slice(next, from));
     const name = { start: pieces[from]!.start, end: pieces[to - 1]!.end };
     const word = text.slice(name.start, name.end);
-    out.push({ ...name, piece: namePiece(word, readPieces(tokenizer, word)) });
+    out.push({ ...name, piece: namePiece(word, readPieces(tokenizer, word), besideDots.some(([start]) => start === from)) });
     next = to;
   }
   out.push(...pieces.slice(next));
@@ -206,6 +208,12 @@ function placedAs(word: string, at: { start: number; end: number }, run: readonl
   return place(word, pieces).map((item) => ({ ...item, start: item.start + at.start, end: item.end + at.start }));
 }
 
+/** The dictionary's entry for a word as printed, or null when it has none for the whole of it. */
+export function entryOf(word: string, tokenizer: LinderaTokenizer): LinderaPiece | null {
+  const [only, more] = placedAs(word, { start: 0, end: word.length }, [], tokenizer);
+  return only && !more && !only.piece.is_unknown ? only.piece : null;
+}
+
 /** A word lindera's dictionary lacks, as one piece with its entry from the current CC-CEDICT (see above); null when there is none. */
 function newWordPiece(word: string): LinderaPiece | null {
   const entry = newEntries.get(keyOf(word));
@@ -214,16 +222,20 @@ function newWordPiece(word: string): LinderaPiece | null {
   return { surface: word, details, byte_start: 0, byte_end: new TextEncoder().encode(word).length, is_unknown: false };
 }
 
-/** A name as one piece, read as its characters are; it has no definition of its own. */
-function namePiece(word: string, pieces: readonly LinderaPiece[]): LinderaPiece {
+/** A name as one piece, read as its characters are; it has no definition of its own. `besideDot`: a part of a foreign name with a dot. */
+function namePiece(word: string, pieces: readonly LinderaPiece[], besideDot = false): LinderaPiece {
   const reading = pieces.map((piece) => piece.details[4] ?? '*');
-  const details = ['*', '*', '*', '*', reading.includes('*') ? '*' : reading.join(' '), word, keyOf(word)];
+  const details = [besideDot ? BESIDE_DOT : '*', '*', '*', '*', reading.includes('*') ? '*' : reading.join(' '), word, keyOf(word)];
   return { surface: word, details, byte_start: 0, byte_end: new TextEncoder().encode(word).length, is_unknown: false };
 }
 
 /** Whether a piece is a name kept whole (namePiece): it has no senses column, which every dictionary entry has. */
 export const isKeptName = (piece: LinderaPiece): boolean => !piece.is_unknown && piece.details.length === NAME_FIELDS;
 const NAME_FIELDS = 7;
+const BESIDE_DOT = 'beside a dot';
+
+/** Whether a kept name was found beside the dot of a foreign name. */
+export const isBesideDot = (piece: LinderaPiece): boolean => piece.details[0] === BESIDE_DOT;
 
 /**
  * Whether a dictionary entry is a name: CC-CEDICT writes a name's pinyin with a capital (Shui3 li3). The book's 水裡

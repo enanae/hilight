@@ -26,7 +26,6 @@
 ด้วย เหตุ นี้	for this reason, therefore
 อย่างไร ก็ ตาม	however
 ครับ ผม	yes, sir (said by a man)
-เหนือ เกล้า เหนือ กระหม่อม	most graciously, most humbly (said to or about a king or queen)
 โปรด ติดตาม ตอน ต่อไป	to be continued
 ไว้ เจอ กัน ใหม่	see you again
 ขวัญ เอย ขวัญ มา	^ there, there (to comfort someone)
@@ -60,7 +59,7 @@
 จะ ต้อง	must, will have to
 จาก นั้น	then, after that
 จาก นี้	from now (สองอาทิตย์จากนี้: two weeks from now)
-จำนวน มาก	many, a large number of
+จำนวน มาก	a lot of, many, a large number of
 จำเป็น ต้อง	to have to, to need to
 ช่วง บ่าย	the afternoon, in the afternoon
 ซึ่ง กันและกัน	each other
@@ -105,7 +104,7 @@
 ปี นี้	this year
 พยายาม ที่ จะ	to try to
 พรุ่งนี้ เช้า	tomorrow morning
-มา จาก	to come from
+มา จาก	to come from, to be from
 มา ถึง	to arrive
 มาก ขึ้น	more, increasingly
 มาก เกินไป	too much, too
@@ -142,7 +141,7 @@
 ส่วน หนึ่ง	a part; partly
 หนึ่ง ใน	one of
 หมายความ ว่า	to mean, it means that
-หรือ ไม่	or not (in a question)
+หรือ ไม่	or not; whether
 หลังจาก ที่	after
 หลังจาก นี้	after this, from now on
 หลาย คน	many people
@@ -233,7 +232,7 @@
 โดยทั่วไป แล้ว	in general, generally
 โดยเฉพาะ อย่างยิ่ง	especially
 ใคร ก็ตาม	anyone, whoever
-ใช่ ไหม	isn't it, is that right
+ใช่ ไหม	right, isn't it (at the end of a question)
 ใน กรณี ที่	in case
 ใน กรณี นี้	in this case
 ใน การ	in, in doing
@@ -297,3 +296,6 @@
 หรือ เปล่า	or not? (at the end of a question)
 # Definitions that opened with a bracket, written plainly (27 Dec 2026).
 ทุก ท่าน	all of you, everybody (polite)
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+ใคร ขาย ไข่ไก่	who sells chicken eggs?
+เหนือ เกล้า เหนือ กระหม่อม	most graciously, most humbly (of a king or queen)

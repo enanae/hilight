@@ -8,7 +8,7 @@ tên	name	name; a, the (before a word for a criminal or an enemy, to show contem
 báo	newspaper; leopard	newspaper; also: to report, to warn; a leopard
 người	(for people)	person (also used to count people)
 cái	(for things)	used to count things
-con	(for animals and some things)	used to count animals and some things
+con	(for animals and some things)	used to count animals and some things; child
 chiếc	(for vehicles and single things)	used to count vehicles and single things
 cuốn	(for books)	used to count books
 quyển	(for books)	used to count books
@@ -42,3 +42,4 @@ ta	we, you and I; I (old-fashioned)	we, you and I; I (old-fashioned); he or she 
 bóng	ball; shadow	ball; shadow, shade
 ban	committee, department	committee, department; to grant; part of the day (ban đêm: at night)
 ban	part of the day (ban đêm: at night)	committee, department; to grant; part of the day (ban đêm: at night)
+ấy	that (the one mentioned)	that (anh ấy: he; cô ấy: she)

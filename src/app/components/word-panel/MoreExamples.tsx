@@ -65,7 +65,7 @@ function tidied(pieces: Example): Example {
   });
 }
 
-export function MoreExamples({ id, examples, english, level, lang, onResize }: { id: string; examples: readonly Example[]; english: readonly (InEnglish | null)[]; level: SavedPhrase['level'] | null; lang: string; onResize(): void }) {
+export function MoreExamples({ id, examples, english, level, lang, onResize }: { id?: string; examples: readonly Example[]; english: readonly (InEnglish | null)[]; level: SavedPhrase['level'] | null; lang: string; onResize(): void }) {
   const list = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(examples.length);
   useLayoutEffect(() => setShown(examples.length), [examples]);

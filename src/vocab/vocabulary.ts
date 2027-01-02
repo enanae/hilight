@@ -60,8 +60,8 @@ export interface WordForms {
   load(language: string): Promise<void>;
   /** The word was given a level: make its dictionary form survive a reload, and go with the words to another device. */
   keep(language: string, word: string): void;
-  /** Hear of words whose dictionary form became known or changed; `all` when any word's may have (a table of forms came or went). */
-  subscribe(listener: (language: string, words: string[], all?: boolean) => void): () => void;
+  /** Hear of words whose dictionary form became known or changed; `all` when any word's may have (a table of forms came or went), `reread` when the reader now reads them as another word. */
+  subscribe(listener: (language: string, words: string[], all?: boolean, reread?: boolean) => void): () => void;
   /** Words that may show this dictionary form's level whichever word they follow now (repainted when it changes); formsOf when absent. */
   relatedForms?(language: string, form: string): string[];
   /**
@@ -165,7 +165,7 @@ function* rowsOf(words: ReadonlyMap<string, Level> | undefined): Generator<WordL
 }
 
 export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level), tabs, left = () => new Set() }: VocabularyOptions = {}): Vocabulary {
-  const memory = createWordsInMemory(forms, rank);
+  const memory = createWordsInMemory(forms, rank, left);
   const { loaded, unread, under, hows, scripts, held, heldOf, datesOf, keyOf, shownLevel, apply, formsShowing, rowOf } = memory;
   const listeners = new Set<(change: VocabChange) => void>();
 
@@ -245,6 +245,8 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       // A form whose level went to its dictionary form is no longer apart from it.
       const apart = held.get(language);
       if (apart) for (const { word, level } of next) if (level === 0) apart.delete(word);
+      // An undo of joined forms (changes.ts) gives each its own level again: they are kept apart from now on.
+      if (exact) memory.keepApart(language, next);
       // A word whose level was taken away shows none: not that of another word its spelling may be a form of.
       if (!exact) for (const { word, level } of entries) if (level === 0 && shownLevel(language, words, word) !== 0) forms?.keepItself?.(language, word);
       // Told before it is stored: the page shows a level the moment it is set (a mark is drawn on the word as the
