@@ -54,6 +54,11 @@ export interface RootsData {
   stems: Record<string, string>;
   /** Prefixes and suffixes, with a short meaning: "re-": "again". */
   affixes: Record<string, string>;
+  /** Ukrainian, Russian and Polish: a finished (perfective) verb and the ongoing one it is a form of (випити: пити), with
+   * się where a Polish verb is hardly used without it (rozejrzeć: "rozglądać się"). */
+  finished?: Record<string, string>;
+  /** A verb whose -ся says "yourself", checked by hand, and the verb without it (ховатися: ховати). */
+  yourself?: Record<string, string>;
 }
 
 export interface SyllablesData {

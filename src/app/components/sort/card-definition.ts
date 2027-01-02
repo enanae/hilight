@@ -3,7 +3,7 @@
  * the line above the next card shows it for the word just answered, "Set levels" shows it beside the word, and the list at
  * the end for every word, so that they all say the same.
  */
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import { lookupWord } from '../../../dictionary/lookup';
 import { hasMeanings } from '../../../dictionary/meanings';
@@ -15,6 +15,7 @@ import { entryForCard } from '../../entry-for-card';
 import { cardLookup } from '../../sort-lookup';
 import { cutToRow } from '../vocab/meaning';
 import { NO_DEFINITION } from '../word-panel/LookupFailed';
+import { useAnswer } from '../../use-answer';
 
 /** The card's definition, null until it is found; `tries` goes up to ask again after a failure. */
 export function useCardDefinition(item: SortItem, lang: string, sentence: string | null, tries = 0): LookupResult | null {
@@ -45,25 +46,18 @@ function keep(key: string, result: LookupResult): void {
 function useFittingEntry(item: SortItem, lang: string, sentence: string | null, tries = 0): LookupResult | null {
   const { word, print } = cardLookup(lang, item);
   const key = [lang, word, sentence].join('\n');
-  const [result, setResult] = useState(() => found.get(key) ?? null);
-  // With another sentence of the same word, the definition stays until the one that fits that sentence is found.
-  useEffect(() => setResult(found.get(key) ?? null), [word, lang, tries]);
-  useEffect(() => {
-    let live = true;
-    void lookupWord(lang, word, print)
-      .then(async (answer) => {
-        const whole = withCompoundEntry(word, answer);
-        return whole.ok ? { ...whole, entry: await entryForCard(whole.entry, word, sentence, lang) } : whole;
-      })
-      .then((fitting) => {
-        keep(key, fitting);
-        if (live) setResult(fitting);
-      });
-    return () => {
-      live = false;
-    };
-  }, [word, lang, sentence, tries]);
-  return result;
+  const result = useAnswer({
+    about: [word, lang, tries],
+    // The definition stays until the one that fits another sentence is found.
+    again: [sentence],
+    ask: async () => {
+      const whole = withCompoundEntry(word, await lookupWord(lang, word, print));
+      const fitting = whole.ok ? { ...whole, entry: await entryForCard(whole.entry, word, sentence, lang) } : whole;
+      keep(key, fitting);
+      return fitting;
+    },
+  });
+  return result ?? found.get(key) ?? null;
 }
 
 /** The entry with its first definition named by the printed word, where it is that word's own. */

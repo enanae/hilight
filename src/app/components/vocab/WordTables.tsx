@@ -9,7 +9,7 @@
  */
 import { readingDescriptionOf } from '../../../languages/reading/all';
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { useStartAgain } from '../../use-start-again';
 import type { AddressGroup, AddressWord } from '../../../languages/shape';
 import { familyWordsWith, spellingsOf } from '../../../vocab/address-words';
@@ -21,7 +21,8 @@ import { doubledWord } from '../../../text/analysers/chinese-endings';
 import { loadVietnameseWords, softerDoubleBase } from '../../../text/vietnamese-words';
 import { UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
-import { PanelWord } from './PanelWord';
+import { WordLink } from './WordLink';
+import { useAnswer } from '../../use-answer';
 
 /** How many nouns a counting word shows before "Show all": a screen's worth at 320 px. */
 const FIRST_NOUNS = 12;
@@ -58,23 +59,14 @@ export function WordTables(props: Shared & { word: string; definition: string | 
 }
 
 function useCountingWords(language: string): CountingWords | null {
-  const [lists, setLists] = useState<{ language: string; lists: CountingWords | null } | null>(null);
-  useEffect(() => {
-    if (!hasCountingWords(language)) return;
-    let live = true;
-    void loadCountingWords(language).then((found) => live && setLists({ language, lists: found }));
-    return () => void (live = false);
-  }, [language]);
-  return lists?.language === language ? lists.lists : null;
+  return useAnswer({ about: [language], ask: hasCountingWords(language) ? () => loadCountingWords(language) : null }) ?? null;
 }
 
 /** The word a doubled word doubles, and what the doubling adds: 看看 is 看; đo đỏ is đỏ. Null for any other word. */
 function useDoubled(language: string, word: string, definition: string | null): { base: string; meaning: string } | null {
   const saidTwice = readingDescriptionOf(language)?.wordPage?.saidTwice;
-  const [, setLoaded] = useState(0);
-  useEffect(() => {
-    if (saidTwice === 'softer') void loadVietnameseWords().then((fresh) => fresh && setLoaded((n) => n + 1));
-  }, [saidTwice]);
+  // Drawn anew once they are read.
+  useAnswer({ about: [saidTwice], ask: saidTwice === 'softer' ? loadVietnameseWords : null });
   if (saidTwice === 'a little') {
     const ending = doubledWord(word, definition ?? undefined);
     if (!ending) return null;
@@ -90,21 +82,7 @@ function useDoubled(language: string, word: string, definition: string | null): 
 
 /** A word of a table: a button to its page, the word wearing its highlight where the reader has met or marked it. */
 function TableWord({ word, language, inBook, onOpenWord, current = false }: Shared & { word: string; current?: boolean }): JSX.Element {
-  const level = vocabulary.level(language, word);
-  const met = inBook(normalizeWord(word, language)) > 0 || level !== UNKNOWN;
-  return (
-    <button type="button" class={'vt-form-met vt-table-word' + (current ? ' vt-table-word-current' : '')} aria-label={`Open ${word}`} aria-current={current || undefined} onClick={() => onOpenWord(word)}>
-      {met ? (
-        <PanelWord word={word} level={level} lang={language} onMeaning={() => onOpenWord(word)}>
-          {word}
-        </PanelWord>
-      ) : (
-        <span class="vt-form-unmet book-lang" lang={language}>
-          {word}
-        </span>
-      )}
-    </button>
-  );
+  return <WordLink word={word} language={language} inBook={inBook(normalizeWord(word, language)) > 0} current={current} onOpen={onOpenWord} />;
 }
 
 /** "看看 is 看 said twice: a little, give it a go." The base opens its page. */

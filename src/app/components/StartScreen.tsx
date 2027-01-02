@@ -26,6 +26,7 @@ import { Icon } from './Icon';
 import { LevelMark } from './LevelMark';
 import { Home, HomeBand } from './Home';
 import { PLACE_NAMES } from '../place-names';
+import { useAnswer } from '../use-answer';
 
 /**
  * The start screen (plan A6, D1, D6), as a desk of tiles. A new reader gets
@@ -314,23 +315,14 @@ export function LanguagePill() {
   );
 }
 
+const NO_LANGUAGES: ReadonlySet<string> = new Set();
+
 /**
  * The languages with saved words on this device. Read again when the language changes, not at each word marked: words
  * are saved only in the language read in, which is the chosen one, listed first anyway.
  */
 function useLanguagesWithWords(): ReadonlySet<string> {
-  const [found, setFound] = useState<ReadonlySet<string>>(new Set());
-  const version = language.value;
-  useEffect(() => {
-    let live = true;
-    void languagesWithWords(LANGUAGES.map((l) => l.code))
-      .then((codes) => live && setFound(codes))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [version]);
-  return found;
+  return useAnswer({ about: [], again: [language.value], ask: () => languagesWithWords(LANGUAGES.map((l) => l.code)).catch(() => NO_LANGUAGES) }) ?? NO_LANGUAGES;
 }
 
 function FreeBooks({ language: lang }: { language: string }) {

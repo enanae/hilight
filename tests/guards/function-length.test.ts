@@ -19,7 +19,7 @@ const MAX_LINES = 150;
 
 /** The functions longer than MAX_LINES on 27 Dec 2026, by "file name", with their length then. Add none. */
 const LONG_FUNCTIONS: Readonly<Record<string, number>> = {
-  'src/reader/reader.ts createReader': 366,
+  'src/reader/reader.ts createReader': 230,
   'src/app/components/VocabPanel.tsx VocabPanel': 258,
   'src/phrases/forms.ts createFormStore': 226,
   'src/reader/vertical-pages.ts startVerticalPages': 226,

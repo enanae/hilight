@@ -9,6 +9,7 @@ import type { SavedPhrase } from '../../phrases/db';
 import { forms } from '../../phrases/forms';
 import type { Book } from '../../types';
 import { bookSplitting } from '../state';
+import { useAnswer } from '../use-answer';
 
 export function usePhrasePlaces(book: Book | null, lang: string, source: SavedPhrase | null, wanted = true): readonly PhrasePlace[] | null {
   // Places found before the language's table of forms is in use miss the forms only the table knows ("volviera" of
@@ -24,19 +25,21 @@ export function usePhrasePlaces(book: Book | null, lang: string, source: SavedPh
   const splitting = bookSplitting.value;
   const key = source ? `${splitting}|${source.language}|${source.id}|${source.variants?.length ?? 0}|${settled}` : '';
   const known = wanted && book && source ? placesBefore({ book, language: lang, splitting }, source) : null;
-  const [places, setPlaces] = useState<{ book: Book; key: string; places: readonly PhrasePlace[] } | null>(null);
-  useEffect(() => {
-    if (!wanted || !book || !source || known !== null) return;
-    const controller = new AbortController();
-    void forms
-      .load(lang)
-      .then(() => placesInBook({ book, language: lang, splitting }, source, (word) => forms.formOf(lang, word), controller.signal, forms.settled(lang), (printed) => forms.candidates(lang, printed)))
-      .then((found) => {
-        if (found !== null && !controller.signal.aborted) setPlaces({ book, key, places: found });
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [book, key, wanted]);
-  if (!wanted || !book || !source) return null;
-  return known ?? (places?.key === key && places.book === book ? places.places : null);
+  const places = useAnswer({
+    about: [book, key],
+    known: known ?? undefined,
+    isLong: true,
+    ask: wanted && book && source ? (signal) => findPlaces(book, lang, splitting, source, signal) : null,
+  });
+  return places ?? null;
+}
+
+/** Null when it was stopped, or could not be done. */
+async function findPlaces(book: Book, lang: string, splitting: number, source: SavedPhrase, signal: AbortSignal): Promise<readonly PhrasePlace[] | null> {
+  try {
+    await forms.load(lang);
+    return await placesInBook({ book, language: lang, splitting }, source, (word) => forms.formOf(lang, word), signal, forms.settled(lang), (printed) => forms.candidates(lang, printed));
+  } catch {
+    return null;
+  }
 }

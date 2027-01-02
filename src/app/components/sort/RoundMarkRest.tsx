@@ -6,7 +6,7 @@
  */
 import { whileWorking } from '../../while-working';
 import type { JSX } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../../book-reader';
 import { markChapterKnown } from '../../mark-chapter';
 import { noteMarkedAtEnd } from "../../chapter-end";
@@ -15,6 +15,7 @@ import type { RoundAtEnd } from "../../sort";
 import { levels, messageAt, vocabularyVersion } from "../../state";
 import { Icon } from "../Icon";
 import { PlacedMessage } from "../PlacedMessage";
+import { useAnswer } from '../../use-answer';
 
 /** Where this card's Mark them Known message goes (MA4). */
 const SORT_ROUND = "sort-round";
@@ -34,7 +35,6 @@ export function RoundMarkRest({
 }: Props): JSX.Element | null {
   const version = vocabularyVersion.value;
   const known = levels.value.at(-1)!.name;
-  const [count, setCount] = useState<number | null>(null);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [marked, setMarked] = useState<number | null>(null);
@@ -43,15 +43,7 @@ export function RoundMarkRest({
   const line = useRef<HTMLParagraphElement>(null);
   const [lineHeight, setLineHeight] = useState<number | null>(null);
   // Counted again when a word on the list is changed.
-  useEffect(() => {
-    let live = true;
-    void reader
-      .countSectionUnknown(atEnd.part)
-      .then((n) => live && setCount(n));
-    return () => {
-      live = false;
-    };
-  }, [atEnd.part, version]);
+  const count = useAnswer({ about: [atEnd.part], again: [version], ask: () => reader.countSectionUnknown(atEnd.part) }) ?? null;
   useEffect(() => {
     onAsking(asking);
   }, [asking]);

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'preact/hooks';
 import { displayLevel, type LevelConfig } from '../../../levels/config';
 import { bookOrder } from '../../../practice/ahead';
 import { dueParts, dueWords, knownToday, oftenMissed } from '../../../practice/schedule';
@@ -21,6 +20,7 @@ import { inTurn, phraseIdOf, phraseItem } from '../../../practice/items';
 import { isPractised, practisedStarts, warmUpItems, type PagesAhead } from '../../warm-up';
 import { itemsOfList } from './list-items';
 import type { Source } from './StartChoice';
+import { useAnswer } from '../../use-answer';
 
 /**
  * What each row of Practice's start screen holds (story TP4 to TP6, R21 D, FS4): the reader's practised words and
@@ -42,14 +42,7 @@ function dueThenNew(lang: string, { due, fresh }: { due: string[]; fresh: string
 
 export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeItemsOf) {
   // The word counts of the reader's other books, for the order of words never practised (bookCounts).
-  const [shelfWords, setShelfWords] = useState<Map<string, Map<string, number>> | null>(null);
-  useEffect(() => {
-    let live = true;
-    bookWordsOf(lang).then((found) => live && setShelfWords(found), () => {});
-    return () => {
-      live = false;
-    };
-  }, [lang]);
+  const shelfWords = useAnswer({ about: [lang], ask: () => bookWordsOf(lang).catch(() => null) }) ?? null;
 
   const saved = vocabulary.saved(lang);
   const ignored = ignoredIn(lang);

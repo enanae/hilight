@@ -55,7 +55,7 @@ export function WordPage({ group, lang, book, splitting, page, pages, back }: Pr
         ) : null
       }
       back={back}
-      onOpenWord={(word, definition) => pages.openLinked(word, 'history', definition)}
+      onOpenWord={pages.openLinked}
       shownDefinition={pages.shownDefinition}
       startTab={pages.startTab}
     />

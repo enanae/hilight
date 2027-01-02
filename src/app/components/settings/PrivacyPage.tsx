@@ -7,12 +7,13 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { deviceNoun } from '../../../device-kind';
 import { canSpeak, listenVoice } from '../../../sound/speech';
-import { targetLanguage, translationSupport, type TranslationSupport } from '../../../translate/translator';
+import type { TranslationSupport } from '../../../translate/translator';
 import { builtInVoice, ENGINE_NAMES } from '../../../voice/voice-table';
 import { usesBuiltIn } from '../../listen';
 import { language, languageName } from '../../state';
 import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
 import { CannotUndo, DeleteButton } from '../DeleteButton';
+import { useTranslationSupport } from '../word-panel/use-in-english';
 import { Icon } from '../Icon';
 import { wifiHint } from './DictionaryChoices';
 import { BookSection, SmallAction, TickRow } from './parts';
@@ -79,12 +80,9 @@ function useBrowserVoices(): readonly SpeechSynthesisVoice[] {
 }
 
 function ListenAndTranslate(): JSX.Element | null {
-  const [support, setSupport] = useState<TranslationSupport | null>(null);
   const voices = useBrowserVoices();
   const code = language.value;
-  useEffect(() => {
-    void translationSupport(code, targetLanguage(code)).then(setSupport, () => setSupport('none'));
-  }, [code]);
+  const support = useTranslationSupport(code);
   const services = servicesFor(code, support, voices);
   if (services.length === 0) return null;
   return (
