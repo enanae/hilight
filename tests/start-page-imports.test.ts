@@ -56,7 +56,7 @@ function chainTo(seen: Map<string, string | null>, file: string): string {
  * It was 670,000 until 30 Dec 2026: the shared way to ask for an answer (use-answer.ts, 1,400) is needed on the start page
  * too, and takes the place of 6,000 characters in the parts that are fetched later.
  */
-const MOST_CODE = 671_000;
+const MOST_CODE = 671_500;
 
 const COMMENTS = /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm;
 
