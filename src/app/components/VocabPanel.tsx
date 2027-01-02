@@ -38,6 +38,8 @@ import { lastInput } from '../input-modality';
 import { PanelBottom } from './vocab/PanelBottom';
 import { useBarPlaces } from './vocab/use-bar-places';
 import { leadsToBook, useStepBack } from './vocab/step-back';
+import { useDefinitionsRead } from './vocab/meaning';
+import { writtenWord } from '../../vocab/groups';
 import { useOpenPhrase } from './vocab/use-open-phrase';
 import { usePanelKeys } from './vocab/use-panel-keys';
 import { usePinnedWords } from './vocab/use-pinned-words';
@@ -111,7 +113,6 @@ export function VocabPanel(): JSX.Element {
   // A book's rows are its words, joined under their dictionary forms: read a moment later, they moved the list. As read
   // at an earlier opening is enough to come in with; `settled` waits for this opening's own.
   const rowsKnown = !bookMode || showingPhrases || (index !== null && lemmasKnown);
-  const ready = usePageCard(open, panelElement, !sought.pageComing && (pageAsked || rowsKnown));
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phrases = useSavedPhrases({ open, lang, search, filter, config, order });
   // Each saved phrase as a dictionary lists it (Ane, 10 Dec): "dejar caer" for "dejó caer".
@@ -122,6 +123,8 @@ export function VocabPanel(): JSX.Element {
   const { listWaits, pageOnly } = useListWaits({ sideBySide, coming: sought.cardPageComing, covering: entries.length > 0 && openedFromCard.current });
   const listed = useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown: shownVersion.current.sittings, pinned, pageOnly }, choices, position);
   const { view, groups, allGroups, marked, levelOfGroup } = listed;
+  const rowsRead = useDefinitionsRead(lang, open && rowsKnown && !showingPhrases ? groups.slice(from, limit).map(writtenWord) : null);
+  const ready = usePageCard(open, panelElement, !sought.pageComing && (pageAsked || (rowsKnown && (showingPhrases || rowsRead))));
   // A filter for a level that was removed falls back to All; so does Known in Most frequent, which leaves Known out.
   useEffect(() => {
     if (filter !== 'all' && !config.some((level) => level.id === filter)) setFilter('all');

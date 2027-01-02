@@ -267,6 +267,33 @@ export async function phoneARoundOpensOnItsWholeFirstCard(ctx) {
   }
 }
 
+/** The definitions this phone keeps are there from the first picture of Vocabulary: they used to come in half a second late, and German nouns were looked up anew each time. */
+export async function phoneVocabularyComesInWithItsDefinitions(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await openWord(page, 300);
+  const marked = new Set();
+  for (let words = 0; words < 8; words++) {
+    await page.waitFor(() => document.querySelector('.hl-popup .word-panel-low-gloss')?.textContent, { message: 'a definition' });
+    await page.key('2');
+    marked.add(await page.evaluate(() => document.querySelector('.hl-popup .word-panel-low-word').textContent));
+    await page.clickButton('Next word', { within: '.hl-popup', partial: true });
+    await page.settled({ atLeast: 300 });
+  }
+  assert.ok([...marked].some((word) => /^\p{Lu}/u.test(word)), `a noun is among them (${[...marked]})`);
+  await page.key('Escape');
+  await page.settled({ atLeast: 600 });
+  await page.openPlace('Vocabulary');
+  // The rows in sight, and those of them that say what their word means.
+  const look = `() => { const rows = [...document.querySelectorAll('#vocab-panel .vb-row')].filter((row) => row.getBoundingClientRect().top < innerHeight); return { rows: rows.length, defined: rows.filter((row) => row.querySelector('.vb-row-gloss').textContent).length }; }`;
+  await page.waitFor(() => { const rows = [...document.querySelectorAll('#vocab-panel .vb-row-gloss')]; return rows.length > 0 && rows.every((gloss) => gloss.textContent); }, { message: 'every definition' });
+  await page.reload();
+  await page.waitFor(() => window.__e2e.words().length > 0);
+  const { seen } = await frames(page, look, () => page.openPlace('Vocabulary'));
+  const withRows = seen.filter(({ rows }) => rows > 0);
+  assert.ok(withRows.length > 0, 'Vocabulary comes in with words');
+  assert.deepEqual(withRows.filter(({ rows, defined }) => defined < rows), [], 'no picture has a word without its definition');
+}
+
 /** Practice started in Vocabulary comes up over it and goes back down off it: Vocabulary stands still under it (the iPhone's films of 30 Dec showed it slide, and the page under both). */
 export async function phoneVocabularyStandsStillUnderPractice(ctx) {
   const page = await openBook(ctx, PHONE);
