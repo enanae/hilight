@@ -29,7 +29,8 @@ import { cardSentence } from '../../card-sentence';
 import { splitAtWord } from '../../sentence-help';
 import { vocabularyVersion } from '../../state';
 import { LevelMark } from '../LevelMark';
-import type { FindSentence } from '../practice/card-parts';
+import { sentenceFrom, type FindSentence } from '../practice/card-parts';
+import { useAnswer } from '../../use-answer';
 
 /** How many saved words have their definitions read from this device to find a sample and two others. */
 const READ = 24;
@@ -106,18 +107,9 @@ export function StepSample({ lang, level, step, find = cardSentence }: { lang: s
   }, [lang, level]);
   const samples = samplesOf(lang, level, looked);
   const sample = samples[0];
-  const [sentence, setSentence] = useState<{ word: string; text: string | null } | null>(null);
-  useEffect(() => {
-    if (!sample) return;
-    const controller = new AbortController();
-    const show = (text: string | null) => controller.signal.aborted || setSentence({ word: sample.word, text });
-    const result = find(sample.word, lang, controller.signal);
-    if (result instanceof Promise) result.then(show, () => show(null));
-    else show(result);
-    return () => controller.abort();
-  }, [sample?.word, lang, find]);
+  const sentence = useAnswer({ about: [sample?.word, lang], again: [find], ask: sample ? sentenceFrom(find, sample.word, lang) : null });
   if (!sample) return null;
-  const around = sentence?.word === sample.word && sentence.text ? aroundWord(sentence.text, sample.word, lang) : null;
+  const around = sentence ? aroundWord(sentence, sample.word, lang) : null;
   const answer = around?.word ?? sample.word;
   const gap = <span class="practice-blank" />;
   const marked = (

@@ -4,6 +4,7 @@
  * the reader's own definition, and the wait for the reader to come back from Google Translate.
  */
 import { NotTranslatedError, translatePhrase } from '../../../phrases/translate-phrase';
+import { useAnswer } from '../../use-answer';
 import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -28,45 +29,31 @@ export type LineTranslation = { kind: 'working' } | { kind: 'done'; text: string
  * `sentence`: the sentence the phrase is in, whose translation the phrase's is read off where it can be (translate-phrase.ts).
  */
 export function useLineTranslation(text: string | null, lang: string, sentence: string | null = null): LineTranslation {
-  const [state, setState] = useState<LineTranslation>({ kind: text === null ? 'none' : 'working' });
-  useEffect(() => {
-    if (text === null) return setState({ kind: 'none' });
-    let current = true;
-    setState({ kind: 'working' });
-    const to = targetLanguage(lang);
-    void (async () => {
-      try {
-        const support = await translationSupport(lang, to);
-        if (support !== 'ready') {
-          if (current) setState({ kind: 'none' });
-          return;
-        }
-        const done = await translatePhrase(text, sentence, lang, to);
-        if (current) setState({ kind: 'done', text: done });
-      } catch (error) {
-        if (current) setState({ kind: error instanceof NotTranslatedError ? 'not-translated' : 'none' });
-      }
-    })();
-    return () => void (current = false);
-  }, [text, lang, sentence]);
-  return state;
+  const state = useAnswer<LineTranslation>({ about: [text, lang, sentence], ask: text === null ? null : () => lineTranslation(text, sentence, lang) });
+  return state ?? { kind: text === null ? 'none' : 'working' };
+}
+
+async function lineTranslation(text: string, sentence: string | null, lang: string): Promise<LineTranslation> {
+  const to = targetLanguage(lang);
+  try {
+    if ((await translationSupport(lang, to)) !== 'ready') return { kind: 'none' };
+    return { kind: 'done', text: await translatePhrase(text, sentence, lang, to) };
+  } catch (error) {
+    return { kind: error instanceof NotTranslatedError ? 'not-translated' : 'none' };
+  }
 }
 
 /** The phrase's dictionary entry (PD2): 'looking' while it is asked for, null when there is none or it cannot be reached. */
 export function useDictionaryEntry(lang: string, printed: string, words: readonly string[], wanted: boolean): PhraseDefinition | 'looking' | null {
   const key = wanted && words.length > 1 ? `${lang}\n${words.join(' ')}` : null;
-  const [answer, setAnswer] = useState<{ key: string | null; found: PhraseDefinition | null } | null>(null);
   const online = useOnline();
-  useEffect(() => {
-    if (key === null) return;
-    let current = true;
-    void lookUpPhrase(lang, printed, words).then((found) => {
-      if (current) setAnswer({ key, found: found.kind === 'found' ? found.definition : null });
-    });
-    return () => void (current = false);
-  }, [key, online]);
+  const found = useAnswer({
+    about: [key],
+    again: [online],
+    ask: key === null ? null : () => lookUpPhrase(lang, printed, words).then((answer) => (answer.kind === 'found' ? answer.definition : null)),
+  });
   if (key === null) return null;
-  return answer?.key === key ? answer.found : 'looking';
+  return found === undefined ? 'looking' : found;
 }
 
 /** Whether the device says it is online, followed as it changes. */
@@ -87,17 +74,7 @@ export function useOnline(): boolean {
 
 /** Whether this device can translate the language now, or why not (PD3); 'asking' until that is known. */
 export function useTranslationState(lang: string, wanted: boolean): 'asking' | 'ready' | NoTranslation {
-  const [state, setState] = useState<'asking' | 'ready' | NoTranslation>('asking');
-  const online = useOnline();
-  useEffect(() => {
-    if (!wanted) return setState('asking');
-    let current = true;
-    void translationState(lang).then((now) => {
-      if (current) setState(now);
-    });
-    return () => void (current = false);
-  }, [lang, wanted, online]);
-  return wanted ? state : 'asking';
+  return useAnswer({ about: [lang], again: [useOnline()], ask: wanted ? () => translationState(lang) : null }) ?? 'asking';
 }
 
 /** Why this device cannot translate the language now (PD3); null while asking, and when it can. */
