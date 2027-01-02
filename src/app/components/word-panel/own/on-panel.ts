@@ -50,14 +50,15 @@ export function boxOf(elements: readonly HTMLElement[]): DOMRect {
 /** The part of the panel that scrolls, where there is one. */
 export const scrollingPart = (popup: HTMLElement): HTMLElement | null => popup.querySelector('.own-panel-info');
 
-/** Scrolls what is read until this is in sight. What stands elsewhere always is. */
+/** Scrolls what is read until this is in sight, and no further than it goes once the panel is at rest. What stands elsewhere always is in sight. */
 export function bringIntoSight(popup: HTMLElement, element: Element): void {
   const scrolls = scrollingPart(popup);
   if (!scrolls?.contains(element)) return;
-  const [box, part] = [scrolls.getBoundingClientRect(), element.getBoundingClientRect()];
-  const isLong = part.height > box.height - FADED - COVERED;
-  if (part.top < box.top + FADED || (isLong && part.bottom > box.bottom)) scrolls.scrollTop += part.top - box.top - FADED;
-  else if (part.bottom > box.bottom - COVERED) scrolls.scrollTop += part.bottom - box.bottom + COVERED;
+  const [{ top }, part] = [scrolls.getBoundingClientRect(), element.getBoundingClientRect()];
+  const bottom = top + heightAtRest(scrolls);
+  const isLong = part.height > bottom - top - FADED - COVERED;
+  if (part.top < top + FADED || (isLong && part.bottom > bottom)) scrolls.scrollTop += Math.min(part.top - top - FADED, below(scrolls));
+  else if (part.bottom > bottom - COVERED) scrolls.scrollTop += Math.min(part.bottom - bottom + COVERED, below(scrolls));
 }
 
 /** px. Where something is scrolled away above, the first line in sight is pale. */
@@ -102,17 +103,19 @@ const EMPTY_AT_END = 4;
 /** px. With less room than this the button would cover most of what there is to read, so the last line only fades out there. */
 const LEAST_WITH_BUTTON = 96;
 
+/** px. How high it is once it is at rest: its own height is on its way while the levels are (moves-on-screen.ts), and its frame is not. */
+export const heightAtRest = (scrolling: HTMLElement): number => scrolling.parentElement!.offsetHeight - 2 * parseFloat(getComputedStyle(scrolling).marginTop);
+
 /** px. How much there is under the lower edge once it is at rest. Its scrollHeight also counts how far something put down in it has left to fall. */
 export function below(scrolling: HTMLElement): number {
   const { paddingTop, paddingBottom } = getComputedStyle(scrolling);
   const height = scrolling.firstElementChild!.getBoundingClientRect().height + parseFloat(paddingTop) + parseFloat(paddingBottom);
-  return Math.max(0, height - scrolling.clientHeight - topAtRest(scrolling));
+  return Math.max(0, height - heightAtRest(scrolling) - topAtRest(scrolling));
 }
 
-/** Shows at the edges of the part that scrolls whether there is more above and below (ScrollsInPanel.tsx). While its height is on its way, what was shown for the height it goes to stays. */
+/** Shows at the edges of the part that scrolls whether there is more above and below (ScrollsInPanel.tsx). */
 export function showWhatIsHidden(scrolling: HTMLElement): void {
-  if (scrolling.getAnimations().length > 0) return;
   const frame = scrolling.parentElement!;
-  frame.dataset.below = scrolling.clientHeight >= LEAST_WITH_BUTTON ? 'button' : 'fades';
+  frame.dataset.below = heightAtRest(scrolling) >= LEAST_WITH_BUTTON ? 'button' : 'fades';
   markMoreToRead(scrolling, frame, below(scrolling) - EMPTY_AT_END);
 }

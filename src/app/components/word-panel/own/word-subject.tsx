@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import { hasFamilies } from '../../../../families/families';
 import { paradigmLanguage } from '../../../../forms/paradigms';
 import type { PartId } from '../../../../word-panel/parts';
+import { verbPartsText } from '../../../../families/verb-parts';
 import { openBookWords } from '../../../book-words';
 import { levelForms } from '../../../../vocab/level-forms';
 import { vocabulary } from '../../../../vocab/vocabulary';
@@ -16,10 +17,9 @@ import { DefinitionText } from '../../BookPieces';
 import { ListsPicker } from '../../ListsPicker';
 import { PhraseTranslation } from '../../PhraseTranslation';
 import { ListenButton, TimesInBook, timesSaid } from '../LowButtons';
-import { DefinitionOnLine, FormFacts, LateOffers, NameButton, onItsLine, PhraseHere, showsForm, showsParts, WordOnLine, type WordShown } from '../LowLine';
+import { DefinitionOnLine, factsBesideParts, FormFacts, hasParts, LateOffers, NameButton, onItsLine, PartsOfWord, PhraseHere, showsForm, showsParts, WordOnLine, type WordShown } from '../LowLine';
 import { giveWordLevel, LevelRow, useWordLevel } from '../PanelControls';
 import { WordNote } from '../WordNote';
-import { WordPartsLine } from '../WordPartsLine';
 import { beginEditing } from './moves-on-screen';
 import { closeParts } from './opened-part';
 import { faceOf } from './part-faces';
@@ -49,7 +49,7 @@ export function wordSubject(here: WordHere): Subject {
     covered: shown.covered,
     says: (id) => READ[id]?.isHere?.(shown) ?? true,
     onLine: (id, on) => onLine(id, on, shown),
-    underLine: (on) => on('wordParts') && showsParts(shown) && <WordPartsLine parts={shown.parts!} lang={lang} />,
+    underLine: (on) => on('wordParts') && showsParts(shown) && <PartsOfWord shown={shown} />,
     inFull: (id, asked) => READ[id]?.full(shown, asked),
     sample: (id) => READ[id]?.sample(shown),
     face: (id) => faceOf(id, lang),
@@ -98,7 +98,8 @@ function onLine(id: PartId, on: (id: PartId) => boolean, shown: WordShown): JSX.
   if (id === 'definition') return <DefinitionOnLine shown={shown} />;
   if (id === 'word') return <WordOnLine shown={shown} article={on('article')} />;
   if (onItsLine(shown).run !== null) return null;
-  if (id === 'dictionaryForm') return <FormFacts facts={on('article') ? shown.facts : { ...shown.facts, article: null }} lang={shown.lang} showsBase={showsForm(shown)} />;
+  const facts = on('wordParts') ? factsBesideParts(shown) : shown.facts;
+  if (id === 'dictionaryForm') return <FormFacts facts={on('article') ? facts : { ...facts, article: null }} lang={shown.lang} showsBase={showsForm(shown)} />;
   return id === 'times' ? <Times /> : null;
 }
 
@@ -162,9 +163,10 @@ const READ: Partial<Record<PartId, Read>> = {
     sample: ({ facts }) => facts.base ?? facts.plural ?? facts.after,
   },
   wordParts: {
-    isHere: ({ parts }) => !!parts,
-    full: ({ parts, lang }) => parts && <WordPartsLine parts={parts} lang={lang} />,
-    sample: ({ parts }) => (parts?.kind === 'parts' ? parts.parts.map(({ text, meaning }) => text || meaning).join(' + ') : null),
+    isHere: hasParts,
+    full: (shown) => <PartsOfWord shown={shown} />,
+    // Text alone: it stands inside a button, and the ongoing verb is a button of its own.
+    sample: ({ parts, verbParts }) => [parts?.kind === 'parts' ? parts.parts.map(({ text, meaning }) => text || meaning).join(' + ') : null, verbParts && verbPartsText(verbParts)].filter(Boolean).join('; ') || null,
   },
   times: { isHere: () => timesHere() !== null, full: () => <Times />, sample: () => <Times /> },
   forms: fact('forms', ({ lang }) => paradigmLanguage(lang) !== null),

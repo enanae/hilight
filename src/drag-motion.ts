@@ -36,7 +36,6 @@ export class FingerSpeed {
 export class Spring {
   /** In ms. */
   readonly duration: number;
-  private readonly began = performance.now();
 
   /** With `until`, it ends at that share of the way (a box leaving the screen need not be followed to its last pixel). */
   constructor(
@@ -65,9 +64,8 @@ export class Spring {
     return ms >= this.duration ? this.to : this.from + (this.to - this.from) * this.share(ms / 1000);
   }
 
-  /** Where it has got to, and how fast it goes. */
-  now(): { value: number; speed: number } {
-    const ms = performance.now() - this.began;
+  /** Where it has got to after `ms`, and how fast it goes. */
+  after(ms: number): { value: number; speed: number } {
     return { value: this.at(ms), speed: this.at(ms + 1) - this.at(ms) };
   }
 

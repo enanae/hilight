@@ -4,7 +4,9 @@
  * createReader as it was (23 Dec 2026).
  */
 import { blockOf } from '../text/blocks';
-import { partEndBox, type SectionView } from './section-view';
+import type { OpenSection } from './open-section';
+import type { PagePlace } from './page-place';
+import { partEndBox } from './section-view';
 
 /**
  * Where a title page block stands on screen as it is taken away. Measured before the block is emptied: empty, it has
@@ -25,22 +27,13 @@ function leadInView(host: HTMLElement, scroller: HTMLElement | null, vertical: b
 
 /** What the lead row needs from the reader around it. */
 export interface LeadRowHost {
-  /** The page of the section shown, while there is one. */
-  shown(): { scroller: HTMLElement; host: HTMLElement; view: SectionView } | null;
-  firstVisibleWord(): HTMLElement | null;
-  vertical(): boolean;
-  /** Stop keeping a restored place. */
-  release(): void;
-  scrollToStartOf(element: Element): void;
-  /** Keep the first word on screen where it is while the page settles. */
-  holdPlace(): void;
-  /** The page changed size: what counts pages works them out again. */
-  changed(): void;
+  open: OpenSection;
+  place: Pick<PagePlace, 'firstVisibleWord' | 'release' | 'scrollToStartOf' | 'holdPlace'>;
 }
 
 export type LeadRow = ReturnType<typeof createLeadRow>;
 
-export function createLeadRow(host: LeadRowHost) {
+export function createLeadRow({ open, place }: LeadRowHost) {
   /** The box above the first paragraph (show), while it is there. */
   let lead: { box: HTMLElement; remove: () => void } | null = null;
 
@@ -49,9 +42,9 @@ export function createLeadRow(host: LeadRowHost) {
   }
 
   function show(draw: (box: HTMLElement | null) => void): (() => void) | null {
-    const mounted = host.shown();
+    const mounted = open.screen;
     clear();
-    const word = mounted ? host.firstVisibleWord() : null;
+    const word = mounted ? place.firstVisibleWord() : null;
     if (!mounted || !word) return null;
     const { content } = mounted.view;
     const { host: box, body } = partEndBox(content.ownerDocument);
@@ -64,20 +57,20 @@ export function createLeadRow(host: LeadRowHost) {
       lead = null;
       // Taken away while in view (Start reading), the paragraph under it comes to the top, where the block began.
       const under = box.nextElementSibling;
-      const { inView, scrolledInto } = leadInView(box, host.shown()?.scroller ?? null, host.vertical());
-      if (inView) host.release();
+      const { inView, scrolledInto } = leadInView(box, open.screen?.scroller ?? null, open.vertical.value);
+      if (inView) place.release();
       draw(null);
       box.remove();
       if (inView && under) {
-        if (scrolledInto) host.scrollToStartOf(under);
-        host.holdPlace();
+        if (scrolledInto) place.scrollToStartOf(under);
+        place.holdPlace();
       }
-      host.changed();
+      open.pagesChanged.value++;
     };
     lead = { box, remove };
-    host.release();
-    host.scrollToStartOf(box);
-    host.holdPlace();
+    place.release();
+    place.scrollToStartOf(box);
+    place.holdPlace();
     return remove;
   }
 

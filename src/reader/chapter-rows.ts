@@ -6,6 +6,7 @@ import { afterFrame, canWaitForFrames } from '../browser-turns';
 import type { Book, TocItem } from '../types';
 import { clearPartEnds as clearPartEndBoxes, goOnLabel, placePartEnds as placePartEndsIn, placeStartNote as placeStartNoteIn } from './chapter-marks';
 import type { ChapterEnd, ChapterStart } from './reader';
+import type { OpenSection } from './open-section';
 import type { SectionSearch } from './section-search';
 import { linePosition } from './axis';
 import { appText, type SectionView } from './section-view';
@@ -36,12 +37,7 @@ export interface ChapterRows {
 }
 
 interface Sources {
-  frame: () => RowFrame | null;
-  book: () => Book | null;
-  sectionIndex: () => number;
-  /** In vertical text and in right-to-left text the start row is at the right end and the end row at the left. */
-  vertical: () => boolean;
-  rtl: () => boolean;
+  open: OpenSection;
   search: SectionSearch;
 }
 
@@ -85,13 +81,13 @@ function say(button: HTMLElement, words: string, arrow: Arrow | null): void {
   else button.append(svg);
 }
 
-export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, search }: Sources): ChapterRows {
+export function createChapterRows({ open, search }: Sources): ChapterRows {
   /** The part-end boxes in the shown section's text. */
   let partEnds: HTMLElement[] = [];
 
   /** Take the part-end boxes out of the text (chapter-marks.ts). */
   function clearPartEnds(): void {
-    clearPartEndBoxes(partEnds, frame()?.endOffer);
+    clearPartEndBoxes(partEnds, open.screen?.endOffer);
     partEnds = [];
   }
 
@@ -103,7 +99,7 @@ export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, se
   function placePartEnds(mounted: RowFrame, index: number): void {
     clearPartEnds();
     const offer = mounted.endOffer;
-    const b = book();
+    const b = open.book.value;
     if (offer && b) partEnds = placePartEndsIn(mounted.view.content, offer, b, index, mounted.host.dataset.writing);
   }
 
@@ -111,7 +107,7 @@ export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, se
   let up: { mounted: RowFrame; index: number; book: Book | null } | null = null;
 
   function hide(rows = false): void {
-    const mounted = frame();
+    const mounted = open.screen;
     up = null;
     if (!mounted) return;
     const { start, end, startNext } = mounted;
@@ -126,25 +122,25 @@ export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, se
   }
 
   async function show(): Promise<void> {
-    const mounted = frame();
+    const mounted = open.screen;
     if (!mounted) return;
     const { start, end, startNext } = mounted;
-    const index = sectionIndex();
+    const index = open.sectionIndex.value;
     // The same section shown again (a word ignored splits its words anew, Ane 10 Dec): its chapter's end and buttons
     // stay as they are. Taken down and put up again, the end was gone for a frame and came back in steps, the page
     // ran short, and the word the panel had moved to near the end was left under the panel.
-    const same = up !== null && up.mounted === mounted && up.index === index && up.book === book();
+    const same = up !== null && up.mounted === mounted && up.index === index && up.book === open.book.value;
     if (!same) hide();
-    up = { mounted, index, book: book() };
+    up = { mounted, index, book: open.book.value };
     // At once, unlike the buttons: it does not wait for the sections around, and the place is set after it.
     mounted.endOffer?.show(index);
     mounted.startNote?.show(index);
     placeStartNote(mounted);
     placePartEnds(mounted, index);
-    const b = book();
+    const b = open.book.value;
     const noun = sectionNoun(b);
-    const backward = vertical() || rtl();
-    for (const row of [start.parentElement, end.parentElement]) row?.setAttribute('dir', rtl() ? 'rtl' : 'ltr');
+    const backward = open.vertical.value || open.rtl.value;
+    for (const row of [start.parentElement, end.parentElement]) row?.setAttribute('dir', open.rtl.value ? 'rtl' : 'ltr');
     if (backward) {
       say(start, `Previous ${noun}`, { points: 'right', at: 'end' });
       say(startNext, `Next ${noun}`, { points: 'left', at: 'start' });
@@ -155,7 +151,7 @@ export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, se
     const onwards: Arrow | null = backward ? { points: 'left', at: 'end' } : null;
     if (!same) say(end, goOnLabel(b, null, noun), onwards);
     const [previous, next] = await Promise.all([search.withWords(index - 1, -1), search.withWords(index + 1, 1)]);
-    if (frame()?.start !== start || book() !== b || sectionIndex() !== index) return;
+    if (open.screen?.start !== start || open.book.value !== b || open.sectionIndex.value !== index) return;
     say(end, goOnLabel(b, next, noun), onwards);
     start.hidden = previous === null;
     end.hidden = startNext.hidden = next === null;

@@ -596,7 +596,7 @@ export async function whatIsReadEndsAtTheLevelsAllTheWay(ctx) {
     assert.ok(seen.length > 5, `${name} moves the panel`);
     const [least, most] = [Math.min, Math.max].map((of) => of(...seen.map((one) => one.button)));
     assert.ok(least >= 0 && most <= 12, `${name}: the button stays at the levels: ${JSON.stringify(seen)}`);
-    assert.ok(seen.every(({ text }) => text <= 12), `${name}: no gap under the text: ${JSON.stringify(seen)}`);
+    assert.ok(seen.every(({ text }) => Math.abs(text) <= 12), `${name}: the text ends at the levels: ${JSON.stringify(seen)}`);
   };
   await assertNoGap('Add');
   await assertNoGap('Back');
@@ -615,6 +615,32 @@ export async function whatIsReadEndsAtTheLevelsAllTheWay(ctx) {
     return { gap: levels.top - read.bottom, isCut: getComputedStyle(document.querySelector('.hl-popup-body')).overflowY !== 'visible' };
   });
   assert.ok(!isWhole.isCut && isWhole.gap <= 12, `no gap either when something else is opened on the way: ${JSON.stringify(isWhole)}`);
+}
+
+/** 30 Dec 2026, on an iPhone: as the settings of another part opened, they covered Undo, Back and Done for 0.1 s. */
+export async function theSettingsOfAnotherPartComeUpBehindTheBar(ctx) {
+  const page = await openPanel(ctx, { width: 402, height: 740, formTables: 'real', motion: true }, LONG_PANEL);
+  await edit(page);
+  const coveredAsOpens = (part) =>
+    page.evaluate(
+      (id) =>
+        new Promise((resolve) => {
+          const pictures = [];
+          document.querySelector(`.hl-popup [data-panel-part="${id}"] button, .hl-popup [data-panel-part="${id}"] > *`).click();
+          const look = () => {
+            const { left, right, top, bottom } = document.querySelector('.edit-panel-bar:not(.own-leaves *) .edit-panel-done').getBoundingClientRect();
+            pictures.push(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)?.closest('.edit-panel-done') != null);
+            if (pictures.length < 20) requestAnimationFrame(look);
+            else resolve(pictures.filter((isSeen) => !isSeen).length);
+          };
+          requestAnimationFrame(look);
+        }),
+      part,
+    );
+  for (const part of ['more', 'definition', 'more']) {
+    assert.equal(await coveredAsOpens(part), 0, `${part}: pictures in which Done is covered`);
+    await wait(page, SETTLED_MS);
+  }
 }
 
 /** 30 Dec 2026, on an iPhone: the list lay over the word for five pictures, until the panel had made room for it. */

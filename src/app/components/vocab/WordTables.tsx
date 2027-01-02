@@ -21,7 +21,7 @@ import { doubledWord } from '../../../text/analysers/chinese-endings';
 import { loadVietnameseWords, softerDoubleBase } from '../../../text/vietnamese-words';
 import { UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
-import { PanelWord } from './PanelWord';
+import { WordLink } from './WordLink';
 import { useAnswer } from '../../use-answer';
 
 /** How many nouns a counting word shows before "Show all": a screen's worth at 320 px. */
@@ -82,21 +82,7 @@ function useDoubled(language: string, word: string, definition: string | null): 
 
 /** A word of a table: a button to its page, the word wearing its highlight where the reader has met or marked it. */
 function TableWord({ word, language, inBook, onOpenWord, current = false }: Shared & { word: string; current?: boolean }): JSX.Element {
-  const level = vocabulary.level(language, word);
-  const met = inBook(normalizeWord(word, language)) > 0 || level !== UNKNOWN;
-  return (
-    <button type="button" class={'vt-form-met vt-table-word' + (current ? ' vt-table-word-current' : '')} aria-label={`Open ${word}`} aria-current={current || undefined} onClick={() => onOpenWord(word)}>
-      {met ? (
-        <PanelWord word={word} level={level} lang={language} onMeaning={() => onOpenWord(word)}>
-          {word}
-        </PanelWord>
-      ) : (
-        <span class="vt-form-unmet book-lang" lang={language}>
-          {word}
-        </span>
-      )}
-    </button>
-  );
+  return <WordLink word={word} language={language} inBook={inBook(normalizeWord(word, language)) > 0} current={current} onOpen={onOpenWord} />;
 }
 
 /** "看看 is 看 said twice: a little, give it a go." The base opens its page. */

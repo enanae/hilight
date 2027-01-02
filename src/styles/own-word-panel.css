@@ -286,7 +286,25 @@
   flex-direction: column;
   overflow: hidden;
 }
-/* What is read ends behind the levels while they come up over it (own/moves-on-screen.ts). */
+/* While the levels are on their way, what is read ends at them (own/moves-on-screen.ts) and is drawn behind them. */
+.hl-popup-body.own-shows-more {
+  position: relative;
+  z-index: -1;
+}
+/* An iPhone can draw the height of the text a picture later than the button moves, so nothing is seen under the button, nor
+   through the rows over the levels. */
+.own-shows-more ~ .own-panel-rows {
+  background: var(--panel-head);
+}
+.own-shows-more .own-panel-below::after {
+  content: '';
+  position: absolute;
+  inset: 100% calc(-1 * var(--space-4)) auto;
+  /* Further than the edge goes in one picture, and no higher, since Safari keeps a picture of it in memory. */
+  height: calc(2 * var(--space-8));
+  background: var(--panel-head);
+  pointer-events: none;
+}
 .word-panel-low-sheet > .hl-popup-body.own-shows-more,
 .own-shows-more > .word-panel-low.own-panel {
   min-height: 0;

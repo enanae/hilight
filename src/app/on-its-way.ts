@@ -11,7 +11,17 @@ const AROUND = 12;
 
 export const lowered = (px: number): Keyframe => ({ transform: `translateY(${px}px)` });
 /** The last `hidden` px of a part are still behind what stands under it, so it comes out from there and never lies over it. */
-export const cutAtFoot = (hidden: number): Keyframe => ({ clipPath: `inset(-${AROUND}px -${AROUND}px ${Math.max(-AROUND, hidden)}px)` });
+export const cutAtFoot = (hidden: number): Keyframe => ({ clipPath: `inset(-${AROUND}px -${AROUND}px ${hidden}px)` });
+
+/**
+ * What goes together begins at the same moment: left to itself, each begins when the browser has it ready, a picture apart.
+ * They begin with the next picture, so that nothing of the way is lost when this one takes long to draw.
+ */
+export function beginTogether(moves: readonly Animation[]): void {
+  requestAnimationFrame((now) => {
+    for (const move of moves) if (move.playState !== 'idle') move.startTime = now;
+  });
+}
 
 export class OnItsWay {
   private going: Spring | null = null;
@@ -20,14 +30,20 @@ export class OnItsWay {
   /** `below`: how far below its new place it stood, in px (above it: less than 0). `draw` starts what is seen to
    *  move: everything is in its place then, so it is where to measure. */
   go(below: number, draw: (going: Spring) => Animation[], whenThere: () => void = () => {}): void {
-    const { value, speed } = this.going?.now() ?? { value: 0, speed: 0 };
+    // As far as it is drawn: a slow phone can begin to draw it long after it was asked to.
+    const { value, speed } = this.going?.after(Number(this.moves[0]!.currentTime ?? 0)) ?? { value: 0, speed: 0 };
     this.stop();
     this.going = new Spring(value + below, 0, speed);
     this.moves = draw(this.going);
+    beginTogether(this.moves);
     this.moves[0]!.onfinish = () => {
       this.stop();
       whenThere();
     };
+  }
+
+  get isGoing(): boolean {
+    return this.going !== null;
   }
 
   /** At once in its place. */

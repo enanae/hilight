@@ -58,6 +58,7 @@ import { FamilyPointer } from '../word-panel/FamilyPointer';
 import { WordTables } from './WordTables';
 import { bookReadNow } from '../../../vocab/book-scan';
 import { useWordParts } from '../word-panel/use-word-parts';
+import { useVerbParts, VerbPartsLine } from '../word-panel/VerbPartsLine';
 import { practiceLoaded, records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
 import { PracticeDot } from '../practice/PracticeDot';
@@ -87,7 +88,7 @@ interface Props {
    * Opens another word's page over this one: a part of the word or one of its characters, from its history, on the
    * definition the link was drawn with (bajo "under" in debajo).
    */
-  onOpenWord(word: string, definition?: string): void;
+  onOpenWord(word: string, leftOn: WordTab, definition?: string): void;
   /**
    * The definition a link opened this page on (bajo "under", from debajo's history): shown until the reader chooses
    * one, and not saved as their pick. Its text is the link's, matched here to the closest of the word's definitions.
@@ -161,11 +162,12 @@ export function WordSheet(props: Props): JSX.Element {
     setAttempt(0);
   }, [group.key]);
 
+  const inThisBook = inBook(book, language, splitting);
   return (
     <SheetFrame
       label={written}
       openKey={group.key}
-      head={<WordHead group={group} language={language} chosen={chosen} changed={changed} result={typesIn ? lookup : null} onRetry={() => setAttempt((n) => n + 1)} met={occurrences ? storyFirst(occurrences)[0] ?? null : null} />}
+      head={<WordHead group={group} language={language} chosen={chosen} changed={changed} result={typesIn ? lookup : null} onRetry={() => setAttempt((n) => n + 1)} met={occurrences ? storyFirst(occurrences)[0] ?? null : null} inBook={inThisBook} onOpenWord={(word) => props.onOpenWord(word, tab)} />}
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
       tabs={tabs}
       tab={tab}
@@ -208,8 +210,8 @@ export function WordSheet(props: Props): JSX.Element {
               word={written}
               language={language}
               definition={chosen?.sense.text ?? entry?.definitions[0]?.text ?? null}
-              inBook={inBook(book, language, splitting)}
-              onOpenWord={(word) => props.onOpenWord(word)}
+              inBook={inThisBook}
+              onOpenWord={(word) => props.onOpenWord(word, tab)}
             />
           }
         />
@@ -220,7 +222,7 @@ export function WordSheet(props: Props): JSX.Element {
           <p class="vt-history-line">No history of this word was found.</p>
         </section>
       )}
-      {tab === 'history' && history && <WordHistory history={history} language={language} word={history.of} onOpenWord={props.onOpenWord} />}
+      {tab === 'history' && history && <WordHistory history={history} language={language} word={history.of} onOpenWord={(word, definition) => props.onOpenWord(word, tab, definition)} />}
     </SheetFrame>
   );
 }
@@ -244,8 +246,10 @@ function WordHead(props: {
   result: LookupResult | null;
   onRetry(): void;
   met: Occurrence | null;
+  inBook(word: string): number;
+  onOpenWord(word: string): void;
 }): JSX.Element {
-  const { group, language, chosen, changed, result, onRetry, met } = props;
+  const { group, language, chosen, changed, result, onRetry, met, inBook, onOpenWord } = props;
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
   const [pickingLists, setPickingLists] = useState(false);
@@ -257,6 +261,8 @@ function WordHead(props: {
   // The definition chosen on Define (the reader's pick, or the one a link opened the page on), with its word type and,
   // for a definition of the word it is a form of, that word: "to come · verb · venir".
   const shown = chosen ?? (result?.ok && hasMeanings(result.entry) ? definitionOf(result.entry, { language, word: group.key }, null) : null);
+  // The page of a form (сховався) is told by the verb its definition belongs to (сховатися).
+  const verbParts = useVerbParts(language, shown && !shown.group.own ? shown.group.word : writtenWord(group));
   const definition = shown && [cutToRow(shown.sense.text), [shown.sense.partOfSpeech.toLowerCase(), shown.group.own ? '' : shown.group.word].filter(Boolean).join(' · ')];
   // Read again when the language's analyser starts or changes, which is when a reading can first be given.
   void wordSplitting.value;
@@ -293,6 +299,7 @@ function WordHead(props: {
             <span class="vb-quiet">{result.ok || result.reason === 'not-found' ? NO_DEFINITION : lookupFailedText(result.reason)}</span>
           )}
         </p>
+        {verbParts && <VerbPartsLine parts={verbParts} lang={language} inBook={inBook(verbParts.verb) > 0} onOpen={onOpenWord} class="vt-word-verb-parts" />}
       </div>
       {result !== null && !result.ok && result.reason !== 'not-found' && (
         <button type="button" class="btn btn-small btn-secondary vb-refetch" onClick={onRetry}>

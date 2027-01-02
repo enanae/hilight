@@ -6,7 +6,8 @@
 import { whenIdle } from '../browser-turns';
 import { followFarText, type FarText } from './far-text';
 import { hasUnlaid, layOutAhead, layOutSome } from './late-layout';
-import type { SectionView } from './section-view';
+import type { OpenSection } from './open-section';
+import type { PagePlace } from './page-place';
 
 /** Characters of text put back into the layout each frame after the first screens of a long section are drawn (in browsers without content-visibility). */
 export const PUT_BACK_CHARS = 15_000;
@@ -23,28 +24,18 @@ export function laysOutLate(): boolean {
 
 /** What the long section layout needs from the reader around it. */
 export interface LongLayoutHost {
-  /** The page of the section shown, while there is one. */
-  shown(): { scroller: HTMLElement; view: SectionView } | null;
-  /** Bumped by every navigation, so that work for a section no longer shown stops. */
-  navigation(): number;
-  vertical(): boolean;
+  open: OpenSection;
   /** Resolves at the next frame. */
   frame(): Promise<unknown>;
-  /** Lays out the paragraphs above the screen keeping the text still; false when there were none (page-place.ts). */
-  layOutPassed(): boolean;
-  /** Every paragraph is laid out: what counts pages works them out again. */
-  allLaidOut(): void;
-  /** Vertical text left out for a change of its size came back into the layout: some of it, or the last of it. */
-  broughtBack(all: boolean): void;
+  place: Pick<PagePlace, 'layOutPassed'>;
 }
 
 export type LongLayout = ReturnType<typeof createLongLayout>;
 
 export function createLongLayout(host: LongLayoutHost) {
+  const { open, place } = host;
   /** Stops laying out a long section's paragraphs as they come near the screen (late-layout.ts layOutAhead). */
   let stopLayingOutAhead = (): void => {};
-  /** The shown long section's paragraphs left out of the layout while far from the screen, once all are laid out (far-text.ts). */
-  let farText: FarText | null = null;
   /** Done when every block of the shown section is in the layout (see putBackHeld). */
   let puttingBack: Promise<void> = Promise.resolve();
 
@@ -53,18 +44,18 @@ export function createLongLayout(host: LongLayoutHost) {
     let more = true;
     while (more) {
       await host.frame();
-      const mounted = host.shown();
-      if (token !== host.navigation() || !mounted || mounted.view.content.dataset.hlLong === undefined) return;
-      more = layOutSome(mounted.view.content, mounted.scroller, host.vertical(), LAY_OUT_CHARS);
+      const mounted = open.screen;
+      if (token !== open.latestMove() || !mounted || mounted.view.content.dataset.hlLong === undefined) return;
+      more = layOutSome(mounted.view.content, mounted.scroller, open.vertical.value, LAY_OUT_CHARS);
       // layOutSome stops at a paragraph above the screen: those are laid out keeping the text still, and then the rest.
       // Far text is measured only once every paragraph has its real height (22 Dec 2026: 653 were left at guessed ones).
-      if (!more && hasUnlaid(mounted.view.content)) more = host.layOutPassed();
+      if (!more && hasUnlaid(mounted.view.content)) more = place.layOutPassed();
     }
-    host.allLaidOut();
-    const mounted = host.shown();
+    open.pagesChanged.value++;
+    const mounted = open.screen;
     if (!mounted) return;
-    const far = (farText = followFarText(mounted.view.content, mounted.scroller, host.vertical()));
-    void whenIdle().then(() => token === host.navigation() && far === farText && far.start());
+    const far = (open.farText = followFarText(mounted.view.content, mounted.scroller, open.vertical.value));
+    void whenIdle().then(() => token === open.latestMove() && far === open.farText && far.start());
   }
 
   /** Bumped at each change of the text's size: the bringing back of the change before ends. */
@@ -74,14 +65,16 @@ export function createLongLayout(host: LongLayoutHost) {
   async function bringBackVertical(far: FarText): Promise<void> {
     const change = ++sizeChanges;
     await new Promise((resolve) => setTimeout(resolve, BRING_BACK_AFTER_MS));
-    const current = () => change === sizeChanges && far === farText;
+    const current = () => change === sizeChanges && far === open.farText;
     let more = true;
     while (more) {
       await whenIdle();
       if (!current()) return;
       more = far.bringBackSome(BRING_BACK_CHARS);
-      host.broughtBack(!more);
+      open.verticalPages?.textMoved();
     }
+    open.verticalPages?.settled();
+    open.pagesChanged.value++;
   }
 
   /** Put the held blocks back into the layout a slice a frame, once the first screens are drawn. */
@@ -89,8 +82,8 @@ export function createLongLayout(host: LongLayoutHost) {
     let more = true;
     while (more) {
       await host.frame();
-      const mounted = host.shown();
-      if (token !== host.navigation() || !mounted) return;
+      const mounted = open.screen;
+      if (token !== open.latestMove() || !mounted) return;
       // Where far paragraphs are laid out late (laysOutLate), the rest costs little to lay out: all of it at once.
       more = mounted.view.putBack(laysOutLate() ? Infinity : PUT_BACK_CHARS);
     }
@@ -100,25 +93,24 @@ export function createLongLayout(host: LongLayoutHost) {
     /** Stop the layout of the section shown before: laying out ahead, and leaving far paragraphs out. */
     stop(): void {
       stopLayingOutAhead();
-      farText?.stop();
-      farText = null;
+      open.farText?.stop();
+      open.farText = null;
     },
     /** The section is on the page: put back its held blocks when it `holds` some, and lay out ahead when it is long. */
     shown(holds: boolean): void {
-      const mounted = host.shown();
-      puttingBack = holds ? putBackHeld(host.navigation()) : Promise.resolve();
-      if (mounted && mounted.view.content.dataset.hlLong !== undefined) stopLayingOutAhead = layOutAhead(mounted.view.content, mounted.scroller, () => host.vertical());
+      const mounted = open.screen;
+      puttingBack = holds ? putBackHeld(open.latestMove()) : Promise.resolve();
+      if (mounted && mounted.view.content.dataset.hlLong !== undefined) stopLayingOutAhead = layOutAhead(mounted.view.content, mounted.scroller, () => open.vertical.value);
     },
     /** Stop laying out the section's paragraphs as they come near the screen. */
     stopAhead: () => stopLayingOutAhead(),
     layOutRest,
     /** Done when every block of the shown section is in the layout. */
     puttingBack: () => puttingBack,
-    farText: () => farText,
     /** The text is about to change size: only what is around the screen changes with it at once. Whether any was left out. */
     leaveOutForSize(): boolean {
-      const left = farText?.narrow() ?? false;
-      if (left && farText && host.vertical()) void bringBackVertical(farText);
+      const left = open.farText?.narrow() ?? false;
+      if (left && open.farText && open.vertical.value) void bringBackVertical(open.farText);
       return left;
     },
   };

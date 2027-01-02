@@ -347,6 +347,79 @@ export async function theWordIsThereAtOnceAtNextFromAScrolledPanel(ctx) {
   assert.ok(pictures.every(({ drawn }) => drawn), `the word can be seen in every picture: ${JSON.stringify(pictures)}`);
 }
 
+/** 30 Dec 2026, on an iPhone: at Next the button "Scroll down" was drawn higher at once, and slid down with an empty gap under it. */
+export async function whatIsReadEndsAtTheLevelsAtNextAndPrevious(ctx) {
+  const texts = ['family', 'forms', 'sentence', 'history', 'note', 'definitions'];
+  const [, ...levelsFirst] = PANEL.rows;
+  const page = await openOwn(ctx, { ...PANEL, rows: levelsFirst, shown: texts, more: { ...PANEL.more, shown: [] } }, { formTables: 'real', motion: true, height: 740 });
+  await page.waitFor(() => document.querySelector('[data-more-below][data-below="button"]') !== null, { message: 'the button that says there is more' });
+  await wait(page, 400);
+  const picturesAt = (name) =>
+    page.evaluate(
+      (label) =>
+        new Promise((resolve) => {
+          const popup = window.__e2e.popup();
+          const pictures = [];
+          const until = performance.now() + 900;
+          const look = () => {
+            const [read, button, levels] = ['.own-panel-info', '.own-panel-below', '.word-panel-controls-low'].map((one) => popup.querySelector(one).getBoundingClientRect());
+            const seen = document.elementFromPoint(button.left + 20, (button.top + button.bottom) / 2)?.closest('.own-panel-below') != null;
+            if ('edgeMoves' in popup.dataset) pictures.push({ seen, text: Math.round(levels.top - read.bottom), button: button.height > 0 ? Math.round(levels.top - button.bottom) : null, line: Math.round(popup.querySelector('.own-line').getBoundingClientRect().top), levels: levels.top });
+            if (performance.now() < until) requestAnimationFrame(look);
+            else resolve(pictures);
+          };
+          [...popup.querySelectorAll('button')].find((one) => window.__e2e.labelOf(one)?.startsWith(label)).click();
+          requestAnimationFrame(look);
+        }),
+      name,
+    );
+  let withMore = 0;
+  for (const name of ['Next', 'Next', 'Next', 'Previous', 'Previous', 'Previous']) {
+    const seen = await picturesAt(name);
+    assert.ok(new Set(seen.map(({ levels }) => levels)).size <= 1, `${name}: the levels stay in their place`);
+    assert.ok(seen.every(({ text }) => text >= 0), `${name}: no text is under the levels: ${JSON.stringify(seen)}`);
+    const said = seen.filter(({ button }) => button !== null);
+    assert.ok(said.every(({ button }) => button >= 0 && button <= 12), `${name}: the button stays at the levels: ${JSON.stringify(seen)}`);
+    assert.ok(said.every((one) => one.seen), `${name}: and nothing is over it: ${JSON.stringify(said)}`);
+    if (new Set(said.map(({ line }) => line)).size > 3) withMore++;
+  }
+  assert.ok(withMore > 0, 'the panel went to another height with more to read');
+}
+
+/** On a slow phone the next word takes long to draw, and a text that came just after it made the panel jump to where it ought to have been (2 Jan 2027). */
+export async function theEdgeGoesOnFromWhereItIsDrawnOnASlowPhone(ctx) {
+  const [, ...levelsFirst] = PANEL.rows;
+  const page = await openOwn(ctx, { ...PANEL, rows: levelsFirst, shown: ['family'], more: { ...PANEL.more, shown: [] } }, { formTables: 'real', motion: true, height: 1000 });
+  await whenFull(page, ['family']);
+  // Until every text has come and the panel rests.
+  await wait(page, 1200);
+  const { jump, way, short } = await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const top = () => document.querySelector('.own-line').getBoundingClientRect().top;
+    const family = document.querySelector('.own-panel-info [data-panel-part="family"]');
+    const before = top();
+    family.style.paddingBottom = '90px';
+    // The panel has its new height, and nothing of its way there is drawn while the phone is busy.
+    await new Promise((resolve) => {
+      const watcher = new MutationObserver(() => resolve(watcher.disconnect()));
+      watcher.observe(window.__e2e.popup(), { attributeFilter: ['data-edge-moves'] });
+    });
+    const busyUntil = performance.now() + 80;
+    while (performance.now() < busyUntil);
+    family.style.paddingBottom = '100px';
+    await frame();
+    await frame();
+    const jump = before - top();
+    const height = () => window.__e2e.popup().offsetHeight;
+    const soon = height();
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    return { jump, way: before - top(), short: height() - soon };
+  });
+  assert.ok(way > 50, `the panel gets higher: ${way}`);
+  assert.equal(short, 0, 'it has its last height at once, also for a text that comes while it is on its way');
+  assert.ok(jump < way / 5, `it goes on from where it was drawn: a jump of ${jump} of ${way} px`);
+}
+
 /** One press with a finger, a slip of `by` px while it is down, and the time after it in which a second press belongs to it. */
 async function tap(page, { x, y }, by = 0) {
   await page.touch('touchStart', [{ x, y }]);
@@ -444,8 +517,8 @@ export async function onlyAPressOnTheTopItselfOpensMore(ctx) {
 }
 
 /** On a busy computer the family and the forms came after the press on More, and moved what it had opened (30 Dec 2026). */
-const whenFull = (page) =>
-  page.waitFor(() => ['family', 'forms'].every((id) => document.querySelector(`.own-panel-info [data-panel-part="${id}"]`)?.offsetHeight > 0), { message: 'the family and the forms on the panel' });
+const whenFull = (page, texts = ['family', 'forms']) =>
+  page.waitFor((ids) => ids.every((id) => document.querySelector(`.own-panel-info [data-panel-part="${id}"]`)?.offsetHeight > 0), { message: `${texts} on the panel` }, texts);
 const whenMoreIsOpen = (page) => page.waitFor(() => document.querySelector('.own-panel-more') !== null, { message: 'More open' });
 
 /** What is on its way is measured where it will stand. */
@@ -475,7 +548,8 @@ export async function whatMoreOpensIsMeasuredWhereItWillStand(ctx) {
   await press('More');
   const seen = await tops;
   await whenMoreIsOpen(page);
-  assert.ok(seen.every((top, i) => i === 0 || top >= seen[i - 1] - 1) && new Set(seen).size > 4, `it scrolls there, and is not at the end first: ${seen}`);
+  // A text that arrives on the way makes the panel higher, and then it has less far to go.
+  assert.ok(seen.find((top) => top > 0) < seen.at(-1) / 2 && new Set(seen).size > 4, `it scrolls there, and is not at the end first: ${seen}`);
   const opened = await now();
   assert.ok(opened.scrolled > 0, JSON.stringify(opened));
   assert.equal(opened.below, opened.end - opened.scrolled <= 6 ? 'nothing' : 'button', `whether there is more below is right when it has come to rest: ${JSON.stringify(opened)}`);
@@ -487,6 +561,44 @@ export async function whatMoreOpensIsMeasuredWhereItWillStand(ctx) {
   await page.evaluate(() => void (document.querySelector('.own-panel-more').previousElementSibling.style.paddingBottom = '40px'));
   await wait(page, 300);
   assert.ok(Math.abs(named(await places(page), 'Add to a list').top - top) <= 1, 'also when a text above it gets longer');
+}
+
+/** On a slow phone More can be pressed before the family and the forms have arrived, and they pushed what it opened out of sight (30 Dec 2026). */
+export async function whatMoreOpenedStaysInSightAsTextsArrive(ctx) {
+  const more = { line: [], shown: ['definitions', 'times', 'note'], rows: [as('name', 'lists')] };
+  const page = await openOwn(ctx, { ...PANEL, shown: ['family', 'forms', 'history'], more }, { formTables: 'real', width: 402, height: 560, motion: true });
+  await whenFull(page);
+  const { left, top, height } = named(await places(page), 'More');
+  await tap(page, { x: left + 20, y: top + height / 2 });
+  await whenMoreIsOpen(page);
+  await wait(page, 700);
+  const longer = (px) => page.evaluate((padding) => void (document.querySelector('.own-panel-info [data-panel-part="family"]').style.paddingBottom = `${padding}px`), px);
+  const under = () => page.evaluate(() => ['.own-panel-more', '.own-panel-info'].map((one) => document.querySelector(one).getBoundingClientRect().top).reduce((opened, edge) => opened - edge));
+  await longer(120);
+  await wait(page, 700);
+  const seen = await under();
+  assert.ok(seen >= 0 && seen < 60, `what was opened is still seen from its beginning: ${seen}`);
+  const isLeftAfter = async (what, does, px) => {
+    const before = await under();
+    await page.evaluate(does);
+    await wait(page, 200);
+    const read = await under();
+    await longer(px);
+    await wait(page, 700);
+    assert.ok(Math.abs((await under()) - read - 40) <= 1, `the panel is left where it is once the reader has ${what}: ${[before, read, await under()]}`);
+  };
+  // As "Show all 41 forms" is, which makes the forms longer.
+  await isLeftAfter('pressed something that is read', () => document.querySelector('.own-panel-info [data-panel-part="forms"]').click(), 160);
+  await page.clickButton('More about this word', { within: '.hl-popup' });
+  await wait(page, 700);
+  await page.clickButton('More about this word', { within: '.hl-popup' });
+  await wait(page, 700);
+  const scroll = () => {
+    const info = document.querySelector('.own-panel-info');
+    info.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -30 }));
+    info.scrollTop -= 30;
+  };
+  await isLeftAfter('scrolled', scroll, 200);
 }
 
 /** 30 Dec 2026, on an iPhone: "Show all 41 forms" was cut at its foot, and nothing showed that there was more. */
