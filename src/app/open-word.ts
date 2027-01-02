@@ -17,6 +17,7 @@ import type { DefinitionPopup, OpenedBy } from './definition-card';
 import { definition, language } from './state';
 import { inVerticalText } from '../text/vertical-text';
 import { primaryLanguage } from '../text/word-key';
+import { onFormTable } from '../forms/tables-in-use';
 import { markPressed, pressedWordSpan, wordPieces, pressedWord } from './pressed-word';
 import { blockWordsAt, wordContext } from './block-words';
 import { expressionHere } from './expression-here';
@@ -35,6 +36,13 @@ effect(() => {
   untracked(() => markPressed(null));
   lookupController?.abort();
   lookupController = null;
+});
+
+// A form pressed just after the book was opened, before the language's table says which word it is a form of, was not found,
+// and stayed so until it was pressed again: it is looked up again once the table is there (2 Jan 2027).
+onFormTable((code) => {
+  const shown = untracked(() => definition.value);
+  if (shown && !shown.result?.ok && primaryLanguage(untracked(() => language.value)) === code) retryDefinition();
 });
 
 /**
