@@ -49,15 +49,15 @@ export function boxOf(elements: readonly HTMLElement[]): DOMRect {
 /** The part of the panel that scrolls, where there is one. */
 export const scrollingPart = (popup: HTMLElement): HTMLElement | null => popup.querySelector('.own-panel-info');
 
-/** Scrolls what is read until this is in sight. What stands elsewhere always is. */
+/** Scrolls what is read until this is in sight, and no further than it goes once the panel is at rest. What stands elsewhere always is in sight. */
 export function bringIntoSight(popup: HTMLElement, element: Element): void {
   const scrolls = scrollingPart(popup);
   if (!scrolls?.contains(element)) return;
   const [{ top }, part] = [scrolls.getBoundingClientRect(), element.getBoundingClientRect()];
   const bottom = top + heightAtRest(scrolls);
   const isLong = part.height > bottom - top - FADED - COVERED;
-  if (part.top < top + FADED || (isLong && part.bottom > bottom)) scrolls.scrollTop += part.top - top - FADED;
-  else if (part.bottom > bottom - COVERED) scrolls.scrollTop += part.bottom - bottom + COVERED;
+  if (part.top < top + FADED || (isLong && part.bottom > bottom)) scrolls.scrollTop += Math.min(part.top - top - FADED, below(scrolls));
+  else if (part.bottom > bottom - COVERED) scrolls.scrollTop += Math.min(part.bottom - bottom + COVERED, below(scrolls));
 }
 
 /** px. Where something is scrolled away above, the first line in sight is pale. */

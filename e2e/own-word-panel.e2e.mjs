@@ -512,7 +512,8 @@ export async function whatMoreOpensIsMeasuredWhereItWillStand(ctx) {
   await press('More');
   const seen = await tops;
   await whenMoreIsOpen(page);
-  assert.ok(seen.every((top, i) => i === 0 || top >= seen[i - 1] - 1) && new Set(seen).size > 4, `it scrolls there, and is not at the end first: ${seen}`);
+  // A text that arrives on the way makes the panel higher, and then it has less far to go.
+  assert.ok(seen.find((top) => top > 0) < seen.at(-1) / 2 && new Set(seen).size > 4, `it scrolls there, and is not at the end first: ${seen}`);
   const opened = await now();
   assert.ok(opened.scrolled > 0, JSON.stringify(opened));
   assert.equal(opened.below, opened.end - opened.scrolled <= 6 ? 'nothing' : 'button', `whether there is more below is right when it has come to rest: ${JSON.stringify(opened)}`);
@@ -529,7 +530,7 @@ export async function whatMoreOpensIsMeasuredWhereItWillStand(ctx) {
 /** On a slow phone More can be pressed before the family and the forms have arrived, and they pushed what it opened out of sight (30 Dec 2026). */
 export async function whatMoreOpenedStaysInSightAsTextsArrive(ctx) {
   const more = { line: [], shown: ['definitions', 'times', 'note'], rows: [as('name', 'lists')] };
-  const page = await openOwn(ctx, { ...PANEL, shown: ['family', 'forms', 'sentence', 'history'], more }, { formTables: 'real', width: 402, height: 560, motion: true });
+  const page = await openOwn(ctx, { ...PANEL, shown: ['family', 'forms', 'history'], more }, { formTables: 'real', width: 402, height: 560, motion: true });
   await whenFull(page);
   const { left, top, height } = named(await places(page), 'More');
   await tap(page, { x: left + 20, y: top + height / 2 });
@@ -552,8 +553,16 @@ export async function whatMoreOpenedStaysInSightAsTextsArrive(ctx) {
   };
   // As "Show all 41 forms" is, which makes the forms longer.
   await isLeftAfter('pressed something that is read', () => document.querySelector('.own-panel-info [data-panel-part="forms"]').click(), 160);
-  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop -= 30));
-  await isLeftAfter('scrolled', () => {}, 200);
+  await page.clickButton('More about this word', { within: '.hl-popup' });
+  await wait(page, 700);
+  await page.clickButton('More about this word', { within: '.hl-popup' });
+  await wait(page, 700);
+  const scroll = () => {
+    const info = document.querySelector('.own-panel-info');
+    info.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -30 }));
+    info.scrollTop -= 30;
+  };
+  await isLeftAfter('scrolled', scroll, 200);
 }
 
 /** 30 Dec 2026, on an iPhone: "Show all 41 forms" was cut at its foot, and nothing showed that there was more. */

@@ -43,7 +43,7 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
   const bringOpened = () => {
     const scrolling = box.current!;
     glideThrough(scrolling, () => bringIntoSight(scrolling.closest('.hl-popup')!, inside.current!.lastElementChild!));
-    broughtTo.current = topAtRest(scrolling);
+    isLeftToUs.current = true;
   };
   const keepFoot = () => void (box.current!.scrollTop += below(box.current!) - hidden.current);
   const resized = useRef(onResize);
@@ -51,7 +51,7 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
     // A text that arrives makes it longer.
     if (!isEdited && below(box.current!) !== hidden.current) {
       if (underMore) keepFoot();
-      else if (opened && broughtTo.current === topAtRest(box.current!)) bringOpened();
+      else if (opened && isLeftToUs.current) bringOpened();
     }
     look();
     onResize();
@@ -59,8 +59,9 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
   const drawn = useRef<{ word: string; opened: PartId | null; isEdited: boolean } | null>(null);
   /** Where the reader was before something was opened. */
   const readAt = useRef(0);
-  /** Where the panel went when something was opened. It is there until the reader scrolls, or presses something that is read. */
-  const broughtTo = useRef<number | null>(null);
+  /** What was opened is kept in sight until the reader scrolls, or presses something that is read. */
+  const isLeftToUs = useRef(false);
+  const takeOver = () => void (isLeftToUs.current = false);
   useLayoutEffect(() => {
     const scrolling = box.current!;
     const was = drawn.current;
@@ -69,7 +70,7 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
       endGlide(scrolling);
       scrolling.scrollTop = 0;
       readAt.current = 0;
-      broughtTo.current = null;
+      takeOver();
     } else if (opened === was.opened) {
       if (!isEdited) keepFoot();
     } else if (opened) {
@@ -87,7 +88,7 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
     return () => watcher.disconnect();
   }, []);
   return (
-    <div class="own-panel-scrolls" data-below="nothing" onClickCapture={() => void (broughtTo.current = null)} onClick={(event) => event.stopPropagation()}>
+    <div class="own-panel-scrolls" data-below="nothing" onPointerDownCapture={takeOver} onWheel={takeOver} onClickCapture={takeOver} onClick={(event) => event.stopPropagation()}>
       <div ref={box} class="own-panel-info" {...{ [SCROLLS_ITSELF]: true }} onScroll={look}>
         <div ref={inside}>{children}</div>
       </div>

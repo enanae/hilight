@@ -296,7 +296,8 @@
   content: '';
   position: absolute;
   inset: 100% calc(-1 * var(--space-4)) auto;
-  height: 100vh;
+  /* Further than the edge goes in one picture, and no higher, since Safari keeps a picture of it in memory. */
+  height: calc(2 * var(--space-8));
   background: var(--panel-head);
   pointer-events: none;
 }
