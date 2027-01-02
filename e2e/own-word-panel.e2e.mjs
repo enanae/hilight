@@ -363,7 +363,8 @@ export async function whatIsReadEndsAtTheLevelsAtNextAndPrevious(ctx) {
           const until = performance.now() + 900;
           const look = () => {
             const [read, button, levels] = ['.own-panel-info', '.own-panel-below', '.word-panel-controls-low'].map((one) => popup.querySelector(one).getBoundingClientRect());
-            if ('edgeMoves' in popup.dataset) pictures.push({ text: Math.round(levels.top - read.bottom), button: button.height > 0 ? Math.round(levels.top - button.bottom) : null, line: Math.round(popup.querySelector('.own-line').getBoundingClientRect().top), levels: levels.top });
+            const seen = document.elementFromPoint(button.left + 20, (button.top + button.bottom) / 2)?.closest('.own-panel-below') != null;
+            if ('edgeMoves' in popup.dataset) pictures.push({ seen, text: Math.round(levels.top - read.bottom), button: button.height > 0 ? Math.round(levels.top - button.bottom) : null, line: Math.round(popup.querySelector('.own-line').getBoundingClientRect().top), levels: levels.top });
             if (performance.now() < until) requestAnimationFrame(look);
             else resolve(pictures);
           };
@@ -379,6 +380,7 @@ export async function whatIsReadEndsAtTheLevelsAtNextAndPrevious(ctx) {
     assert.ok(seen.every(({ text }) => text >= 0), `${name}: no text is under the levels: ${JSON.stringify(seen)}`);
     const said = seen.filter(({ button }) => button !== null);
     assert.ok(said.every(({ button }) => button >= 0 && button <= 12), `${name}: the button stays at the levels: ${JSON.stringify(seen)}`);
+    assert.ok(said.every((one) => one.seen), `${name}: and nothing is over it: ${JSON.stringify(said)}`);
     if (new Set(said.map(({ line }) => line)).size > 3) withMore++;
   }
   assert.ok(withMore > 0, 'the panel went to another height with more to read');

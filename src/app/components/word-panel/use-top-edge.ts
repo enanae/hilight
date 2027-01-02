@@ -67,7 +67,9 @@ export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): (
         return [
           ...PAPER.map((pseudoElement) => el!.animate(paper, { ...options, pseudoElement })),
           ...[...el!.querySelectorAll(ABOVE)].map((part) => part.animate(paper, options)),
-          ...read.map((part, i) => part.animate(going.frames((px) => ({ ...lowered(px), ...cutAtFoot(px - (foot - bottoms[i]!)) })), options)),
+          // What scrolls ends at the levels by itself. An iPhone draws the cut a picture late, and it went through the button
+          // "Scroll down to see more", which stands at that edge (2 Jan 2027).
+          ...read.map((part, i) => part.animate(going.frames((px) => ({ ...lowered(px), ...(part.contains(scrolling) ? {} : cutAtFoot(px - (foot - bottoms[i]!))) })), options)),
           ...(scrolling ? endAtTheLevels(scrolling, (part, drawn) => part.animate(going.frames((px) => drawn(-px)), options)) : []),
         ];
       },

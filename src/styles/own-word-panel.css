@@ -291,7 +291,11 @@
   position: relative;
   z-index: -1;
 }
-/* An iPhone can draw the height of the text a picture later than the button moves, so nothing is seen under the button. */
+/* An iPhone can draw the height of the text a picture later than the button moves, so nothing is seen under the button, nor
+   through the rows over the levels. */
+.own-shows-more ~ .own-panel-rows {
+  background: var(--panel-head);
+}
 .own-shows-more .own-panel-below::after {
   content: '';
   position: absolute;
