@@ -79,15 +79,6 @@ export function App() {
   useLayoutEffect(() => {
     readingScreen.value = hasBook;
   }, [hasBook]);
-  // A book opened from the start page slides up over it (motion.css 4). The first screen is there already: index.html
-  // drew the same page before the script ran, and moving it in again flashed (Ane, 17 Dec). The code for the move
-  // comes with the reading screen: until that is there, there is no card to move.
-  const hadBook = useRef(hasBook);
-  useLayoutEffect(() => {
-    if (hasBook && !hadBook.current) readingPart.peek()?.bookArrives();
-    hadBook.current = hasBook;
-  }, [hasBook]);
-
   // The page back at its top once a phone's keyboard has gone (iOS can leave it scrolled).
   useEffect(startPageScrollReset, []);
 
